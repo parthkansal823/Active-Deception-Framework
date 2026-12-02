@@ -65,6 +65,19 @@ DOUBLE_14 = {"abstract", "bonafide certificate"}
 LISTY = {"list of figures", "list of tables", "list of abbreviations",
          "abbreviations", "symbols"}
 
+#: The university logo, placed on the title page and above the certificate.
+LOGO_STEM = "cu-logo"
+LOGO_W_IN = 2.6
+
+#: A numeric citation such as [12]. In the body each one becomes an internal
+#: link to its entry in the reference list, which carries a matching bookmark.
+CITE = re.compile(r"\[(\d{1,3})\]")
+_LINK = {"on": True}
+
+#: "{14bi^} text" -- a front-matter line at an explicit size: b bold, i italic,
+#: and an alignment of < left, > right or ^ centre (the default).
+MARKUP = re.compile(r"^\{(\d+)(b?)(i?)([<>^]?)\}\s*(.*)$", re.S)
+
 
 # --------------------------------------------------------------- helpers ----
 def _a4(section) -> None:
@@ -148,12 +161,134 @@ def _runs(par, text: str, size: float = 12.0, bold_all: bool = False) -> None:
             continue
         elif part.startswith("[") and "](" in part:
             r = par.add_run(part[1:part.index("](")])
+        elif _LINK["on"] and CITE.search(part):
+            _cited_runs(par, part, size, bold_all)
+            continue
         else:
             r = par.add_run(part)
         r.font.name = FONT
         r.font.size = Pt(size)
         if bold_all:
             r.bold = True
+
+
+def _cited_runs(par, text: str, size: float, bold_all: bool) -> None:
+    """Plain text in which every [n] is a link to the bookmark ref_n."""
+    for k, piece in enumerate(CITE.split(text)):
+        if not piece:
+            continue
+        label = f"[{piece}]" if k % 2 else piece
+        r = par.add_run(label)
+        r.font.name = FONT
+        r.font.size = Pt(size)
+        if bold_all:
+            r.bold = True
+        if k % 2:
+            h = OxmlElement("w:hyperlink")
+            h.set(qn("w:anchor"), f"ref_{piece}")
+            h.set(qn("w:history"), "1")
+            par._p.remove(r._r)
+            h.append(r._r)
+            par._p.append(h)
+
+
+def _bookmark(par, name: str, ident: int) -> None:
+    """Wrap a paragraph's content in a named bookmark."""
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(ident)); start.set(qn("w:name"), name)
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(ident))
+    ppr = par._p.find(qn("w:pPr"))
+    if ppr is not None:
+        ppr.addnext(start)
+    else:
+        par._p.insert(0, start)
+    par._p.append(end)
+
+
+def _logo(doc) -> None:
+    img = _image_for(LOGO_STEM)
+    if img:
+        p = doc.add_paragraph()
+        _fmt(p, spacing=1.0, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=10)
+        p.add_run().add_picture(str(img), width=Inches(LOGO_W_IN))
+
+
+def _continuation(lines: list[str], j: int) -> tuple[list[str], int]:
+    """Hard-wrapped lines that continue a list item, up to the next block."""
+    extra = []
+    while (j < len(lines) and lines[j].strip()
+           and not re.match(r"^(#{1,6}\s|\||```|>|\s*[-*]\s|\s*\d+\.\s|!\[|\{\d)", lines[j])
+           and "page-break-after" not in lines[j]):
+        extra.append(lines[j].strip())
+        j += 1
+    return extra, j
+
+
+def _overview_box(doc, lines: list[str]) -> None:
+    """The book-style overview that opens a chapter: a shaded panel ruled above
+    and below, holding a title, an italic summary and a list of key points.
+    It is a one-cell table so that the bullets stay inside the panel."""
+    t = doc.add_table(rows=1, cols=1)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = OxmlElement(f"w:{edge}")
+        if edge in ("top", "bottom"):
+            el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "18")
+            el.set(qn("w:space"), "0"); el.set(qn("w:color"), "1F1F1F")
+        else:
+            el.set(qn("w:val"), "nil")
+        borders.append(el)
+    t._tbl.tblPr.append(borders)
+    cell = t.cell(0, 0)
+    cell.width = Inches(6.27)
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), "F2F2F2")
+    tcPr.append(shd)
+    mar = OxmlElement("w:tcMar")
+    for side, w in (("top", 140), ("left", 200), ("bottom", 140), ("right", 200)):
+        m = OxmlElement(f"w:{side}"); m.set(qn("w:w"), str(w)); m.set(qn("w:type"), "dxa")
+        mar.append(m)
+    tcPr.append(mar)
+
+    # Group the quoted lines: a bold line is a title, "- " starts a key point,
+    # and consecutive plain lines form one summary paragraph.
+    blocks: list[tuple[str, str]] = []
+    para: list[str] = []
+    for ln in lines + [""]:
+        if ln.startswith("- ") or not ln or re.fullmatch(r"\*\*[^*]+\*\*", ln):
+            if para:
+                blocks.append(("para", " ".join(para))); para = []
+            if ln.startswith("- "):
+                blocks.append(("point", ln[2:]))
+            elif ln:
+                blocks.append(("title", ln[2:-2]))
+        else:
+            para.append(ln)
+
+    first = True
+    for kind, text in blocks:
+        if kind == "point":
+            p = cell.add_paragraph(style="List Bullet")
+            _fmt(p, spacing=1.15, align=WD_ALIGN_PARAGRAPH.LEFT, after=3)
+            _runs(p, text, size=11.5)
+        else:
+            p = cell.paragraphs[0] if first else cell.add_paragraph()
+            if kind == "title":
+                big = first
+                _fmt(p, spacing=1.0, align=WD_ALIGN_PARAGRAPH.LEFT,
+                     before=0 if big else 6, after=6)
+                _runs(p, text.upper() if big else text, size=12.5 if big else 12, bold_all=True)
+            else:
+                _fmt(p, spacing=1.15, after=4)
+                _runs(p, text, size=11.5)
+                for r in p.runs:
+                    r.italic = True
+        first = False
+    gap = doc.add_paragraph(); _fmt(gap, spacing=1.0, after=0)
 
 
 def _image_for(ref: str) -> Path | None:
@@ -268,13 +403,22 @@ def build() -> Document:
             j = i + 1; buf = []
             while j < len(lines) and not lines[j].startswith("```"):
                 buf.append(lines[j]); j += 1
+            # A boxed algorithm is ~91 characters wide: at 10 pt Consolas it runs
+            # past the margin and wraps, breaking the box, so it is set at 8 pt
+            # without the indent.
+            # The box draws its own frame, so it gets no shading, and each box is
+            # kept on one page (keep-with-next on every line but its last).
+            boxed = any(ch in "".join(buf) for ch in "┌│└")
             for ln in buf:
                 p = doc.add_paragraph()
                 _fmt(p, spacing=1.0, align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-                p.paragraph_format.left_indent = Inches(0.3)
-                _shade(p, "F2F2F2")
+                p.paragraph_format.left_indent = Inches(0 if boxed else 0.3)
+                if boxed:
+                    p.paragraph_format.keep_with_next = not ln.startswith("└")
+                else:
+                    _shade(p, "F2F2F2")
                 r = p.add_run(ln if ln.strip() else " ")
-                r.font.name = MONO; r.font.size = Pt(10)
+                r.font.name = MONO; r.font.size = Pt(8 if boxed else 10)
             doc.add_paragraph().paragraph_format.space_after = Pt(4)
             i = j + 1; continue
 
@@ -286,18 +430,31 @@ def build() -> Document:
             while j < len(lines) and lines[j].startswith("|"):
                 rows.append([c.strip() for c in lines[j].strip("|").split("|")])
                 j += 1
+            if current == "bonafide certificate":
+                # Signature blocks are layout, not data: no borders, no header row.
+                body_rows = ([header] if any(header) else []) + rows
+                t = doc.add_table(rows=len(body_rows), cols=len(header))
+                for ri, row in enumerate(body_rows):
+                    for k in range(len(header)):
+                        c = t.rows[ri].cells[k]; c.text = ""
+                        _runs(c.paragraphs[0], row[k] if k < len(row) else "", size=12)
+                        _fmt(c.paragraphs[0], spacing=1.0, align=WD_ALIGN_PARAGRAPH.LEFT, after=2)
+                doc.add_paragraph().paragraph_format.space_after = Pt(6)
+                i = j; continue
             t = doc.add_table(rows=1, cols=len(header))
             t.style = "Table Grid"
             t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            # eight or more columns at 10 pt break words mid-cell on A4
+            tsize = 9 if len(header) >= 8 else 10
             for k, h in enumerate(header):
                 c = t.rows[0].cells[k]; c.text = ""
-                _runs(c.paragraphs[0], h, size=10, bold_all=True)
+                _runs(c.paragraphs[0], h, size=tsize, bold_all=True)
             for row in rows:
                 cells = t.add_row().cells
                 for k in range(len(header)):
                     cells[k].text = ""
                     _runs(cells[k].paragraphs[0], row[k] if k < len(row) else "",
-                          size=10)
+                          size=tsize)
             for r_ in t.rows:
                 for c in r_.cells:
                     for p in c.paragraphs:
@@ -310,7 +467,9 @@ def build() -> Document:
         if m:
             img = _image_for(m.group(2))
             p = doc.add_paragraph(); _fmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, after=3)
-            if img:
+            if img and img.stem == LOGO_STEM:
+                p.add_run().add_picture(str(img), width=Inches(LOGO_W_IN))
+            elif img:
                 # Scale to width, but a tall diagram (the class and sequence
                 # diagrams are portrait) would then run off the bottom of the
                 # page, so fall back to scaling by height instead.
@@ -349,7 +508,8 @@ def build() -> Document:
                 _page_number_format(ns, "decimal", 1)
                 _add_page_field(ns.footer.paragraphs[0])
                 pending_break = False
-            elif pending_break or is_front or is_chapter:
+            elif (pending_break or is_front or is_chapter) and len(doc.element.body) > 1:
+                # (a break before the very first heading would leave page 1 blank)
                 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
                 pending_break = False
 
@@ -357,6 +517,8 @@ def build() -> Document:
                 i += 1; continue          # file scaffolding, not a document heading
 
             current = key
+            # the reference list holds the link targets; its own [n] are not links
+            _LINK["on"] = key != "references"
 
             if key in ("list of figures", "list of tables"):
                 kind = "Figure" if "figure" in key else "Table"
@@ -369,6 +531,19 @@ def build() -> Document:
                 while i < len(lines) and not re.match(r"^#{1,6}\s", lines[i])                         and "page-break-after" not in lines[i]:
                     i += 1
                 continue
+
+            # The format excludes the title page and the bonafide certificate from the
+            # table of contents, so neither is emitted as a Word heading: the title page
+            # needs no visible heading at all, and the certificate's heading is set as a
+            # styled paragraph that the TOC field does not collect.
+            if key == "title page":
+                i += 1; continue
+            if key == "bonafide certificate":
+                _logo(doc)
+                p = doc.add_paragraph()
+                _fmt(p, spacing=1.0, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=12)
+                _runs(p, "BONAFIDE CERTIFICATE", size=16, bold_all=True)
+                i += 1; continue
 
             if key == "table of contents":
                 h = doc.add_heading(level=1)
@@ -397,6 +572,9 @@ def build() -> Document:
             buf = []
             while i < len(lines) and lines[i].startswith(">"):
                 buf.append(lines[i].lstrip("> ").rstrip()); i += 1
+            if buf and buf[0] == "**Chapter Overview**":
+                _overview_box(doc, buf)
+                continue
             p = doc.add_paragraph(); _fmt(p)
             p.paragraph_format.left_indent = Inches(0.4)
             p.paragraph_format.right_indent = Inches(0.3)
@@ -407,18 +585,28 @@ def build() -> Document:
             continue
 
         # ---- lists ---------------------------------------------------------
+        # A list item's wrapped lines belong to the item; emitting them as their
+        # own paragraphs split every long bullet in two.
         m = re.match(r"^(\s*)([-*])\s+(.*)$", raw)
         if m:
             p = doc.add_paragraph(style="List Bullet" if len(m.group(1)) < 2
                                   else "List Bullet 2")
             _fmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, after=3)
-            _runs(p, m.group(3)); i += 1; continue
+            extra, i = _continuation(lines, i + 1)
+            _runs(p, " ".join([m.group(3).rstrip()] + extra)); continue
+        # Numbered items keep the number written in the markdown. Word's List
+        # Number style runs one counter through the whole document, so a second
+        # list continued at 3, 4, ... instead of starting again at 1.
         m = re.match(r"^(\s*)(\d+)\.\s+(.*)$", raw)
         if m:
-            p = doc.add_paragraph(style="List Number" if len(m.group(1)) < 2
-                                  else "List Number 2")
+            p = doc.add_paragraph()
             _fmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, after=3)
-            _runs(p, m.group(3)); i += 1; continue
+            left = Inches(0.35 if len(m.group(1)) < 2 else 0.7)
+            p.paragraph_format.left_indent = left
+            p.paragraph_format.first_line_indent = -Inches(0.3)
+            p.paragraph_format.tab_stops.add_tab_stop(left)
+            extra, i = _continuation(lines, i + 1)
+            _runs(p, f"{m.group(2)}.	" + " ".join([m.group(3).rstrip()] + extra)); continue
 
         if re.match(r"^-{3,}\s*$", line) or not line.strip():
             i += 1; continue
@@ -426,7 +614,7 @@ def build() -> Document:
         # ---- paragraph (join hard-wrapped lines) ---------------------------
         buf = [line]; j = i + 1
         while (j < len(lines) and lines[j].strip()
-               and not re.match(r"^(#{1,6}\s|\||```|>|\s*[-*]\s|\s*\d+\.\s|!\[)",
+               and not re.match(r"^(#{1,6}\s|\||```|>|\s*[-*]\s|\s*\d+\.\s|!\[|\{\d)",
                                 lines[j])
                and "page-break-after" not in lines[j]):
             buf.append(lines[j].rstrip()); j += 1
@@ -440,6 +628,18 @@ def build() -> Document:
                 _runs(q, cap.group(3).strip())
             i = j; continue
 
+        mk = MARKUP.match(body)
+        if mk:
+            p = doc.add_paragraph()
+            align = {"<": WD_ALIGN_PARAGRAPH.LEFT, ">": WD_ALIGN_PARAGRAPH.RIGHT}.get(
+                mk.group(4), WD_ALIGN_PARAGRAPH.CENTER)
+            _fmt(p, spacing=1.15, align=align, before=0, after=8)
+            _runs(p, mk.group(5), size=float(mk.group(1)), bold_all=bool(mk.group(2)))
+            if mk.group(3):
+                for r in p.runs:
+                    r.italic = True
+            i = j; continue
+
         p = doc.add_paragraph()
         if current in DOUBLE_14:
             _fmt(p, spacing=2.0)
@@ -449,13 +649,56 @@ def build() -> Document:
             _runs(p, body)
         elif current.startswith("5.5") or current == "references":
             _fmt(p, spacing=1.0, align=WD_ALIGN_PARAGRAPH.LEFT, after=4)
+            ref = re.match(r"^\[(\d+)\]\s", body)
+            if ref:
+                # hanging indent, and the bookmark the in-text citations link to
+                p.paragraph_format.left_indent = Inches(0.45)
+                p.paragraph_format.first_line_indent = Inches(-0.45)
             _runs(p, body)
+            if ref:
+                _bookmark(p, f"ref_{ref.group(1)}", 5000 + int(ref.group(1)))
         else:
             _fmt(p)
             _runs(p, body)
         i = j
 
+    _breaks_to_headings(doc)
     return doc
+
+
+def _breaks_to_headings(doc) -> None:
+    """Turn each page-break-only paragraph into "page break before" on the next one.
+
+    A break kept in its own paragraph costs a line. When the page before it is
+    full, that line spills onto a new page and the break then pushes the heading
+    one page further, leaving a blank page in between.
+    """
+    body = doc.element.body
+    for p in list(body):
+        if p.tag != qn("w:p"):
+            continue
+        brs = [b for b in p.iter(qn("w:br")) if b.get(qn("w:type")) == "page"]
+        text = "".join(t.text or "" for t in p.iter(qn("w:t")))
+        if len(brs) != 1 or text.strip() or p.find(".//" + qn("w:drawing")) is not None:
+            continue
+        if p.find("./" + qn("w:pPr") + "/" + qn("w:sectPr")) is not None:
+            continue
+        nxt = p.getnext()
+        if nxt is None or nxt.tag != qn("w:p"):
+            continue
+        ppr = nxt.get_or_add_pPr()
+        el = OxmlElement("w:pageBreakBefore")
+        # schema order: pStyle, keepNext, keepLines, pageBreakBefore, ...
+        anchor = None
+        for tag in ("w:keepLines", "w:keepNext", "w:pStyle"):
+            anchor = ppr.find(qn(tag))
+            if anchor is not None:
+                break
+        if anchor is not None:
+            anchor.addnext(el)
+        else:
+            ppr.insert(0, el)
+        body.remove(p)
 
 
 STAMP = OUT.with_suffix(".build.json")
@@ -499,6 +742,19 @@ def hand_formatted() -> bool:
 
 
 def main() -> None:
+    # --src FILE / --out FILE build another copy of the report; the build
+    # record sits next to whichever .docx is written.
+    global SRC, OUT, STAMP
+    for flag in ("--src", "--out"):
+        if flag in sys.argv:
+            k = sys.argv.index(flag)
+            if k + 1 >= len(sys.argv):
+                raise SystemExit(f"{flag} needs a value")
+            if flag == "--src":
+                SRC = Path(sys.argv[k + 1])
+            else:
+                OUT = Path(sys.argv[k + 1])
+    STAMP = OUT.with_suffix(".build.json")
     if not SRC.exists():
         raise SystemExit(f"{SRC} not found -- run `python -m tools.build_report` first")
     if hand_formatted() and "--force" not in sys.argv:

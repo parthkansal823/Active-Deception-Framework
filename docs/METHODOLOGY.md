@@ -1367,7 +1367,7 @@ reviewer-facing polish items:
 5. **Replace the worked example** in §22 with a real logged session (polish).
 6. **Scale up the fuzzer sweep** and report the probe count next to the rate
    (currently 286 probes at 0%, and the no-notebook ablation at 100%).
-7. Draft the paper from [PAPER_OUTLINE.md](PAPER_OUTLINE.md).
+7. Draft the paper from [PAPER_OUTLINE.md](../writing/planning/PAPER_OUTLINE.md).
 
 ### If time runs short
 

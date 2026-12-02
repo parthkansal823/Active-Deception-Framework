@@ -1,0 +1,14 @@
+# GitHub language statistics: count the Python system, not the LaTeX paper
+# sources, draw.io XML or evaluation dumps that sit beside it.
+writing/** linguist-documentation
+docs/** linguist-documentation
+data/** linguist-generated
+*.drawio linguist-detectable=false
+
+# Binary deliverables: never diff or merge as text.
+*.docx binary
+*.pptx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary

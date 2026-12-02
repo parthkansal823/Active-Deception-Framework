@@ -20,6 +20,7 @@ Run:  python -m tools.build_report
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 SRC = Path("writing/report")
@@ -29,7 +30,7 @@ OUT = Path("writing/report/PROJECT_REPORT.md")
 ORDER = [
     "00-front-matter.md",
     "01-introduction.md",
-    "02-literature-survey.md",
+    "02-literature-survey.md", "02-literature-survey-part2.md",
     "03-design-flow-part1.md",
     "03-design-flow-part2.md",
     "04-results.md",
@@ -57,27 +58,46 @@ HEADER = """<!--
 """
 
 
-def build() -> str:
+def build(skip_missing: bool = False) -> str:
     missing = [n for n in ORDER if not (SRC / n).exists()]
-    if missing:
+    if missing and not skip_missing:
         raise SystemExit("missing chapter file(s): " + ", ".join(missing))
+    order = [n for n in ORDER if n not in missing]
 
     parts = []
-    for i, name in enumerate(ORDER):
+    for i, name in enumerate(order):
         text = (SRC / name).read_text(encoding="utf-8")
 
         text = re.sub(r"\]\(\.\./img/", "](../figures/", text)
         text = re.sub(r"\]\(\.\./([A-Za-z0-9_./-]+\.md)", r"](\1", text)
 
         parts.append(text.rstrip() + "\n")
-        if i < len(ORDER) - 1:
+        if i < len(order) - 1:
             parts.append(PAGE_BREAK)
 
     return HEADER + "\n".join(parts)
 
 
+def _arg(name: str) -> str | None:
+    if name in sys.argv:
+        k = sys.argv.index(name)
+        if k + 1 < len(sys.argv):
+            return sys.argv[k + 1]
+        raise SystemExit(f"{name} needs a value")
+    return None
+
+
 def main() -> None:
-    doc = build()
+    # --src DIR / --out FILE build another copy of the report (an older draft
+    # kept in its own folder). A folder chosen that way may lack some of the
+    # chapter files, which are then skipped rather than treated as an error.
+    global SRC, OUT
+    src, out = _arg("--src"), _arg("--out")
+    if src:
+        SRC = Path(src)
+    if out:
+        OUT = Path(out)
+    doc = build(skip_missing=bool(src))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(doc, encoding="utf-8")
 

@@ -21,7 +21,7 @@ from pathlib import Path
 
 REPORT = Path("writing/report")
 CONCLUSION = REPORT / "05-conclusion.md"
-CHAPTERS = ["00-front-matter.md", "01-introduction.md", "02-literature-survey.md",
+CHAPTERS = ["00-front-matter.md", "01-introduction.md", "02-literature-survey.md", "02-literature-survey-part2.md",
             "03-design-flow-part1.md", "03-design-flow-part2.md",
             "04-results.md", "05-conclusion.md", "06-appendices.md"]
 

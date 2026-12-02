@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Fig 305 - ER target database" id="1992106139">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="users" value="&lt;b&gt;users&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;username&lt;br&gt;password_hash&lt;br&gt;role&lt;br&gt;active" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="35" y="95" width="230" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="profiles" value="&lt;b&gt;profiles&lt;/b&gt;&lt;br&gt;id (PK, = user id)&lt;br&gt;user_id&lt;br&gt;full_name, email, phone&lt;br&gt;department, location, notes" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="420" y="95" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="records" value="&lt;b&gt;records&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;owner_id&lt;br&gt;title, body, amount&lt;br&gt;classification&lt;br&gt;created_at" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="35" y="345" width="230" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="notices" value="&lt;b&gt;notices&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;title, body&lt;br&gt;posted_at" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="435" y="365" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="No foreign keys are declared; both relationships are by convention." style="shape=note;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=10;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;" vertex="1" parent="1">
+          <mxGeometry x="400" y="565" width="300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="1 : 1  profiles.user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="profiles">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="1 : N  records.owner_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="records">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

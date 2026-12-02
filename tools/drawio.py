@@ -175,7 +175,7 @@ class Diagram:
         out = []
         for n in self.nodes:
             out.append(
-                f'        <mxCell id="{n.id}" value="{escape(n.label)}" '
+                f'        <mxCell id="{n.id}" value="{escape(n.label).replace(chr(10), "&#xa;")}" '
                 f'style="{n.style}" vertex="1" parent="{n.parent}">\n'
                 f'          <mxGeometry x="{n.x or 0}" y="{n.y or 0}" '
                 f'width="{n.w}" height="{n.h}" as="geometry" />\n'
@@ -192,7 +192,7 @@ class Diagram:
             off = (f'<mxPoint as="offset" y="{e.label_dy}" />'
                    if e.label_dy else "")
             out.append(
-                f'        <mxCell id="e{k}" value="{escape(e.label)}" '
+                f'        <mxCell id="e{k}" value="{escape(e.label).replace(chr(10), "&#xa;")}" '
                 f'style="{style}" edge="1" parent="1" '
                 f'source="{e.src}" target="{e.dst}">\n'
                 f'          <mxGeometry{pos} relative="1" as="geometry">{off}</mxGeometry>\n'

@@ -2,6 +2,16 @@
 
 # CONCLUSION AND FUTURE WORK
 
+> **Chapter Overview**
+>
+> This chapter concludes the report. It restates what was built and what the evidence shows, documents the ways in which the results departed from what was expected and how each departure was handled, sets out the directions in which the work should go next, and lists the references.
+>
+> **Key points**
+>
+> - Deception can serve as an instrument of the detection decision, not only as its consequence, and pricing it as an information purchase gives a probing band whose edges are derived rather than chosen.
+> - Two pre-stated success criteria failed: the derived edges did not beat hand-set edges on expected cost, and the belief is not calibrated. Both are reported, with the reasons.
+> - The most important next step is to derive the rule for the sequential decision the system actually makes, and then to adopt calibration.
+
 ## 5.1 Conclusion
 
 The objective of this project was to address a structural weakness in web attack
@@ -23,7 +33,7 @@ application will act on it, and the moment it does, it has identified itself.
 The contribution is not the probe but the pricing. Probing has no immediate benefit,
 because the request still reaches the real application; its entire worth is the
 information a bite would reveal. Modelling that worth as the **expected value of
-sample information** [21] makes probing the cost-optimal action over a belief band
+sample information** [32] makes probing the cost-optimal action over a belief band
 whose two edges are *outputs* of a frozen cost table and a measured bite likelihood
 ratio. The strongest structural result in the report is a negative one: under cost
 accounting alone, `E[C(bait)] − E[C(pass)] = 1 − p > 0` for every belief short of
@@ -46,12 +56,12 @@ The evaluation supports the mechanism rather than a headline number.
   rather than correct pricing.
 - **None of 7,920 benign sessions is diverted**, and of the **7,098 benign sessions
   shown a probe, 89.6 %, not one acted on it.**
-- Against the **OWASP ModSecurity Core Rule Set** replayed on identical traffic, a
+- Against the **OWASP ModSecurity Core Rule Set [56]** replayed on identical traffic, a
   real signature ruleset reaches 0.544 at settings that leave benign users alone, and
   1.000 only by blocking 30 % of legitimate sessions.
 
-Two results test the parts a cost model cannot reach. A write-once **Fact Notebook**
-holds the decoy's story together over 286 adversarial probes at a **0 %** contradiction
+Two results test the parts a cost model cannot reach. A **Fact Notebook**, in which
+every generated fact is fixed on first use, holds the decoy's story together over 286 adversarial probes at a **0 %** contradiction
 rate against **100 %** without it, and the same ablation with a language model behind
 the same seam gives 0 against 15 of 15, establishing that the consistency property
 belongs to the store rather than to the generator. And an **autonomous language-model
@@ -83,7 +93,7 @@ have.
 configuration that dominates hand-set thresholds on expected cost.
 
 **Observed:** it does not. Two hand-set configurations achieve lower cost per
-session than the derived pair (Table 27).
+session than the derived pair (Table 70).
 
 **Why, and what it actually means.** The analysis is more informative than the
 expectation would have been. First, **the gap is benign nuisance baiting, not
@@ -179,7 +189,7 @@ models, while being shown *more* probes than in the corrected runs); and the pro
 enumerated the planted channels and used a real bait token as its example (0.650 and
 1.000). The corrected measurement is 0.050 and 0.300 unconditionally.
 
-**Response.** All four conditions are reported side by side (Table 26), because the
+**Response.** All four conditions are reported side by side (Table 69), because the
 lesson generalises: an agentic evaluation can be wrong in **both directions** while
 every number in it looks plausible. Harness adjustment was stopped at the point where
 the remaining failures were the model's rather than ours; continuing would have been
@@ -197,13 +207,13 @@ session. These are different decision problems, and their optimal thresholds dif
 
 Deriving the band for the sequential problem, as an optimal stopping problem over the
 belief trajectory rather than a one-shot comparison, would remove one of the two
-compensating errors identified in §5.2.2, and would allow a calibrated belief to be
+compensating errors identified in Section 5.2.2, and would allow a calibrated belief to be
 *adopted* rather than merely measured. This is the single most valuable extension of
 the work.
 
 ### 5.3.2 Adopt calibration once the sequential rule exists
 
-With the sequential derivation in place, an isotonic-calibrated belief [58] becomes
+With the sequential derivation in place, an isotonic-calibrated belief [92] becomes
 usable rather than merely better on paper. The measured gain is substantial, 0.940 to
 0.979 recall, and the reason it is not adopted here is entirely the interaction with
 the frozen cost table, not the calibration itself.
@@ -235,7 +245,7 @@ null test, another reason the sample has to grow before anything is claimed.
 
 ### 5.3.4 Replay a public labelled corpus
 
-Replaying CSIC 2010 [53] would bound the passive half of the system against traffic the
+Replaying CSIC 2010 [82] would bound the passive half of the system against traffic the
 project did not generate, and would directly address the synthetic-traffic limitation.
 It cannot exercise the probe, a recorded request log contains no responses for an
 attacker to react to, but it would make the passive baseline's numbers comparable
@@ -243,7 +253,7 @@ against published work.
 
 ### 5.3.5 A second full deployment with a matched decoy
 
-Transfer was checked against OWASP Juice Shop in a passive configuration. A complete
+Transfer was checked against OWASP Juice Shop [57] in a passive configuration. A complete
 evaluation on a second application, with a decoy matched to *that* application and the
 app-specific features re-pointed, would establish how much of the framework is
 genuinely app-agnostic.
@@ -260,9 +270,9 @@ deployed is never re-calibrated.
 ### 5.3.7 Stronger invisibility guarantees
 
 The timing criterion is a threshold on the median rather than a formal equivalence
-test. A two-one-sided-tests procedure [45] against a pre-registered margin would be the
+test. A two-one-sided-tests procedure [70] against a pre-registered margin would be the
 stronger claim. Extending the gate to cover response-size distributions and header
-ordering would close the remaining fingerprinting surfaces identified by [55] and [49].
+ordering would close the remaining fingerprinting surfaces identified by [85] and [76].
 
 ### 5.3.8 Adaptive and continuously recalibrated bite rates
 
@@ -277,7 +287,7 @@ the derivation honest over time.
 The framework is a reverse proxy and is deliberately independent of any identity
 provider. Integrating the diversion decision with policy engines and identity systems
 would let the framework contribute a risk signal to a wider Zero Trust architecture
-[42] rather than acting alone.
+[67] rather than acting alone.
 
 ### 5.3.10 Privacy-preserving deployment
 
@@ -287,13 +297,13 @@ data on the serving node and sharing only model updates.
 
 ### 5.3.11 Measure the cost the framework adds under load
 
-Section 4.7.2 records that the only runtime figure in this report is the certified
+Section 4.6.2 records that the only runtime figure in this report is the certified
 injection overhead of a bait, and that nothing was ever timed end to end or under
 concurrency. Closing that gap is straightforward work rather than research. It needs a
 load generator, a baseline of the target application served directly, and the same
 traffic served through the proxy, reported as added latency at the median and the tail
 rather than as an average. Two things are worth measuring specifically. The first is
-the timing-regularity feature identified in §3.7, whose cost grows with session length
+the timing-regularity feature identified in Section 3.9, whose cost grows with session length
 and which would show up first against a long-lived client. The second is what happens
 when the decoy is serving, since a fake site that answers measurably slower than the
 real one is a fake site that can be detected by a stopwatch, which would undo in
@@ -333,11 +343,7 @@ view, as much a part of the contribution as the headline number.
 
 ## 5.5 References
 
-Listed in alphabetical order of the first author, as required by the
-report format. References [1]-[43] of the associated research paper were
-each verified against publisher or arXiv records; the classical and
-standards works added for this report should be re-confirmed against a
-publisher record before final submission.
+Listed in alphabetical order of the first author, as required by the report format. Citations in the text are numeric and refer to this list.
 
 [1] Adebimpe, A., Neukirchen, H. and Welsh, T. (2025) "SBASH: a Framework for Designing and Evaluating RAG vs. Prompt-Tuned LLM Honeypots," in *2025 3rd International Conference on Foundation and Large Language Models (FLLM)*, IEEE, pp. 851–856.
 
@@ -345,115 +351,184 @@ publisher record before final submission.
 
 [3] Amouei, M., Rezvani, M. and Fateh, M. (2021) "RAT: Reinforcement-Learning-Driven and Adaptive Testing for Vulnerability Discovery in Web Application Firewalls," *IEEE Transactions on Dependable and Secure Computing*, vol. 19, no. 5, pp. 3371–3386, 2022. doi: 10.1109/TDSC.2021.3095417.
 
-[4] Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L. and Rieck, K. (2022) "Dos and Don'ts of Machine Learning in Computer Security," in *Proc. 31st USENIX Security Symposium*, Boston, MA, USA, pp. 3971–3988.
+[4] Appelt, D., Nguyen, C. D., Panichella, A. and Briand, L. C. (2018) "A Machine-Learning-Driven Evolutionary Approach for Testing Web Application Firewalls," *IEEE Transactions on Reliability*, vol. 67, no. 3, pp. 733–757 doi: 10.1109/TR.2018.2805763.
 
-[5] Axelsson, S. (2000) "The base-rate fallacy and the difficulty of intrusion detection," *ACM Transactions on Information and System Security*, vol. 3, no. 3, pp. 186–205 doi: 10.1145/357830.357849.
+[5] Arp, D., Quiring, E., Pendlebury, F., Warnecke, A., Pierazzi, F., Wressnegger, C., Cavallaro, L. and Rieck, K. (2022) "Dos and Don'ts of Machine Learning in Computer Security," in *Proc. 31st USENIX Security Symposium*, Boston, MA, USA, pp. 3971–3988.
 
-[6] Barron, T. and Nikiforakis, N. (2017) "Picky Attackers: Quantifying the Role of System Properties on Intruder Behavior," in *Proc. 33rd Annual Computer Security Applications Conference (ACSAC '17)*, ACM, pp. 387–398. doi: 10.1145/3134600.3134614.
+[6] Axelsson, S. (2000) "The base-rate fallacy and the difficulty of intrusion detection," *ACM Transactions on Information and System Security*, vol. 3, no. 3, pp. 186–205 doi: 10.1145/357830.357849.
 
-[7] Beltrán-López, P., Gil Pérez, M. and Nespoli, P. (2025) "Cyber Deception: Taxonomy, State of the Art, Frameworks, Trends, and Open Challenges," *IEEE Communications Surveys & Tutorials*, vol. 28, pp. 1520–1556, 2026. doi: 10.1109/COMST.2025.3594788.
+[7] Barron, T. and Nikiforakis, N. (2017) "Picky Attackers: Quantifying the Role of System Properties on Intruder Behavior," in *Proc. 33rd Annual Computer Security Applications Conference (ACSAC '17)*, ACM, pp. 387–398. doi: 10.1145/3134600.3134614.
 
-[8] Bishop, C. M. (2006) *Pattern Recognition and Machine Learning*. New York, NY, USA: Springer
+[8] Bau, J., Bursztein, E., Gupta, D. and Mitchell, J. C. (2010) "State of the Art: Automated Black-Box Web Application Vulnerability Testing," in *2010 IEEE Symposium on Security and Privacy*, pp. 332–345. doi: 10.1109/SP.2010.27.
 
-[9] Bowen, B. M., Hershkop, S., Keromytis, A. D. and Stolfo, S. J. (2009) "Baiting Inside Attackers Using Decoy Documents," in *Security and Privacy in Communication Networks (SecureComm)*, Springer, pp. 51–70.
+[9] Beltrán-López, P., Gil Pérez, M. and Nespoli, P. (2025) "Cyber Deception: Taxonomy, State of the Art, Frameworks, Trends, and Open Challenges," *IEEE Communications Surveys & Tutorials*, vol. 28, pp. 1520–1556, 2026. doi: 10.1109/COMST.2025.3594788.
 
-[10] Bridges, R. A., Mitchell, T. R., Muñoz, M. and Henriksson, T. (2026) "SoK: Honeypots & LLMs, More Than the Sum of Their Parts?," in *2026 IEEE 11th European Symposium on Security and Privacy (EuroS&P)*, pp. 910–928. doi: 10.1109/EuroSP68448.2026.00063.
+[10] Bishop, C. M. (2006) *Pattern Recognition and Machine Learning*. New York, NY, USA: Springer
 
-[11] Brier, G. W. (1950) "Verification of Forecasts Expressed in Terms of Probability," *Monthly Weather Review*, vol. 78, no. 1, pp. 1–3
+[11] Bowen, B. M., Hershkop, S., Keromytis, A. D. and Stolfo, S. J. (2009) "Baiting Inside Attackers Using Decoy Documents," in *Security and Privacy in Communication Networks (SecureComm)*, Springer, pp. 51–70.
 
-[12] Cheswick, B. (1992) "An Evening with Berferd in Which a Cracker is Lured, Endured, and Studied," in *Proc. Winter USENIX Conference*, San Francisco, CA, USA
+[12] Bridges, R. A., Mitchell, T. R., Muñoz, M. and Henriksson, T. (2026) "SoK: Honeypots & LLMs, More Than the Sum of Their Parts?," in *2026 IEEE 11th European Symposium on Security and Privacy (EuroS&P)*, pp. 910–928. doi: 10.1109/EuroSP68448.2026.00063.
 
-[13] Cho, J.-H., Sharma, D. P., Alavizadeh, H., Yoon, S., Ben-Asher, N., Moore, T. J., Kim, D. S., Lim, H. and Nelson, F. F. (2019) "Toward Proactive, Adaptive Defense: A Survey on Moving Target Defense," *IEEE Communications Surveys & Tutorials*, vol. 22, no. 1, pp. 709–745, 2020. doi: 10.1109/COMST.2019.2963791.
+[13] Brier, G. W. (1950) "Verification of Forecasts Expressed in Terms of Probability," *Monthly Weather Review*, vol. 78, no. 1, pp. 1–3
 
-[14] Efron, B. (1979) "Bootstrap Methods: Another Look at the Jackknife," *The Annals of Statistics*, vol. 7, no. 1, pp. 1–26
+[14] Cheswick, B. (1992) "An Evening with Berferd in Which a Cracker is Lured, Endured, and Studied," in *Proc. Winter USENIX Conference*, San Francisco, CA, USA
 
-[15] Efron, B. and Tibshirani, R. J. (1993) *An Introduction to the Bootstrap*. New York, NY, USA: Chapman & Hall
+[15] Cho, J.-H., Sharma, D. P., Alavizadeh, H., Yoon, S., Ben-Asher, N., Moore, T. J., Kim, D. S., Lim, H. and Nelson, F. F. (2019) "Toward Proactive, Adaptive Defense: A Survey on Moving Target Defense," *IEEE Communications Surveys & Tutorials*, vol. 22, no. 1, pp. 709–745, 2020. doi: 10.1109/COMST.2019.2963791.
 
-[16] Elkan, C. (2001) "The foundations of cost-sensitive learning," in *Proc. 17th International Joint Conference on Artificial Intelligence (IJCAI '01)*, Morgan Kaufmann, pp. 973–978.
+[16] Demetrio, L., Valenza, A., Costa, G. and Lagorio, G. (2020) "WAF-A-MoLE: Evading Web Application Firewalls through Adversarial Machine Learning," in *Proc. 35th Annual ACM Symposium on Applied Computing (SAC '20)*, pp. 1745–1752. doi: 10.1145/3341105.3373962.
 
-[17] Ferguson-Walter, K. J., Major, M. M., Johnson, C. K. and Muhleman, D. H. (2021) "Examining the Efficacy of Decoy-based and Psychological Cyber Deception," in *Proc. 30th USENIX Security Symposium*, pp. 1127–1144.
+[17] Denning, D. E. (1987) "An Intrusion-Detection Model," *IEEE Transactions on Software Engineering*, vol. SE-13, no. 2, pp. 222–232 doi: 10.1109/TSE.1987.232894.
 
+[18] Doupé, A., Cova, M. and Vigna, G. (2010) "Why Johnny Can't Pentest: An Analysis of Black-Box Web Vulnerability Scanners," in *Detection of Intrusions and Malware, and Vulnerability Assessment (DIMVA 2010)*, Springer, pp. 111–131. doi: 10.1007/978-3-642-14215-4_7.
 
-[18] Fisher, R. A. (1922) "On the Interpretation of χ² from Contingency Tables, and the Calculation of P," *Journal of the Royal Statistical Society*, vol. 85, no. 1, pp. 87–94
+[19] Efron, B. (1979) "Bootstrap Methods: Another Look at the Jackknife," *The Annals of Statistics*, vol. 7, no. 1, pp. 1–26
 
-[19] Han, X., Kheir, N. and Balzarotti, D. (2018) "Deception Techniques in Computer Security: A Research Perspective," *ACM Computing Surveys*, vol. 51, no. 4, art. 80 doi: 10.1145/3214305.
+[20] Efron, B. and Tibshirani, R. J. (1993) *An Introduction to the Bootstrap*. New York, NY, USA: Chapman & Hall
 
-[20] Hastie, T., Tibshirani, R. and Friedman, J. (2009) *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*, 2nd ed. New York, NY, USA: Springer
+[21] Elkan, C. (2001) "The foundations of cost-sensitive learning," in *Proc. 17th International Joint Conference on Artificial Intelligence (IJCAI '01)*, Morgan Kaufmann, pp. 973–978.
 
-[21] Howard, R. A. (1966) "Information Value Theory," *IEEE Transactions on Systems Science and Cybernetics*, vol. 2, no. 1, pp. 22–26 doi: 10.1109/TSSC.1966.300074.
+[22] Fang, R., Bindu, R., Gupta, A., Zhan, Q. and Kang, D. (2024) "LLM Agents can Autonomously Hack Websites," arXiv:2402.06664
 
-[22] Iliou, C., Kostoulas, T., Tsikrika, T., Katos, V., Vrochidis, S. and Kompatsiaris, Y. (2019) "Towards a framework for detecting advanced Web bots," in *Proc. 14th International Conference on Availability, Reliability and Security (ARES '19)*, ACM, art. 18. doi: 10.1145/3339252.3339267.
+[23] Felmetsger, V., Cavedon, L., Kruegel, C. and Vigna, G. (2010) "Toward Automated Detection of Logic Vulnerabilities in Web Applications," in *Proc. 19th USENIX Security Symposium*, Washington, DC, USA.
 
-[23] Iliou, C., Kostoulas, T., Tsikrika, T., Katos, V., Vrochidis, S. and Kompatsiaris, I. (2021) "Detection of Advanced Web Bots by Combining Web Logs with Mouse Behavioural Biometrics," *Digital Threats: Research and Practice*, vol. 2, no. 3, art. 24 doi: 10.1145/3447815.
+[24] Ferguson-Walter, K. J., Major, M. M., Johnson, C. K. and Muhleman, D. H. (2021) "Examining the Efficacy of Decoy-based and Psychological Cyber Deception," in *Proc. 30th USENIX Security Symposium*, pp. 1127–1144.
 
-[24] Javadpour, A., Ja'fari, F., Taleb, T., Shojafar, M. and Benzaïd, C. (2024) "A comprehensive survey on cyber deception techniques to improve honeypot performance," *Computers & Security*, vol. 140, art. 103792 doi: 10.1016/j.cose.2024.103792.
+[25] Fisher, R. A. (1922) "On the Interpretation of χ² from Contingency Tables, and the Calculation of P," *Journal of the Royal Statistical Society*, vol. 85, no. 1, pp. 87–94
 
-[25] Jeffreys, H. (1946) "An Invariant Form for the Prior Probability in Estimation Problems," *Proceedings of the Royal Society of London A*, vol. 186, no. 1007, pp. 453–461
+[26] Ghauri project (2026) "Ghauri: advanced SQL injection detection and exploitation tool," [Online]. Available: https://github.com/r0oth3x49/ghauri
 
-[26] Juels, A. and Rivest, R. L. (2013) "Honeywords: making password-cracking detectable," in *Proc. 2013 ACM SIGSAC Conference on Computer & Communications Security (CCS '13)*, pp. 145–160. doi: 10.1145/2508859.2516671.
+[27] Grattafiori, A., Dubey, A., Jauhri, A. et al. (2024) "The Llama 3 Herd of Models," arXiv:2407.21783
 
-[27] Kahlhofer, M. and Rass, S. (2024) "Application Layer Cyber Deception Without Developer Interaction," in *2024 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 416–429. doi: 10.1109/EuroSPW61312.2024.00053.
+[28] Guo, C., Pleiss, G., Sun, Y. and Weinberger, K. Q. (2017) "On Calibration of Modern Neural Networks," in *Proc. 34th International Conference on Machine Learning (ICML 2017)*, pp. 1321–1330. arXiv:1706.04599
 
-[28] Kahlhofer, M., Achleitner, S., Rass, S. and Mayrhofer, R. (2024) "Honeyquest: Rapidly Measuring the Enticingness of Cyber Deception Techniques with Code-based Questionnaires," in *Proc. 27th International Symposium on Research in Attacks, Intrusions and Defenses (RAID '24)*, ACM, pp. 317–336. doi: 10.1145/3678890.3678897.
+[29] Han, X., Kheir, N. and Balzarotti, D. (2018) "Deception Techniques in Computer Security: A Research Perspective," *ACM Computing Surveys*, vol. 51, no. 4, art. 80 doi: 10.1145/3214305.
 
-[29] Kahlhofer, M., Golinelli, M. and Rass, S. (2025) "Koney: A Cyber Deception Orchestration Framework for Kubernetes," in *2025 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 690–702. doi: 10.1109/EuroSPW67616.2025.00084.
+[30] Harris, C. R., Millman, K. J., van der Walt, S. J. et al. (2020) "Array programming with NumPy," *Nature*, vol. 585, no. 7825, pp. 357–362 doi: 10.1038/s41586-020-2649-2.
 
-[30] Kruegel, C. and Vigna, G. (2003) "Anomaly Detection of Web-based Attacks," in *Proc. 10th ACM Conference on Computer and Communications Security (CCS '03)*, pp. 251–261. doi: 10.1145/948109.948144.
+[31] Hastie, T., Tibshirani, R. and Friedman, J. (2009) *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*, 2nd ed. New York, NY, USA: Springer
 
-[31] Kull, M., Filho, T. S. and Flach, P. (2017) "Beta calibration: a well-founded and easily implemented improvement on logistic calibration for binary classifiers," in *Proc. 20th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR vol. 54, pp. 623–631.
+[32] Howard, R. A. (1966) "Information Value Theory," *IEEE Transactions on Systems Science and Cybernetics*, vol. 2, no. 1, pp. 22–26 doi: 10.1109/TSSC.1966.300074.
 
-[32] McNemar, Q. (1947) "Note on the sampling error of the difference between correlated proportions or percentages," *Psychometrika*, vol. 12, no. 2, pp. 153–157
+[33] Huang, Y., Shi, C., Lu, J., Li, H., Meng, H. and Li, L. (2024) "Detecting Broken Object-Level Authorization Vulnerabilities in Database-Backed Applications," in *Proc. 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS '24)*, pp. 2934–2948. doi: 10.1145/3658644.3690227.
 
-[33] Nawrocki, M., Wählisch, M., Schmidt, T. C., Keil, C. and Schönfelder, J. (2016) "A Survey on Honeypot Software and Data Analysis," arXiv:1608.06249
+[34] Hunter, J. D. (2007) "Matplotlib: A 2D Graphics Environment," *Computing in Science & Engineering*, vol. 9, no. 3, pp. 90–95 doi: 10.1109/MCSE.2007.55.
 
-[34] OWASP Foundation (2021) "OWASP Top 10:2021, The Ten Most Critical Web Application Security Risks," 2021. [Online]. Available: https://owasp.org/Top10/
+[35] Iliou, C., Kostoulas, T., Tsikrika, T., Katos, V., Vrochidis, S. and Kompatsiaris, Y. (2019) "Towards a framework for detecting advanced Web bots," in *Proc. 14th International Conference on Availability, Reliability and Security (ARES '19)*, ACM, art. 18. doi: 10.1145/3339252.3339267.
 
-[35] OWASP Foundation (2024) "OWASP ModSecurity Core Rule Set (CRS)," 2024. [Online]. Available: https://coreruleset.org/
+[36] Iliou, C., Kostoulas, T., Tsikrika, T., Katos, V., Vrochidis, S. and Kompatsiaris, I. (2021) "Detection of Advanced Web Bots by Combining Web Logs with Mouse Behavioural Biometrics," *Digital Threats: Research and Practice*, vol. 2, no. 3, art. 24 doi: 10.1145/3447815.
 
-[36] Pawlick, J., Colbert, E. and Zhu, Q. (2018) "Modeling and Analysis of Leaky Deception Using Signaling Games With Evidence," *IEEE Transactions on Information Forensics and Security*, vol. 14, no. 7, pp. 1871–1886, 2019. doi: 10.1109/TIFS.2018.2886472.
+[37] Ingham, K. L. and Inoue, H. (2007) "Comparing Anomaly Detection Techniques for HTTP," in *Recent Advances in Intrusion Detection (RAID 2007)*, Springer, pp. 42–62. doi: 10.1007/978-3-540-74320-0_3.
 
-[37] Pawlick, J., Colbert, E. and Zhu, Q. (2019) "A Game-theoretic Taxonomy and Survey of Defensive Deception for Cybersecurity and Privacy," *ACM Computing Surveys*, vol. 52, no. 4, art. 82 doi: 10.1145/3337772.
+[38] Javadpour, A., Ja'fari, F., Taleb, T., Shojafar, M. and Benzaïd, C. (2024) "A comprehensive survey on cyber deception techniques to improve honeypot performance," *Computers & Security*, vol. 140, art. 103792 doi: 10.1016/j.cose.2024.103792.
 
-[38] Platt, J. C. (1999) "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods," in *Advances in Large Margin Classifiers*, MIT Press, pp. 61–74.
+[39] Jeffreys, H. (1946) "An Invariant Form for the Prior Probability in Estimation Problems," *Proceedings of the Royal Society of London A*, vol. 186, no. 1007, pp. 453–461
 
-[39] Provos, N. (2004) "A Virtual Honeypot Framework," in *Proc. 13th USENIX Security Symposium*, San Diego, CA, USA, pp. 1–14.
+[40] Juels, A. and Rivest, R. L. (2013) "Honeywords: making password-cracking detectable," in *Proc. 2013 ACM SIGSAC Conference on Computer & Communications Security (CCS '13)*, pp. 145–160. doi: 10.1145/2508859.2516671.
 
-[40] Reworr and Volkov, D. (2025) "LLM Agent Honeypot: Monitoring AI Hacking Agents in the Wild," arXiv:2410.13919
+[41] Kahlhofer, M. and Rass, S. (2024) "Application Layer Cyber Deception Without Developer Interaction," in *2024 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 416–429. doi: 10.1109/EuroSPW61312.2024.00053.
 
-[41] Robertson, W., Vigna, G., Kruegel, C. and Kemmerer, R. A. (2006) "Using generalization and characterization techniques in the anomaly-based detection of web attacks," in *Proc. Network and Distributed System Security Symposium (NDSS)*
+[42] Kahlhofer, M., Achleitner, S., Rass, S. and Mayrhofer, R. (2024) "Honeyquest: Rapidly Measuring the Enticingness of Cyber Deception Techniques with Code-based Questionnaires," in *Proc. 27th International Symposium on Research in Attacks, Intrusions and Defenses (RAID '24)*, ACM, pp. 317–336. doi: 10.1145/3678890.3678897.
 
-[42] Rose, S., Borchert, O., Mitchell, S. and Connelly, S. (2020) "Zero Trust Architecture," NIST Special Publication 800-207, National Institute of Standards and Technology
+[43] Kahlhofer, M., Golinelli, M. and Rass, S. (2025) "Koney: A Cyber Deception Orchestration Framework for Kubernetes," in *2025 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 690–702. doi: 10.1109/EuroSPW67616.2025.00084.
 
-[43] Scarfone, K. and Mell, P. (2007) "Guide to Intrusion Detection and Prevention Systems (IDPS)," NIST Special Publication 800-94, National Institute of Standards and Technology
+[44] Kruegel, C. and Vigna, G. (2003) "Anomaly Detection of Web-based Attacks," in *Proc. 10th ACM Conference on Computer and Communications Security (CCS '03)*, pp. 251–261. doi: 10.1145/948109.948144.
 
-[44] Schneier, B. and Kelsey, J. (1999) "Secure audit logs to support computer forensics," *ACM Transactions on Information and System Security*, vol. 2, no. 2, pp. 159–176 doi: 10.1145/317087.317089.
+[45] Kruegel, C., Vigna, G. and Robertson, W. (2005) "A multi-model approach to the detection of web-based attacks," *Computer Networks*, vol. 48, no. 5, pp. 717–738 doi: 10.1016/j.comnet.2005.01.009.
 
-[45] Schuirmann, D. J. (1987) "A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability," *Journal of Pharmacokinetics and Biopharmaceutics*, vol. 15, no. 6, pp. 657–680
+[46] Kull, M., Filho, T. S. and Flach, P. (2017) "Beta calibration: a well-founded and easily implemented improvement on logistic calibration for binary classifiers," in *Proc. 20th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR vol. 54, pp. 623–631.
 
-[46] Sladić, M., Valeros, V., Catania, C. and Garcia, S. (2024) "LLM in the Shell: Generative Honeypots," in *2024 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 430–435. doi: 10.1109/EuroSPW61312.2024.00054.
+[47] Maggi, F., Robertson, W., Kruegel, C. and Vigna, G. (2009) "Protecting a Moving Target: Addressing Web Application Concept Drift," in *Recent Advances in Intrusion Detection (RAID 2009)*, Springer, pp. 21–40. doi: 10.1007/978-3-642-04342-0_2.
 
-[47] Sommer, R. and Paxson, V. (2010) "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection," in *2010 IEEE Symposium on Security and Privacy*, pp. 305–316. doi: 10.1109/SP.2010.25.
+[48] McKinney, W. (2010) "Data Structures for Statistical Computing in Python," in *Proceedings of the Python in Science Conference (SciPy 2010)*, pp. 56–61. doi: 10.25080/Majora-92bf1922-00a.
 
-[48] Spitzner, L. (2002) *Honeypots: Tracking Hackers*. Boston, MA, USA: Addison-Wesley
+[49] McNemar, Q. (1947) "Note on the sampling error of the difference between correlated proportions or percentages," *Psychometrika*, vol. 12, no. 2, pp. 153–157
 
-[49] Srinivasa, S., Pedersen, J. M. and Vasilomanolakis, E. (2021) "Towards systematic honeytoken fingerprinting," in *Proc. 13th International Conference on Security of Information and Networks (SIN 2020)*, ACM, art. 28. doi: 10.1145/3433174.3433599.
+[50] Monshizadeh, M., Naldurg, P. and Venkatakrishnan, V. N. (2014) "MACE: Detecting Privilege Escalation Vulnerabilities in Web Applications," in *Proc. 2014 ACM SIGSAC Conference on Computer and Communications Security (CCS '14)*, pp. 690–701. doi: 10.1145/2660267.2660337.
 
-[50] Stoll, C. (1989) *The Cuckoo's Egg: Tracking a Spy Through the Maze of Computer Espionage*. New York, NY, USA: Doubleday
+[51] Nawrocki, M., Wählisch, M., Schmidt, T. C., Keil, C. and Schönfelder, J. (2016) "A Survey on Honeypot Software and Data Analysis," arXiv:1608.06249
 
-[51] Tekerek, A. (2020) "A novel architecture for web-based attack detection using convolutional neural network," *Computers & Security*, vol. 100, art. 102096, 2021. doi: 10.1016/j.cose.2020.102096.
+[52] Niculescu-Mizil, A. and Caruana, R. (2005) "Predicting good probabilities with supervised learning," in *Proc. 22nd International Conference on Machine Learning (ICML '05)*, ACM, pp. 625–632. doi: 10.1145/1102351.1102430.
 
-[52] Timmer, R., Liebowitz, D., Nepal, S. and Kanhere, S. (2025) "Evaluating Honeyfile Realism and Enticement Metrics," *ACM Transactions on Privacy and Security*, vol. 28, no. 4, art. 54 doi: 10.1145/3763792.
+[53] Ollama (2026) "Ollama: run large language models locally," [Online]. Available: https://ollama.com
 
-[53] Torrano-Giménez, C., Pérez-Villegas, A. and Álvarez-Marañón, G. (2010) "HTTP DATASET CSIC 2010," Information Security Institute, Spanish Research National Council (CSIC)
+[54] OWASP Foundation (2021) "OWASP Top 10:2021, The Ten Most Critical Web Application Security Risks," 2021. [Online]. Available: https://owasp.org/Top10/
 
-[54] Vero, M., Kaczmarczyck, F., Petrov, I., Shumailov, I., Hayes, J., Heinen, N., Fan, T., Invernizzi, L. and Vechev, M. (2026) "Honeyval: A Comprehensive Evaluation Framework for LLM-powered HTTP Honeypots," arXiv:2605.29963
+[55] OWASP Foundation (2023) "OWASP API Security Top 10 2023, API1:2023 Broken Object Level Authorization," 2023. [Online]. Available: https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
 
-[55] Vetterl, A. and Clayton, R. (2018) "Bitter harvest: systematically fingerprinting low- and medium-interaction honeypots at internet scale," in *Proc. 12th USENIX Workshop on Offensive Technologies (WOOT '18)*
+[56] OWASP Foundation (2024) "OWASP ModSecurity Core Rule Set (CRS)," 2024. [Online]. Available: https://coreruleset.org/
 
-[56] Wilson, E. B. (1927) "Probable Inference, the Law of Succession, and Statistical Inference," *Journal of the American Statistical Association*, vol. 22, no. 158, pp. 209–212
+[57] OWASP Foundation (2026) "OWASP Juice Shop," [Online]. Available: https://owasp.org/www-project-juice-shop/
 
-[57] Yuill, J., Zappe, M., Denning, D. and Feer, F. (2004) "Honeyfiles: deceptive files for intrusion detection," in *Proc. Fifth Annual IEEE SMC Information Assurance Workshop*, pp. 116–122. doi: 10.1109/IAW.2004.1437806.
+[58] Pawlick, J., Colbert, E. and Zhu, Q. (2018) "Modeling and Analysis of Leaky Deception Using Signaling Games With Evidence," *IEEE Transactions on Information Forensics and Security*, vol. 14, no. 7, pp. 1871–1886, 2019. doi: 10.1109/TIFS.2018.2886472.
 
-[58] Zadrozny, B. and Elkan, C. (2002) "Transforming classifier scores into accurate multiclass probability estimates," in *Proc. Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '02)*, pp. 694–699. doi: 10.1145/775047.775151.
+[59] Pawlick, J., Colbert, E. and Zhu, Q. (2019) "A Game-theoretic Taxonomy and Survey of Defensive Deception for Cybersecurity and Privacy," *ACM Computing Surveys*, vol. 52, no. 4, art. 82 doi: 10.1145/3337772.
 
-[59] Zhu, M., Anwar, A. H., Wan, Z., Cho, J.-H., Kamhoua, C. A. and Singh, M. P. (2021) "A Survey of Defensive Deception: Approaches Using Game Theory and Machine Learning," *IEEE Communications Surveys & Tutorials*, vol. 23, no. 4, pp. 2460–2493 doi: 10.1109/COMST.2021.3102874.
+[60] Pedregosa, F., Varoquaux, G., Gramfort, A. et al. (2011) "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830.
+
+[61] Platt, J. C. (1999) "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods," in *Advances in Large Margin Classifiers*, MIT Press, pp. 61–74.
+
+[62] Provos, N. (2004) "A Virtual Honeypot Framework," in *Proc. 13th USENIX Security Symposium*, San Diego, CA, USA, pp. 1–14.
+
+[63] Qwen Team (2024) "Qwen2.5 Technical Report," arXiv:2412.15115
+
+[64] Ramírez, S. (2026) "FastAPI," [Online]. Available: https://fastapi.tiangolo.com
+
+[65] Reworr and Volkov, D. (2025) "LLM Agent Honeypot: Monitoring AI Hacking Agents in the Wild," arXiv:2410.13919
+
+[66] Robertson, W., Vigna, G., Kruegel, C. and Kemmerer, R. A. (2006) "Using generalization and characterization techniques in the anomaly-based detection of web attacks," in *Proc. Network and Distributed System Security Symposium (NDSS)*
+
+[67] Rose, S., Borchert, O., Mitchell, S. and Connelly, S. (2020) "Zero Trust Architecture," NIST Special Publication 800-207, National Institute of Standards and Technology
+
+[68] Scarfone, K. and Mell, P. (2007) "Guide to Intrusion Detection and Prevention Systems (IDPS)," NIST Special Publication 800-94, National Institute of Standards and Technology
+
+[69] Schneier, B. and Kelsey, J. (1999) "Secure audit logs to support computer forensics," *ACM Transactions on Information and System Security*, vol. 2, no. 2, pp. 159–176 doi: 10.1145/317087.317089.
+
+[70] Schuirmann, D. J. (1987) "A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability," *Journal of Pharmacokinetics and Biopharmaceutics*, vol. 15, no. 6, pp. 657–680
+
+[71] Shankar, U. and Paxson, V. (2003) "Active Mapping: Resisting NIDS Evasion Without Altering Traffic," in *Proc. 2003 IEEE Symposium on Security and Privacy*, pp. 44–61. doi: 10.1109/SECPRI.2003.1199327.
+
+[72] Sladić, M., Valeros, V., Catania, C. and Garcia, S. (2024) "LLM in the Shell: Generative Honeypots," in *2024 IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, pp. 430–435. doi: 10.1109/EuroSPW61312.2024.00054.
+
+[73] Sommer, R. and Paxson, V. (2010) "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection," in *2010 IEEE Symposium on Security and Privacy*, pp. 305–316. doi: 10.1109/SP.2010.25.
+
+[74] Spitzner, L. (2002) *Honeypots: Tracking Hackers*. Boston, MA, USA: Addison-Wesley
+
+[75] sqlmap project (2026) "sqlmap: automatic SQL injection and database takeover tool," [Online]. Available: https://sqlmap.org
+
+[76] Srinivasa, S., Pedersen, J. M. and Vasilomanolakis, E. (2021) "Towards systematic honeytoken fingerprinting," in *Proc. 13th International Conference on Security of Information and Networks (SIN 2020)*, ACM, art. 28. doi: 10.1145/3433174.3433599.
+
+[77] Stoll, C. (1989) *The Cuckoo's Egg: Tracking a Spy Through the Maze of Computer Espionage*. New York, NY, USA: Doubleday
+
+[78] Su, Z. and Wassermann, G. (2006) "The essence of command injection attacks in web applications," in *Proc. 33rd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL '06)*, pp. 372–382. doi: 10.1145/1111037.1111070.
+
+[79] Sun, F., Xu, L. and Su, Z. (2011) "Static Detection of Access Control Vulnerabilities in Web Applications," in *Proc. 20th USENIX Security Symposium*, San Francisco, CA, USA.
+
+[80] Tekerek, A. (2020) "A novel architecture for web-based attack detection using convolutional neural network," *Computers & Security*, vol. 100, art. 102096, 2021. doi: 10.1016/j.cose.2020.102096.
+
+[81] Timmer, R., Liebowitz, D., Nepal, S. and Kanhere, S. (2025) "Evaluating Honeyfile Realism and Enticement Metrics," *ACM Transactions on Privacy and Security*, vol. 28, no. 4, art. 54 doi: 10.1145/3763792.
+
+[82] Torrano-Giménez, C., Pérez-Villegas, A. and Álvarez-Marañón, G. (2010) "HTTP DATASET CSIC 2010," Information Security Institute, Spanish Research National Council (CSIC)
+
+[83] Valeur, F., Mutz, D. and Vigna, G. (2005) "A Learning-Based Approach to the Detection of SQL Attacks," in *Detection of Intrusions and Malware, and Vulnerability Assessment (DIMVA 2005)*, Springer, pp. 123–140. doi: 10.1007/11506881_8.
+
+[84] Vero, M., Kaczmarczyck, F., Petrov, I., Shumailov, I., Hayes, J., Heinen, N., Fan, T., Invernizzi, L. and Vechev, M. (2026) "Honeyval: A Comprehensive Evaluation Framework for LLM-powered HTTP Honeypots," arXiv:2605.29963
+
+[85] Vetterl, A. and Clayton, R. (2018) "Bitter harvest: systematically fingerprinting low- and medium-interaction honeypots at internet scale," in *Proc. 12th USENIX Workshop on Offensive Technologies (WOOT '18)*
+
+[86] Vigna, G., Valeur, F., Balzarotti, D., Robertson, W., Kruegel, C. and Kirda, E. (2009) "Reducing errors in the anomaly-based detection of web-based attacks through the combined analysis of web requests and SQL queries," *Journal of Computer Security*, vol. 17, no. 3, pp. 305–329 doi: 10.3233/JCS-2009-0321.
+
+[87] Virtanen, P., Gommers, R., Oliphant, T. E. et al. (2020) "SciPy 1.0: fundamental algorithms for scientific computing in Python," *Nature Methods*, vol. 17, no. 3, pp. 261–272 doi: 10.1038/s41592-019-0686-2.
+
+[88] Wald, A. (1945) "Sequential Tests of Statistical Hypotheses," *The Annals of Mathematical Statistics*, vol. 16, no. 2, pp. 117–186 doi: 10.1214/aoms/1177731118.
+
+[89] Wapiti project (2026) "Wapiti: web application vulnerability scanner," [Online]. Available: https://wapiti-scanner.github.io
+
+[90] Wilson, E. B. (1927) "Probable Inference, the Law of Succession, and Statistical Inference," *Journal of the American Statistical Association*, vol. 22, no. 158, pp. 209–212
+
+[91] Yuill, J., Zappe, M., Denning, D. and Feer, F. (2004) "Honeyfiles: deceptive files for intrusion detection," in *Proc. Fifth Annual IEEE SMC Information Assurance Workshop*, pp. 116–122. doi: 10.1109/IAW.2004.1437806.
+
+[92] Zadrozny, B. and Elkan, C. (2002) "Transforming classifier scores into accurate multiclass probability estimates," in *Proc. Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '02)*, pp. 694–699. doi: 10.1145/775047.775151.
+
+[93] ZAP Development Team (2026) "ZAP (Zed Attack Proxy)," [Online]. Available: https://www.zaproxy.org
+
+[94] Zhu, M., Anwar, A. H., Wan, Z., Cho, J.-H., Kamhoua, C. A. and Singh, M. P. (2021) "A Survey of Defensive Deception: Approaches Using Game Theory and Machine Learning," *IEEE Communications Surveys & Tutorials*, vol. 23, no. 4, pp. 2460–2493 doi: 10.1109/COMST.2021.3102874.

@@ -202,7 +202,7 @@ an LLM could be dropped into `world.GENERATORS` without changing anything else.
 
 ### 5.2 The life of a single request
 
-![The life of a single request: client to reverse proxy, which identifies the session, extracts features, updates the dual meter and applies the cost policy, then chooses PASS, BAIT or DIVERT — all written to an append-only hash-chained log.](img/architecture.svg)
+![The life of a single request: client to reverse proxy, which identifies the session, extracts features, updates the dual meter and applies the cost policy, then chooses PASS, BAIT or DIVERT — all written to an append-only hash-chained log.](../writing/figures/architecture.svg)
 
 Two details that matter:
 
@@ -217,7 +217,7 @@ Two details that matter:
 
 Put together, one session looks like this:
 
-![An illustrative session: suspicion stays in the PASS band for six requests, enters the BAIT band at request 7 where an invisible probe is injected, then jumps past the DIVERT threshold at request 14 when a later request touches the bait.](img/bait-lifecycle.svg)
+![An illustrative session: suspicion stays in the PASS band for six requests, enters the BAIT band at request 7 where an invisible probe is injected, then jumps past the DIVERT threshold at request 14 when a later request touches the bait.](../writing/figures/bait-lifecycle.svg)
 
 ### 5.3 Why a proxy design
 
@@ -377,7 +377,7 @@ the benign corpus deliberately contains automated-but-harmless traffic — witho
 it, automation and malice would be perfectly correlated in the data, a single
 score would perform identically, and the second axis would be indefensible.
 
-![A two-by-two grid of automation against malice. The two shaded off-diagonal cells — a careful human attacker, and benign automated clients — are the ones a single combined score cannot express.](img/two-axis.svg)
+![A two-by-two grid of automation against malice. The two shaded off-diagonal cells — a careful human attacker, and benign automated clients — are the ones a single combined score cannot express.](../writing/figures/two-axis.svg)
 
 **How it works.** Each axis is a logistic regression over its own feature
 partition: `score = sigmoid(bias + Σ wᵢxᵢ)`. Two commitments the paper has to
@@ -483,7 +483,7 @@ Three properties worth putting in the paper:
    whole probability range and cannot be widened by tuning.
 3. **Without V(p) there is no third action at all** (step 2 above).
 
-![Two-panel line chart of expected cost against hostility probability p. Panel A, full range: pass rises linearly from 0 to 25; immediate bait runs just above it; divert falls steeply from 200 off the top of the axis; effective bait, immediate bait minus the value of information V(p), stays near 1 across the shaded derived band from 0.0647 to 0.8793 before rising sharply. Panel B zooms on p from 0 to 0.12, where pass crosses above effective bait at p=0.0647.](img/cost-curves.svg)
+![Two-panel line chart of expected cost against hostility probability p. Panel A, full range: pass rises linearly from 0 to 25; immediate bait runs just above it; divert falls steeply from 200 off the top of the axis; effective bait, immediate bait minus the value of information V(p), stays near 1 across the shaded derived band from 0.0647 to 0.8793 before rising sharply. Panel B zooms on p from 0 to 0.12, where pass crosses above effective bait at p=0.0647.](../writing/figures/cost-curves.svg)
 
 **Figure.** Expected cost of each action vs. $p$, from the frozen cost table and
 calibrated bait library. Effective bait (immediate cost minus $V(p)$) is cheapest
@@ -500,7 +500,7 @@ BAIT    0.0647 ≤ p < 0.8793
 DIVERT  p ≥ 0.8793
 ```
 
-![A two-row band diagram over the p axis from 0 to 1. Top row, with the EVSI term: three coloured regions — PASS below 0.0647, BAIT from 0.0647 to 0.8793, DIVERT above. Bottom row, cost accounting alone: two regions with a single PASS to DIVERT boundary at 0.816 and no middle band.](img/decision-bands.svg)
+![A two-row band diagram over the p axis from 0 to 1. Top row, with the EVSI term: three coloured regions — PASS below 0.0647, BAIT from 0.0647 to 0.8793, DIVERT above. Bottom row, cost accounting alone: two regions with a single PASS to DIVERT boundary at 0.816 and no middle band.](../writing/figures/decision-bands.svg)
 
 **Figure.** The derived decision bands: three actions with the value-of-information
 term (top), versus a single boundary at 0.816 under cost accounting alone (bottom).
@@ -574,7 +574,7 @@ overhead — and the bait engine checks it at run time before serving anything.
 That enforces "verified before use" in the running system rather than trusting
 the build process to have done it.
 
-![A candidate bait passes through three tests — rendered output, function, timing. Failing any one means deletion; passing all three admits it to the library with a certificate on record.](img/invisibility-gate.svg)
+![A candidate bait passes through three tests — rendered output, function, timing. Failing any one means deletion; passing all three admits it to the library with a certificate on record.](../writing/figures/invisibility-gate.svg)
 
 One honest caveat that belongs in the paper's limitations: the raw response
 bytes *must* differ — that is the mechanism. Invisibility is a claim about the
@@ -671,7 +671,7 @@ drifts.
 
 ## 7. Where the data comes from
 
-![How the corpus is built: three generators drive the target app, which writes a hash-chained log, while the same generators write labels to a separate sidecar before each session acts; adf.dataset joins the two on a provenance id and verifies coverage.](img/corpus-pipeline.svg)
+![How the corpus is built: three generators drive the target app, which writes a hash-chained log, while the same generators write labels to a separate sidecar before each session acts; adf.dataset joins the two on a provenance id and verifies coverage.](../writing/figures/corpus-pipeline.svg)
 
 ### 7.1 Labels are written before the traffic happens
 
@@ -880,7 +880,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 ## 10. Where the project stands today
 
-![The eight phases with their exit conditions and current state: all eight phases complete.](img/phases.svg)
+![The eight phases with their exit conditions and current state: all eight phases complete.](../writing/figures/phases.svg)
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
@@ -900,7 +900,7 @@ are the authoritative record. All **371 tests pass** (`pytest`).
 All eight phases are complete. Each met its exit condition before the next began
 — that sequencing is what prevents discovering in the final week that the data
 was collected in the wrong format. The remaining work is hardening and the
-write-up ([PAPER_OUTLINE.md](PAPER_OUTLINE.md)).
+write-up ([PAPER_OUTLINE.md](../writing/planning/PAPER_OUTLINE.md)).
 
 ### What "B2 validated" means
 

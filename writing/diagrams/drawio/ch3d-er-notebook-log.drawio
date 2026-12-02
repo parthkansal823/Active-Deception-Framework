@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Fig 306 - ER notebook, log and labels" id="3965298695">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="facts" value="&lt;b&gt;facts&lt;/b&gt; (Fact Notebook)&lt;br&gt;namespace, key (PK)&lt;br&gt;value (JSON)&lt;br&gt;source&lt;br&gt;precedence&lt;br&gt;created_at" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="30" y="125" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="ns" value="&lt;b&gt;namespaces&lt;/b&gt;&lt;br&gt;user, record, notice,&lt;br&gt;schema_table, file, config,&lt;br&gt;sql_error, search" style="shape=note;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=10;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="380" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="rec" value="&lt;b&gt;log record&lt;/b&gt; (schema v3)&lt;br&gt;record_id, seq, ts, source&lt;br&gt;run, session, request, response&lt;br&gt;features, scores, decision&lt;br&gt;bait, bite, planted_credential&lt;br&gt;labels, integrity" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="490" y="115" width="300" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="lab" value="&lt;b&gt;label entry&lt;/b&gt; (sidecar)&lt;br&gt;session_id (key)&lt;br&gt;ground_truth, attack_category&lt;br&gt;attack_subcategory, automation_label&lt;br&gt;generator, round, run_id" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="940" y="125" width="280" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="chain" value="&lt;b&gt;integrity&lt;/b&gt;&lt;br&gt;prev_hash, hash&lt;br&gt;hash = sha256(prev + newline +&lt;br&gt;canonical JSON without integrity)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="490" y="380" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="1 : 1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="rec" target="chain">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="joined on provenance_id or session_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="rec">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="decoy-access records are logged;&lt;br&gt;facts are not copied" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="facts" target="rec">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="ns" target="facts">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

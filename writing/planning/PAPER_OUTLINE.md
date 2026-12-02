@@ -34,7 +34,7 @@ systems-and-measurement paper, not a learning paper.
   decision. Nobody prices the middle move — probing — as a first-class action.
 - Contributions list = NOVELTY.md's five claims, verbatim, with the honesty
   paragraph ("Not new") folded in so a reviewer sees the boundary early.
-- Backing: [NOVELTY.md](NOVELTY.md) §"The short version" and §"Not new".
+- Backing: [NOVELTY.md](../../docs/NOVELTY.md) §"The short version" and §"Not new".
 
 ### 2. Threat model and scope
 - In scope: an attacker who interacts over HTTP, whose intent is uncertain from
@@ -44,7 +44,7 @@ systems-and-measurement paper, not a learning paper.
 - The uncertain-intent case is the whole reason the middle action exists; IDOR
   is the load-bearing example because no signature can catch it (it is a
   well-formed request for an object that happens not to be yours).
-- Backing: [docs/METHODOLOGY.md](METHODOLOGY.md); the IDOR blindness is proven by
+- Backing: [docs/METHODOLOGY.md](../../docs/METHODOLOGY.md); the IDOR blindness is proven by
   a test, `tests/test_rules.py::test_the_waf_is_blind_to_idor`.
 
 ### 3. System design
@@ -52,7 +52,7 @@ systems-and-measurement paper, not a learning paper.
   suspicion meter; the cost table; the Fact Notebook.
 - One figure: the request path (proxy → meter → policy → {pass | bait | divert};
   divert → decoy). Use the existing diagram assets in `docs/img/`.
-- Backing: [OVERVIEW.md](OVERVIEW.md) (plain-language system description +
+- Backing: [OVERVIEW.md](../../docs/OVERVIEW.md) (plain-language system description +
   diagrams); code entry points `adf/proxy/proxy.py`, `adf/policy/engine.py`.
 
 ### 4. The decision rule *(the spine — Contribution 1)*
@@ -75,7 +75,7 @@ systems-and-measurement paper, not a learning paper.
   band stays non-empty and the divert threshold stays ≥ the cost-only boundary;
   only width and LR move. So the safety guarantee and the existence of the third
   action do not depend on the point estimate.
-- Backing: [NOVELTY.md](NOVELTY.md) Contribution 1; `adf/policy/voi.py`
+- Backing: [NOVELTY.md](../../docs/NOVELTY.md) Contribution 1; `adf/policy/voi.py`
   (`choose_action`, `survival_discount`, `derive_bands`); `tests/test_policy.py`
   (V(p) ≥ 0, band non-empty only with the VoI term) and `tests/test_stats_sensitivity.py`
   (β-invariance); `data/eval/beta_sweep.json`.
@@ -162,7 +162,7 @@ systems-and-measurement paper, not a learning paper.
   every automated client and every ordinary user; the only FP is the
   forgetful-login hard negative, reported not hidden. Benign bait exposure high,
   benign bites 0 — the invisibility gate at run time.
-- Backing: [RESULTS.md](RESULTS.md) (every table); `tools/multiseed_eval.py` +
+- Backing: [RESULTS.md](../../docs/RESULTS.md) (every table); `tools/multiseed_eval.py` +
   `tools/stats_report.py` (CIs + paired tests); `tools/run_evaluation.py`,
   `tools/evaluate.py`, `tools/attack_traffic_round2.py`;
   `data/eval/multiseed/report.json`.
@@ -206,14 +206,14 @@ systems-and-measurement paper, not a learning paper.
   benign-API FP, the crawler 404 FP — fixed and shown fixed) from **irreducible**
   (the forgetful-login FP; no lab substitute for real production traffic or
   independent human deception testing).
-- Backing: [LIMITATIONS.md](LIMITATIONS.md) (eliminated-vs-irreducible framing).
+- Backing: [LIMITATIONS.md](../../docs/LIMITATIONS.md) (eliminated-vs-irreducible framing).
 
 ### 11. Related work
 - WAFs (signature + learned), honeypots/deception, honeytokens, LLM-generated
   decoy content, value-of-information in security. Position: each ingredient
   exists; the decision rule that prices *when* to deceive, with derived
   parameters, does not.
-- Backing: [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md).
+- Backing: [LITERATURE_REVIEW.md](../../docs/LITERATURE_REVIEW.md).
 
 ### 12. Conclusion
 - The one thing to remember: without the VoI term there is no third action, so

@@ -53,12 +53,13 @@ services:
     volumes:
       - ./data:/app/data
       - ./config:/app/config:ro
-    profiles: ["phase5"]   # not built until Phase 5 exists
 
-  # The only address a client is meant to talk to.
+  # The only address a client is meant to talk to. It needs the decoy as much
+  # as the target: a diverted session with no decoy behind it gets HTTP 502,
+  # the loudest possible tell (see manual-testing/README.md).
   proxy:
     build: .
-    command: uvicorn adf.proxy.main:app --host 0.0.0.0 --port 8000
+    command: uvicorn adf.proxy:app --host 0.0.0.0 --port 8000
     environment:
       ADF_NETWORK__TARGET_UPSTREAM: http://target:8001
       ADF_NETWORK__DECOY_UPSTREAM: http://decoy:8002
@@ -70,7 +71,7 @@ services:
       - ./config:/app/config:ro
     depends_on:
       - target
-    profiles: ["phase3"]   # not built until Phase 3 exists
+      - decoy
 
 volumes:
   pgdata:

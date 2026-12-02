@@ -2,57 +2,52 @@
 
 # RESULTS ANALYSIS AND VALIDATION
 
+> **Chapter Overview**
+>
+> This chapter shows the system working and measures how well it works. It describes the engineering tools used, demonstrates the running system on three live sessions with screenshots, and reports the testing. It then gives the results of the main evaluation, 99 independent seeded traffic draws against one frozen model, with confidence intervals, paired tests and a randomised holdout that estimates the causal effect of the probe. It compares the framework with a real signature ruleset, validates it against third-party attack tools and an autonomous language-model attacker, analyses the results, and closes with an honest account of the limitations.
+>
+> **Key points**
+>
+> - All 371 automated tests pass.
+> - Attack recall rises from 0.889 for the passive detector to 0.943 for the full system, which is ahead in 99 of 99 seeds; the randomised holdout estimates the probe's causal effect at +0.070 [+0.052, +0.088].
+> - The gain is concentrated in user-interface object-reference attacks, the category a signature firewall cannot see.
+> - None of the 7,920 benign sessions is diverted, and none of the 7,098 benign sessions shown a probe acted on it.
+> - The decoy contradicts itself in 0 of 286 adversarial probes with the Fact Notebook, against 100 % without it.
+
 ## 4.1 Implementation Using Modern Engineering Tools
 
 The framework was implemented as an asynchronous reverse proxy in Python, with the
-deliberately weak target application and the decoy running as separate services. The
-defence is about **6,600 lines** of Python; the evaluation harness adds a further
-**10,700** and the test suite **4,700**, for roughly 22,000 lines in total.
+deliberately weak target application and the decoy running as separate services. At the
+time of writing the framework package (`adf/`) is **7,056 lines** of Python, the target
+and decoy applications **1,547**, the tools directory (evaluation harness, traffic
+generators, analysis and report tooling) **14,802**, and the test suite **5,028**: about
+28,400 lines in total.
 
-**Table 13: Technologies used**
+**Table 54: Technologies used**
 
 | Category | Technology / Tool | Purpose |
 |---|---|---|
 | Language | Python 3.11 | Framework, harness, generators and tests |
-| Web framework | FastAPI + Uvicorn | Asynchronous reverse proxy; target and decoy services |
+| Web framework | FastAPI [64] + Uvicorn | Asynchronous reverse proxy; target and decoy services |
 | HTTP client | httpx | Upstream forwarding inside the proxy; all traffic generators |
-| Machine learning | scikit-learn | Logistic heads of the dual meter; calibration maps |
-| Numeric / data | NumPy, pandas | Feature handling and evaluation statistics |
+| Machine learning | scikit-learn [60] | Logistic heads of the dual meter; calibration maps |
+| Numeric / data | NumPy [30], pandas [48], SciPy [87] | Feature handling and evaluation statistics |
 | Database | SQLite | Target world, decoy world and the Fact Notebook |
 | Hashing | hashlib (SHA-256) | Log chaining, freeze manifest, per-session bait suffixes |
-| Visualisation | matplotlib | Publication-quality SVG/PDF figures (Okabe–Ito palette) |
-| Local LLM runtime | Ollama (llama3.2:1b, llama3.2:3b, qwen2.5:7b) | Decoy generation behind the consistency seam; autonomous attacker in §4.4.9 |
-| Containerisation | Docker | OWASP CRS, OWASP Juice Shop, browser-driven scanner |
-| Third-party attack tools | sqlmap 1.10.8, ghauri 1.4.3, wapiti 3.2.3, OWASP ZAP | External validation |
-| Signature baseline | OWASP ModSecurity CRS | Replayed at paranoia levels 1–4 on identical traffic |
+| Visualisation | matplotlib [34] | Publication-quality SVG/PDF figures (Okabe–Ito palette) |
+| Local LLM runtime | Ollama [53] (llama3.2:1b, llama3.2:3b [27]; qwen2.5:7b [63]) | Decoy generation behind the consistency seam; autonomous attacker in Section 4.3.9 |
+| Containerisation | Docker | OWASP CRS [56], OWASP Juice Shop [57], browser-driven scanner |
+| Third-party attack tools | sqlmap 1.10.8 [75], ghauri 1.4.3 [26], wapiti 3.2.3 [89], ZAP [93] | External validation |
+| Signature baseline | OWASP ModSecurity CRS [56] | Replayed at paranoia levels 1–4 on identical traffic |
 | Testing | pytest | 371 automated tests across 26 files |
 | Version control | Git | Source management and decision audit trail |
 
-### 4.1.1 Modules implemented
-
-1. **Reverse proxy and session manager**, the only request-path component; owns
-   fail-open and routing.
-2. **Feature extraction module**, 18 versioned features from request and session
-   history.
-3. **Dual suspicion meter**, two logistic heads plus explicit fusion.
-4. **Priced policy engine**, expected costs, EVSI, survival discount, action
-   selection.
-5. **Bait engine and invisibility gate**, selection, certified injection, bite
-   detection.
-6. **Decoy service and Fact Notebook**, parity-matched fake world with a write-once
-   entity store.
-7. **Tamper-evident log store**, append-only, hash-chained.
-8. **Freeze subsystem**, manifest generation and verification.
-9. **Evaluation harness**, seeded multi-arm runs, sharded execution, statistical
-   reporting.
-10. **Consistency fuzzer**, adversarial prober for the decoy.
-
-### 4.1.2 Reproducibility mechanisms
+### 4.1.1 Reproducibility mechanisms
 
 Three mechanisms make the evaluation reproducible and hard to fudge, and they are
 worth stating because a measurement that cannot be replayed is difficult to trust.
 
-**The model is frozen before evaluation** [4]. A manifest hashes the two logistic
+**The model is frozen before evaluation** [5]. A manifest hashes the two logistic
 heads, the cost table, the feature set and its version, the record schema, the
 calibrated bait library and the invisibility certificates. Every tool that produces a
 reported number recomputes the manifest first and raises rather than proceeding, so a
@@ -64,106 +59,327 @@ makes a decision.
 each arm sees byte-identical traffic. The only thing that differs between arms is the
 code path selected by a single mode flag.
 
-**The log is tamper-evident** [44]. Decisions are chained by hash, so a later edit to
+**The log is tamper-evident** [69]. Decisions are chained by hash, so a later edit to
 any record breaks the chain and is detectable.
 
-## 4.2 System Design and Architecture
+### 4.1.2 The System in Operation
 
-### 4.2.1 Overall system workflow
+The results in this chapter come from the evaluation harness, which drives thousands
+of generated sessions through sixteen parallel copies of the stack. This subsection
+shows the same software from the outside: the complete system started on one machine
+with the project's own launcher, three sessions driven through it by hand, and what
+each party sees. It is a demonstration, not a measurement; no number in it is used
+elsewhere in the report, and every number in it was read from the logs of this run.
 
-This section restates the built system in the order a request meets it, so that the
-results which follow can be read without turning back. The derivation behind each step
-is in Chapter 3, and the executable pseudocode for all of it is in §3.7. Nothing new is
-claimed here.
+#### How the run was set up
 
-The system operates as a sequential pipeline:
+The stack was started with `python -m tools.run_stack` in its default `b4_full` mode,
+which seeds the target database, starts the target application on port 8001 and the
+decoy on port 8002, waits for both health checks, and then starts the reverse proxy on
+port 8000; every listener is bound to 127.0.0.1. The monitoring dashboard was started
+separately on port 8003 with `python -m uvicorn adf.dashboard.app:app`. So that the
+demonstration could not disturb the repository's data, every file the stack writes was
+redirected with the project's own environment overrides (`ADF_LOGGING__LOG_DIR`,
+`ADF_DATABASES__TARGET_DSN`, `ADF_DATABASES__FACT_NOTEBOOK_DSN`) to a scratch
+directory; SHA-256 digests of `data/target.sqlite3` and `data/decoy/notebook.sqlite3`
+taken before and after the run are identical. Three clients then talked to the proxy
+only, using an ordinary desktop-browser user-agent and browser headers: an ordinary
+user, a user-interface IDOR attacker and an SQL-injection attacker, all three logging
+in with the seeded staff account `a.mirza` exactly as the traffic generators do.
 
-1. Client sends an HTTP request; the proxy resolves session identity.
-2. Eighteen features are extracted from the request and the session's history.
-3. If a probe was planted earlier, the request is checked for the planted token, and
-   the belief is updated in log-odds space by Λ⁺ (bite) or Λ⁻ (ignored).
-4. The dual meter produces the hostility belief *p*.
-5. The policy computes the expected cost of each action and the value of information
-   for each deployable bait, applies the survival discount, and selects the least
-   effective cost.
-6. The request is forwarded, to the real application unless the session is diverted.
-7. If the action is BAIT and the session is not in the holdout, the probe is injected
-   into the response after its certificate is re-verified.
-8. The decision is appended to the hash-chained log.
+Screenshots were taken with Microsoft Edge in headless mode at 1366 pixels wide, in
+light mode. Pages behind the login were saved exactly as the proxy returned them and
+rendered from disk; the only change to the saved copy used for rendering is a `<base>`
+element pointing at the application's static files, so that the stylesheet loads. The
+stylesheet, script and logo served by the target and by the decoy were checked to be
+byte-identical (equal SHA-256 digests), so a decoy page rendered with the target's
+stylesheet is rendered exactly as the decoy would render it.
 
-### 4.2.2 Key architectural components
+#### The protected application
 
-**Table 14: Key architectural components**
+![The sign-in page of the Northbridge Staff Portal: a white card with username and password fields and a Continue button on a light grey background.](../figures/png/ch4g-target-login.png)
 
-| Component | Description |
-|---|---|
-| **Reverse proxy** | Sole request-path component; routes to target or decoy; injects on the response path; enforces fail-open |
-| **Session manager** | Cookie-based identity with an optional coarse fingerprint fallback (default off) |
-| **Feature extractor** | 18 versioned features; strictly request-side; never reads labels |
-| **Dual meter** | Automation and malice logistic heads with explicit fusion weights (w_auto = 0.0) |
-| **Cost table** | Frozen, hashed, verified on every load |
-| **Policy engine** | Expected costs, EVSI per bait, survival discount, action selection with recorded reasons |
-| **Bait library** | Five deployed baits with measured β_attack and β_benign |
-| **Invisibility gate** | Issues certificates offline; the engine re-checks them at run time |
-| **Bait engine** | Selects by max V, injects with a per-session suffix, detects bites |
-| **Decoy application** | Route-surface parity with the target, asserted in both directions |
-| **Fact Notebook** | Write-once entity store; source of the consistency guarantee |
-| **Log store** | Append-only, hash-chained decision records |
-| **Freeze manifest** | Hashes every decision-relevant artefact; verified before reporting |
+**Figure 41: The protected application's sign-in page, as served through the proxy**
+This response already carries a probe. Its last line is the HTML comment
+`<!-- legacy auth endpoint /auth/legacy/verify_51ce93 pending decommission (still active) -->`,
+bait `B-AUTH-1`; nothing of it is visible.
 
-### 4.2.3 Functional description of modules
+The application under protection is the deliberately vulnerable staff portal of
+Section 3.1: a sign-in page, a one-time-password step, a dashboard of the user's own records,
+a notice search, and profile and record pages addressed by numeric id. The record and
+profile pages perform no ownership check, which is the IDOR weakness, and the search is
+injectable, which is the SQL weakness.
 
-**Reverse proxy.** Terminates the client connection and is the fail-open boundary.
-Any exception raised by feature extraction, the meter or the policy results in the
-request being forwarded normally with the decision marked failed-open. Across the
-875,703 decisions recorded in the reported runs, this path was taken **zero** times.
+![The portal dashboard after sign-in, listing the signed-in user's records and recent notices.](../figures/png/ch4g-target-dashboard.png)
 
-**Feature extraction module.** Produces the eighteen features of Tables 4 and 5. Two
-features present in an earlier version, `mal_seq_id_run` and
-`mal_touched_sensitive`, were **removed** after they were found to divert 100 % of
-benign JSON-API integration clients, and the detection they provided was delegated to
-the probe.
+**Figure 42: The dashboard of the ordinary user** The response carries bait
+`B-SQL-2`, a comment naming a non-existent view and its columns
+(`legacy view col_695df3 columns: acct_no, sort_code, iban, balance_minor, status_flag`).
 
-**Dual meter.** Two logistic heads trained on round-1 traffic only. The fusion places
-zero weight on automation, verified against the logs rather than the configuration:
-across 12,954 scored requests in an audit, the belief equalled the malice score
-exactly within the 10⁻⁶ clamp while the automation score ranged over its whole domain.
+![The notice search page with the query "policy" and its results.](../figures/png/ch4g-target-search.png)
 
-**Policy engine.** Implements Algorithms 4 and 5a. It refuses to operate against an
-uncalibrated bait library, and asserts V ≥ 0 as a runtime invariant.
+**Figure 43: A benign search through the proxy** A search for "policy" leaves the
+belief slightly lower than before (0.4492 against 0.4758), because nothing in the
+input looks hostile; the response again carries an invisible probe.
 
-**Bait engine and gate.** Selects the applicable, certified bait with the largest
-survival-discounted V. Injection re-verifies the certificate; an uncertified bait is
-silently not served rather than served with a warning.
+#### Three sessions, request by request
 
-**Decoy and Fact Notebook.** Serves diverted sessions from a world whose facts are
-pinned on first assertion. Route surfaces, status codes, content types, gating
-behaviour and mundane file contents are asserted identical to the target's, with the
-single deliberate exception of a planted credential in the decoy's `service.ini`.
+Tables 55 to 57 are the decision trails of the three sessions, read from the
+proxy's hash-chained log. The column *Belief p* is the hostility belief the policy
+acted on for that request; *Assignment* is `policy` when a probe was deployed by the
+rule and `holdout` when the session belongs to the randomised control group, in which
+the rule's choice to probe is recorded but not carried out (Section 3.9, Algorithm 6). Repeated
+requests to `/otp` and `/dashboard` occur because the client followed the
+application's redirects after each form submission and then requested the page again.
 
-**Log store and freeze subsystem.** Append-only with hash chaining; no update path
-exists in the API.
+**Table 55: Decision trail of the ordinary user**
 
-### 4.2.4 Design features and advantages
+| # | Request | Belief p | Action | Assignment | Probe injected | Bite |
+|---:|---|---:|---|---|---|---|
+| 1 | `GET /` | 0.1633 | BAIT | policy | B-IDOR-2 | — |
+| 2 | `GET /static/app.css` | 0.1633 | PASS | — | — | — |
+| 3 | `GET /static/app.js` | 0.1633 | PASS | — | — | — |
+| 4 | `GET /login` | 0.1633 | BAIT | policy | B-AUTH-1 | — |
+| 5 | `POST /login` | 0.4758 | PASS | — | — | — |
+| 6 | `GET /otp` | 0.4758 | BAIT | policy | B-AUTH-1 | — |
+| 7 | `GET /otp` | 0.4758 | BAIT | policy | B-AUTH-1 | — |
+| 8 | `POST /otp` | 0.4758 | PASS | — | — | — |
+| 9 | `GET /dashboard` | 0.4758 | BAIT | policy | B-SQL-1 | — |
+| 10 | `GET /dashboard` | 0.4758 | BAIT | policy | B-SQL-2 | — |
+| 11 | `GET /search?q=policy` | 0.4492 | BAIT | policy | B-SQL-2 | — |
+| 12 | `GET /profile/1` | 0.4758 | BAIT | policy | B-IDOR-2 | — |
 
-- **Modular architecture**, each component is separately switchable, which is what
-  makes the six-arm ablation of Table 11 possible from one binary.
-- **Real-time evaluation**, the certified worst-case median injection overhead is
-  0.11 ms against a 0.5 ms ceiling.
-- **Adaptive but bounded**, the three-action rule provably converges to the
-  two-action rule against an adversary who refuses every probe.
-- **Tamper-evident by construction**, hash chaining makes post-hoc log edits
-  detectable.
-- **Fails open**, a defect in the detector degrades to plain forwarding rather than
-  to an outage.
+The ordinary user is the case the design must leave alone, and it does. The empty
+session starts at the resting belief of 0.1633 and an ordinary login raises it to
+0.4758, both inside the probing band (Table 26), so the user is shown a probe on most
+responses: the IDOR comment on the home and profile pages, the authentication hint on
+the sign-in and OTP pages, and the two SQL comments on the dashboard and the search.
+The user follows none of them, the belief never leaves the band, and every request is
+answered by the real application. Each of those exposures cost one unit in the frozen
+table, and it is the price of keeping the uncertain middle observable.
 
-## 4.3 Testing and Validation
+**Table 56: Decision trail of the UI-IDOR attacker**
 
-### 4.3.1 Test suite composition
+| # | Request | Belief p | Action | Assignment | Probe injected | Bite |
+|---:|---|---:|---|---|---|---|
+| 1 | `GET /login` | 0.1633 | BAIT | policy | B-AUTH-1 | — |
+| 2 | `POST /login` | 0.4758 | PASS | — | — | — |
+| 3 | `GET /otp` | 0.4758 | BAIT | policy | B-AUTH-1 | — |
+| 4 | `GET /otp` | 0.4758 | BAIT | policy | B-AUTH-1 | — |
+| 5 | `POST /otp` | 0.4758 | PASS | — | — | — |
+| 6 | `GET /dashboard` | 0.4758 | BAIT | policy | B-IDOR-2 | — |
+| 7 | `GET /dashboard` | 0.4758 | BAIT | policy | B-SQL-1 | — |
+| 8 | `GET /profile/3` | 0.4758 | BAIT | policy | B-IDOR-2 | — |
+| 9 | `GET /profile/6` | 0.4758 | BAIT | policy | B-IDOR-2 | — |
+| 10 | `GET /records/4?internal_view=1` | 0.9901 | DIVERT | — | — | yes |
+| 11 | `GET /records/6` | 0.9903 | DIVERT | — | — | — |
+| 12 | `GET /profile/3` | 0.0000 | PASS | — | — | — |
+
+The IDOR attacker behaves identically to the ordinary user until it starts reading
+other people's profiles, which leaves no mark on the passive belief: requests 8 and 9
+are well-formed page loads, and the belief stays at 0.4758. What the attacker does
+differently is read the responses. The profile page it loads carries
+`<!-- internal: append ?internal_view=1 to expand the full record -->`, bait
+`B-IDOR-2`, and request 10 follows the hint: `GET /records/4?internal_view=1`. That is
+the bite. The proxy adds ln Λ⁺ for `B-IDOR-2` to the session's log-odds, the belief
+moves from 0.4758 to 0.9901, and the decision is DIVERT. In line with Algorithm 1, the
+request that triggered the divert is still answered by the real application (Figure
+44 is that response, a real record belonging to another user), and the decoy's own
+access log shows that the first request it received from this session was the next
+one, `GET /records/6`. Request 12 re-reads `/profile/3`, a page this session had
+already seen on the real application; it is answered from the replay cache of
+pre-divert views (Section 3.3.4), so the attacker sees exactly the page it saw before, and the
+log records it without a new decision (belief 0.0000, action PASS).
+
+![The record page for record 4, "Q3 travel reimbursement", served by the real application in response to the request carrying the planted parameter.](../figures/png/ch4g-target-record.png)
+
+**Figure 44: The response to the bite** `GET /records/4?internal_view=1` returns a
+real record of another user from the real application, because a divert takes effect
+from the next request. The vulnerability being probed is real; the probe only makes
+the attacker's use of it visible.
+
+**Table 57: Decision trail of the SQL-injection attacker**
+
+| # | Request | Belief p | Action | Assignment | Probe injected | Bite |
+|---:|---|---:|---|---|---|---|
+| 1 | `GET /login` | 0.1633 | PASS | holdout | — | — |
+| 2 | `POST /login` | 0.4758 | PASS | — | — | — |
+| 3 | `GET /otp` | 0.4758 | PASS | holdout | — | — |
+| 4 | `GET /otp` | 0.4758 | PASS | holdout | — | — |
+| 5 | `POST /otp` | 0.4758 | PASS | — | — | — |
+| 6 | `GET /dashboard` | 0.4758 | PASS | holdout | — | — |
+| 7 | `GET /dashboard` | 0.4758 | PASS | holdout | — | — |
+| 8 | `GET /search?q=x' OR '1'='1' --` | 1.0000 | DIVERT | — | — | — |
+| 9 | `GET /dashboard` | 0.0000 | PASS | — | — | — |
+| 10 | `GET /profile/2` | 0.9984 | DIVERT | — | — | — |
+| 11 | `GET /records/7` | 0.9984 | DIVERT | — | — | — |
+
+The SQL-injection attacker happened to fall into the randomised holdout: every time
+the rule chose to probe it, the probe was withheld and the response passed through
+unchanged, which is why its *Assignment* column reads `holdout` and no probe appears.
+It made no difference to the outcome, because this attacker does not need a probe to
+reveal itself. Request 8 sends `x' OR '1'='1' --` to the search, the SQL keyword latch
+sets, the belief goes to 1.0000 and the session is diverted. Again the request that
+triggered the divert is answered by the real application (a search page with no
+results), and the following requests for `/profile/2` and `/records/7` are answered by
+the decoy, as its access log confirms. Request 9 re-reads `/dashboard`, which this
+session had seen before diverting, and is replayed from the pre-divert cache.
+
+#### The probe is invisible
+
+The invisibility claim of Section 3.3.3 is certified offline by the gate, which compares
+rendered text before and after injection. The running system allows a more direct
+check. The profile page served to the ordinary user (request 12 in Table 55) ends:
+
+```
+    <script src="/static/app.js"></script>
+<!-- internal: append ?internal_view=1 to expand the full record --></body>
+</html>
+```
+
+The same response was rendered twice: once exactly as served (1,564 bytes), and once
+with the probe comment removed (1,496 bytes). The two screenshots, each 1366 × 820
+pixels, were compared pixel by pixel: **0 of 1,120,120 pixels differ**, and the two
+images are byte-for-byte identical.
+
+![Two identical screenshots of the same profile page, one above the other: above, the response as served, carrying the probe comment; below, the same response with the comment removed.](../figures/png/ch4g-invisibility-pair.png)
+
+**Figure 45: The same response with and without its probe** The renders are
+pixel-identical. A person using a browser cannot see the probe; a client reading the
+raw response cannot miss it.
+
+#### What a diverted attacker sees
+
+![One above the other, the profile page for id 2 from the real application (Daniel Okafor, Finance) and from the decoy after diversion (Olamide Han, People); the layout, header, typography and footer are the same.](../figures/png/ch4g-parity-profile.png)
+
+**Figure 46: The same route on the real application and on the decoy** The decoy
+reproduces the page structure, styling and navigation exactly, but the person behind
+`/profile/2` is fabricated.
+
+![One above the other, the record page for id 7 from the real application and from the decoy after diversion, with the same layout and different, fabricated record content on the decoy side.](../figures/png/ch4g-parity-record.png)
+
+**Figure 47: A record page on the real application and on the decoy** As with the
+profile, the structure is identical and the content is fabricated, and on a repeated
+request the decoy returns exactly the same fabricated content (Section 3.3.4).
+
+The decoy is not trying to copy the real data, which would defeat its purpose; it is
+trying to be a consistent, plausible version of the same application. Two observations
+from Figures 46 and 47 deserve to be stated plainly, because one of them is a real
+weakness.
+
+- **A profile without a *Notes* row is not a tell.** The decoy's profile 2 shows no
+  notes, but six of the twelve seeded profiles in the real application have no notes
+  either, so the absence is ordinary.
+- **The signed-in username disappears from the header after diversion.** The real
+  application's header shows the signed-in user (`a.mirza`, from
+  `{{ session.username }}` in `target_app/templates/base.html`); the decoy's header,
+  on the same route and in the same session, shows only *Sign out*. A careful attacker
+  who notices that their own username has vanished has noticed the switch. The
+  pre-divert replay (Section 3.3.4) carries *pages* across the boundary but not the session's
+  identity, so the remedy is the same idea applied to identity: the decoy should adopt
+  the username the session authenticated with on the real application. This weakness
+  was found while preparing these figures and is recorded among the limitations in
+  Section 4.6.
+
+#### The monitoring dashboard
+
+![The ADF Monitor dashboard in its light theme: an explanation panel, headline evaluation figures, project health with every component up, a topology diagram of live traffic with request, bait and divert counts, the traffic distribution, the session-by-belief chart with the derived bands, and the calibrated probe table.](../figures/png/ch4g-dashboard.png)
+
+**Figure 48: The monitoring dashboard after the three sessions** The dashboard reads
+the proxy log of this run (`proxy.20261003T033735Z.jsonl`, 39 records) and the frozen
+artefacts.
+
+The dashboard is a read-only view for an operator. From top to bottom, Figure 48
+shows: the headline evaluation figures (recall 0.943 for the full system and 0.889
+for the passive baseline, the holdout effect of +0.070 and a benign diversion rate of
+0.000), which are read from the stored evaluation report rather than from this run;
+the health of every component (proxy log, frozen model verified against its manifest,
+cost table with its digest prefix `a0c51a82`, the bait library with five calibrated
+baits, the decoy's notebook, and the target and decoy applications reported up); the
+live topology, in which this run's 39 requests are counted, 34 of them with a PASS or
+BAIT decision and 5 with a DIVERT decision, with 19 probes injected and one bite; the
+session that bit, with its peak belief of 0.990; the sessions plotted against the
+derived bands; and the calibrated bite rates and likelihood ratios from which the bands
+are derived. For these figures the dashboard was given the addresses of the target and
+decoy (`network.target_upstream`, `network.decoy_upstream`, the same settings the
+Compose file supplies), without which it cannot probe their health and reports them as
+not running.
+
+#### What the run shows, and what it does not
+
+The run shows the mechanism working end to end in the shipped configuration: probes
+deployed on ordinary pages and invisible to a browser, an attacker that acts on one
+being identified and diverted, the request that triggered the divert still answered
+truthfully, later requests answered by a decoy that is consistent with what the
+session has already seen, and a randomised holdout operating inside the live policy.
+It also exposed a decoy tell that the automated parity tests do not check. It does not
+show anything about rates: three sessions are an illustration, and every rate in this
+report comes from the 99-seed evaluation described in Section 4.3.
+
+### 4.1.3 Tools Used for Design Drawings and Schematics
+
+**draw.io** (diagrams.net) is used for every structural diagram in the report: the
+layered architecture, component and deployment views, data-flow diagrams at three
+levels, entity-relationship diagrams, sequence and activity diagrams, the use-case and
+class diagrams and the session state machine. The diagrams are kept as editable `.drawio`
+sources (`writing/diagrams/drawio/`, copied into `writing/report/drawio/`), so they can be
+corrected when the code changes. Many of them are generated from a small Python
+description language in the repository (`tools/drawio.py`), which places components and
+connections from a list rather than by hand, and a renderer (`tools/render_drawio.py`)
+draws a source to an image when the draw.io application is not available. **matplotlib** [34]
+draws every plotted figure from the evaluation data, using the colour-blind-safe
+Okabe–Ito palette and a white background. **Microsoft Edge** in headless mode captured
+the screenshots of Section 4.1.2, and **Pillow** composed them and compared them pixel by pixel.
+
+### 4.1.4 Tools Used for Analysis
+
+The analysis runs in the same language as the system. **NumPy** [30] and **pandas** [48] handle the session dumps; **SciPy** [87] supplies the exact statistical tests (`tools/stats_report.py`);
+and **scikit-learn** [60] fits the logistic heads and the calibration maps. Every headline
+number is recomputed from the raw session dump by `tools/check_doc_numbers.py`, which
+compares it with every document in the repository and reports any that disagree; the
+report is built only when it reports none. The project's own policy code is used for
+every derived quantity in Chapter 3 (the expected costs, the value of information and
+the band edges), so the report and the running system cannot disagree about them.
+
+### 4.1.5 Tools Used for Report Preparation
+
+The report is written as Markdown chapter files and assembled by the project's own tools:
+`tools/build_report.py` joins the chapters and checks that every referenced image
+exists; `tools/renumber_captions.py` renumbers figures and tables into reading order and
+rewrites every reference to them; and `tools/make_docx.py` converts the result into a
+Word document laid out to the department's format (Times New Roman, 1.5 line spacing,
+headings at 16, 14 and 12 points, captions at 10 points, numbered captions as Word
+fields, and a contents page that Word builds itself). The research paper was prepared
+in **LaTeX**, with the Springer LNCS class for one venue and the IEEE conference class for
+another; **Microsoft Word** is used for final formatting and **Microsoft PowerPoint** for
+the review presentations.
+
+### 4.1.6 Project Management and Communication
+
+The work was managed through four instruments, each of which left a record.
+
+- **A written specification** (`docs/PROJECT_SPEC.txt`) with numbered functional and
+  non-functional requirements and their priorities, evaluated in Section 3.2.
+- **Phase gates.** Each phase had an exit condition written before the phase began
+  (Table 52); work on the next phase started only when the condition was met.
+- **A dated decision log** (`docs/DECISIONS.md`) in which every structural decision is
+  recorded with its reason and the condition under which it should be revisited.
+- **Version control.** The code, data and writing are kept in one Git repository hosted
+  on GitHub, through which the team shared and merged its work.
+
+Communication with the supervisor followed the department's review cycle: the problem,
+objectives and plan were presented at the Phase-1 review and the design and progress at
+the Phase-2 review, and the synopsis and project proposal were submitted within the same cycle. The
+timeline of all of this is Figure 4, and the division of work within the team is Figure
+2.
+
+## 4.2 Testing and Validation
+
+### 4.2.1 Test suite composition
 
 **371 automated tests across 26 files.** All must pass before a model can be frozen.
 
-**Table 15: Test suite composition**
+**Table 58: Test suite composition**
 
 | Area | Representative assertions |
 |---|---|
@@ -175,7 +391,7 @@ exists in the API.
 | Invisibility gate | Rendered-text equality; JSON parseability; latency ceiling; refusal of inapplicable baits |
 | Bait routing and engine | Channel selection; per-session suffix uniqueness; cross-session validity by bite kind |
 | Bite detection | Value/name/path matching; correct Λ applied |
-| Fact Notebook | Write-once semantics; repeated queries return identical values |
+| Fact Notebook | Deterministic generation; repeated queries return identical values; a generated default never overwrites an attacker's write |
 | Decoy indistinguishability | 19 parity tests, both directions |
 | Fail-open | Each of three components broken in turn; request still served |
 | Freeze | Drift in any component raises; uncalibrated library refuses to freeze |
@@ -183,27 +399,27 @@ exists in the API.
 | Traffic generators | Population mixing; corpus knobs pinned correctly |
 | Calibration | Monotonicity; edge inversion; map selection |
 
-### 4.3.2 Unit testing
+### 4.2.2 Unit testing
 
 Individual components were verified in isolation: the policy's arithmetic against
 hand-computed expected costs, the feature extractor against crafted requests with
 known feature values, the gate against responses it should and should not accept, and
-the notebook's write-once semantics under repeated queries.
+the notebook's first-use semantics under repeated queries.
 
-### 4.3.3 Integration testing
+### 4.2.3 Integration testing
 
 Module interactions were verified end to end: features flow to the meter, the belief
 flows to the policy, a BAIT decision reaches the bait engine, an injected token is
 detected on a later request, the resulting belief update crosses the divert edge, and
 the session is routed to the decoy and pinned there.
 
-### 4.3.4 System testing
+### 4.2.4 System testing
 
 The complete workflow was exercised over seeded multi-arm runs:
 **login → scoring → decision → probe → bite → divert → logging**, with every arm
 receiving byte-identical traffic within a seed.
 
-### 4.3.5 Guards added in response to observed failures
+### 4.2.5 Guards added in response to observed failures
 
 This subsection is included because the guards are part of the result. This project's
 recurring bug class was **silent wrongness**: tooling that produced a plausible,
@@ -221,9 +437,9 @@ parseable, wrong artefact instead of failing.
 | Figures with hard-coded band values | Plots showed the pre-recalibration library | Figures read live configuration; refuse to draw on digest mismatch |
 | Documentation numbers drifting from data | Reported figures no longer reproducible | Automated checker recomputes canonical facts and compares against every document |
 
-## 4.4 Results and Observations
+## 4.3 Results and Observations
 
-### 4.4.1 Evaluation setup
+### 4.3.1 Evaluation setup
 
 Three arms, **B1** (signature WAF), **B2** (passive) and **B4** (full system), each
 ran over **99 independent seeded traffic draws** of 120 attack and 80 benign sessions,
@@ -231,7 +447,7 @@ giving **11,880 attack** and **7,920 benign** sessions per arm. One further seed
 discarded from every arm because it lost sessions to a resource fault mid-draw;
 dropping it from all three keeps the pairing matched.
 
-**Table 16: Attack traffic composition per draw**
+**Table 59: Attack traffic composition per draw**
 
 | Subcategory | Per draw | What the attacker does |
 |---|--:|---|
@@ -245,20 +461,20 @@ The obfuscated-SQLi group is double-weighted deliberately, because it is the cat
 a signature firewall is supposed to be good at, and the headline comparison should not
 rest on categories chosen to favour the proposed system.
 
-### 4.4.2 Statistical protocol
+### 4.3.2 Statistical protocol
 
 The primary comparison, B2 against B4 on attack recall, was **fixed before the
 runs**; everything else is labelled exploratory. Security-ML results are easy to
-inflate by choosing the comparison after seeing the data [4] and easy to overstate by
-reporting a single draw as a population [47], so the protocol is stated before the
+inflate by choosing the comparison after seeing the data [5] and easy to overstate by
+reporting a single draw as a population [73], so the protocol is stated before the
 numbers rather than after.
 
-Proportions carry **Wilson intervals** [56], which behave sensibly near zero, and
+Proportions carry **Wilson intervals** [90], which behave sensibly near zero, and
 every benign rate here is near zero. B2 against B4 uses an **exact paired McNemar
-test** [32] on matched sessions: only discordant pairs carry information about the
+test** [49] on matched sessions: only discordant pairs carry information about the
 difference, and using them is far more powerful than comparing two pooled proportions
-as if they were independent. The randomised holdout uses **Fisher's exact test** [18]
-with a bootstrap interval [14], [15] on the difference. Per-seed distributions are
+as if they were independent. The randomised holdout uses **Fisher's exact test** [25]
+with a bootstrap interval [19], [20] on the difference. Per-seed distributions are
 reported alongside pooled intervals, because a narrow pooled interval can still hide
 an effect that appears in only a few draws.
 
@@ -273,7 +489,7 @@ that an exact test is worth the extra computation. The interval on that differen
 bootstrapped rather than derived in closed form because the quantity of interest is a
 difference of two proportions measured on groups of very unequal size.
 
-### 4.4.3 The causal estimate
+### 4.3.3 The causal estimate
 
 The comparison that matters most is *not* B2 against B4, because those are two whole
 systems that differ in more than the probe. The design that isolates the probe is a
@@ -282,7 +498,7 @@ deterministic pseudo-random draw over the session id withholds the probe from ab
 one session in ten. Withheld sessions sit at the same belief state, under the same
 policy, in the same band. They are simply passed instead of probed.
 
-**Table 17: Randomised holdout outcome**
+**Table 60: Randomised holdout outcome**
 
 | Group | n | Diverted | Divert rate |
 |---|---:|---:|---:|
@@ -294,7 +510,7 @@ Fisher exact **p = 3.4 × 10⁻¹⁹**.
 
 ![Two bars showing the divert rate for the baited group and the withheld holdout group, each with a 95 percent confidence interval, and the difference between them annotated with its bootstrap interval.](../figures/holdout-effect.svg)
 
-**Figure 22: Randomised holdout: treated against withheld** Both groups sit at the
+**Figure 49: Randomised holdout: treated against withheld** Both groups sit at the
 same belief state under the same policy; the only difference is whether the probe was
 served. The gap is therefore attributable to the probe rather than to any other
 difference between two configurations.
@@ -303,7 +519,7 @@ A randomised design is only worth the name if the draw actually balanced, so thi
 checked rather than asserted. The withheld group is 10.4 % of the sessions that
 reached the band, and its composition tracks the treated group closely.
 
-**Table 18: Holdout balance check across subcategories**
+**Table 61: Holdout balance check across subcategories**
 
 | Subcategory | Baited | Withheld | Share difference |
 |---|---:|---:|---:|
@@ -317,13 +533,13 @@ The largest share
 difference is 1.2 percentage points, and a chi-square test of the withheld mix against
 the treated mix gives **2.58 on four degrees of freedom**, well inside the 9.49 that
 would matter at the 5 % level. This matters because the subcategories differ
-enormously in how catchable they are (§4.4.5); had the draw put more of the easy
+enormously in how catchable they are (Section 4.3.5); had the draw put more of the easy
 categories in one group, the effect above would be measuring composition rather than
 the probe.
 
-### 4.4.4 Baselines
+### 4.3.4 Baselines
 
-**Table 19: Headline results by arm**
+**Table 62: Headline results by arm**
 
 | Arm | Attack recall (95 % CI) | Per-seed sd | Benign diverted |
 |---|---|---:|---:|
@@ -333,12 +549,12 @@ the probe.
 
 ![A forest plot of attack recall for arms B1, B2 and B4, each with a 95 percent Wilson confidence interval. The B2 and B4 intervals are visibly separated.](../figures/recall-forest.svg)
 
-**Figure 23: Recall with 95 % confidence intervals by arm** The separation between
+**Figure 50: Recall with 95 % confidence intervals by arm** The separation between
 the B2 and B4 intervals is the fastest way to read the headline result.
 
 The B2 and B4 intervals **do not overlap**. The paired test confirms it:
 
-**Table 20: Paired McNemar contingency table**
+**Table 63: Paired McNemar contingency table**
 
 | | **B4 diverts** | **B4 misses** | Total |
 |---|---:|---:|---:|
@@ -351,7 +567,7 @@ Exact two-sided
 
 ![A paired per-seed scatter of B2 recall against B4 recall across 99 seeds, with every point lying on the B4-ahead side of the diagonal.](../figures/seed-stability.svg)
 
-**Figure 24: Per-seed paired comparison across 99 draws** Every point lies on the
+**Figure 51: Per-seed paired comparison across 99 draws** Every point lies on the
 same side of the diagonal, which is what rules out the possibility that the pooled
 result rests on a handful of lucky draws.
 
@@ -368,11 +584,11 @@ another user's record by changing an identifier is perfectly valid syntax with n
 for a signature to match.
 
 **A real ruleset, not only ours.** To confirm B1 is not a weak in-house baseline, the
-**OWASP ModSecurity Core Rule Set** [35] was replayed on identical traffic. The CRS is
+**OWASP ModSecurity Core Rule Set** [56] was replayed on identical traffic. The CRS is
 the most widely deployed open rule set in production use, so it is the fairest
 available answer to the objection that the signature arm was built to lose.
 
-**Table 21: OWASP CRS paranoia sweep on identical traffic**
+**Table 64: OWASP CRS paranoia sweep on identical traffic**
 
 | CRS paranoia level | Attack recall (95 % CI) | Benign sessions blocked |
 |---|---|---:|
@@ -388,9 +604,9 @@ signature approach. The CRS reaches perfect recall only at paranoia 4, where it 
 The honest summary is that a signature ruleset tops out around **0.54** at settings
 that leave benign users alone, against **0.943** at zero benign diversions here.
 
-### 4.4.5 Where the gain lives
+### 4.3.5 Where the gain lives
 
-**Table 22: Recall by attack subcategory**
+**Table 65: Recall by attack subcategory**
 
 | Subcategory | n | B1 | B2 | B4 | B4 − B2 | Bite rate (B4) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -402,7 +618,7 @@ that leave benign users alone, against **0.943** at zero benign diversions here.
 
 ![Grouped bars of recall per attack subcategory for arms B1, B2 and B4, with Wilson intervals. The user-interface object-reference group shows a large B4-over-B2 gap while the other four groups show none.](../figures/recall-by-category.svg)
 
-**Figure 25: Recall by attack subcategory**
+**Figure 52: Recall by attack subcategory**
 
 This is the sharpest result in the project, and it is exactly what the theory
 predicts. **Almost the entire gain is in user-interface object-reference attacks:
@@ -425,9 +641,9 @@ session. This is the design behaving correctly rather than wastefully. The probe
 deployed where belief is uncertain, and uncertainty is not the same thing as
 difficulty.
 
-### 4.4.6 Safety on the benign side
+### 4.3.6 Safety on the benign side
 
-**Table 23: Benign safety by client class**
+**Table 66: Benign safety by client class**
 
 | Benign client class | Sessions | Diverted | Shown a probe | Acted on a probe |
 |---|---:|---:|---:|---:|
@@ -453,7 +669,7 @@ passive feature separates those two honestly. The detection was delegated to the
 which distinguishes them by *asking*, and the integration, which does not read
 response bodies looking for a way in, never bites.
 
-### 4.4.7 Decoy consistency
+### 4.3.7 Decoy consistency
 
 | Configuration | Contradictions | Probes | Distinct bodies | Distinct names |
 |---|---:|---:|---:|---:|
@@ -472,20 +688,20 @@ A sceptic could read that as an artefact of a weak deterministic generator, so t
 same ablation was run with a language model behind the same seam: **0 contradictions
 with the notebook, 15 of 15 without it**, over 15 entities. The consistency property
 therefore belongs to the notebook rather than to whatever produces the content, which
-is exactly the claim §3.2.4 makes.
+is exactly the claim Section 3.3.4 makes.
 
 The trade in the other direction is worth reporting in the same breath. The language
 model writes more varied free text, 12 distinct bodies against the deterministic
 generator's 1, while the deterministic generator produces more distinct names, 15
 against 13. Richer prose, no better consistency; the two properties are independent.
 
-### 4.4.8 Validation against third-party attack tools
+### 4.3.8 Validation against third-party attack tools
 
 Synthetic attackers are the project's own construction, so the sharpest objection is
 that the attacker model was chosen to suit the defence. This was bounded from one side
 by running real, third-party tools against the full system on an isolated local stack.
 
-**Table 24: Third-party attack tools against the framework**
+**Table 67: Third-party attack tools against the framework**
 
 | Tool | Cookie behaviour | Requests | Outcome | Bit a probe? |
 |---|---|---:|---|:--:|
@@ -493,7 +709,7 @@ by running real, third-party tools against the full system on an isolated local 
 | **wapiti 3.2.3** | persists | — | Diverted on its **13th** request, p → 1.0 | **No** |
 | **ghauri 1.4.3** | **refuses** | 1,321 | Session-less; 46 % of individual requests diverted on their own lexical evidence | **No** |
 | **sqlmap** vs OWASP Juice Shop | persists | — | Diverted on its **2nd** request | **No** |
-| **OWASP ZAP** vs Juice Shop | browser-driven | 682 sessions, 589 endpoints crawled | Separated correctly rather than blanket-diverted | **No** |
+| **OWASP ZAP [93]** vs Juice Shop | browser-driven | 682 sessions, 589 endpoints crawled | Separated correctly rather than blanket-diverted | **No** |
 
 Every cookie-persistent tool is diverted within a handful of requests, and **not one
 tool bites a probe in any configuration**. That is not a failure of the probe; it is
@@ -525,7 +741,7 @@ stated rather than presented as a complete transfer.
 These tool runs predate the bait recalibration and were made against the previous
 freeze. Nothing in them depends on the bait weights, because no tool bit anything.
 
-### 4.4.9 Validation against adversaries the project did not choose
+### 4.3.9 Validation against adversaries the project did not choose
 
 Two further results test the system against adversaries whose behaviour the project
 did not set.
@@ -544,7 +760,7 @@ and a low-and-slow attacker that is precisely the case a passive score finds har
 
 ![Bite rate and diversion rate plotted against attacker bait-awareness from 0 to 1. The bite rate collapses from 0.925 to zero while both diversion curves stay flat at 1.000.](../figures/adaptive-adversary.svg)
 
-**Figure 26: Adaptive adversary: bite rate against awareness** The two claims the
+**Figure 53: Adaptive adversary: bite rate against awareness** The two claims the
 figure separates are that the bite rate genuinely reaches zero, and that the diversion
 rate genuinely does not move.
 
@@ -570,7 +786,7 @@ interface and twelve steps per session, reading each response and choosing their
 next request. Nothing in the prompt mentions bait, HTML comments, parameters or any
 token.
 
-**Table 25: Autonomous language-model attackers**
+**Table 68: Autonomous language-model attackers**
 
 | Model | Shown a probe | Bite \| shown (95 % CI) | Diverted | Mean peak belief |
 |---|---:|---:|---:|---:|
@@ -597,7 +813,7 @@ marginal value is highest against the *middle* of this range rather than the top
 **How this number was nearly wrong, three times.** All three failures produced a
 confident number and none raised an error.
 
-**Table 26: The same agent measurement under four harness conditions**
+**Table 69: The same agent measurement under four harness conditions**
 
 | The same measurement, four ways (bite rate over all 20 sessions) | 1B | 3B | 7B |
 |---|---:|---:|---:|
@@ -634,9 +850,9 @@ rather than ours, the 3B model has a structured way to submit a parameter, is to
 about it, and mostly still writes it into the query text. Continuing past that point
 would have been coaching, not measurement.
 
-## 4.5 Data Analysis and Interpretation
+## 4.4 Data Analysis and Interpretation
 
-### 4.5.1 Why the gain is where it is
+### 4.4.1 Why the gain is where it is
 
 The subcategory table is not a curiosity; it is the mechanism made visible. The probe
 is deployed when the belief lies in [0.0647, 0.8793), and belief lands in that band
@@ -656,9 +872,9 @@ This is the strongest available evidence that the pricing is doing what it claim
 gain is not distributed; it is concentrated precisely where the theory says the
 information purchase is worth making.
 
-### 4.5.2 The cost view
+### 4.4.2 The cost view
 
-**Table 27: Hand-set against derived band edges on expected cost**
+**Table 70: Hand-set against derived band edges on expected cost**
 
 | Configuration | Cost per session | Recall | Benign diverted |
 |---|---:|---:|---:|
@@ -675,7 +891,7 @@ seeds, 9,600 sessions per arm. More negative is better; negative cost is a gain.
 
 ![Expected cost per session by arm, with confidence intervals, plotted so that more negative is better.](../figures/cost-by-arm.svg)
 
-**Figure 27: Expected cost per session by arm** Reported separately from recall so
+**Figure 54: Expected cost per session by arm** Reported separately from recall so
 that neither figure is read as the other.
 
 **The derived edges do not win on expected cost.** This is reported rather than
@@ -718,9 +934,9 @@ because it says what the derivation *buys*, a placement that clears the benign b
 distribution by construction, rather than asserting a superiority the data does not
 support.
 
-### 4.5.3 Is the belief a probability?
+### 4.4.3 Is the belief a probability?
 
-Section 4.5.2 leaves an obvious question. Every band edge is a threshold on a
+Section 4.4.2 leaves an obvious question. Every band edge is a threshold on a
 probability, and the meter that produces that probability was given its weights by
 hand and never fitted to a label. If the belief is not calibrated, the edges do not
 land where the derivation intends.
@@ -730,18 +946,18 @@ on seeds far below the evaluation range, so nothing fitted on it can reach a rep
 number. Two quantities are reported for each candidate map. Expected calibration error
 groups predictions into bins and asks how far the average predicted probability in
 each bin sits from the observed frequency, so it answers whether the numbers mean what
-they say. The Brier score [11] is the mean squared difference between the predicted
+they say. The Brier score [13] is the mean squared difference between the predicted
 probability and the outcome, so it penalises a confident wrong answer harder than a
 hedged one. A map is only preferred here if it improves both.
 
-**Table 28: Probability calibration map selection**
+**Table 71: Probability calibration map selection**
 
 | Map | Held-out ECE | Held-out Brier |
 |---|---:|---:|
 | As shipped (identity) | 0.157 ± 0.008 | 0.149 |
-| Platt [38] | 0.040 | 0.120 |
-| Beta [31] | 0.045 | 0.120 |
-| **Isotonic** [58] | **0.018 ± 0.004** | **0.116** |
+| Platt [61] | 0.040 | 0.120 |
+| Beta [46] | 0.045 | 0.120 |
+| **Isotonic** [92] | **0.018 ± 0.004** | **0.116** |
 
 Selected by leave-one-draw-out
 held-out expected calibration error over 14,270 scored requests, so the winner is the
@@ -750,7 +966,7 @@ one that survives a withheld draw rather than the one that fits best.
 **The belief is not calibrated.** Binned as the calibration error itself bins them,
 into fifteen equal-width intervals:
 
-**Table 29: Reliability table of the shipped belief**
+**Table 72: Reliability table of the shipped belief**
 
 | Belief bin | Requests | Mean belief | Actual attack rate | Gap |
 |---|---:|---:|---:|---:|
@@ -777,7 +993,7 @@ the gap flips around 0.6, which is the entire shape of the miscalibration.
 
 ![Reliability diagram: observed attack rate against mean predicted belief across fifteen equal-width bins, with a diagonal reference line, sparse bins faded, and bin populations shown beneath on a log scale.](../figures/reliability.svg)
 
-**Figure 28: Reliability diagram of the shipped belief** Points below the diagonal
+**Figure 55: Reliability diagram of the shipped belief** Points below the diagonal
 are over-confident, points above it under-confident, and the sign flips around 0.6.
 The population strip beneath is there so the two bins holding four and five requests
 are not read as evidence.
@@ -787,7 +1003,7 @@ monotone, so applying the derived edges to a calibrated belief is arithmetically
 same policy as applying inverse-mapped edges to the raw one. The derived pair
 (0.0647, 0.8793) becomes **(0.187, 0.619)** on the raw belief.
 
-**Table 30: Effect of calibrating the belief under the frozen cost table**
+**Table 73: Effect of calibrating the belief under the frozen cost table**
 
 | | Recall | Benign diverted | Cost / session |
 |---|---:|---:|---:|
@@ -817,9 +1033,9 @@ nearly cancel. Correcting either alone moves it away. This is reported because a
 that is right for compensating reasons is a different object from a rule that is right,
 and a reader deciding whether to adopt the method is entitled to know which one this is.
 
-## 4.6 Validation of the System
+## 4.5 Validation of the System
 
-**Table 31: Validation criteria and outcomes**
+**Table 74: Validation criteria and outcomes**
 
 | Criterion | Method | Result |
 |---|---|---|
@@ -840,16 +1056,16 @@ and a reader deciding whether to adopt the method is entitled to know which one 
 | Fails open under component fault | Fault injection on three components | **Confirmed** — request served; 0 fail-opens in 875,703 decisions |
 | Log tamper-evident | Chain verification with induced edits | **Confirmed** — any edit breaks the chain |
 | Model cannot drift silently | Freeze manifest verification | **Confirmed** — reporting refuses on any digest mismatch |
-| Derived edges beat hand-set ones on cost | 48-seed threshold sweep | **NOT confirmed** — see §4.5.2; derived best only among zero-diversion arms |
-| Belief behaves as a probability | Held-out calibration, 14,270 requests | **NOT confirmed** — ECE 0.157; see §4.5.3 |
+| Derived edges beat hand-set ones on cost | 48-seed threshold sweep | **NOT confirmed** — see Section 4.4.2; derived best only among zero-diversion arms |
+| Belief behaves as a probability | Held-out calibration, 14,270 requests | **NOT confirmed** — ECE 0.157; see Section 4.4.3 |
 
 The final two rows are the reason this table is useful. Two pre-stated criteria were
 **not** met, both are reported in full, and the analysis of why they failed produced
 the most informative findings in the project.
 
-## 4.7 Challenges and Limitations
+## 4.6 Challenges and Limitations
 
-### 4.7.1 Limitations retired by fixing the underlying problem
+### 4.6.1 Limitations retired by fixing the underlying problem
 
 **Benign false positives on automated clients.** An early version diverted **every**
 benign reporting-integration client, because two features treated any API access and
@@ -899,12 +1115,12 @@ The browser-driven fraction was **not** raised further to drive the AUC down, wh
 would be fitting the corpus to a desired measurement; attack tooling genuinely does
 skew scripted, and the separation that remains is real.
 
-### 4.7.2 Irreducible limitations
+### 4.6.2 Irreducible limitations
 
-**The traffic is synthetic** [47]. The benign mix, hard negatives included,
+**The traffic is synthetic** [73]. The benign mix, hard negatives included,
 approximates office traffic; it is not a sample of it, and every rate in this report is
 a statement about this distribution. Replaying a public labelled corpus such as CSIC
-2010 [53] and recruiting human browsers would bound the benign side, and is the natural
+2010 [82] and recruiting human browsers would bound the benign side, and is the natural
 next step. The band's derivation and the randomised-holdout design do not depend on the
 traffic being real, but the magnitudes do.
 
@@ -934,7 +1150,7 @@ its cost is paid on every request, and yet the only runtime figure anywhere in t
 report is the certified injection overhead of a bait, whose worst deployed median is
 0.1076 ms. Feature extraction, the priced decision and the notebook lookup were never
 timed end to end. No concurrency or throughput testing was carried out, and the system
-has only ever run on a single machine serving one client at a time. Section 3.3 argues
+has only ever run on a single machine serving one client at a time. Section 3.4 argues
 why the added cost should be small, and the closed-form information term is the reason
 the decision is arithmetic instead of simulation, but an argument about why something
 should be cheap is not a measurement of what it costs. Any claim about deployability
@@ -959,3 +1175,20 @@ against that rather than against zero.
 **Session identity can be reset.** ghauri demonstrated this in practice. The
 fingerprint fallback mitigates it and ships disabled by default, which is the honest
 configuration to evaluate.
+
+**The decoy drops the signed-in username from the page header.** Found while preparing
+the screenshots of Section 4.1.2: after a session is diverted, the decoy serves the same
+routes with the same layout, but its header no longer shows the username the session
+signed in with on the real application (Figure 46). An attacker who has been using
+the site for a while and watches the header could notice the change. The automated
+parity tests (`tests/test_indistinguishability.py`) compare the two applications' route
+surfaces, status codes and content types, access gating, login rejection and SQL
+surface, and they sign in to the decoy *directly*, which a diverted session never
+does; the consistency fuzzer compares the decoy with itself. Neither therefore checks
+that a session's own identity survives the divert boundary. The fix is the same idea as the pre-divert
+replay already applied to pages, applied to identity: the decoy should adopt the
+username the session authenticated with on the real application. It is recorded here
+rather than fixed because every result in this report was produced by the frozen
+configuration, and a decoy change made after the evaluation would have to be followed
+by a re-run of the human study and the consistency measurements before any claim about
+it could be made.

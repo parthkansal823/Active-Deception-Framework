@@ -26,11 +26,11 @@ from adf.dashboard import reader
 
 app = FastAPI(title="ADF Monitor")
 
-# --- design tokens (security console; teal accent, one bold colour) ----------
+# --- design tokens (light security console; teal accent, one bold colour) ----
 _CSS = """
-:root{--bg:#0e1513;--panel:#151d1a;--panel2:#1b2521;--ink:#e6ede9;--ink2:#9fb0a9;
---ink3:#6c7d76;--line:#26322d;--teal:#54c7a8;--teal2:#2e7d68;--amber:#d9a441;
---red:#e0745e;--grey:#5c6b64}
+:root{--bg:#f4f6f5;--panel:#ffffff;--panel2:#eef2f0;--ink:#17201c;--ink2:#4a5a53;
+--ink3:#66766f;--line:#d6dfdb;--teal:#1f8a6e;--teal2:#2e7d68;--amber:#a86f0b;
+--red:#b8442e;--grey:#5c6b64}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
 font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -62,9 +62,9 @@ font-variant-numeric:tabular-nums;vertical-align:top}
 tr:last-child td{border-bottom:none}
 .pill{font-family:ui-monospace,monospace;font-size:.68rem;padding:.12rem .45rem;
 border-radius:3px;font-weight:600}
-.pass{background:#1c2b26;color:var(--grey)}
-.bait{background:#2e2513;color:var(--amber)}
-.divert{background:#2c1815;color:var(--red)}
+.pass{background:#e9efec;color:var(--grey)}
+.bait{background:#fbf0d9;color:var(--amber)}
+.divert{background:#fbe3dd;color:var(--red)}
 .yes{color:var(--teal)}.no{color:var(--ink3)}
 .scroll{overflow-x:auto}
 .bar{height:6px;border-radius:3px;background:var(--panel2);position:relative;overflow:hidden}
@@ -74,7 +74,7 @@ border-top:1px solid var(--line);padding-top:1rem}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin-bottom:1.5rem}
 .hc{display:flex;align-items:center;gap:.6rem;background:var(--panel);border:1px solid var(--line);
 border-radius:6px;padding:.6rem .8rem}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
 .dot.ok{background:var(--teal)}.dot.warn{background:var(--amber)}.dot.idle{background:var(--grey)}
 .hc .n{font-weight:600;font-size:.82rem}.hc .d{font-size:.7rem;color:var(--ink3);
 font-family:ui-monospace,monospace}
@@ -85,7 +85,7 @@ font-family:ui-monospace,monospace}
 @media (max-width:640px){.dist{grid-template-columns:1fr}}
 .stack{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin:.3rem 0 .1rem}
 .stack>span{display:flex;align-items:center;justify-content:center;font-size:.68rem;
-font-family:ui-monospace,monospace;color:#0e1513;font-weight:700}
+font-family:ui-monospace,monospace;color:#f4f6f5;font-weight:700}
 .leg{display:flex;gap:1rem;flex-wrap:wrap;font-size:.72rem;color:var(--ink2);margin-top:.3rem}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:.3rem;vertical-align:middle}
 """
@@ -102,8 +102,8 @@ def _page(title: str, body: str, *, refresh: int = 0) -> str:
 
 
 def _banner(status: str, text: str) -> str:
-    col = {"stale": "#e0745e", "unknown": "#d9a441", "current": "#54c7a8"}.get(status, "#5c6b64")
-    bg = {"stale": "#2c1815", "unknown": "#2e2513", "current": "#152420"}.get(status, "#151d1a")
+    col = {"stale": "#b8442e", "unknown": "#a86f0b", "current": "#1f8a6e"}.get(status, "#5c6b64")
+    bg = {"stale": "#fbe3dd", "unknown": "#fbf0d9", "current": "#e3f3ee"}.get(status, "#ffffff")
     return (f"<div style='background:{bg};border:1px solid {col};border-radius:6px;"
             f"padding:.6rem .9rem;margin-bottom:1.2rem;font-size:.82rem'>"
             f"<strong style='color:{col}'>{html.escape(status.upper())}</strong> "
@@ -203,35 +203,35 @@ def _band_svg(bands: dict | None, cost_only: float, sessions) -> str:
     parts = [f"<svg viewBox='0 0 {W} {H}' width='100%' role='img' "
              f"aria-label='Decision bands with sessions plotted by belief'>"]
     # region rects
-    parts.append(f"<rect x='{X(0):.1f}' y='{axy-16}' width='{X(p2b)-X(0):.1f}' height='16' fill='#1c2b26'/>")
-    parts.append(f"<rect x='{X(p2b):.1f}' y='{axy-16}' width='{X(b2d)-X(p2b):.1f}' height='16' fill='#2e2513'/>")
-    parts.append(f"<rect x='{X(b2d):.1f}' y='{axy-16}' width='{X(1)-X(b2d):.1f}' height='16' fill='#2c1815'/>")
+    parts.append(f"<rect x='{X(0):.1f}' y='{axy-16}' width='{X(p2b)-X(0):.1f}' height='16' fill='#e9efec'/>")
+    parts.append(f"<rect x='{X(p2b):.1f}' y='{axy-16}' width='{X(b2d)-X(p2b):.1f}' height='16' fill='#fbf0d9'/>")
+    parts.append(f"<rect x='{X(b2d):.1f}' y='{axy-16}' width='{X(1)-X(b2d):.1f}' height='16' fill='#fbe3dd'/>")
     # Boundary lines, each labelled with its value. The label was previously
     # computed and then never emitted, so the chart drew the edges without ever
     # saying where they are -- and those two numbers are the derived result the
     # whole page exists to show. They are also the numbers that move on a
     # recalibration, which is exactly when a reader needs to see them.
-    for p, lab, col, anchor in ((p2b, f"PASS|BAIT {p2b:.4f}", "#54c7a8", "start"),
-                                (b2d, f"BAIT|DIVERT {b2d:.4f}", "#e0745e", "end")):
+    for p, lab, col, anchor in ((p2b, f"PASS|BAIT {p2b:.4f}", "#1f8a6e", "start"),
+                                (b2d, f"BAIT|DIVERT {b2d:.4f}", "#b8442e", "end")):
         parts.append(f"<line x1='{X(p):.1f}' y1='{axy-22}' x2='{X(p):.1f}' y2='{axy+6}' stroke='{col}' stroke-width='1'/>")
         dx = 4 if anchor == "start" else -4
         parts.append(f"<text x='{X(p)+dx:.1f}' y='{axy+18}' fill='{col}' font-size='9.5' "
                      f"text-anchor='{anchor}' font-family='monospace'>{lab}</text>")
     # cost-only boundary (dashed) -- where the two-action rule would divert
     parts.append(f"<line x1='{X(cost_only):.1f}' y1='{axy-28}' x2='{X(cost_only):.1f}' y2='{axy+6}' "
-                 f"stroke='#6c7d76' stroke-width='1' stroke-dasharray='3 3'/>")
-    parts.append(f"<text x='{X(cost_only):.1f}' y='{axy-32}' fill='#6c7d76' font-size='10' "
+                 f"stroke='#66766f' stroke-width='1' stroke-dasharray='3 3'/>")
+    parts.append(f"<text x='{X(cost_only):.1f}' y='{axy-32}' fill='#66766f' font-size='10' "
                  f"text-anchor='middle' font-family='monospace'>cost-only {cost_only:.3f}</text>")
     # region labels
-    parts.append(f"<text x='{(X(0)+X(p2b))/2:.1f}' y='{axy-4}' fill='#9fb0a9' font-size='9' text-anchor='middle'>PASS</text>")
-    parts.append(f"<text x='{(X(p2b)+X(b2d))/2:.1f}' y='{axy-4}' fill='#d9a441' font-size='9' text-anchor='middle'>BAIT</text>")
-    parts.append(f"<text x='{(X(b2d)+X(1))/2:.1f}' y='{axy-4}' fill='#e0745e' font-size='9' text-anchor='middle'>DIVERT</text>")
+    parts.append(f"<text x='{(X(0)+X(p2b))/2:.1f}' y='{axy-4}' fill='#4a5a53' font-size='9' text-anchor='middle'>PASS</text>")
+    parts.append(f"<text x='{(X(p2b)+X(b2d))/2:.1f}' y='{axy-4}' fill='#a86f0b' font-size='9' text-anchor='middle'>BAIT</text>")
+    parts.append(f"<text x='{(X(b2d)+X(1))/2:.1f}' y='{axy-4}' fill='#b8442e' font-size='9' text-anchor='middle'>DIVERT</text>")
     # axis ticks
     for t in (0, 0.25, 0.5, 0.75, 1.0):
-        parts.append(f"<text x='{X(t):.1f}' y='{axy+22}' fill='#6c7d76' font-size='9' "
+        parts.append(f"<text x='{X(t):.1f}' y='{axy+22}' fill='#66766f' font-size='9' "
                      f"text-anchor='middle' font-family='monospace'>{t:g}</text>")
     # session dots, jittered vertically so overlaps are visible
-    colmap = {"pass": "#5c6b64", "bait": "#d9a441", "divert": "#e0745e"}
+    colmap = {"pass": "#5c6b64", "bait": "#a86f0b", "divert": "#b8442e"}
     for i, s in enumerate(sessions[:120]):
         col = colmap.get(s.action, "#5c6b64")
         jitter = (i % 7 - 3) * 3
@@ -241,7 +241,7 @@ def _band_svg(bands: dict | None, cost_only: float, sessions) -> str:
         # action lands in a band it was never decided in and reads as a broken
         # policy. A dot that still disagrees with its band is a real finding and is
         # ringed rather than quietly drawn.
-        edge, ew = ("#e0745e", 1.6) if s.band_violation else ("#0e1513", 0.5)
+        edge, ew = ("#b8442e", 1.6) if s.band_violation else ("#f4f6f5", 0.5)
         note = "  BAND MISMATCH" if s.band_violation else ""
         parts.append(f"<circle cx='{X(s.decisive_malice):.1f}' cy='{cy}' r='3.2' "
                      f"fill='{col}' stroke='{edge}' stroke-width='{ew}'><title>"
@@ -282,7 +282,7 @@ def _fmt_p(p) -> str:
 
 
 def _status_color(status: str) -> str:
-    return {"ok": "#54c7a8", "warn": "#d9a441", "idle": "#5c6b64"}.get(status, "#5c6b64")
+    return {"ok": "#1f8a6e", "warn": "#a86f0b", "idle": "#5c6b64"}.get(status, "#5c6b64")
 
 
 def _topology_svg(traffic: dict, health_by: dict) -> str:
@@ -290,14 +290,14 @@ def _topology_svg(traffic: dict, health_by: dict) -> str:
     policy) -> {target | decoy}, with live per-edge traffic counts and animated
     flow. Node borders show component health."""
     f = traffic["flows"]
-    def node(x, y, w, h, title, sub, comp, fill="#151d1a"):
+    def node(x, y, w, h, title, sub, comp, fill="#ffffff"):
         col = _status_color(health_by.get(comp, {}).get("status", "idle"))
         s = (f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='7' fill='{fill}' "
              f"stroke='{col}' stroke-width='1.5'/>"
              f"<circle cx='{x+14}' cy='{y+15}' r='4' fill='{col}'/>"
-             f"<text x='{x+26}' y='{y+19}' fill='#e6ede9' font-size='12' font-weight='700'>{title}</text>")
+             f"<text x='{x+26}' y='{y+19}' fill='#17201c' font-size='12' font-weight='700'>{title}</text>")
         if sub:
-            s += f"<text x='{x+12}' y='{y+h-10}' fill='#9fb0a9' font-size='9.5' font-family='monospace'>{sub}</text>"
+            s += f"<text x='{x+12}' y='{y+h-10}' fill='#4a5a53' font-size='9.5' font-family='monospace'>{sub}</text>"
         return s
     def edge(x1, y1, x2, y2, label, col, count, up=True):
         mx = (x1 + x2) / 2
@@ -306,32 +306,32 @@ def _topology_svg(traffic: dict, health_by: dict) -> str:
              f"<line class='flow' x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='{col}' stroke-width='2'/>"
              f"<polygon points='{x2},{y2} {x2-8},{y2-4} {x2-8},{y2+4}' fill='{col}'/>")
         ly = min(y1, y2) - 8 if up else max(y1, y2) + 16
-        s += (f"<text x='{mx}' y='{ly}' fill='#e6ede9' font-size='11' text-anchor='middle' "
+        s += (f"<text x='{mx}' y='{ly}' fill='#17201c' font-size='11' text-anchor='middle' "
               f"font-family='monospace'>{label} <tspan fill='{col}' font-weight='700'>{count}</tspan></text>")
         return s
     p = ["<svg viewBox='0 0 1040 380' width='100%' role='img' aria-label='System topology with live traffic'>"]
     # nodes
     p.append(node(30, 150, 130, 70, "Client", "attacker / user", "_client"))
     # proxy container + internal pipeline
-    p.append(node(300, 60, 250, 250, "Reverse Proxy", "adf/proxy · session → decision", "proxy log", "#141d1a"))
+    p.append(node(300, 60, 250, 250, "Reverse Proxy", "adf/proxy · session → decision", "proxy log", "#ffffff"))
     for i,(t,sub) in enumerate([("Feature Extractor", f"{_feature_count()} features · 2 axes"),
                                  ("Dual Meter","automation · malice"),
                                  ("Cost Policy","EVSI · derived bands")]):
         yy = 108 + i*62
-        p.append(f"<rect x='320' y='{yy}' width='210' height='48' rx='5' fill='#1b2521' stroke='#26322d'/>")
-        p.append(f"<text x='332' y='{yy+20}' fill='#e6ede9' font-size='11' font-weight='600'>{t}</text>")
-        p.append(f"<text x='332' y='{yy+37}' fill='#6c7d76' font-size='9' font-family='monospace'>{sub}</text>")
+        p.append(f"<rect x='320' y='{yy}' width='210' height='48' rx='5' fill='#eef2f0' stroke='#d6dfdb'/>")
+        p.append(f"<text x='332' y='{yy+20}' fill='#17201c' font-size='11' font-weight='600'>{t}</text>")
+        p.append(f"<text x='332' y='{yy+37}' fill='#66766f' font-size='9' font-family='monospace'>{sub}</text>")
     # target + decoy
     p.append(node(720, 55, 260, 90, "Target App", "the real, weak application", "target app"))
     p.append(node(720, 205, 260, 110, "Decoy + Fact Notebook", "state-consistent fake site", "decoy app"))
     # edges
-    p.append(edge(160, 185, 300, 185, "requests", "#54c7a8", f["client_to_proxy"]))
+    p.append(edge(160, 185, 300, 185, "requests", "#1f8a6e", f["client_to_proxy"]))
     p.append(edge(550, 120, 720, 100, "pass / bait", "#5c6b64", f["proxy_to_target"]))
-    p.append(edge(550, 250, 720, 250, "divert", "#e0745e", f["proxy_to_decoy"], up=False))
+    p.append(edge(550, 250, 720, 250, "divert", "#b8442e", f["proxy_to_decoy"], up=False))
     # bait / bite badges
-    p.append("<rect x='585' y='150' width='120' height='40' rx='5' fill='#2e2513' stroke='#5a4a1f'/>")
-    p.append("<text x='645' y='166' fill='#d9a441' font-size='10' text-anchor='middle' font-weight='700'>BAIT injected</text>")
-    p.append(f"<text x='645' y='182' fill='#d9a441' font-size='11' text-anchor='middle' font-family='monospace'>{f['baits_injected']}  ·  bites {f['bites']}</text>")
+    p.append("<rect x='585' y='150' width='120' height='40' rx='5' fill='#fbf0d9' stroke='#d9b45c'/>")
+    p.append("<text x='645' y='166' fill='#a86f0b' font-size='10' text-anchor='middle' font-weight='700'>BAIT injected</text>")
+    p.append(f"<text x='645' y='182' fill='#a86f0b' font-size='11' text-anchor='middle' font-family='monospace'>{f['baits_injected']}  ·  bites {f['bites']}</text>")
     p.append("</svg>")
     return "".join(p)
 
@@ -345,15 +345,15 @@ def _distribution(traffic: dict) -> str:
         txt = str(v) if pct > 6 else ""
         return f"<span style='width:{pct:.1f}%;background:{col}'>{txt}</span>"
     action_bar = ("<div class='stack'>"
-                  + seg(a["pass"], "#5c6b64", "pass") + seg(a["bait"], "#d9a441", "bait")
-                  + seg(a["divert"], "#e0745e", "divert") + "</div>"
+                  + seg(a["pass"], "#5c6b64", "pass") + seg(a["bait"], "#a86f0b", "bait")
+                  + seg(a["divert"], "#b8442e", "divert") + "</div>"
                   "<div class='leg'><span><i style='background:#5c6b64'></i>pass</span>"
-                  "<span><i style='background:#d9a441'></i>bait</span>"
-                  "<span><i style='background:#e0745e'></i>divert</span></div>")
+                  "<span><i style='background:#a86f0b'></i>bait</span>"
+                  "<span><i style='background:#b8442e'></i>divert</span></div>")
 
     # by class rows
     rows = []
-    for cls, col in (("attack", "#e0745e"), ("benign", "#54c7a8")):
+    for cls, col in (("attack", "#b8442e"), ("benign", "#1f8a6e")):
         c = traffic["by_class"][cls]
         n = c["sessions"]
         if n == 0:
@@ -477,7 +477,7 @@ def overview() -> str:
     dist_panel = f"<div class='panel'><h2>Traffic distribution</h2>{_distribution(traffic)}</div>"
     viol = traffic.get("band_violations", 0)
     viol_note = ("" if not viol else
-                 f" <span style='color:#e0745e'>{viol} session(s) took an action outside "
+                 f" <span style='color:#b8442e'>{viol} session(s) took an action outside "
                  f"their band — ringed in red, and flagged BAND? in the table.</span> "
                  f"<span class='muted'>While a run is writing the log this can flag "
                  f"in-flight sessions whose decisive record is not yet flushed; "

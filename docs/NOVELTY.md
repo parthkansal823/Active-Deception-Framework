@@ -132,7 +132,7 @@ DIVERT  p ≥ 0.8793
 Contrast the single boundary under cost accounting alone — **PASS/DIVERT at
 p = 0.816, no middle band** — which is the derived result stated above (property 3).
 
-![Two-panel line chart of expected cost against hostility probability p. Panel A, full range: pass rises linearly from 0 to 25; immediate bait runs just above it; divert falls steeply from 200 off the top of the axis, crossing the frame near p=0.85; effective bait, immediate bait minus the value of information V(p), stays near 1 across the shaded derived band from 0.0647 to 0.8793 before rising sharply. Panel B zooms on p from 0 to 0.12, where pass crosses above effective bait at p=0.0647.](img/cost-curves.svg)
+![Two-panel line chart of expected cost against hostility probability p. Panel A, full range: pass rises linearly from 0 to 25; immediate bait runs just above it; divert falls steeply from 200 off the top of the axis, crossing the frame near p=0.85; effective bait, immediate bait minus the value of information V(p), stays near 1 across the shaded derived band from 0.0647 to 0.8793 before rising sharply. Panel B zooms on p from 0 to 0.12, where pass crosses above effective bait at p=0.0647.](../writing/figures/cost-curves.svg)
 
 **Figure 1.** Expected cost of each action vs. the hostility probability $p$,
 computed from the frozen cost table and the calibrated bait library. Bait carries
@@ -141,7 +141,7 @@ the information it buys, $V(p)$, does *effective bait* become the cheapest actio
 and only inside the **derived** band $[0.0647,\,0.8793]$. Reproduce every number
 with `python -m adf.policy`.
 
-![A two-row band diagram over the p axis from 0 to 1. Top row, with the EVSI term: three coloured regions — PASS below 0.0647, BAIT from 0.0647 to 0.8793, DIVERT above. Bottom row, cost accounting alone: two regions with a single PASS to DIVERT boundary at 0.816 and no middle band.](img/decision-bands.svg)
+![A two-row band diagram over the p axis from 0 to 1. Top row, with the EVSI term: three coloured regions — PASS below 0.0647, BAIT from 0.0647 to 0.8793, DIVERT above. Bottom row, cost accounting alone: two regions with a single PASS to DIVERT boundary at 0.816 and no middle band.](../writing/figures/decision-bands.svg)
 
 **Figure 2.** The derived decision bands. *Top:* with the value-of-information
 term, three actions over $p\in[0,1]$. *Bottom:* under cost accounting alone, a
@@ -152,7 +152,7 @@ Nothing in those numbers was chosen. Change the cost of a wrongly diverted
 user, or measure a different bite rate, and they move on their own — as the next
 figure shows across the whole range of the one estimated parameter.
 
-![Two-panel figure. Left: the PASS-to-BAIT and BAIT-to-DIVERT band edges plotted against beta_attack from 0.05 to 0.99, with the BAIT band shaded between them; the BAIT-to-DIVERT edge stays above a dashed horizontal line marking the cost-only boundary at 0.816 for every value, and a dotted marker shows the calibrated beta of 0.59. Right: the band width increases smoothly with beta_attack from about 0.4 to 0.85 but is never zero.](img/beta-invariance.svg)
+![Two-panel figure. Left: the PASS-to-BAIT and BAIT-to-DIVERT band edges plotted against beta_attack from 0.05 to 0.99, with the BAIT band shaded between them; the BAIT-to-DIVERT edge stays above a dashed horizontal line marking the cost-only boundary at 0.816 for every value, and a dotted marker shows the calibrated beta of 0.59. Right: the band width increases smoothly with beta_attack from about 0.4 to 0.85 but is never zero.](../writing/figures/beta-invariance.svg)
 
 **Figure 3.** Sensitivity of the derived bands to $\beta_{\mathrm{attack}}$, the
 one parameter estimated in the attacker model. Across the whole range the BAIT
@@ -259,7 +259,7 @@ So the corpus deliberately contains benign sessions that look like attacks:
 | `integration` (agent) | walks record ids in ascending order over the API | IDOR sweep — differing only in that every id belongs to it |
 | `monitor` (agent) | metronomic polling, no cookies, no assets | scanner — every automation feature in §6.3 fires at once |
 
-![A two-by-two grid of automation against malice, showing where each traffic class sits. The two shaded off-diagonal cells — a careful human attacker, and benign automated clients — are the ones a single combined score cannot express.](img/two-axis.svg)
+![A two-by-two grid of automation against malice, showing where each traffic class sits. The two shaded off-diagonal cells — a careful human attacker, and benign automated clients — are the ones a single combined score cannot express.](../writing/figures/two-axis.svg)
 
 The first is the one to put in the paper. A staff member looking up a
 colleague in the directory produces a response byte-identical in kind to what
@@ -330,7 +330,7 @@ effectiveness**, so no constant is chosen by hand. As the discount bites, V → 
 and the policy converges to exactly the two-action decision it would have made
 had bait never existed.
 
-![Line chart of the surviving EVSI fraction, one minus beta_attack raised to the power n, against the number of unrewarded bait exposures n from 0 to 12, for four beta_attack values 0.20, 0.40, 0.59 and 0.80 drawn as a light-to-dark green ramp. Every curve starts at 1 and decays to near zero; larger beta_attack decays faster.](img/evsi-decay.svg)
+![Line chart of the surviving EVSI fraction, one minus beta_attack raised to the power n, against the number of unrewarded bait exposures n from 0 to 12, for four beta_attack values 0.20, 0.40, 0.59 and 0.80 drawn as a light-to-dark green ramp. Every curve starts at 1 and decays to near zero; larger beta_attack decays faster.](../writing/figures/evsi-decay.svg)
 
 **Figure 4.** The EVSI survival discount $(1-\beta_{\mathrm{attack}})^{n}$ against
 unrewarded exposures $n$. A bait that has been shown and refused repeatedly has
