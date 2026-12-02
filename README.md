@@ -51,7 +51,7 @@ consistent fake copy of the site where everything they do is recorded.
 Each phase met its exit condition before the next began (spec §13) — that
 sequencing is what prevents discovering in the final week that the data was
 collected in the wrong format. All eight are now complete; the work in progress
-is hardening and the write-up (see [docs/PAPER_OUTLINE.md](docs/PAPER_OUTLINE.md)).
+is hardening and the write-up (see [writing/planning/PAPER_OUTLINE.md](writing/planning/PAPER_OUTLINE.md)).
 
 Phase 4 was built in the right order: the invisibility gate exists before the
 baits do, and a passing bait carries a certificate the engine checks at run time.
@@ -161,8 +161,13 @@ become the test set.
 Or with containers (spec NFR-12):
 
 ```bash
-docker compose up target db      # Postgres backend, realistic SQL errors
+docker compose up --build        # db + target + decoy + proxy; clients use 127.0.0.1:8000
+docker compose up target db      # just the target app on its Postgres backend
 ```
+
+Every published port is bound to `127.0.0.1`. Train the meter first
+(`python -m tools.train_meter`): the containers read `data/` and `config/` from
+the host through bind mounts.
 
 ### Sign-in details for the synthetic world
 
@@ -193,6 +198,8 @@ adf/                the deception framework
     baits.py        per-session bait construction and tokens
     channels.py     where a bait can ride, and rendered-output comparison
   decoy/            Fact Notebook, planted credential, world gen    ✅
+  dashboard/        read-only monitoring dashboard over the proxy log
+  freeze.py         model freeze: hash manifest checked at start-up
 target_app/         the deliberately weak application — knows nothing of adf
 decoy_app/          the fake site (full target parity)                 ✅
 tools/
@@ -221,10 +228,17 @@ tools/
   waf_baseline.py     replay the corpus through OWASP ModSecurity CRS
   waf_sweep.py        the same across every CRS paranoia level
   check_doc_numbers.py  every documented figure against the data behind it
-config/             costs.yaml (FROZEN), bait_library.yaml, system.yaml
-data/               logs, labels, models — not committed
-docs/               overview, spec, decision log, spec review, novelty framing
-  img/              the diagrams used across the documentation
+config/             costs.yaml (FROZEN), bait_library.yaml, system.yaml, bait certificates
+data/
+  models/meter.json the frozen meter that every reported number was produced with
+  corpus/round1/    the round-1 training corpus
+  eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
+                    (raw request logs, SQLite stores and run logs are generated, not committed)
+docs/               overview, spec, method, results, limitations, decision log
+tests/              371 pytest tests, incl. the frozen-artefact and invisibility checks
+human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
+manual-testing/     logs and notes from human-driven pentests of the frozen system
+writing/            report, paper, figures and diagram sources — writing/README.md
 ```
 
 ## The two things that must not drift
@@ -315,9 +329,11 @@ two load-bearing ablations — no-bait and no-notebook — are already done.)
 | [docs/OVERVIEW.md](docs/OVERVIEW.md)                   | **Start here.** The whole project in plain language, with diagrams.                                                     |
 | [docs/PROJECT_SPEC.txt](docs/PROJECT_SPEC.txt)         | The original specification — the authority on _what_ is being built.                                                    |
 | [docs/NOVELTY.md](docs/NOVELTY.md)                     | What is actually new, written as claims a reviewer can attack.                                                          |
-| [docs/ABSTRACT.md](docs/ABSTRACT.md)                   | Title + abstract + contributions, in the order to claim them (lead with the structural result).                         |
-| [docs/PAPER_OUTLINE.md](docs/PAPER_OUTLINE.md)         | Section-by-section map from each claim to the proof/number/test that backs it.                                          |
+| [writing/planning/ABSTRACT.md](writing/planning/ABSTRACT.md)                   | Title + abstract + contributions, in the order to claim them (lead with the structural result).                         |
+| [writing/planning/PAPER_OUTLINE.md](writing/planning/PAPER_OUTLINE.md)         | Section-by-section map from each claim to the proof/number/test that backs it.                                          |
 | [docs/RESULTS.md](docs/RESULTS.md)                     | The measured results, with the statistical protocol (CIs, paired tests) and honest significance.                        |
+| [docs/CALIBRATION.md](docs/CALIBRATION.md)             | Is the meter's belief a probability? Derived vs hand-set band edges, and what calibration changes.                      |
+| [docs/REAL_ATTACK_EVAL.md](docs/REAL_ATTACK_EVAL.md)   | The defence against off-the-shelf attack tools we did not write (sqlmap, ghauri, wapiti, ZAP).                          |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md)             | Limitations, split into _eliminated_ (fixed) and _irreducible_.                                                         |
 | [docs/LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md) | Related work: 38 verified references, comparison tables, the gap matrix, and BibTeX.                                    |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md)             | The complete method: every formula, flowcharts, feature and metric tables, experimental design.                         |
@@ -325,3 +341,11 @@ two load-bearing ablations — no-bait and no-notebook — are already done.)
 | [docs/DECISIONS.md](docs/DECISIONS.md)                 | Dated log of every judgement call. Re-read before each evaluation run.                                                  |
 | [docs/HUMAN_STUDY.md](docs/HUMAN_STUDY.md)             | **Step-by-step guide for running the human deception study** — written for a facilitator with no knowledge of the code. |
 | [SAFETY.md](SAFETY.md)                                 | The rules for running deliberately vulnerable software. Not optional.                                                   |
+
+## License
+
+Released under the [MIT License](LICENSE) © 2026 Parth Kansal, Amrit Singh
+Nijjar, Siddhant Mehta and Niyati. The software is provided "as is" and
+**contains deliberately vulnerable components** — read [SAFETY.md](SAFETY.md)
+before running anything. If you use this work, please cite the paper *"Pricing
+Deception: Deciding When a Web Attack Detector Should Probe"* (ITI 2026).

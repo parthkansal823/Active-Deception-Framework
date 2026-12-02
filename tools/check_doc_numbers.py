@@ -230,11 +230,18 @@ def strip_historical(text: str) -> str:
     """
     out = []
     in_comment = False
+    in_fence = False
     for line in text.splitlines():
         stripped = line.lstrip()
+        # Fenced blocks hold verbatim source (config and code listings, pseudocode),
+        # whose comments may quote unrelated numbers; claims live in prose and tables.
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            out.append("")
+            continue
         if "<!--" in line:
             in_comment = True
-        keep = not in_comment and not stripped.startswith(">")
+        keep = not in_comment and not in_fence and not stripped.startswith(">")
         if "-->" in line:
             in_comment = False
         out.append(line if keep else "")

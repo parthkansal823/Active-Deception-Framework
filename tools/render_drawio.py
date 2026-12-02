@@ -37,6 +37,33 @@ DPI = 220
 SCALE = 0.013          # mxGraph units -> inches
 
 
+
+# Labels are drawn at close to the size draw.io itself uses for a given fontSize
+# (1 unit = SCALE inches = 0.936 pt, and draw.io sizes fonts in pixels), so a diagram
+# reads the same here as in an export from draw.io. Each label is wrapped to its box,
+# and shrunk only as far as needed if the wrapped text would not fit the box's height.
+FONT_FACTOR = 0.85
+_UNIT_PT = SCALE * 72.0
+
+
+def fit_label(label: str, width: float, height: float, size: float) -> tuple[str, float]:
+    import textwrap
+    if not label:
+        return label, size
+    lines_in = label.split(chr(10))
+    for _ in range(12):
+        char_w = 0.66 * size / _UNIT_PT            # average glyph width in units (DejaVu Sans is wide)
+        per_line = max(6, int(max(width, 20) / char_w))
+        lines = []
+        for ln in lines_in:
+            lines.extend(textwrap.wrap(ln, per_line, break_long_words=False) or [""])
+        line_h = 1.3 * size / _UNIT_PT
+        if len(lines) * line_h <= max(height, line_h) or size <= 6.5:
+            return chr(10).join(lines), size
+        size *= 0.92
+    return chr(10).join(lines), size
+
+
 # ------------------------------------------------------------------ style ----
 def style_dict(style: str) -> dict:
     out = {}
@@ -127,7 +154,7 @@ def draw_node(ax, n: dict) -> None:
         ax.plot([x + w / 2, x + w], [-(y + h * 0.72), -(y + h)], color=edge, lw=1.2, zorder=3)
         if n["label"]:
             ax.text(x + w / 2, -(y + h + 12), n["label"], ha="center", va="top",
-                    fontsize=7.4, family=FONT, zorder=6)
+                    fontsize=12 * FONT_FACTOR, family=FONT, zorder=6)
         return
 
     if shape.startswith("cylinder"):
@@ -157,9 +184,11 @@ def draw_node(ax, n: dict) -> None:
         ty = -(y + 8) if va == "top" else cy
         ha = {"left": "left", "right": "right"}.get(st.get("align", "center"), "center")
         tx = x + 8 if ha == "left" else (x + w - 8 if ha == "right" else x + w / 2)
-        size = float(st.get("fontSize", 12)) * 0.62
-        ax.text(tx, ty, n["label"], ha=ha, va=va, fontsize=size, family=FONT,
-                zorder=6, linespacing=1.35,
+        size = float(st.get("fontSize", 12)) * FONT_FACTOR
+        inset = 30 if st.get("rounded") == "1" else 20   # rounded boxes are drawn 6 units inside
+        text, size = fit_label(n["label"], w - inset, h - 12, size)
+        ax.text(tx, ty, text, ha=ha, va=va, fontsize=size, family=FONT,
+                zorder=6, linespacing=1.3,
                 fontweight="bold" if st.get("fontStyle") in ("1", "3") else "normal")
 
 
@@ -171,9 +200,11 @@ def draw_rhombus(ax, n: dict) -> None:
     ax.add_patch(Polygon([(cx, -y), (x + w, cy), (cx, -(y + h)), (x, cy)],
                          closed=True, facecolor=fill, edgecolor=edge, lw=1.1, zorder=2))
     if n["label"]:
-        ax.text(cx, cy, n["label"], ha="center", va="center",
-                fontsize=float(st.get("fontSize", 11)) * 0.60, family=FONT,
-                zorder=6, linespacing=1.3)
+        # the usable area of a diamond is roughly its central 60 % by 55 %
+        text, size = fit_label(n["label"], w * 0.60, h * 0.55,
+                               float(st.get("fontSize", 11)) * FONT_FACTOR)
+        ax.text(cx, cy, text, ha="center", va="center", fontsize=size, family=FONT,
+                zorder=6, linespacing=1.25)
 
 
 def anchor(n: dict, ax_: float | None, ay: float | None,
@@ -227,7 +258,7 @@ def draw_edge(ax, e: dict, byid: dict) -> None:
     if e["label"]:
         mid = pts[len(pts) // 2]
         ax.text(mid[0], mid[1] + 7, e["label"], ha="center", va="bottom",
-                fontsize=float(st.get("fontSize", 10)) * 0.60, family=FONT,
+                fontsize=float(st.get("fontSize", 10)) * FONT_FACTOR, family=FONT,
                 color="#333333", zorder=7, linespacing=1.25,
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88))
 

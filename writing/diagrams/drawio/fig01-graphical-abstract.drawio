@@ -46,7 +46,7 @@
         <mxCell id="dec" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="no bite survival discount (1−β)ᵏ" vertex="1">
           <mxGeometry height="50" width="200" x="358.14" y="1050" as="geometry" />
         </mxCell>
-        <mxCell id="fn" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Fact Notebook write-once entity store" vertex="1">
+        <mxCell id="fn" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Fact Notebook entity store (facts fixed on first use)" vertex="1">
           <mxGeometry height="60" width="200" x="568.14" y="860" as="geometry" />
         </mxCell>
         <mxCell id="log" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Hash-chained append-only log" vertex="1">

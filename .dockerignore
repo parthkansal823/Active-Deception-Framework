@@ -1,0 +1,24 @@
+# The Dockerfile copies only adf/, target_app/, decoy_app/, tools/ and config/;
+# data/ and config/ are bind-mounted by docker-compose.yml at run time. Keep the
+# build context to what the image needs.
+.git/
+.trunk/
+.venv*/
+venv/
+env/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+
+data/
+writing/
+docs/
+human-study/
+manual-testing/
+tests/
+*.pdf
+*.docx
+*.pptx

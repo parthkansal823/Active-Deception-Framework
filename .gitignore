@@ -1,11 +1,50 @@
+# =============================================================================
+#  Python
+# =============================================================================
 __pycache__/
 *.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments. `.venv-*` covers the isolated pentest-tool venvs
+# (.venv-l2 for sqlmap/ghauri, .venv-wapiti) kept apart from global Python.
 .venv/
+.venv-*/
 venv/
 env/
-.pytest_cache/
-.ipynb_checkpoints/
 
+# Secrets and local overrides (config/system.yaml reads ADF_* env vars).
+.env
+.env.*
+!.env.example
+
+# =============================================================================
+#  Tool caches and editor / OS clutter
+# =============================================================================
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+# Trunk's local cache. Its tmp/ holds recursive copies of the whole repo, deep
+# enough that git cannot open the paths ("Filename too long").
+.trunk/
+.claude/settings.local.json
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+# Word/PowerPoint lock files, present while a document is open.
+~$*
+
+# =============================================================================
+#  Generated data
+# =============================================================================
 # Generated corpora and models are large and reproducible; the release dataset
 # is exported explicitly in Phase 7 and lives outside the repo until cleaned.
 data/logs/*.jsonl
@@ -22,13 +61,14 @@ config/thresholds.generated.yaml
 # also swallowed writing/figures/ -- every figure in the report and the
 # paper -- so the exports were never tracked.
 /figures/
-*.log
-.env
 
-# L2 pentest-tool venv (sqlmap/ghauri/wapiti) — isolated from global Python
-.venv-l2/
+# Run output: stdout (*.log) and stderr (*.err) captures from long evaluations.
+*.log
+*.err
+
+# Output of the real pentest tools (sqlmap, ghauri, wapiti reports).
 data/l2/
-.venv-wapiti/
+
 # Evaluation logs, at whatever depth. `data/eval/*/logs/` only matched one
 # level, so a sharded or per-draw run writing to data/eval/<study>/<draw>/logs/
 # slipped past it -- which is how gigabytes of request logs ended up tracked and
@@ -50,6 +90,47 @@ data/eval/**/*.sqlite3
 # data/eval/fixed_threshold_all/, which is what the report reads, so tracking
 # both stores the same sessions twice. The shard directories are reproducible
 # from tools/parallel_ablation.py with the seed range recorded in each arm.log.
+# (Files already committed under these paths stay tracked as provenance -- see
+# data/eval/README.md. This rule only stops new shards being added.)
 data/eval/fixed_threshold_v3*/
 data/eval/waf_v2/
 data/eval/calibration_v2/
+
+# =============================================================================
+#  Writing
+# =============================================================================
+# LaTeX intermediates. *.bbl is deliberately NOT ignored: LNCS submissions
+# ship the compiled bibliography alongside the .tex.
+*.aux
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.synctex(busy)
+
+# Confidential peer-review comments on the submitted paper.
+/Review.pdf
+
+# Built report/slide deliverables are regenerable from the chapter sources,
+# the LaTeX and the figures; the repo tracks the sources, not the outputs.
+writing/AP_PROJECT_REPORT_*
+writing/PROJECT_REPORT_FORMATTED.*
+writing/**/PROJECT_REPORT.docx
+*.pptx
+# The department's blank report-format template (not our work).
+writing/report/*Report_Format*.pdf
+
+# Derived asset mirrors. `tools/sync_report_assets.py` copies the figures and
+# draw.io sources the report references into these folders; they duplicate
+# writing/figures/ and writing/diagrams/ and are rebuilt on demand.
+writing/report/images/
+writing/report/drawio/
+
+# Explorer / draw.io default-named duplicates.
+* - Copy.*
+* - Copy/
+Untitled Diagram*

@@ -1,6 +1,6 @@
 # Project report — assembly guide
 
-**The assembled document is [`writing/report/PROJECT_REPORT.md`](../PROJECT_REPORT.md).** That
+**The assembled document is [`writing/report/PROJECT_REPORT.md`](PROJECT_REPORT.md).** That
 is the file to convert and hand in.
 
 It is *generated* from the chapter files in this directory, so it must not be edited
@@ -23,66 +23,99 @@ chapter structure as the department's report template.
 |---|---|---|
 | 1 | `00-front-matter.md` | Title page, bonafide certificate, table of contents, abstract, graphical abstract, list of figures, list of tables, list of abbreviations |
 | 2 | `01-introduction.md` | Chapter 1 — Introduction |
-| 3 | `02-literature-survey.md` | Chapter 2 — Literature Survey |
-| 4 | `03-design-flow-part1.md` | Chapter 3, §3.1–3.5 — concept, proposed design, constraints, alternatives, selection |
-| 5 | `03-design-flow-part2.md` | Chapter 3, §3.6–3.9 — architecture, algorithms, flowcharts, implementation plan |
-| 6 | `04-results.md` | Chapter 4 — Results Analysis and Validation |
-| 7 | `05-conclusion.md` | Chapter 5 — Conclusion, Future Work, References |
+| 3 | `02-literature-survey.md` | Chapter 2, Section 2.1 — the literature survey by theme |
+| 4 | `02-literature-survey-part2.md` | Chapter 2, Section 2.4 onward — research gaps, paper summaries, datasets and tools, problem definition, objectives |
+| 5 | `03-design-flow-part1.md` | Chapter 3, Section 3.1–3.7 — concept, specifications, proposed concept, constraints, alternatives, selection |
+| 6 | `03-design-flow-part2.md` | Chapter 3, Section 3.8–3.11 — architecture, algorithms, flowcharts, implementation plan |
+| 7 | `04-results.md` | Chapter 4 — Results Analysis and Validation |
+| 8 | `05-conclusion.md` | Chapter 5 — Conclusion, Future Work, References |
+| 9 | `06-appendices.md` | Appendices — repository layout, cost table, user manual, achievements, glossary |
 
-Chapter 3 is split across two files only because of its length. There is no break in
-the numbering: `03-design-flow-part2.md` begins at §3.6.
+Chapters 2 and 3 are each split across two files only because of their length. There
+is no break in the numbering: `02-literature-survey-part2.md` begins at Section 2.4 and
+`03-design-flow-part2.md` begins at Section 3.8.
 
 ## Size
 
+<!-- STATS:BEGIN -->
+Generated from the files on disk; refresh after any edit.
+
 | | Count |
 |---|---:|
-| Words | ~38,000 |
-| Tables | 31 (numbered 1–31, no gaps) |
-| Figures | 28 (numbered 1–28, no gaps) — 17 ready-made images, 11 Mermaid to render |
-| Pseudocode / algorithm blocks | 8 numbered algorithms plus supporting listings |
-| References | 60 |
+| Words (assembled report) | 79,563 |
+| Numbered tables | 79 |
+| Numbered figures | 58 (32 plotted from data, 26 draw.io diagrams) |
+| Numbered algorithms | 17 |
+| References | 94 |
+| Pages (Word, A4, Times New Roman 12 pt, 1.5 spacing) | 259 |
 
-At typical thesis formatting (12 pt serif, 1.5 line spacing, A4, normal margins) this
-comes to roughly **110–120 pages** including figures and tables.
+| Chapter file | Words |
+|---|---:|
+| `00-front-matter.md` | 5,087 |
+| `01-introduction.md` | 4,693 |
+| `02-literature-survey.md` | 11,273 |
+| `02-literature-survey-part2.md` | 3,087 |
+| `03-design-flow-part1.md` | 17,209 |
+| `03-design-flow-part2.md` | 17,206 |
+| `04-results.md` | 12,347 |
+| `05-conclusion.md` | 5,974 |
+| `06-appendices.md` | 2,598 |
+<!-- STATS:END -->
 
 ## Figures
 
-Seventeen of the twenty-eight figures are **rendered image files** already present in
-`writing/figures/` as both SVG and PDF. They are referenced from the Markdown with relative
-paths (`../img/name.svg` in the chapters, rewritten to `img/name.svg` in the built
-document) and need no further work — insert the SVG, or the PDF from `writing/figures/pdf/`
-if the word processor prefers it.
+**Everything in one place:** every image the report uses is copied into
+`writing/report/images/`, the editable draw.io source of every diagram into
+`writing/report/drawio/`, and `writing/report/FIGURES.md` lists each figure with its
+image and source. Export an edited diagram into `images/` under the same name; the
+asset sync copies whichever file is newer to where the report reads it.
 
-The remaining **eleven are Mermaid diagrams written inline** in the Markdown, and are
-the ones that still need rendering:
+Figures come from two sources.
 
-| Figure | Diagram |
-|---|---|
-| 1 | Graphical abstract |
-| 10 | Decoy consistency with and without the Fact Notebook |
-| 11 | Layered system architecture |
-| 12 | Overall system flow, including the randomised holdout |
-| 13 | Sequence diagram (step-by-step execution) |
-| 14 | DFD Level 0 (context diagram) |
-| 15 | DFD Level 1 (detailed system flow) |
-| 16 | Use case diagram |
-| 17 | Class diagram |
-| 18 | Session state machine |
-| 20 | Evaluation harness and arm isolation |
+- **Plotted figures** are drawn from the evaluation data by scripts and live in
+  `writing/figures/` (SVG) with PNG copies in `writing/figures/png/`. Regenerate them with
+  `python -m tools.make_figures` and `python -m tools.make_report_figures`;
+  `make_figures` refuses to draw from a results file whose recorded digests no longer
+  match `config/`, so a plotted figure is either current or absent.
+- **Structural diagrams** (architecture, sequence, activity, ER, DFD, use case, class,
+  state) are draw.io sources in `writing/diagrams/drawio/`. Open each in draw.io
+  (app.diagrams.net or the desktop app), tidy the layout if needed, and export it as PNG
+  to `writing/figures/diagrams/<same name>.png`; the report already references that
+  path. Until a diagram is exported the build lists it as pending, and the Word
+  converter puts a visible placeholder where it belongs.
 
-These are the diagrams for which no plotted equivalent exists, because they describe
-structure rather than data. Render them with any Mermaid renderer (mermaid.live, the
-VS Code Mermaid extension, or `mmdc`) and paste the result in.
+<!-- DIAGRAMS:BEGIN -->
+26 draw.io diagrams are referenced by the report; 0 need exporting.
 
-To regenerate the plotted figures from current data:
-
-```bash
-python -m tools.make_figures          # the fifteen main figures
-python -m tools.make_report_figures   # reliability diagram + adaptive adversary
-```
-
-`make_figures` refuses to draw from a results file whose recorded digests no longer
-match `config/`, so a figure in `writing/figures/` is either current or absent.
+| Source | Export as | State |
+|---|---|---|
+| `writing/diagrams/drawio/fig01-graphical-abstract.drawio` | `writing/figures/diagrams/fig01-graphical-abstract.png` | exported |
+| `writing/diagrams/drawio/ch2-deception-taxonomy.drawio` | `writing/figures/diagrams/ch2-deception-taxonomy.png` | exported |
+| `writing/diagrams/drawio/fig10-decoy-consistency.drawio` | `writing/figures/diagrams/fig10-decoy-consistency.png` | exported |
+| `writing/diagrams/drawio/fig11-layered-architecture.drawio` | `writing/figures/diagrams/fig11-layered-architecture.png` | exported |
+| `writing/diagrams/drawio/fig12-overall-system-flow.drawio` | `writing/figures/diagrams/fig12-overall-system-flow.png` | exported |
+| `writing/diagrams/drawio/ch3d-package-structure.drawio` | `writing/figures/diagrams/ch3d-package-structure.png` | exported |
+| `writing/diagrams/drawio/ch3d-component-interfaces.drawio` | `writing/figures/diagrams/ch3d-component-interfaces.png` | exported |
+| `writing/diagrams/drawio/ch3d-deployment.drawio` | `writing/figures/diagrams/ch3d-deployment.png` | exported |
+| `writing/diagrams/drawio/ch3d-config-files.drawio` | `writing/figures/diagrams/ch3d-config-files.png` | exported |
+| `writing/diagrams/drawio/ch3d-data-stores.drawio` | `writing/figures/diagrams/ch3d-data-stores.png` | exported |
+| `writing/diagrams/drawio/ch3d-er-target-db.drawio` | `writing/figures/diagrams/ch3d-er-target-db.png` | exported |
+| `writing/diagrams/drawio/ch3d-er-notebook-log.drawio` | `writing/figures/diagrams/ch3d-er-notebook-log.png` | exported |
+| `writing/diagrams/drawio/ch3d-failopen.drawio` | `writing/figures/diagrams/ch3d-failopen.png` | exported |
+| `writing/diagrams/drawio/ch3d-trust-boundaries.drawio` | `writing/figures/diagrams/ch3d-trust-boundaries.png` | exported |
+| `writing/diagrams/drawio/fig13-sequence-diagram.drawio` | `writing/figures/diagrams/fig13-sequence-diagram.png` | exported |
+| `writing/diagrams/drawio/fig14-dfd-level-0.drawio` | `writing/figures/diagrams/fig14-dfd-level-0.png` | exported |
+| `writing/diagrams/drawio/fig15-dfd-level-1.drawio` | `writing/figures/diagrams/fig15-dfd-level-1.png` | exported |
+| `writing/diagrams/drawio/fig16-use-case-diagram.drawio` | `writing/figures/diagrams/fig16-use-case-diagram.png` | exported |
+| `writing/diagrams/drawio/fig17-class-diagram.drawio` | `writing/figures/diagrams/fig17-class-diagram.png` | exported |
+| `writing/diagrams/drawio/fig18-session-state-machine.drawio` | `writing/figures/diagrams/fig18-session-state-machine.png` | exported |
+| `writing/diagrams/drawio/ch3d-activity-request.drawio` | `writing/figures/diagrams/ch3d-activity-request.png` | exported |
+| `writing/diagrams/drawio/ch3d-seq-bite-update.drawio` | `writing/figures/diagrams/ch3d-seq-bite-update.png` | exported |
+| `writing/diagrams/drawio/ch3d-seq-divert-replay.drawio` | `writing/figures/diagrams/ch3d-seq-divert-replay.png` | exported |
+| `writing/diagrams/drawio/ch3d-seq-startup-freeze.drawio` | `writing/figures/diagrams/ch3d-seq-startup-freeze.png` | exported |
+| `writing/diagrams/drawio/ch3d-phase-gates.drawio` | `writing/figures/diagrams/ch3d-phase-gates.png` | exported |
+| `writing/diagrams/drawio/fig20-evaluation-harness.drawio` | `writing/figures/diagrams/fig20-evaluation-harness.png` | exported |
+<!-- DIAGRAMS:END -->
 
 ## Checking the numbers
 
@@ -113,7 +146,7 @@ both are explained in the surrounding text.
 4. **Regenerate the table of contents page numbers** once the document is formatted —
    the numbers in `00-front-matter.md` are estimates from the draft, not measured
    positions.
-5. **Render the eleven Mermaid diagrams** listed above and insert them.
+5. **Export the draw.io diagrams** listed under Figures as PNG, under the names shown.
 6. **Rebuild** with `python -m tools.build_report` after any chapter edit, and
    re-run `python -m tools.check_doc_numbers` before converting.
 

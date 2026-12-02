@@ -61,7 +61,7 @@
         <mxCell id="n4_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Decoy application" vertex="1">
           <mxGeometry height="54" width="200" x="760" y="730" as="geometry" />
         </mxCell>
-        <mxCell id="n4_4" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Fact Notebook write-once" vertex="1">
+        <mxCell id="n4_4" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Fact Notebook&lt;br&gt;fixed on first use" vertex="1">
           <mxGeometry height="54" width="200" x="1000" y="730" as="geometry" />
         </mxCell>
         <mxCell id="g5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fillColor=none;strokeColor=#9aa0a6;dashed=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontStyle=2;" value="Layer 6 — Evidence" vertex="1">
