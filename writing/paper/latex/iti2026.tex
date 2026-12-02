@@ -31,7 +31,7 @@ kamraniyati@gmail.com}}
 
 %--Abstract
 \begin{abstract}
-A web application firewall judges each request based on its content. Deception is usually done after a session has already been judged hostile. Our approach uses it while the decision is uncertain. When the system is not sure, it adds invisible probes to the response. These are not shown in a browser, but the client that acts on them reveals itself. The decision to probe is based on the value of information it provides rather than manual thresholds. Under the usual cost model, there is no middle option between passing and diverting. The probing band appears only once the information is priced. The system was evaluated on a single web application over 99 rounds of generated traffic, each comprising 120 attack sessions and 80 harmless sessions. In a randomised comparison across these rounds, probing increased the proportion of attacks caught by 7.0 percentage points, and no harmless session was diverted. Since all traffic was generated, these results remain to be validated on real traffic.
+A web application firewall judges each request based on its content. Deception is usually used after a session has already been judged hostile. Our approach uses it while the decision is uncertain. When the system is not sure, it adds invisible probes to the response. These are not shown in a browser, but the client that acts on them reveals itself. The decision to probe is based on the value of the information it provides rather than on manual thresholds. Under the usual cost model, there is no middle option between passing and diverting. The probing band appears only once the information is priced. The system was evaluated on a single web application over 99 rounds of generated traffic, each comprising 120 attack sessions and 80 harmless sessions. In a randomised comparison across these rounds, probing increased the proportion of attacks caught by 7.0 percentage points, and no harmless session was diverted. Since all traffic was generated, these results remain to be validated on real traffic.
 
 
 \keywords{Cyber deception \and Intrusion detection \and Web application security \and Value of information \and Cost-sensitive learning \and Honeytokens}
@@ -42,11 +42,11 @@ A web application firewall judges each request based on its content. Deception i
 
 Accepting or rejecting a request is in the hands of the firewall. It makes its decision on the information the request carries. Acting early on weak evidence can block a real user. If it waits for strong evidence, the attacker has already sent several requests. It makes a trade-off. Learned detectors \cite{kruegel2003anomaly,tekerek2021novel} solve the problem to a degree, but they still watch, wait, and then commit.
 
-Some attacks make it  worse. A request for \texttt{/records/5} looks similar to \texttt{/records/6}. If that record belongs to someone else, the request is an attack. There is no pattern to match for this, so a signature firewall is blind. A learned detector also struggles because a reporting tool walks the same identifiers in the same order, and nothing in the traffic separates the two.
+Some attacks make it worse. A request for \texttt{/records/5} looks similar to \texttt{/records/6}. If that record belongs to someone else, the request is an attack. There is no pattern to match for this, so a signature firewall is blind. A learned detector also struggles because a reporting tool walks the same identifiers in the same order, and nothing in the traffic separates the two.
 
-Deception is the route around that blind spot \cite{pawlick2019taxonomy,provos2004honeyd}, but most systems use it after the decision is taken: a session is deemed hostile, and the response to it is the activation of a honeypot. We put the deception before that decision is taken. While a session is still in doubt, its replies would carry something extra. A browser would never show it, but anyone reading the raw response will see it. It can be a fake database error naming a table that does not exist, or an unused field in a JavaScript Object Notation (JSON) reply. We call these additions \emph{probes}. An honest user will not notice, while an attacker that acts on that probe reveals itself.
+Deception is the route around that blind spot \cite{pawlick2019taxonomy,provos2004honeyd}, but most systems use it after the decision is taken: a session is deemed hostile, and the response to it is the activation of a honeypot. We put the deception before that decision is taken. While a session is still in doubt, its replies carry something extra. A browser would never show it, but anyone reading the raw response will see it. It can be a fake database error naming a table that does not exist, or an unused field in a JavaScript Object Notation (JSON) reply. We call these additions \emph{probes}. An honest user will not notice it, while an attacker that acts on the probe reveals itself.
 
-A probe can be engineered. Our objective is to find out \emph{when} to use that probe. A probe buys no protection, because the request still reaches the application. Its only value is the information it might reveal, and that value can be priced \cite{howard1966information}.
+A probe can be engineered. Our objective is to find out \emph{when} to use a probe. A probe buys no protection, because the request still reaches the application. Its only value is the information it might reveal, and that value can be priced \cite{howard1966information}.
 
 \paragraph{Contributions.} This paper makes two contributions.
 \begin{enumerate}
@@ -57,16 +57,16 @@ A probe can be engineered. Our objective is to find out \emph{when} to use that 
 
 % 2 literature review 
 \section{Literature Review}
-We group previous work into five areas and find the gaps in them.
+We group previous work into five areas and identify the gaps in them.
 
-\paragraph{Detecting web attacks.} Signature firewalls match known bad patterns. Thus attacks written in valid syntax can bypass them. Learned detectors replace fixed patterns with a model. Kruegel and Vigna \cite{kruegel2003anomaly} built an early anomaly detector for web requests. Later, deep \cite{tekerek2021novel} methods were applied. All these systems observe sessions, collect evidence and make a decision. 
+\paragraph{Detecting web attacks.} Signature firewalls match known bad patterns. Thus, attacks written in valid syntax can bypass them. Learned detectors replace fixed patterns with a model. Kruegel and Vigna \cite{kruegel2003anomaly} built an early anomaly detector for web requests. Later, deep-learning methods were applied \cite{tekerek2021novel}. All these systems observe sessions, collect evidence and make a decision. 
 
-\paragraph{Detecting automated clients.}  The next problem is to detect whether a client is automated rather than finding if it is harmful. Iliou et al. \cite{iliou2021detection} describe advanced bots. These can behave the same as real browsing, which makes it difficult to distinguish them from human users. Thus, we measure automation and hostility separately. An automated scanner is both automated and hostile, a price comparison bot is only automated. A human attacker is hostile but not automated. Thus, a single score can't distinguish between these cases.
+\paragraph{Detecting automated clients.}  The next problem is to detect whether a client is automated rather than whether it is harmful. Iliou et al. \cite{iliou2021detection} describe advanced bots. These can behave like real users, which makes it difficult to distinguish them from humans. Thus, we measure automation and hostility separately. An automated scanner is both automated and hostile, while a price-comparison bot is only automated. A human attacker is hostile but not automated. Thus, a single score cannot distinguish between these cases.
 
-\paragraph{Deception and honeytokens.} Provos \cite{provos2004honeyd} built an early virtual honeypot framework. Almeshekah and Spafford \cite{almeshekah2014planning} suggest that it should be planned around target belief. Pawlick et al. \cite{pawlick2019taxonomy} classified different deception approaches. Beltr\'an-L\'opez et al. \cite{beltran2025cyberdeception} reviewed recent deception research and Ferguson-Walter et al. \cite{fergusonwalter2021examining} studied how deception affects attackers and found that this can disrupt their actions. In all these works deception is a place where a caught attacker is moved. Tripwires have been used for a long time, including honeyfiles \cite{yuill2004honeyfiles}, decoy documents \cite{bowen2009baiting}, fake passwords \cite{juels2013honeywords}. Kahlhofer and Rass \cite{kahlhofer2024applayer} reviewed different ways to deploy inside application without access of source code. Kahlhofer et al. \cite{kahlhofer2025koney} automate the deploy and rotating traps, but didn't tell when to place. Honeypots \cite{vetterl2018bitter} and honeytokens \cite{srinivasa2020honeytoken} can be detected using fingerprinting techniques.
+\paragraph{Deception and honeytokens.} Provos \cite{provos2004honeyd} built an early virtual honeypot framework. Almeshekah and Spafford \cite{almeshekah2014planning} suggest that it should be planned around the target's beliefs. Pawlick et al. \cite{pawlick2019taxonomy} classified different deception approaches. Beltr\'an-L\'opez et al. \cite{beltran2025cyberdeception} reviewed recent deception research, and Ferguson-Walter et al. \cite{fergusonwalter2021examining} studied how deception affects attackers and found that it can disrupt their actions. In all these works, deception is a place where a caught attacker is moved. Tripwires have been used for a long time, including honeyfiles \cite{yuill2004honeyfiles}, decoy documents \cite{bowen2009baiting} and fake passwords \cite{juels2013honeywords}. Kahlhofer and Rass \cite{kahlhofer2024applayer} reviewed different ways to deploy deception inside an application without access to its source code. Kahlhofer et al. \cite{kahlhofer2025koney} automate the deployment and rotation of traps, but do not say when to place them. Honeypots \cite{vetterl2018bitter} and honeytokens \cite{srinivasa2020honeytoken} can be detected using fingerprinting techniques.
 
 
-\paragraph{Generated fake environments.} Language models can be used to fabricate a system that can be presented as a real one to the user. Sladi\'c et al. \cite{sladic2024shellm} dynamically create shell output. Bridges et al. \cite{bridges2025sok} summarise the area and conclude that the progress made so far is limited. Such work measures how enticing a planted item is \cite{kahlhofer2024honeyquest}, and Vero et al. \cite{vero2026honeyval} add stealth and fidelity. None of it asks if a fake system contradicts itself during a long visit.
+\paragraph{Generated fake environments.} Language models can be used to fabricate a system that can be presented as a real one to the user. Sladi\'c et al. \cite{sladic2024shellm} dynamically create shell output. Bridges et al. \cite{bridges2025sok} summarise the area and conclude that the progress made so far is limited. Such work measures how enticing a planted item is \cite{kahlhofer2024honeyquest}, and Vero et al. \cite{vero2026honeyval} add stealth and fidelity. None of it asks whether a fake system contradicts itself during a long visit.
 
 \paragraph{Decision theory.} The value of sample information was introduced by Howard \cite{howard1966information}. Elkan \cite{elkan2001foundations} described cost-sensitive decisions using a loss matrix, and Axelsson \cite{axelsson2000baserate} showed how the rarity of attacks limits the performance of intrusion detectors.
 \paragraph{Research gap.} Taken together, these areas leave one question unanswered. Prior deception either acts after the decision has been made, as with honeypots \cite{provos2004honeyd}, or remains active regardless of any decision, as with honeytokens \cite{juels2013honeywords,srinivasa2020honeytoken}. Koney \cite{kahlhofer2025koney} automates how traps are deployed and rotated, but not when they should be deployed. Decision theory provides both the value of information \cite{howard1966information} and the cost matrix \cite{elkan2001foundations}, yet no web attack detector has an action whose purpose is to buy evidence. As a result, no existing work decides when to probe while the detector is still uncertain.
@@ -83,20 +83,20 @@ We group previous work into five areas and find the gaps in them.
 The attacker is a remote client that interacts with the application only over Hypertext Transfer Protocol (HTTP). It may be an automated tool or a human, and in either case it reads the raw responses, including content that a browser would never display. Its goals are Structured Query Language (SQL) injection, record walking, also called insecure direct object reference (IDOR), in which it requests object identifiers that belong to other users, and password spraying, in which it tries one password across many accounts. The attacker does not know which responses carry probes. It cannot observe the state of the server or the proxy, including how its session has been scored. It can, however, discard its cookies to start a new session. To counter this, the system can group requests by Internet Protocol (IP) address and user agent instead, although this fallback is disabled by default. Denial of service, compromise of the proxy itself and insider attacks are outside the scope of this work. Finally, every probe is inert: acting on one never grants access and never changes the state of the application.
 
 \subsection{System Overview}
-Our system is a reverse proxy in front of a real web application. Clients only talk to the proxy. So the application never knows that deception exists. 
+Our system is a reverse proxy in front of a real web application. Clients only talk to the proxy. As a result, the application never knows that deception exists. 
 
 Each request follows five steps: (1) identify the session using a cookie, (2) turn the request into 18 features, (3) update two scores of the session, (4) price the three possible actions and take the cheapest, and (5) write the decision to a tamper-evident log.
 
-The three actions are \emph{pass}, \emph{probe} and \emph{divert}. Pass sends the request to the real application, Divert moves session to the fake copy and probe adds probe to response and passes the request on unchanged. 
+The three actions are \emph{pass}, \emph{probe} and \emph{divert}. \emph{Pass} sends the request to the real application, \emph{divert} moves the session to the fake copy, and \emph{probe} adds a probe to the response and passes the request on unchanged. 
 
 \subsection{Two Scores}
-The 18 features are split into two groups because a threat has two parts. There are ten \emph{automation features} which tell how the client behaves. These include time between requests, how regular timing is, whether static assets were fetched, how complete headers are and whether a cookie was sent. The eight \emph{hostility features} describes what client is trying to do. They measure unusual character in user input, failed logins, database keywords in suspicious position, ratio of errors to replies and how many different accounts the session tried to reach. We used two logistic models which turn these features into two scores. Both scores are build up as session continues. We kept them separate because an automated client can be completely harmless.
+The 18 features are split into two groups because a threat has two parts. There are ten \emph{automation features} which tell how the client behaves. These include the time between requests, how regular the timing is, whether static assets were fetched, how complete the headers are and whether a cookie was sent. The eight \emph{hostility features} describe what the client is trying to do. They measure unusual characters in user input, failed logins, database keywords in suspicious positions, the ratio of errors to replies and how many different accounts the session tried to reach. We use two logistic models that turn these features into two scores. Both scores are built up as the session continues. We kept them separate because an automated client can be completely harmless.
 
-The belief is not a calibrated probability, it is a score. On held out data calibration error is 0.157. This is been reduced to 0.018 by using isotonic map \cite{zadrozny2002transforming}. We do not apply this map because under the fixed cost table it performs worse. In a paired comparison over 48 rounds of generated traffic, the calibrated score raises recall from 0.940 to 0.979, but it diverts 81 of 3{,}840 harmless sessions, whereas the uncalibrated score diverts none. The trade would pay only if diverting a harmless session cost less than 137; the cost table prices it at 200. The bands derived below treat the score as probability.
+The belief is not a calibrated probability; it is a score. On held-out data, its calibration error is 0.157. This is reduced to 0.018 by an isotonic map \cite{zadrozny2002transforming}. We do not apply this map because under the fixed cost table it performs worse. In a paired comparison over 48 rounds of generated traffic, the calibrated score raises recall from 0.940 to 0.979, but it diverts 81 of 3{,}840 harmless sessions, whereas the uncalibrated score diverts none. The trade would pay only if diverting a harmless session cost less than 137; the cost table prices it at 200. The bands derived below treat the score as a probability.
 \subsection{Choosing Action by Price}
 \label{sec:price}
 
-The system continuously maintains a belief $p$ that the client is hostile. Each action has a cost, defined by loss matrix \cite{elkan2001foundations}. We hashed and fixed these cost before collecting data so no threshold derived from them could be adjusted afterwards to improve results. The cost used in our system are shown in Table~\ref{tab:costs}.
+The system continuously maintains a belief $p$ that the client is hostile. Each action has a cost, defined by a loss matrix \cite{elkan2001foundations}. We hashed and fixed these costs before collecting data, so that no threshold derived from them could be adjusted afterwards to improve results. The costs used in our system are shown in Table~\ref{tab:costs}.
 
 \begin{table}[t]
 \centering
@@ -112,9 +112,9 @@ client is hostile  & 25 & 25 & $-20$ \\
 \end{tabular}
 \end{table}
 
-Three numbers in Table~\ref{tab:costs} tell the main trade-offs. Diverting a harmless client is the worst decision, so it costs 200. Probing an hostile client and passing it through are both set to 25 as the request still go to real application in either case. Probing harmless client adds small extra cost of 1.
+Three numbers in Table~\ref{tab:costs} tell the main trade-offs. Diverting a harmless client is the worst decision, so it costs 200. Probing a hostile client and passing it through are both set to 25, as the request still goes to the real application in either case. Probing a harmless client adds a small extra cost of 1.
 
-Using these, the expected cost of each action is straight line in $p$:
+Using these, the expected cost of each action is a straight line in $p$:
 
 \begin{equation}
 \mathbb{E}[C_{\text{pass}}] = 25p, \qquad
@@ -123,19 +123,19 @@ Using these, the expected cost of each action is straight line in $p$:
 \label{eq:costs}
 \end{equation}
 
-Compare first two terms of Equations~(\ref{eq:costs}):
+Compare the first two terms of Equation~(\ref{eq:costs}):
 %
 \begin{equation}
 \mathbb{E}[C_{\text{probe}}] - \mathbb{E}[C_{\text{pass}}] = 1 - p \;\geq\; 0 .
 \label{eq:gap}
 \end{equation}
 
-The gap in Equation~(\ref{eq:gap}) is $1-p$. This can never be negative. This means probing is never cheaper than passing. It would only choose between passing and diverting. The switch between two occurs when $25p = 200 - 220p$, at $p \approx 0.816$. 
+The gap in Equation~(\ref{eq:gap}) is $1-p$. This can never be negative, which means that probing is never cheaper than passing. The system would only choose between passing and diverting. The switch between the two occurs when $25p = 200 - 220p$, at $p \approx 0.816$. 
 
 \subsection{Pricing the Information}
 \label{sec:info}
 
-Probe is useful because of the information provided. It has two outcomes: client takes bait or it does not. We measure this with expected value of sample information \cite{howard1966information}:
+A probe is useful because of the information it provides. It has two outcomes: the client takes the bait or it does not. We measure this with the expected value of sample information \cite{howard1966information}:
 
 \begin{equation}
 V(p) = \min_a \mathbb{E}[C(a) \mid p] \;-\;
@@ -143,17 +143,17 @@ V(p) = \min_a \mathbb{E}[C(a) \mid p] \;-\;
 \label{eq:evsi}
 \end{equation}
 
-In Equation~(\ref{eq:evsi}), $Z$ is what we observe and $p'(Z)$ is updated belief after seeing it. Let $\beta_a$ be probability a hostile client takes the bait, and $\beta_b$ be probability a harmless client does. Thus, the probability of bite is $p\beta_a + (1-p)\beta_b$ and we update our belief using Bayes' rule. Every term in Equation~(\ref{eq:evsi}) is straight line, so $V(p)$ can be calculated directly. No need of simulation. $V(p)$ prices one probe at a time. We do not plan a sequence of
+In Equation~(\ref{eq:evsi}), $Z$ is what we observe and $p'(Z)$ is the updated belief after seeing it. Let $\beta_a$ be the probability that a hostile client takes the bait, and $\beta_b$ the probability that a harmless client does. Thus, the probability of a bite is $p\beta_a + (1-p)\beta_b$, and we update our belief using Bayes' rule. Every term in Equation~(\ref{eq:evsi}) is built from straight lines, so $V(p)$ can be calculated directly. No simulation is needed. $V(p)$ prices one probe at a time. We do not plan a sequence of
 them.
 
-Earlier probe was never worth taking but now with information priced, its worth taking. So the probe's price, its effective cost, is its expected cost minus the value of the information it provides. The system now picks cheapest of all three actions:
+Earlier, a probe was never worth taking, but now, with the information priced, it can be. So the probe's price, its effective cost, is its expected cost minus the value of the information it provides. The system now picks the cheapest of all three actions:
 %
 \begin{equation}
 \text{price}(\text{probe}) = 1 + 24p - V(p).
 \label{eq:price}
 \end{equation}
 
-Two things fix the band at both ends. First, $V(p) \ge 0$ always. The smallest of several straight lines is concave. Jensen's inequality tells us that learning from the probe cannot increase the expected cost. Thus, information can only help or leave the decision unchanged. Second, $V(0) = V(1) = 0$: when we already know that the client is hostile or harmless, a probe cannot change the decision. So, the probing band is away from both ends.
+Two things fix the band at both ends. First, $V(p) \ge 0$ always. The smallest of several straight lines is concave. Jensen's inequality tells us that learning from the probe cannot increase the expected cost. Second, $V(0) = V(1) = 0$: when we already know that the client is hostile or harmless, a probe cannot change the decision. So the probing band lies away from both ends.
 
 Nor does the band depend on the exact values of these inputs. We swept the attacker bite rate $\beta_a$ from 0.05 to 0.99, and the ratio of the divert cost to the miss cost from 0.5 to 128 (the fixed table uses 8). In every case, the probing band never disappears, and the divert edge never falls below the cost-only switch point, which is 0.816 under the fixed table. Only the position and width of the band change.
 
@@ -167,12 +167,12 @@ Equation~(\ref{eq:price}) gives:
 \label{eq:bands}
 \end{equation}
 
-Equation~(\ref{eq:bands}) changes the divert point. It pushes the point up from 0.816 to 0.879. A system that can probe waits longer than one that cannot. 
+Equation~(\ref{eq:bands}) changes the divert point. It pushes the point up from 0.816 to 0.879. 
 
 \subsection{Measuring the Probe and Tools Used}
 \label{sec:tools}
 
-The calculation above need one measured input i.e. how often each type client takes bait. We measured this separately after probe is been built. We locked the values before evaluation began. For the main probe, B-IDOR-2, 138 out of 183 hostile sessions took the bait while none of 74 harmless sessions did. We converted these counts to rates using  posterior mean with Jeffreys Beta$(\tfrac12,\tfrac12)$ prior. It gives $\beta_a = 0.753$ and $\beta_b = 0.0067$.
+The calculation above needs one measured input, i.e., how often each type of client takes the bait. We measured this separately after the probe was built. We locked the values before evaluation began. For the main probe, B-IDOR-2, 138 out of 183 hostile sessions took the bait while none of the 74 harmless sessions did. We converted these counts to rates using the posterior mean under a Jeffreys Beta$(\tfrac12,\tfrac12)$ prior. This gives $\beta_a = 0.753$ and $\beta_b = 0.0067$.
 
 Table~\ref{tab:probes} lists the five probes. Each is placed where a browser does not render it, in a HyperText Markup Language (HTML) comment or an unused JSON field. The IDOR probes target insecure direct object reference, that is, record walking. A bite is a later request in the same session that uses the planted name or value. The three probes that plant a value (B-SQL-1, B-SQL-2 and B-AUTH-1) add a six-character suffix unique to the session, so a bite can only come from the session that was shown it; the two IDOR probes plant a fixed parameter name. At each belief, the system uses the probe with the largest $V(p)$, so the band in Equation~(\ref{eq:bands}) comes from all five probes, not only the main one: B-IDOR-2 sets the lower edge and B-IDOR-1, which has the highest attack bite rate, sets the upper edge. A probe ships only if the page looks the same in a browser, forms and links behave the same, and the median added delay is under 0.5~ms; the worst measured probe adds a median of 0.11~ms (95th percentile 0.13~ms).
 
@@ -203,12 +203,12 @@ All detection code, features, decision rule and experiments are our own, written
 \subsection{Experimental Setup}
 We compare three systems: \textbf{B1} (\texttt{b1\_rules}), a signature firewall using fixed patterns; \textbf{B2} (\texttt{b2\_passive}), our detector without probes, which can only pass or divert; and \textbf{B4} (\texttt{b4\_full}), the full system, with probes and the fake site.
 
-B2 and B4 use same codes and same locked model. Configuration flag selects which of the two runs. B1 is independent signature baseline.
-We ran each system on 99 independent rounds of generated traffic. Each contains 120 attack sessions and 80 harmless sessions. This gives a total of 11{,}880 attack sessions and 7{,}920 harmless sessions per system. In one round, all three systems get the same traffic so that attack sessions can be compared. This is a 60\% attack rate, far more than any real deployment. However, each session is decided on its own, so per-session recall and the false-diversion rate do not depend on the attack mix. None of the 7{,}920 harmless sessions was diverted, which puts the 95\% upper bound on the false-diversion rate at about $3/7{,}920 \approx 0.038\%$. With a recall of 0.943, this implies a precision of at least about 0.96 when 1\% of sessions are attacks, and at least about 0.71 when 0.1\% are. These figures are projections rather than measurements, because the model was trained on the 60\% mix.
+B2 and B4 use the same code and the same locked model. A configuration flag selects which of the two runs. B1 is an independent signature baseline.
+We ran each system on 99 independent rounds of generated traffic. Each contains 120 attack sessions and 80 harmless sessions. This gives a total of 11{,}880 attack sessions and 7{,}920 harmless sessions per system. In each round, all three systems get the same traffic, so that attack sessions can be compared. This is a 60\% attack rate, far more than any real deployment. However, each session is decided on its own, so per-session recall and the false-diversion rate do not depend on the attack mix. None of the 7{,}920 harmless sessions was diverted, which puts the 95\% upper bound on the false-diversion rate at about $3/7{,}920 \approx 0.038\%$. With a recall of 0.943, this implies a precision of at least about 0.96 when 1\% of sessions are attacks, and at least about 0.71 when 0.1\% are. These figures are projections rather than measurements, because the model was trained on the 60\% mix.
 
 
 
-Throughout, \emph{diverted} means system had decided that client is hostile. We applied this across all systems, so that numbers are comparable. Our evaluation follows the evaluation guidance for machine learning in security \cite{arp2022dos,sommer2010outside}: comparisons are paired, costs are fixed and attack rounds used for training and testing the detector are kept separate.
+Throughout, \emph{diverted} means that the system has decided that the client is hostile. We applied this across all systems, so that the numbers are comparable. Our evaluation follows the evaluation guidance for machine learning in security \cite{arp2022dos,sommer2010outside}: comparisons are paired, costs are fixed and attack rounds used for training and testing the detector are kept separate.
 
 % 4 results
 \section{Results}
@@ -217,7 +217,7 @@ Throughout, \emph{diverted} means system had decided that client is hostile. We 
 \subsection{What the Probe Itself Causes}
 \label{sec:holdout}
 
-B2 and B4 are two systems which differ in the probe and in the divert point that offering it moves. To isolate the effect of the probe, we ran a comparison inside B4. We randomly selected one in ten sessions that reached the probing band and did not show them a probe. Both had same belief state and follows same rule. The only difference was if a probe was sent or not. Results are shown in Table~\ref{tab:holdout}.
+B2 and B4 are two systems which differ in the probe and in the divert point that offering it moves. To isolate the effect of the probe, we ran a comparison inside B4. We randomly selected one in ten sessions that reached the probing band and did not show them a probe. Both groups had the same belief state and followed the same rule. The only difference was whether a probe was sent. Results are shown in Table~\ref{tab:holdout}.
 
 \begin{table}[t]
 \centering
@@ -235,7 +235,7 @@ probe withheld  & 1{,}237  & 1{,}089  & 0.880 \\
 
 Table~\ref{tab:holdout} shows a difference of \textbf{7.0 percentage points}. The 95\% confidence interval (CI) is $[5.2, 8.8]$, and Fisher's exact test gives $p = 3.4 \times 10^{-19}$. Since the two groups were randomly separated at the same belief state, the probe caused the difference.
 
-We also checked for random split balance. The largest difference in composition of the two groups across the five attack types is 1.2 percentage points. A chi-square test gives 2.58 with four degrees of freedom, which is below 9.49 threshold. This shows that split was well balanced. 
+We also checked the balance of the random split. The largest difference in composition of the two groups across the five attack types is 1.2 percentage points. A chi-square test gives 2.58 with four degrees of freedom, which is below the 9.49 threshold. This shows that the split was well balanced. 
 
 \subsection{Comparison With Baselines}
 \begin{table}[t]
@@ -257,11 +257,11 @@ Table~\ref{tab:baselines} shows that B4 performs better than B2 on both recall a
 
 Those 197 that B4 misses are delays, not noise. Their belief score was between 0.816 and 0.879, where B2 diverts immediately while B4 first asks a question. Some of the sessions ended before the question was answered. That is the real cost of having a third action.
 
-B1 relies on suspicious syntax that is not seen in harmless traffic. All four harmless sessions that B2 divert wrongly were probed by B4. None of these took the bait. Their lack of response kept their belief below 0.879, while B2 had diverted them at 0.816. Four sessions are too few to conclude that B4 is safer but result tells how the mechanism can reduce unnecessary diversions.
+B1 relies on suspicious syntax that is not seen in harmless traffic. All four harmless sessions that B2 wrongly diverted were probed by B4. None of these took the bait. Their lack of response kept their belief below 0.879, while B2 had diverted them at 0.816. Four sessions are too few to conclude that B4 is safer, but the result shows how the mechanism can reduce unnecessary diversions.
 
 
 \subsection{Comparison With a Real Firewall}
-B1 is our own firewall. So we wanted to check its performance independently. We replayed the same traffic using the Open Worldwide Application Security Project (OWASP) ModSecurity Core Rule Set (CRS). We ran the official CRS Docker image (nginx variant) with the rule engine on and the default anomaly thresholds, setting the paranoia level and the blocking paranoia level to the same value, from 1 to 4. The replay covers 600 sessions (360 attack and 240 harmless), or 11{,}386 requests, and a session counts as caught if any one of its requests is blocked. Table~\ref{tab:crs} shows the result for all four settings, two of which produce the same result.
+B1 is our own firewall, so we wanted to check its performance independently. We replayed the same traffic using the Open Worldwide Application Security Project (OWASP) ModSecurity Core Rule Set (CRS). We ran the official CRS Docker image (nginx variant) with the rule engine on and the default anomaly thresholds, setting the paranoia level and the blocking paranoia level to the same value, from 1 to 4. The replay covers 600 sessions (360 attack and 240 harmless), or 11{,}386 requests, and a session counts as caught if any one of its requests is blocked. Table~\ref{tab:crs} shows the results for all four settings, two of which are identical.
 
 \begin{table}[t]
 \centering
@@ -303,7 +303,7 @@ Password spraying        & 1{,}980 & 1.000 & 1.000 & $0.000$ \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:where} displays the whole gain in one row. Walking through records using
+Table~\ref{tab:where} shows that the whole gain lies in one row. Recall for walking through records using
 the normal web pages improves from 0.540 to 0.823. Everywhere else the probe changes
 almost nothing. This is exactly the situation a signature cannot see and the detector
 cannot settle, and where the pricing says information is worth buying.
@@ -320,20 +320,20 @@ settle most of these without assistance, so recall rises only from 0.898 to 0.92
 \label{sec:discussion}
 
 
-\paragraph{Where our approach does not win.} If expected cost is the only measure, it is better to set the band edges by hand than to compute them. More than half of decisions can be made using two belief values, and the additional precision of a calculated edge does not really help. All settings that perform better than it do so by diverting harmless clients. Our calculated edges are the best that can be obtained in settings that do not divert anyone.
+\paragraph{Where our approach does not win.} If expected cost is the only measure, it is better to set the band edges by hand than to compute them. All settings that perform better than ours do so by diverting harmless clients. Our calculated edges are the best that can be obtained in settings that do not divert anyone.
 
 
 
 \paragraph{Do people notice the fake site?} In a blind study, four participants were randomly divided between the real and the fake application. One of the two in each arm called the site a mock-up. Showing that the arms are alike is an equivalence question that needs eight participants, so we report this as a pilot, not a result.
 
-\paragraph{What if the attacker is aware of the probe?} Our human tester and a frontier-model agent never took a single bait: across two interactive sessions, none of the eighteen probes on display was touched. Both were still caught by the passive detector rather than by a probe. If a session is asked the question $n$ times, it has already answered it. Its expected information is therefore discounted by $(1-\beta_a)^n$, that is the probability that a hostile client refuses that many times consecutively. As this discount falls, probing ceases to be the most economical move and the rule approaches the two-action comparison it would have with no probing. It is an asymptotic guarantee and not a per-session guarantee. At $n = 0$ the discount is exactly 1, so all the bands above are unchanged. We measured this by raising the attacker's awareness of probes from 0 to 1 in five steps of 40 sessions each. For a low-and-slow attacker, the bite rate fell from 0.925 to 0, yet every session was still diverted at every level. For an escalating attacker, the diverted rate stayed between 0.952 and 1.000, and diversion took a median of five requests throughout. Ignoring probes thus removes their gain without blinding the detector. One real tool, ghauri, avoided session tracking by refusing cookies; with the optional grouping by IP address and user agent, its 1{,}321 requests became one session, which was diverted.
+\paragraph{What if the attacker is aware of the probe?} Our human tester and a frontier-model agent never took a single bait: across two interactive sessions, none of the eighteen probes on display was touched. Both were still caught by the passive detector rather than by a probe. If a session is asked the question $n$ times, it has already answered it. Its expected information is therefore discounted by $(1-\beta_a)^n$, that is, the probability that a hostile client refuses that many times consecutively. As this discount falls, probing ceases to be the most economical move and the rule approaches the two-action comparison it would have with no probing. At $n = 0$ the discount is exactly 1, so all the bands above are unchanged. We measured this by raising the attacker's awareness of probes from 0 to 1 in five steps of 40 sessions each. For a low-and-slow attacker, the bite rate fell from 0.925 to 0, yet every session was still diverted at every level. For an escalating attacker, the diverted rate stayed between 0.952 and 1.000, and diversion took a median of five requests throughout. Ignoring probes thus removes their gain without blinding the detector. One real tool, ghauri, avoided session tracking by refusing cookies; with the optional grouping by IP address and user agent, its 1{,}321 requests became one session, which was diverted.
 
 
-\paragraph{Limitations.} Four, in order of importance. First, all our traffic is generated, so all our rates refer to our traffic and would need to be measured again for real traffic; the calculation and the randomised design are independent of that. Second, we tune and test on one application, and the locked detector is still working in front of another, totally different application, OWASP Juice Shop, but the probes themselves would have to be rewritten. Third, the number of people who have tried the fake site is only four. Fourth, the bite rate is based on a notion of curiosity that no human we have observed has yet borne out. 
+\paragraph{Limitations.} There are four, in order of importance. First, all our traffic is generated, so all our rates refer to our traffic and would need to be measured again for real traffic; the calculation and the randomised design are independent of that. Second, we tune and test on one application; the locked detector still works in front of another, very different application, OWASP Juice Shop, but the probes themselves would have to be rewritten. Third, the number of people who have tried the fake site is only four. Fourth, the bite rate is based on a notion of curiosity that no human we have observed has yet borne out. 
 
 % 6 conclusion 
 \section{Conclusion}
-Passive defence requires the defender to wait for evidence, and that leaves a dilemma. On generated traffic against a single web application, we have shown that the defender can generate this evidence by sending a small, invisible probe in a reply. The value of the information provided by the probe determines when to insert the probe, not a threshold set by the user. Our measurements confirm this: The gain is seen only when the detector is really uncertain, and a randomised holdout within the probing system shows that the probe caused the improvement. No harmless session was diverted across the 99 rounds. What is left is to test the idea with real traffic and real attackers.
+Passive defence requires the defender to wait for evidence, and that leaves a dilemma. On generated traffic against a single web application, we have shown that the defender can generate this evidence by sending a small, invisible probe in a reply. The value of the information provided by the probe determines when to insert the probe, not a threshold set by the user. Our measurements confirm this: the gain is seen only when the detector is really uncertain, and a randomised holdout within the probing system shows that the probe caused the improvement. No harmless session was diverted across the 99 rounds. What is left is to test the idea with real traffic and real attackers.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
