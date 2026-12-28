@@ -35,7 +35,7 @@ p = 0.99999. Recall counts that session as a success.
 |---|---|---|---|
 | RQ1 | How much private data leaves *at or after* the decision, and does containment stop it? | `tools/containment_eval.py` | Development run done; reported run not done |
 | RQ2 | Does containment change who gets diverted? | same tool, paired sessions | Argued in `containment.py`, tested, 0 changes in development |
-| RQ3 | Can an attacker tell the live decoy from the site? | payload parity tests; human study; AI agents | Parity tests done; people and agents not done |
+| RQ3 | Can an attacker tell the live decoy from the site? | payload parity tests; AI agents | Parity tests done; agents not done |
 | RQ4 | Does planning over the session beat the per-request rule? | `tools/sequential_study.py`, then a live arm | Model study done; live arm not built |
 
 **RQ2 is an argument, not only a measurement.** An answer can affect the decision in a
@@ -98,12 +98,13 @@ Fixed now, before any final number exists.
 3. **AI agents (RQ3).** Needs a machine with Ollama. Set the four switches as environment
    variables, then run `tools/llm_agent_sweep.py` with and without them. Compare how long
    agents stay and whether they say they are in a decoy.
-4. **Human study to at least 8 people.** At n = 4 no significant result is possible. Leave
-   `decoy.live_sql` off for the existing protocol: it logs people straight in to the
-   decoy, which the live decoy refuses for any account it was not told about.
-5. RQ4 live arm, only if 1–4 are finished.
-6. A second application with its own decoy. This is the strongest answer to "does it
+4. A second application with its own decoy. This is the strongest answer to "does it
    generalise?", and the most work.
+5. RQ4 live arm, only if 1–4 are finished.
+
+**No human study this semester** (decided 2026-12-28). So the paper may say that payloads
+behave the same on both sites and what AI agents did. It may not say that people cannot
+tell the decoy from the site.
 
 ## 7. Paper outline
 
@@ -140,3 +141,4 @@ novelty claim here has been checked against the full texts**:
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.
 - All traffic so far is scripted and all of it targets one application.
+- Nobody has tested whether a person notices the live decoy.
