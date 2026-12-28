@@ -313,3 +313,29 @@ def test_the_attack_report_ignores_ordinary_visitors(stack):
     s = stack()
     s.signed_in().get("/dashboard")
     assert caught_sessions([str(s.proxy.log.path)]) == {}
+
+
+# ---------------------------------------------------------------------------
+# The comparison arm: refuse instead of moving
+# ---------------------------------------------------------------------------
+
+
+def _blocking(s):
+    s.proxy.block, s.proxy.live_decoy, s.proxy._replay_enabled = True, False, False
+    return s
+
+
+def test_blocking_protects_the_same_data_and_uses_no_decoy(stack):
+    s = _blocking(stack())
+    c = s.signed_in()
+    r = c.get("/search", params={"q": UNION})
+    assert r.status_code == 403 and not _hashes(r.text)
+    assert s.transport.reached("target", "/search") == 0
+    assert [c.get(p).status_code for p in ("/dashboard", "/profile/3")] == [403, 403]
+    assert not [1 for who, _ in s.transport.seen if who == "decoy"]
+
+
+def test_blocking_leaves_ordinary_visitors_alone(stack):
+    s = _blocking(stack())
+    c = s.signed_in()
+    assert [c.get(p).status_code for p in ("/dashboard", "/directory", "/search?q=report")] == [200, 200, 200]

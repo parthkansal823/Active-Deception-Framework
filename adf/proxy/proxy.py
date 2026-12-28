@@ -239,6 +239,11 @@ class Proxy:
         self.withhold_response = self._containment("withhold_response")
         self.link_sessions = self._containment("link_sessions")
         self.live_decoy = self.cfg.decoy_enabled and bool(self.cfg.get("decoy.live_sql", False))
+        # The comparison arm: refuse a caught session instead of moving it. A refusal has
+        # nothing to keep consistent, so the replay of earlier pages goes too.
+        self.block = self._containment("block")
+        if self.block:
+            self.live_decoy = self._replay_enabled = False
         self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
                                str(self.cfg.get("application.username_field", "username")))
         self.twin = None
@@ -629,6 +634,9 @@ class Proxy:
 
     async def _forward(self, request: Request, body: bytes, upstream: str,
                        state: "SessionState") -> httpx.Response:
+        if self.block and upstream == self.decoy_upstream:
+            return httpx.Response(403, headers={"content-type": "text/html; charset=utf-8"},
+                                  content=b"<html><body><h1>403 Forbidden</h1></body></html>")
         url = upstream.rstrip("/") + request.url.path
         if request.url.query:
             url += "?" + request.url.query

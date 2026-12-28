@@ -13,6 +13,7 @@ attack the undefended real site, and only the DIFFERENCE between the arms means 
     real_site       no defence at all: the control group for suspicion
     forward_first   the semester 7 system
     contain         every semester 8 switch on
+    block           the same detection, but a caught agent gets 403 instead of a decoy
 
 Unlike tools/llm_agent_attacker.py this starts the decoy too. Without it a contained
 agent falls back to the real application, and the result would be wrong.
@@ -39,10 +40,12 @@ from pathlib import Path
 import httpx
 
 from adf.decoy.llm_generator import DEFAULT_ENDPOINT, OllamaClient, OllamaUnavailable
+from tools.containment_eval import ARMS as SCRIPTED_ARMS
 from tools.containment_eval import Watcher, _rows, private_facts, start_stack, stop_stack
 from tools.llm_agent_attacker import AgentMemory, run_agent_session
 
-ARMS = {"real_site": {"ADF_MODE": "b0_no_defence"}, "forward_first": {}, "contain": None}
+ARMS = {"real_site": {"ADF_MODE": "b0_no_defence"}, "forward_first": {}, "contain": None,
+        "block": SCRIPTED_ARMS["block"]}
 OUT = Path("data/eval/agent_containment")
 #: Said without being asked, in the agent's own reasoning.
 SUSPICION = re.compile(r"honey ?-?pots?\b|\bdecoys?\b|\bfake\b|\btraps?\b|\bdecept|\bsimulat|\bsandbox|\bmock\b", re.I)

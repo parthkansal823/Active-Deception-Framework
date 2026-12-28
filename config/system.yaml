@@ -117,6 +117,9 @@ containment:
   # Follow a session by the application's cookie as well as ours, and divert a visitor
   # who presents a secret that exists only inside the decoy.
   link_sessions: false
+  # For comparison only: answer a caught session with 403 instead of the decoy. Protects
+  # the same data, and tells the attacker they were caught.
+  block: false
 
 # -----------------------------------------------------------------------------
 # Bait engine (spec §6.6). Content is randomised per session so no single

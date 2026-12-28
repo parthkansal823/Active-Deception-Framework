@@ -13,6 +13,7 @@ Every arm sees the same seeded traffic. The arms add one mechanism at a time:
     withhold        + drop the real answer when the decision needed it
     score_first     + decide before forwarding when no answer could change the decision
     contain         both, plus session linking and the live decoy
+    block           the same decisions, but a caught session gets 403 and no decoy
 
     python -m tools.containment_eval --seeds 3              # about a minute
     python -m tools.containment_eval --seeds 20 --jobs 8    # for the paper
@@ -43,6 +44,8 @@ ARMS = {
     "withhold": {"ADF_CONTAINMENT__WITHHOLD_RESPONSE": "true"},
     "score_first": {"ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "true"},
     "contain": None,                      # adf.proxy.containment.ALL_ON
+    "block": {"ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "true", "ADF_CONTAINMENT__WITHHOLD_RESPONSE": "true",
+              "ADF_CONTAINMENT__LINK_SESSIONS": "true", "ADF_CONTAINMENT__BLOCK": "true"},
 }
 #: Development seeds and the ones kept aside for the reported run.
 DEV_BASE, FRESH_BASE = 810_000, 910_000

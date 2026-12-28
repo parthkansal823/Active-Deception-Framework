@@ -141,8 +141,9 @@ Fixed now, before any final number exists.
 
 1. Closest papers: first pass done (section 7). Left: a full reading of the first two by the
    team, PARALLAX, and the two classics named there.
-2. Add a **blocking** arm (answer 403 instead of moving), then the reported run for RQ1 and
-   RQ2. The closest paper names the missing blocking baseline as a limit of its own.
+2. Reported run for RQ1 and RQ2, now with a **blocking** arm (`containment.block`: 403 instead
+   of the decoy). It protects the same data, so what deception adds must show in what the
+   attacker does next: run it with the AI agents too (`--arms block`).
 3. **AI agents (RQ1, RQ3).** First run (qwen3.5:9b, 20 sessions per arm) started
    2026-12-28. Needs Ollama:
    `python -m tools.agent_containment_eval --check`, then the same without `--check`.
@@ -198,7 +199,7 @@ What they say they did not do, in their own limitations, and what we have:
 | The router keeps one state per network listener, so it never had to tell clients apart: "the most exposed assumption" | Sessions followed by the application's cookie or token, decoy logins refused on the real site, and tests that try to escape |
 | Honest traffic was one link crawler: no logins, searches or forms | Honest visitors who log in, search and mistype, including the cases we get wrong |
 | No comparison with detection alone | `no_decoy` and `forward_first` arms |
-| No comparison with blocking | **Not done by us either.** Cheap to add as an arm |
+| No comparison with blocking | `block` arm built, not run yet |
 | One run per task | Repeated seeds, paired across arms |
 
 They are ahead of us on: real CVEs (60 tasks), much stronger attackers, planning from
