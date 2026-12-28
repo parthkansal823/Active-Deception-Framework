@@ -177,6 +177,8 @@ def test_a_session_whose_log_and_transcript_disagree_is_left_out_not_guessed():
     row = {"diverted": True, "requests": 6, "decided_at": 5}
     assert actions_after(row, [LOGIN, LOOK, LOOK]) == 1
     assert actions_after({**row, "requests": 9}, [LOGIN, LOOK, LOOK]) is None
+    # A right credential with extra parameters still signs in: seen in the laptop run (contain 5).
+    assert actions_after({**row, "requests": 9}, [LOGIN, {**LOGIN, "arg": LOGIN["arg"] + " path=/x"}, LOOK]) == 1
 
 
 def test_fisher_against_known_values():

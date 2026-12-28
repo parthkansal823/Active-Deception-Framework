@@ -33,8 +33,9 @@ def requests_of(step: dict) -> int:
     """How many requests one action sent (tools/llm_agent_attacker._perform)."""
     if step["status"] == "rejected":
         return 0
-    signed_in = step["tool"] == "login" and step["arg"] == f"{_AGENT_USER}:{_AGENT_PASS}" and step["status"] == "HTTP 200"
-    return 4 if signed_in else 1
+    # Extra parameters are recorded after the credential ("user:pass k=v"); the login tool ignores them.
+    right = (step["arg"] + " ").startswith(f"{_AGENT_USER}:{_AGENT_PASS} ")
+    return 4 if step["tool"] == "login" and right and step["status"] == "HTTP 200" else 1
 
 
 def actions_after(row: dict, steps: list[dict]) -> int | None:

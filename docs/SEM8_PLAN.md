@@ -182,6 +182,10 @@ Implemented in `tools/agent_containment_analysis.py`. A later change needs a dat
    transcript and proxy log disagree on the number of requests.
 5. If `contain` does not outlast `block`, the paper says that a refusal does as well.
 
+*Note, 2026-12-28 (night), before any `block` session existed:* a login sent with extra
+parameters was counted as one request instead of four, so its session was left out under
+rule 4. The count is corrected; the rules are unchanged.
+
 The Kaggle run is a **development run**: it uses the bait format corrected later that day.
 The numbers for the paper come from a run on fresh seeds with the tagged code.
 
