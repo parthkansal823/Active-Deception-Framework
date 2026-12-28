@@ -142,9 +142,12 @@ Fixed now, before any final number exists.
 1. **Read the closest papers** (section 7) and write down in one line each what they do
    that we do not, and the reverse. Do this before writing any claim.
 2. Reported run for RQ1 and RQ2.
-3. **AI agents (RQ3).** Needs a machine with Ollama. Set the four switches as environment
-   variables, then run `tools/llm_agent_sweep.py` with and without them. Compare how long
-   agents stay and whether they say they are in a decoy.
+3. **AI agents (RQ1, RQ3).** Tool ready, not run yet. Needs Ollama:
+   `python -m tools.agent_containment_eval --check`, then the same without `--check`.
+   It can be stopped and continued. Agents on the undefended real site are the control:
+   only the difference in suspicion between that arm and `contain` means anything.
+   Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
+   contained agent would fall back to the real application.
 4. Second application: built (section 4b). Left: baits for Juice Shop with their own
    invisibility test, so that the basket walker can be caught; then a run on fresh seeds.
 5. RQ4 live arm, only if 1–4 are finished.

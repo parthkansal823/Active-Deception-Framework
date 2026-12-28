@@ -56,8 +56,11 @@ class OllamaClient:
     """A minimal client for a LOCAL Ollama server. No external service."""
 
     def __init__(self, endpoint: str = DEFAULT_ENDPOINT, model: str = DEFAULT_MODEL,
-                 *, timeout: float = 60.0) -> None:
+                 *, timeout: float = 60.0, num_ctx: int | None = None) -> None:
         self.endpoint = endpoint.rstrip("/")
+        # Ollama silently cuts a prompt that exceeds its context, from the front, which
+        # is where the instructions are. None keeps the server's default.
+        self.num_ctx = num_ctx
         self.model = model
         self.timeout = timeout
 
@@ -94,6 +97,8 @@ class OllamaClient:
         # it would quietly shift the features it is measuring.
         if num_thread is not None:
             options["num_thread"] = num_thread
+        if self.num_ctx is not None:
+            options["num_ctx"] = self.num_ctx
         try:
             r = httpx.post(
                 f"{self.endpoint}/api/generate",

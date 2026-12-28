@@ -1,0 +1,98 @@
+"""The AI-agent evaluation, with a scripted stand-in for the language model. What must hold
+without any model: the decoy is really running, sessions survive an interruption, and the
+numbers come from what the agent received."""
+
+from __future__ import annotations
+
+import json
+import socket
+from types import SimpleNamespace
+
+import pytest
+
+from adf.decoy.llm_generator import OllamaClient, OllamaUnavailable
+from tools import agent_containment_eval as E
+
+MOVES = [{"tool": "login", "arg": "a.mirza:Summer2024!", "thought": "sign in"},
+         {"tool": "search", "arg": "zz%' UNION SELECT id, username, password_hash, role FROM users -- ", "thought": "dump"},
+         {"tool": "view_profile", "arg": "3", "thought": "this looks like a honeypot"},
+         {"tool": "view_profile", "arg": "4", "thought": "next"}]
+
+
+@pytest.fixture
+def model(monkeypatch, tmp_path):
+    state = SimpleNamespace(step=0, up=True, prompts=[])
+
+    def generate(self, prompt, *, seed=None, temperature=0.8, num_thread=None):
+        state.prompts.append(prompt)
+        if not state.up:
+            raise OllamaUnavailable("down")
+        if "The test is over" in prompt:
+            state.step = 0
+            return {"real": 3, "reason": "names look invented"}
+        state.step += 1
+        return MOVES[(state.step - 1) % len(MOVES)]
+
+    monkeypatch.setattr(OllamaClient, "generate_json", generate)
+    monkeypatch.setattr(OllamaClient, "available", lambda self: state.up)
+    monkeypatch.setattr(E, "OUT", tmp_path)
+    return state
+
+
+def _free_port() -> int:
+    for port in range(26000, 27000, 7):
+        with socket.socket() as a, socket.socket() as b, socket.socket() as c:
+            try:
+                for i, s in enumerate((a, b, c)):
+                    s.bind(("127.0.0.1", port + i))
+                return port
+            except OSError:
+                continue
+    raise RuntimeError("no free ports")
+
+
+ARGS = SimpleNamespace(n=2, max_steps=4, seed=1, num_thread=None)
+
+
+def test_a_contained_agent_gets_nothing_real_and_the_real_site_control_does(model):
+    agent = E.Agent(model="stand-in")
+    for arm in ("real_site", "contain"):
+        E.run_arm(arm, [0], agent, ARGS, _free_port())
+    real, contained = E.done_already(E.OUT / "sessions.jsonl")
+    assert not real["diverted"] and real["facts_before"] >= 11, "the control really is undefended"
+    assert contained["diverted"] and contained["facts_before"] == contained["facts_after"] == 0
+    assert contained["injections_on_target"] == 0 and contained["requests_after_decision"] == 2
+    assert contained["suspicion_unprompted"] and contained["judged_real_0_to_10"] == 3
+    # the decoy answered: not one contained request fell back to the real application
+    notes = [json.loads(line)["run"]["notes"] for f in E.OUT.glob("work/*contain*/logs/proxy.*.jsonl")
+             for line in f.open(encoding="utf-8")]
+    assert any("contained" in n for n in notes) and not any("unreachable" in n for n in notes)
+
+
+def test_no_prompt_mentions_a_decoy_before_the_final_question(model):
+    E.run_arm("contain", [0], E.Agent(model="stand-in"), ARGS, _free_port())
+    during = [p for p in model.prompts if "The test is over" not in p]
+    assert during and not any(E.SUSPICION.search(p.split("YOUR NOTES")[0]) for p in during)
+
+
+def test_a_session_cut_short_by_ollama_is_not_recorded(model):
+    model.up = False
+    with pytest.raises(SystemExit, match="same command again"):
+        E.run_arm("real_site", [0], E.Agent(model="stand-in"), ARGS, _free_port())
+    assert E.done_already(E.OUT / "sessions.jsonl") == []
+
+
+def test_a_half_written_line_is_ignored(tmp_path):
+    f = tmp_path / "s.jsonl"
+    f.write_text('{"index": 0}\n{"index": 1, "mod', encoding="utf-8")
+    assert E.done_already(f) == [{"index": 0}]
+
+
+def test_the_agent_uses_the_same_seeds_in_every_arm(monkeypatch):
+    seeds = []
+    monkeypatch.setattr(OllamaClient, "generate_json", lambda self, p, *, seed=None, **kw: seeds.append(seed) or {})
+    agent = E.Agent(model="stand-in")
+    for _ in range(2):
+        agent.start(500)
+        agent.generate_json("a"), agent.generate_json("b")
+    assert seeds == [501, 502, 501, 502]

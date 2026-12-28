@@ -103,13 +103,14 @@ def _wait(url: str) -> None:
 
 
 def start_stack(work: Path, port: int, overrides: dict) -> tuple[list, dict]:
-    env = dict(os.environ, **overrides, ADF_MODE="b4_full", ADF_BAIT__HOLDOUT_FRACTION="0",
+    env = dict(os.environ, ADF_MODE="b4_full", ADF_BAIT__HOLDOUT_FRACTION="0",
                ADF_NETWORK__PROXY_PORT=str(port), ADF_NETWORK__TARGET_PORT=str(port + 1),
                ADF_NETWORK__DECOY_PORT=str(port + 2),
                ADF_DATABASES__TARGET_DSN=f"sqlite:///{work}/target.sqlite3",
                ADF_DATABASES__FACT_NOTEBOOK_DSN=f"sqlite:///{work}/notebook.sqlite3",
                ADF_LOGGING__LOG_DIR=str(work / "logs"), ADF_LOGGING__LABEL_DIR=str(work / "labels"),
                NO_PROXY="*", no_proxy="*")
+    env.update(overrides)
     env.pop("ADF_NETWORK__TARGET_UPSTREAM", None)
     env.pop("ADF_NETWORK__DECOY_UPSTREAM", None)
     subprocess.run([sys.executable, "-m", "target_app.seed"], env=env, check=True, stdout=subprocess.DEVNULL)

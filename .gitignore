@@ -140,3 +140,6 @@ data/reports/
 
 # built by tools/twin_stack.py; holds a copy of the application's REAL database
 data/twin/
+
+# servers' logs and databases from tools/agent_containment_eval.py
+data/eval/agent_containment/work/
