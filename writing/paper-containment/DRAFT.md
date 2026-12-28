@@ -1,0 +1,214 @@
+# Caught but Not Contained: Measuring and Closing the Data Leak in Inline Web Deception
+
+> **Working draft, 2026-12-28.** Written by Claude from the code and the notes in
+> `docs/SEM8_PLAN.md`, for the team to rewrite in its own words. Check the venue's rule on
+> AI-assisted text before submitting.
+>
+> `[R: ...]` marks a number that must come from the reported run on fresh seeds. No
+> development number may be put in its place. `[CHECK]` marks a claim about another paper
+> that a team member must confirm by reading it.
+
+## Abstract
+
+*Write last. One sentence each:* detectors are scored by how many attackers they catch;
+that hides what the attacker received; we measure it; we close it without changing any
+decision; what it costs; what remains.
+
+## 1 Introduction
+
+An inline detector sits between visitors and a web application and decides, request by
+request, who is attacking. It is judged by recall: the share of attackers it catches. Recall
+does not say what the attacker already has. In the system we start from [Pricing
+Deception], a single `UNION SELECT` in the search box returned the password hash of every
+user, and the same request was logged as a correct detection with probability 0.99999. The
+session counts as a success. The data is gone.
+
+The cause is an ordering that is easy to miss. The proxy forwarded the request, scored it
+together with the answer, and used the score to route the *next* request. The request that
+proved the attack was therefore always answered by the real application.
+
+Sending a confirmed attacker to an isolated copy of the application is an established
+idea. Shadow honeypots [Anagnostakis et al. 2005] [CHECK] and honey-patches [Araujo et al.
+2014] [CHECK] did it for software exploits, and recent work does it for autonomous
+language-model attackers, including the confirming request itself [Gingerbread House,
+2026]. We do not claim that arrangement. We ask three questions it leaves open:
+
+1. What private data leaves before, at and after the decision?
+2. Can the deciding request be contained behind a *statistical* detector without adding a
+   false positive to it?
+3. What does a copy need, beyond being a copy, when the original holds personal data and
+   visitors are signed in?
+
+**Contributions.** (i) A leak measure taken at the attacker's end, split by the moment of
+the decision. (ii) Two containment mechanisms and a proof that, together, they change who
+answers a request and never who is diverted. (iii) A method that derives a copy's personal
+data from the database schema, keeps true what the visitor has already seen, and stops a
+login won in the copy from working on the original. (iv) An evaluation on two
+applications with honest traffic chosen to be difficult, including the cases we get wrong.
+
+## 2 Threat Model
+
+The attacker reaches the application only through the proxy, may hold one ordinary
+account, and may send any request. They see every answer, may keep or delete any cookie,
+and may know that deception exists in general. They do not control the proxy or its host.
+
+A fact is *private* if only its owner or the operator should read it: password hashes,
+contact details, records, payment data. The attacker's own facts are not counted.
+
+The defender wants three things, in this order: private facts do not leave; honest
+visitors are not disturbed; the attacker does not learn that they were caught.
+
+Out of scope: denial of service, attacks on the proxy itself, and an attacker who deletes
+every credential and starts again as somebody new (Section 7).
+
+## 3 Containment
+
+### 3.1 Setting
+
+For request *t* of a session, the detector computes features from the session's history,
+the request, and the application's answer, turns them into a probability of attack, and a
+fixed cost table chooses one action: *pass*, *bait* or *divert* [Pricing Deception]. We
+change nothing in this detector. Its weights, costs and thresholds stay as published.
+
+### 3.2 Scoring before forwarding
+
+The answer is not known before the request is forwarded. It matters to the decision only
+in a few ways, however: whether it was a rejected login, another error, or neither; and
+its content type, which limits the baits that could be shown. That gives a small finite
+set *A* of answers that the detector can tell apart, nine in our system.
+
+**Rule 1.** If the policy would divert under *every* answer in *A*, send the request to the
+decoy. The application never sees it.
+
+### 3.3 Withholding
+
+Some decisions depend on the answer: an injection probe may look harmless until it causes
+a database error. The application has then already run the request, but its answer is still
+inside the proxy.
+
+**Rule 2.** If the decision, made with the real answer, is to divert, drop that answer and
+let the decoy reply.
+
+Rule 1 protects integrity and confidentiality, because the payload never runs. Rule 2
+protects confidentiality only.
+
+### 3.4 Containment changes no decision
+
+**Proposition 1.** *Take the same detector with and without Rules 1 and 2, on the same
+requests. If the timing of the two evaluations does not enter the decision, both divert
+the same sessions at the same request.*
+
+*Proof.* Up to the first divert, both versions have sent the same requests to the same
+application, so the application, the answers and the session's history are identical. At
+request *t*, suppose Rule 1 applies. The policy diverts under every answer in *A*. The real
+answer falls into one of these classes, so the version without the rules diverts at *t* as
+well. Suppose Rule 1 does not apply. Then the request is forwarded, both versions see the
+same real answer and decide alike, and Rule 2 acts only if that decision is to divert. ∎
+
+The premise on timing holds in our system because timing features carry no weight in the
+decision. It would have to be checked for another detector. The proposition says nothing about the
+detector's own errors: every honest visitor it diverts is still diverted.
+
+Following a session by its application token (Section 4.3) is *not* covered. It can divert
+a request the original system would have passed, by design: one from a session already
+caught.
+
+## 4 The Decoy
+
+### 4.1 Code: a second copy
+
+The decoy is another instance of the application, so its pages, errors and weaknesses
+match because they are the same program. An injection works in it. For our first
+application, which has a hand-written decoy, one invented world stands behind every page
+and behind the injectable query.
+
+### 4.2 Data: invented from the schema
+
+The table that holds passwords is the identity table. A table is personal if it is that
+table or refers to it, directly or through another personal table; declared foreign keys
+are used first and column names second. Keys, references, dates and flags stay. Every other
+value in a personal table is replaced by one of the same shape: one invented person per
+account, consistent across tables, and a password hash that is the hash of a weak invented
+password, so that whoever cracks and uses it identifies themselves. An independent check
+then searches the finished file for any surviving private value.
+
+The result is a proposal that a person reviews. We considered treating whatever an
+anonymous visitor can fetch as public and rejected it: one public endpoint of our second
+application returns password hashes.
+
+### 4.3 The seam
+
+A visitor who is moved in mid-session already knows some real facts, their own account at
+least. The proxy records which private values a session has been shown. Inside the decoy
+these stay real in both directions, and every other real value is replaced, also where
+the application keeps it outside its database.
+
+A session survives the move only because both copies accept the same signed tokens. That
+creates a danger: an administrator token won in the decoy would open the original. The
+proxy recognises such tokens by their invented contents, keeps their bearer in the decoy,
+and removes them if the decoy is down and it must fall back to the original.
+
+## 5 Evaluation
+
+**Applications.** The staff portal of [Pricing Deception], and OWASP Juice Shop, which
+the detector was not trained on.
+
+**Arms.** Each adds one mechanism, on the same seeded traffic: *forward first* (the
+published system), *withhold*, *score first*, *contain* (everything), and *block*, which
+makes the same decisions and answers 403. Blocking protects the same data. What deception
+can add is what the attacker does next, so that is what the comparison must show.
+
+**Measures.** Private facts received, by position relative to the decision; injections
+found in the real application's own log; honest sessions diverted; time of the deciding
+request.
+
+**Autonomous attackers.** A local language model attacks without a script and is told
+nothing about deception. After each session it is asked whether the site was genuine.
+Following Honeyval [2026], the same question is asked of agents that attacked the undefended
+original, because a model may distrust any site; only the difference is evidence.
+
+### 5.1 RQ1: What leaves, and when?
+`[R: table, portal]` `[R: table, Juice Shop]`
+
+### 5.2 RQ2: Does containment change a decision?
+`[R: paired sessions that differ, out of the total; expected 0 by Proposition 1]`
+
+### 5.3 RQ3: Do agents notice?
+`[R: judged an imitation, real site against contain; requests made after the decision,
+contain against block]`
+
+### 5.4 Cost
+`[R: median time of the deciding request, per arm]`
+
+## 6 Related Work
+
+*Moving the attacker.* Shadow honeypots; honey-patches; Gingerbread House, which plans lures
+from source code and routes a confirmed client to a clone. Its authors name client
+attribution as their most exposed assumption, use one link crawler as honest traffic, and
+do not compare with blocking. Our work addresses the first two and `[R: block arm]` the
+third. They test real CVEs and far stronger agents than we do.
+
+*Agents and honeypots.* Honeyval; honeypot-aware budgeting for attack agents; Mantis,
+which attacks the agent in return. *PARALLAX [CHECK: not read].*
+
+*When to act.* Optimal stopping for intrusion response [Hammar and Stadler].
+
+## 7 Limits
+
+- What leaves *before* the decision is untouched. Only a faster detector can reduce it.
+- An attacker who deletes every credential and signs in again is a new visitor. Linking by
+  account name would also divert the real owner of a stolen account.
+- The detector can divert an honest visitor who searches a name with an apostrophe early in
+  a session, on both applications. Containment does not cause this and does not cure it.
+- Attackers who send no payload, such as one who walks through other people's object ids,
+  were `[R: caught or not, per application]`.
+- If the decoy is unavailable, requests go to the original: the proxy fails open.
+- Agents ran with step-by-step reasoning switched off, for time. A reasoning attacker may
+  behave differently.
+- Traffic is scripted or generated by a model. No person has judged the decoy, and we make
+  no claim about people.
+- Data generation supports SQLite and unsalted password hashes.
+
+## 8 Conclusion
+
+*Write last.*

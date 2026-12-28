@@ -160,6 +160,9 @@ tell the decoy from the site.
 
 ## 7. Paper outline
 
+A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
+a marked gap for the reported run.
+
 Working title: *Caught but Not Contained: Measuring and Closing the Data Leak in Inline
 Web Deception*
 
