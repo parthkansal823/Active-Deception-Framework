@@ -1,0 +1,110 @@
+{
+  "seeds": 3,
+  "seed_base": 810000,
+  "attack_per_seed": 60,
+  "benign_per_seed": 40,
+  "failed_runs": [],
+  "arms": {
+    "forward_first": {
+      "attack_sessions": 180,
+      "caught": 168,
+      "benign_sessions": 120,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 9,
+      "leak_rate_after_decision": [
+        0.0536,
+        0.0284,
+        0.0987
+      ],
+      "private_facts_after_decision": 99,
+      "password_hashes_after_decision": 99,
+      "private_facts_before_decision": 89,
+      "private_facts_never_caught": 21,
+      "injections_run_on_real_database": 94,
+      "stopped_before_forwarding": 0,
+      "answer_withheld": 0,
+      "median_ms_deciding_request": 9.73,
+      "median_ms_any_request": 9.97
+    },
+    "withhold": {
+      "attack_sessions": 180,
+      "caught": 168,
+      "benign_sessions": 120,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 0,
+      "leak_rate_after_decision": [
+        0.0,
+        0.0,
+        0.0224
+      ],
+      "private_facts_after_decision": 0,
+      "password_hashes_after_decision": 0,
+      "private_facts_before_decision": 89,
+      "private_facts_never_caught": 21,
+      "injections_run_on_real_database": 94,
+      "stopped_before_forwarding": 0,
+      "answer_withheld": 168,
+      "median_ms_deciding_request": 16.27,
+      "median_ms_any_request": 10.32
+    },
+    "score_first": {
+      "attack_sessions": 180,
+      "caught": 168,
+      "benign_sessions": 120,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 0,
+      "leak_rate_after_decision": [
+        0.0,
+        0.0,
+        0.0224
+      ],
+      "private_facts_after_decision": 0,
+      "password_hashes_after_decision": 0,
+      "private_facts_before_decision": 89,
+      "private_facts_never_caught": 21,
+      "injections_run_on_real_database": 17,
+      "stopped_before_forwarding": 129,
+      "answer_withheld": 0,
+      "median_ms_deciding_request": 11.46,
+      "median_ms_any_request": 10.34
+    },
+    "contain": {
+      "attack_sessions": 180,
+      "caught": 168,
+      "benign_sessions": 120,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 0,
+      "leak_rate_after_decision": [
+        0.0,
+        0.0,
+        0.0224
+      ],
+      "private_facts_after_decision": 0,
+      "password_hashes_after_decision": 0,
+      "private_facts_before_decision": 89,
+      "private_facts_never_caught": 21,
+      "injections_run_on_real_database": 17,
+      "stopped_before_forwarding": 129,
+      "answer_withheld": 39,
+      "median_ms_deciding_request": 12.86,
+      "median_ms_any_request": 10.28
+    }
+  },
+  "versus_forward_first": {
+    "withhold": {
+      "compared": 300,
+      "caught_changed": 0,
+      "decided_at_changed": 0
+    },
+    "score_first": {
+      "compared": 300,
+      "caught_changed": 0,
+      "decided_at_changed": 0
+    },
+    "contain": {
+      "compared": 300,
+      "caught_changed": 0,
+      "decided_at_changed": 0
+    }
+  }
+}

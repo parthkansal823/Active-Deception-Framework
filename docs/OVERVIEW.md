@@ -884,7 +884,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **371 tests pass** (`pytest`).
+are the authoritative record. All **438 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -938,9 +938,9 @@ python -m tools.generate_corpus --benign 100 --agents 30 --attacks 48
 # --- 2. train the meter on round 1 only (this is baseline B2) -------------
 python -m tools.train_meter                     # → data/models/meter.json
 
-# --- 3. run the stack: target app behind the proxy ------------------------
-python -m uvicorn target_app.main:app --host 127.0.0.1 --port 8001   # shell 1
-python -m uvicorn adf.proxy:app       --host 127.0.0.1 --port 8000   # shell 2
+# --- 3. run the stack: target + decoy + proxy, wired together ------------
+python -m tools.run_stack            # add --contain for semester 8 (docs/SEM8_PLAN.md)
+#   do not start target and proxy alone: a diverted session needs the decoy
 #   clients talk to port 8000 — the proxy — and never to 8001 directly
 
 # --- or generate traffic step by step -------------------------------------
@@ -956,7 +956,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 371 tests
+pytest                                          # 438 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

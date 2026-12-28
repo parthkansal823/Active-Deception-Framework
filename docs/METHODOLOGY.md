@@ -179,7 +179,7 @@ and recorded, so the evaluation is deep rather than shallow.
 |---|---|
 | $y \in \{\text{benign}, \text{attack}\}$ | The true nature of a session (ground truth) |
 | $a \in \{\text{pass}, \text{bait}, \text{divert}\}$ | The action the system takes |
-| $x$ | The 19-dimensional feature vector for one request |
+| $x$ | The 18-dimensional feature vector for one request |
 | $\alpha \in [0,1]$ | Automation score ("is this a script?") |
 | $\mu \in [0,1]$ | Malice score ("is this hostile?") |
 | $p \in [0,1]$ | Fused hostility probability, $P(y = \text{attack})$ |
@@ -1260,7 +1260,7 @@ entry in `config/costs.CHANGELOG.md`.
 
 ### 20.3 Test suite
 
-**371 tests** across 26 files. The ones that matter methodologically:
+**438 tests** across 29 files. The ones that matter methodologically:
 
 | Test file | Guards |
 |---|---|

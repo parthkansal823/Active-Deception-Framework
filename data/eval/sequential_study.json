@@ -1,0 +1,554 @@
+{
+  "rows": [
+    {
+      "bait": "B-SQL-1",
+      "requests": 5,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.06,
+        "divert": 0.953
+      },
+      "mean_saving": 1.0753790131951297,
+      "max_saving": 18.211753930563486,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": -1.2506680414703226,
+      "mean_cost_planned": -2.3260470546654526
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 5,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.115,
+        "divert": 0.905
+      },
+      "mean_saving": 0.3755251016741627,
+      "max_saving": 9.032992881236735,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": 2.397171390525672,
+      "mean_cost_planned": 2.021646288851509
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 5,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.226,
+        "divert": 0.861
+      },
+      "mean_saving": 0.5822956583921499,
+      "max_saving": 1.4315452105744715,
+      "max_saving_at_p": 0.306,
+      "mean_cost_now": 6.193332050624228,
+      "mean_cost_planned": 5.611036392232078
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 10,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.049,
+        "divert": 0.976
+      },
+      "mean_saving": 2.2418927071943866,
+      "max_saving": 21.97719850616146,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": -2.3401174245730214,
+      "mean_cost_planned": -4.582010131767407
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 10,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.096,
+        "divert": 0.918
+      },
+      "mean_saving": 0.42627580461950043,
+      "max_saving": 11.440605966614571,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": 1.4946544981720664,
+      "mean_cost_planned": 1.0683786935525659
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 10,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.215,
+        "divert": 0.867
+      },
+      "mean_saving": 0.5123164492019737,
+      "max_saving": 1.2792685589309407,
+      "max_saving_at_p": 0.305,
+      "mean_cost_now": 5.725195132652321,
+      "mean_cost_planned": 5.212878683450347
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 20,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.045,
+        "divert": 0.988
+      },
+      "mean_saving": 3.0238728554104677,
+      "max_saving": 23.9916869867995,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": -2.884842116124371,
+      "mean_cost_planned": -5.908714971534838
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 20,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.089,
+        "divert": 0.924
+      },
+      "mean_saving": 0.4818277885665679,
+      "max_saving": 12.697109406397626,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": 1.0411675866611054,
+      "mean_cost_planned": 0.5593397980945374
+    },
+    {
+      "bait": "B-SQL-1",
+      "requests": 20,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.094,
+        "divert": 0.861
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.211,
+        "divert": 0.87
+      },
+      "mean_saving": 0.4770625130579403,
+      "max_saving": 1.875846997796577,
+      "max_saving_at_p": 0.861,
+      "mean_cost_now": 5.478626987589687,
+      "mean_cost_planned": 5.001564474531746
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 5,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.041,
+        "divert": 0.967
+      },
+      "mean_saving": 1.1474746890491314,
+      "max_saving": 17.60680940054494,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": -3.284389276998884,
+      "mean_cost_planned": -4.431863966048016
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 5,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.08,
+        "divert": 0.913
+      },
+      "mean_saving": 0.19736504674681205,
+      "max_saving": 7.607960258909518,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": 0.7419069301469743,
+      "mean_cost_planned": 0.5445418834001623
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 5,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.163,
+        "divert": 0.867
+      },
+      "mean_saving": 0.356238729403927,
+      "max_saving": 2.3527066242080608,
+      "max_saving_at_p": 0.876,
+      "mean_cost_now": 5.065043325732259,
+      "mean_cost_planned": 4.708804596328332
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 10,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.035,
+        "divert": 0.983
+      },
+      "mean_saving": 1.8879656658794441,
+      "max_saving": 20.582155244719946,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": -4.2888987981061835,
+      "mean_cost_planned": -6.176864463985627
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 10,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.069,
+        "divert": 0.924
+      },
+      "mean_saving": 0.2566069015815924,
+      "max_saving": 9.546479496938097,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": -0.041507316309380995,
+      "mean_cost_planned": -0.29811421789097337
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 10,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.155,
+        "divert": 0.872
+      },
+      "mean_saving": 0.30071456428562593,
+      "max_saving": 1.2063549511573548,
+      "max_saving_at_p": 0.876,
+      "mean_cost_now": 4.624104209622964,
+      "mean_cost_planned": 4.32338964533734
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 20,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.033,
+        "divert": 0.992
+      },
+      "mean_saving": 2.3687930120475884,
+      "max_saving": 22.101482880365715,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": -4.791153558659832,
+      "mean_cost_planned": -7.15994657070742
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 20,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.064,
+        "divert": 0.929
+      },
+      "mean_saving": 0.30097771290373043,
+      "max_saving": 10.515739115952385,
+      "max_saving_at_p": 0.877,
+      "mean_cost_now": -0.43322125234732806,
+      "mean_cost_planned": -0.7341989652510582
+    },
+    {
+      "bait": "B-IDOR-2",
+      "requests": 20,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.065,
+        "divert": 0.877
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.151,
+        "divert": 0.874
+      },
+      "mean_saving": 0.2781220863960178,
+      "max_saving": 0.7637422292444134,
+      "max_saving_at_p": 0.186,
+      "mean_cost_now": 4.40301128030255,
+      "mean_cost_planned": 4.124889193906532
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 5,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.056,
+        "divert": 0.955
+      },
+      "mean_saving": 1.079817756222371,
+      "max_saving": 18.564197378856964,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": -1.8202238488752183,
+      "mean_cost_planned": -2.9000416050975892
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 5,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.108,
+        "divert": 0.906
+      },
+      "mean_saving": 0.3083136522358889,
+      "max_saving": 9.289804175795421,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": 1.8319470885584104,
+      "mean_cost_planned": 1.5236334363225215
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 5,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.187,
+        "divert": 0.863
+      },
+      "mean_saving": 0.5166103733255876,
+      "max_saving": 1.2762028203004565,
+      "max_saving_at_p": 0.279,
+      "mean_cost_now": 5.79443778426559,
+      "mean_cost_planned": 5.277827410940003
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 10,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.046,
+        "divert": 0.977
+      },
+      "mean_saving": 2.049325132839076,
+      "max_saving": 22.20661612052452,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": -2.919425872842831,
+      "mean_cost_planned": -4.9687510056819075
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 10,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.09,
+        "divert": 0.919
+      },
+      "mean_saving": 0.37979201958396175,
+      "max_saving": 11.69120536366151,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": 0.9297411729958881,
+      "mean_cost_planned": 0.5499491534119263
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 10,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.178,
+        "divert": 0.869
+      },
+      "mean_saving": 0.4406489811335113,
+      "max_saving": 1.3483863260200373,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": 5.293714385304512,
+      "mean_cost_planned": 4.8530654041710015
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 20,
+      "aware": 0.0,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.043,
+        "divert": 0.989
+      },
+      "mean_saving": 2.7078855370696204,
+      "max_saving": 24.13578950975304,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": -3.4690268848266372,
+      "mean_cost_planned": -6.176912421896258
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 20,
+      "aware": 0.3,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.084,
+        "divert": 0.926
+      },
+      "mean_saving": 0.4445137728179182,
+      "max_saving": 12.925781070571468,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": 0.4793642353902109,
+      "mean_cost_planned": 0.034850462572292504
+    },
+    {
+      "bait": "B-AUTH-1",
+      "requests": 20,
+      "aware": 0.6,
+      "bands_now": {
+        "pass": 0.0,
+        "bait": 0.076,
+        "divert": 0.862
+      },
+      "bands_planned": {
+        "pass": 0.0,
+        "bait": 0.173,
+        "divert": 0.872
+      },
+      "mean_saving": 0.40610756724247193,
+      "max_saving": 2.014874002663113,
+      "max_saving_at_p": 0.862,
+      "mean_cost_now": 5.03552292207753,
+      "mean_cost_planned": 4.629415354835059
+    }
+  ],
+  "certificate": {
+    "benign_baited_sessions": 7098,
+    "bites": 0,
+    "honest_rate_upper_95": 0.0004219639593644464,
+    "alpha_after_0_refused_then_bite": 0.0007492257801215312,
+    "alpha_after_1_refused_then_bite": 0.0017145367075203602,
+    "alpha_after_2_refused_then_bite": 0.003923565098037499,
+    "alpha_after_3_refused_then_bite": 0.008978730528786415,
+    "alpha_after_4_refused_then_bite": 0.020547027994739977
+  }
+}

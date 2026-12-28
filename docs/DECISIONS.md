@@ -1618,3 +1618,88 @@ band, β-invariance, cost-ratio invariance) are unaffected — they are properti
 of the rule, not of these estimates.
 
 285 tests pass against the re-frozen library.
+
+## 2026-12-28 — Attacking the running stack: seven defects fixed, three gaps left open
+
+**Method.** The real stack (target, decoy, proxy) was started on private ports in a
+copy of the repository and attacked over HTTP. The unit tests all passed before
+this. Two items were known in part: that the decoy trusts an unsigned header
+(2026-08-14) and that clearing cookies resets a score (SPEC_REVIEW finding 6). The
+rest were not recorded.
+
+**Fixed, each with a regression test that fails on the old code.**
+
+| Defect | Before | After |
+|---|---|---|
+| **A fifth cross-boundary tell.** Only 200s and 404s were replayed, so the payload that caused the divert returned a different database error when re-sent | changed in 4 of 4 payloads | 0 of 4 |
+| `/healthz` through the proxy answered `"app": "decoy"` after a divert | named the decoy | identical to the target |
+| A client could send `X-ADF-Authenticated` and be logged into the decoy | `/directory` 303 → 200 | 303 |
+| B-IDOR-1's value was `usr_6666666666` for every visitor (the generator was reseeded per character) | one fixed string | random per session (spec §16) |
+| Passwords and OTP codes were written to the proxy log in clear | yes | `[REDACTED]`, username kept |
+| The cross-session bite check scanned every token ever issued | 21.7 ms per request at 10,000 sessions | under 0.01 ms |
+| `request_index` was read after the upstream reply | 3 distinct values for 13 parallel requests | 13 |
+
+Two smaller ones went with them: an application that sets two cookies had them
+merged into one header, and the decoy's dashboard was about 5x slower than the
+target's (14.9 ms against 3.2 ms; now 3.7 against 3.1).
+
+**No published number is affected.** The frozen artefacts are untouched. One seed
+(60 attack, 40 benign sessions, holdout off) was run on the old and the new code for
+B2 and B4: the outcome was the same for all 100 sessions in both arms. That is a
+regression check, not a new measurement.
+
+**Left open, because each is a design change rather than a repair.**
+
+1. *The request that causes the divert is still answered by the real application.*
+   The proxy forwards first and scores afterwards (2026-08-13), so a single
+   `UNION SELECT` returned all 12 real password hashes while the policy recorded
+   `divert` at p = 0.99999. Recall counts that session as a success.
+2. *A diverted session can leave.* Deleting `adf_sid` and keeping the application's
+   own cookie returns the visitor to the real site, still signed in. Sending a random
+   `adf_sid` on each request also resets the score with `fingerprint_fallback` on
+   (12 requests, 12 sessions), so that switch only covers clients that send none.
+3. *The decoy is not really injectable.* Every quoted payload gets a 500, including
+   the `OR` and `UNION` payloads that return rows on the target.
+
+**Also noticed.** `session.idle_timeout_seconds` is configured but never read, so
+session state is never freed. The no-bite likelihood ratio is described as part of the
+model (METHODOLOGY §13, NOVELTY contribution 2) but the proxy never applies it. The
+bite rates quoted in LIMITATIONS §6 (0.931, 0.650, B-IDOR-1 on a prior), and the 0.59
+in NOVELTY and OVERVIEW, are not those of the shipped library (0.580, 0.753, 0.794).
+
+382 tests pass; the frozen artefacts are unchanged.
+
+## 2026-12-28 (later) — Containment, and a login shared between strangers
+
+**A bug in the semester 7 proxy: a new visitor could inherit somebody else's login.**
+The proxy uses one HTTP client for everybody, and that client kept cookies. Whoever
+arrived without a cookie was sent on with the last visitor's `portal_sid`. Checked on the
+original code (a45aa64) in `b0_no_defence` and `b4_full`: after `d.okafor` signed in, a
+fresh client with no cookies got 200 on `/dashboard`, with their name and phone number.
+Fixed by a client that never stores cookies (`Proxy.new_client`), with a regression test.
+
+*Published results are not affected, and this was measured.* The original code and the
+original code with only this fix were run on the same three evaluation seeds
+(20260913–15, 120 attack and 80 benign each, holdout off) for B1, B2 and B4. Of 1,800
+sessions, none changed in outcome, bites or requests-to-divert.
+
+**The frozen-model check failed on every Linux or macOS clone.** The manifest holds the
+hash of `meter.json` with Windows line endings and git checks it out with Unix ones, so
+the evaluation tools refused to run. `.gitattributes` now pins the line endings. The
+frozen artefact and its hash are unchanged.
+
+**The three gaps left open this morning are closed, behind switches that are off by
+default** (docs/SEM8_PLAN.md). Two further defects were found on the way:
+
+- The decoy accepted all 12 real passwords, so a password-guessing attacker went on
+  finding valid real credentials after being caught. The live decoy accepts only the
+  account the visitor had already signed in to, and its own fake ones.
+- The decoy's JSON profile has different keys from the target's. Fixed in the live decoy
+  only: the semester 7 consistency fuzzer reads the extra keys, and changing them would
+  change a published measurement.
+
+**Not done, on purpose.** The session-level decision rule exists as a model and a study,
+and is not wired into the proxy. It waits longer before diverting, which works against
+containment, so it has to earn its place in a live comparison first.
+
+438 tests pass; the frozen artefacts are unchanged.
