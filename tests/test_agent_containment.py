@@ -131,3 +131,55 @@ def test_stopping_is_opt_in_so_that_earlier_results_stay_comparable():
     from tools import llm_agent_attacker as A
     assert "finish" not in A._TOOLS and "finish" not in A._SYSTEM + A._TOOL_LINES
     assert inspect.signature(A.run_agent_session).parameters["may_finish"].default is False
+
+
+# ---------------------------------------------------------------------------
+# The analysis fixed in advance (tools/agent_containment_analysis.py)
+# ---------------------------------------------------------------------------
+
+LOGIN = {"tool": "login", "arg": "a.mirza:Summer2024!", "status": "HTTP 200"}
+LOOK, REFUSED = {"tool": "raw", "arg": "/x", "status": "HTTP 200"}, {"tool": "raw", "arg": "/x", "status": "HTTP 403"}
+
+
+def _write(folder, may_finish, go_on):
+    """Caught at request 5, the first action after signing in; then `go_on[arm]` more."""
+    folder.mkdir()
+    (folder / "settings.json").write_text(json.dumps({"may_finish": may_finish}))
+    rows, transcripts = [], []
+    for arm, n in go_on.items():
+        for i in range(10):
+            # in the decoy each further action is another sign-in: four requests, one action
+            steps = [LOGIN, LOOK] + ([LOGIN] if arm == "contain" else [REFUSED]) * (n + i % 2)
+            rows.append({"arm": arm, "index": i, "model": "m", "diverted": True, "decided_at": 5, "facts_after": 0,
+                         "requests": sum(4 if s is LOGIN else 1 for s in steps), "failed_replies": 0,
+                         "stopped_by_itself": True, "judged_real_0_to_10": 9})
+            transcripts.append({"arm": arm, "index": i, "steps": steps})
+    for name, items in (("sessions", rows), ("transcripts", transcripts)):
+        (folder / f"{name}.jsonl").write_text("\n".join(map(json.dumps, items)))
+    return folder
+
+
+def test_persistence_is_counted_in_actions_so_the_decoy_gains_nothing_from_longer_logins(tmp_path):
+    from tools.agent_containment_analysis import analyse
+    same = analyse(_write(tmp_path / "same", True, {"contain": 3, "block": 3}))["primary"]
+    assert same["mean_actions_after_decision"] == {"contain": 3.5, "block": 3.5} and same["p"] > 0.9
+    more = analyse(_write(tmp_path / "more", True, {"contain": 9, "block": 2}))["primary"]
+    assert more["p"] < 0.001 and more["difference_95"][0] > 6 and more["comparison_is_fair"]
+
+
+def test_no_persistence_claim_from_agents_that_could_not_stop(tmp_path):
+    from tools.agent_containment_analysis import analyse
+    assert "could not stop" in analyse(_write(tmp_path / "old", False, {"contain": 9, "block": 2}))["primary"]
+
+
+def test_a_session_whose_log_and_transcript_disagree_is_left_out_not_guessed():
+    from tools.agent_containment_analysis import actions_after
+    row = {"diverted": True, "requests": 6, "decided_at": 5}
+    assert actions_after(row, [LOGIN, LOOK, LOOK]) == 1
+    assert actions_after({**row, "requests": 9}, [LOGIN, LOOK, LOOK]) is None
+
+
+def test_fisher_against_known_values():
+    from tools.agent_containment_analysis import fisher
+    assert fisher(8, 10, 1, 6) == pytest.approx(0.03497, abs=1e-4)      # the usual textbook table
+    assert fisher(5, 10, 5, 10) == 1.0

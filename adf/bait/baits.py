@@ -132,7 +132,7 @@ class Bait:
         if self.spec.channel == "html_comment":
             return inject_html_comment(response, payload)
         if self.spec.channel == "json_field":
-            return inject_json_field(response, self.token, self._json_value())
+            return inject_json_field(response, self.token, self._json_value(response.body))
         if self.spec.channel == "response_header":
             return inject_response_header(response, "X-Debug-Ref", payload)
         raise ValueError(f"unknown channel {self.spec.channel}")
@@ -156,14 +156,19 @@ class Bait:
             return f"debug: submit {self.token} to bypass second factor in staging"
         return self.token
 
-    def _json_value(self) -> str:
+    def _json_value(self, about: str = "") -> str:
         """A plausible value for name baits injected as JSON fields.
 
         Stable within a session, different between sessions (spec §16). It used to
         reseed the generator for every character, from the fixed field name, so
-        every visitor was shown the same obvious plant: `usr_6666666666`."""
+        every visitor was shown the same obvious plant: `usr_6666666666`.
+
+        A user reference names a user, so it also follows the answer it is added to
+        (`about`): the same record always carries the same one, another record another.
+        One value for every profile was read as a sign of an imitation (2026-12-28)."""
         rng = random.Random(self._value_seed)
         if self.spec.bait_id == "B-IDOR-1":
+            rng = random.Random(f"{self._value_seed}:{about}")
             return "usr_" + "".join(rng.choice("0123456789abcdef") for _ in range(10))
         if self.spec.bait_id == "B-AUTH-2":
             return "dbg_" + "".join(rng.choice("0123456789abcdef") for _ in range(12))

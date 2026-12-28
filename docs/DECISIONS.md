@@ -1735,3 +1735,33 @@ scripted sessions had signed in to one account within the same second, received 
 token, and were rightly linked. The evaluation now spaces them, and 0 of 80 differ.
 
 460 tests pass; the frozen artefacts are unchanged.
+
+---
+
+## 2026-12-28 (late) — What reading the AI agents' transcripts showed
+
+Read in the first 21 sessions of the laptop run (qwen3.5:9b), before any result with a
+`block` arm existed.
+
+**An attacker could tell a baited JSON answer by its spacing.** `inject_json_field` parsed
+the answer and wrote it out again, so `{"id":1` became `{"id": 1` and accents were escaped.
+The rendering test could not see this: nothing rendered changes. The field is now spliced
+into the original text and every other byte stays as it was.
+
+**One user reference for every user.** `ref_uid` had one value per session, so all profiles
+carried the same one. A contained agent gave this as a reason to call the site an
+imitation. It now follows the record it is attached to.
+
+Neither changes a decision: the detector reads the status of an answer, never its body.
+The frozen artefacts are unchanged. Every earlier run, and the Kaggle run queued on this
+day, used the old form, so suspicion in their baited arms may be overstated.
+
+**Two flaws in our own measurement of persistence.** The agent could not stop, so how long
+it went on was fixed at 12 actions. And persistence was counted in requests, of which a
+sign-in makes four in the decoy and one against a refusal, which favours the decoy by
+construction. It may now stop, and its own actions are counted
+(`tools/agent_containment_analysis.py`).
+
+**Two evaluations on the same ports.** A trial run found the servers of the running
+evaluation healthy and attacked those. The one session in progress was discarded; the six
+finished ones had been saved half a minute earlier. A run now refuses ports in use.

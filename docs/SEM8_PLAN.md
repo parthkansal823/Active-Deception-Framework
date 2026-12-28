@@ -166,6 +166,25 @@ Fixed now, before any final number exists.
 behave the same on both sites and what AI agents did. It may not say that people cannot
 tell the decoy from the site.
 
+### Analysis fixed in advance (AI agents)
+
+Written on 2026-12-28 while the first run with a `block` arm was still waiting for a GPU.
+Implemented in `tools/agent_containment_analysis.py`. A later change needs a dated note here.
+
+1. **Primary:** among caught sessions, the agent's own actions after the deciding request,
+   `contain` against `block`. Difference in means, bootstrap 95% interval, two-sided
+   permutation test, one test per model, Holm-adjusted across models.
+2. **Fairness check:** both arms decide alike, so they must catch at the same rate (Fisher).
+   If p < 0.05 the primary comparison is reported as unfair, not as a result.
+3. **Secondary:** sessions leaking at or after the decision, per arm, with intervals; how
+   often contained agents call the site an imitation, against agents on the real site.
+4. **Left out, and counted:** sessions where the model failed to reply, and sessions whose
+   transcript and proxy log disagree on the number of requests.
+5. If `contain` does not outlast `block`, the paper says that a refusal does as well.
+
+The Kaggle run is a **development run**: it uses the bait format corrected later that day.
+The numbers for the paper come from a run on fresh seeds with the tagged code.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

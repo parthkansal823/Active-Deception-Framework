@@ -82,8 +82,16 @@ def inject_json_field(response: BaitedResponse, key: str, value: Any) -> BaitedR
         raise BaitInjectionError("json_field channel requires a top-level JSON object")
     if key in doc:
         raise BaitInjectionError(f"json_field key {key!r} already exists; would overwrite a real field")
-    doc[key] = value
-    out.body = json.dumps(doc)
+    # Spliced in, never re-serialised. Writing the document out again changed its spacing
+    # (`{"id": 1` for `{"id":1`) and escaped its accents, so a baited answer could be told
+    # from a clean one without reading the bait: a language model attacker did (2026-12-28).
+    end = out.body.rindex("}")
+    lead = re.match(r"\s*\{(\s*)", out.body).group(1)
+    gap = re.match(r'\s*\{\s*"(?:[^"\\]|\\.)*"\s*:(\s*)', out.body)
+    space = gap.group(1) if gap else ""
+    kept = out.body[:end].rstrip()
+    comma = "," + (lead or space) if doc else ""
+    out.body = f"{kept}{comma}{json.dumps(key)}:{space}{json.dumps(value)}{out.body[len(kept):]}"
     return out
 
 

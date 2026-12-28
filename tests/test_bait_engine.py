@@ -186,3 +186,37 @@ def test_a_stolen_token_is_found_without_scanning_every_session(bait_id, monkeyp
     bite = eng.check_bite(session_id="x", method="GET", body="", **where)
     assert bite is not None and bite.cross_session and bite.issued_to_session == "v123"
     assert len(checks) == 1
+
+
+# ---------------------------------------------------------------------------
+# A baited JSON answer must not be recognisable by its formatting (2026-12-28)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("body", [
+    '{"profile":{"id":4,"name":"Zoë O\'Brien"},"n":1.50}',          # compact, as FastAPI and Express write it
+    '{"profile": {"id": 4, "name": "Zo\\u00eb"}, "n": 1.50}',       # spaced
+    '{\n  "id": 4,\n  "tags": [1, 2]\n}\n',                         # indented
+    '{}', '{"a":"}"}', ' {"a":{"b":{}}} ',
+])
+def test_json_bait_leaves_every_other_byte_as_it_was(body):
+    import json
+
+    from adf.bait.channels import BaitedResponse, inject_json_field
+    out = inject_json_field(BaitedResponse(body=body, content_type="application/json"), "ref_uid", "usr_1").body
+    assert json.loads(out) == {**json.loads(body), "ref_uid": "usr_1"}
+    at = out.index('"ref_uid"')
+    before, after = out[:at].rstrip().rstrip(",").rstrip(), out[at + len('"ref_uid"'):].split('"usr_1"')[1]
+    assert before + after == body
+    spaced = '": ' in body
+    assert ('"ref_uid": "' in out) == spaced, "the added field is spaced like its neighbours"
+
+
+def test_a_user_reference_differs_between_records_and_not_between_visits():
+    import json
+
+    from adf.bait.channels import BaitedResponse
+    bait = build_bait("B-IDOR-1", "s1", seed=1)
+    ref = lambda i: json.loads(bait.inject(BaitedResponse(  # noqa: E731
+        body=json.dumps({"id": i}), content_type="application/json")).body)["ref_uid"]
+    assert ref(1) == ref(1) and len({ref(i) for i in range(8)}) == 8

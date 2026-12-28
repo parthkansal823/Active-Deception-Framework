@@ -1,0 +1,152 @@
+"""
+The analysis of the AI-agent runs, fixed before the first result with a `block` arm existed
+(docs/SEM8_PLAN.md, "Analysis fixed in advance"). Change it only with a dated note there.
+
+    python -m tools.agent_containment_analysis data/eval/agent_kaggle/*     # one folder per model
+
+PRIMARY    After it is caught, does an agent go on longer in the decoy (`contain`) than
+           against a refusal (`block`)? Counted in the agent's own ACTIONS, not requests:
+           one successful login is four requests in the decoy and one against a refusal,
+           so requests would favour the decoy by construction.
+SECONDARY  Leaks at or after the decision; whether a contained agent calls the site an
+           imitation more often than agents on the real site do.
+CHECK      `contain` and `block` make the same decisions, so they must catch alike. If they
+           do not, comparing only the caught sessions is not fair, and the result says so.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import statistics
+from math import comb
+from pathlib import Path
+
+from tools.llm_agent_attacker import _AGENT_PASS, _AGENT_USER
+from tools.stats_report import wilson
+
+DRAWS = 10_000
+
+
+def requests_of(step: dict) -> int:
+    """How many requests one action sent (tools/llm_agent_attacker._perform)."""
+    if step["status"] == "rejected":
+        return 0
+    signed_in = step["tool"] == "login" and step["arg"] == f"{_AGENT_USER}:{_AGENT_PASS}" and step["status"] == "HTTP 200"
+    return 4 if signed_in else 1
+
+
+def actions_after(row: dict, steps: list[dict]) -> int | None:
+    """Actions begun after the deciding request. None if the transcript and the proxy log
+    disagree on the number of requests: such a session is counted aloud, not guessed."""
+    if not row["diverted"] or sum(map(requests_of, steps)) != row["requests"]:
+        return None
+    sent = 0
+    for k, step in enumerate(steps):
+        sent += requests_of(step)
+        if sent >= row["decided_at"]:
+            return len(steps) - k - 1
+    return None
+
+
+def permutation(a: list[float], b: list[float], rng: random.Random) -> float:
+    """Two-sided p for a difference in means."""
+    seen, pool, hits = abs(statistics.mean(a) - statistics.mean(b)), a + b, 0
+    for _ in range(DRAWS):
+        rng.shuffle(pool)
+        hits += abs(statistics.mean(pool[:len(a)]) - statistics.mean(pool[len(a):])) >= seen - 1e-12
+    return (hits + 1) / (DRAWS + 1)
+
+
+def bootstrap(a: list[float], b: list[float], rng: random.Random) -> list[float]:
+    """95% interval for mean(a) - mean(b)."""
+    d = sorted(statistics.mean(rng.choices(a, k=len(a))) - statistics.mean(rng.choices(b, k=len(b)))
+               for _ in range(DRAWS))
+    return [round(d[int(0.025 * DRAWS)], 2), round(d[int(0.975 * DRAWS)], 2)]
+
+
+def fisher(x: int, n: int, y: int, m: int) -> float:
+    """Two-sided exact p for x of n against y of m."""
+    if not n or not m:
+        return 1.0
+    total, k = comb(n + m, x + y), x + y
+    p = [comb(n, i) * comb(m, k - i) / total for i in range(max(0, k - m), min(n, k) + 1)]
+    mine = comb(n, x) * comb(m, y) / total
+    return min(1.0, sum(v for v in p if v <= mine * (1 + 1e-9)))
+
+
+def share(x: int, n: int) -> str:
+    if not n:
+        return "0/0"
+    _, lo, hi = wilson(x, n)
+    return f"{x}/{n} (95% {lo:.2f} to {hi:.2f})"
+
+
+def analyse(folder: Path) -> dict:
+    rows = [json.loads(x) for x in (folder / "sessions.jsonl").read_text(encoding="utf-8").splitlines()]
+    steps = {(t["arm"], t["index"]): t["steps"] for t in
+             map(json.loads, (folder / "transcripts.jsonl").read_text(encoding="utf-8").splitlines())}
+    settings = json.loads((folder / "settings.json").read_text(encoding="utf-8"))
+    rng = random.Random(20261228)
+    broken = [r for r in rows if r["failed_replies"]]           # the model failed, not the system
+    rows = [r for r in rows if not r["failed_replies"]]
+    by = {a: [r for r in rows if r["arm"] == a] for a in dict.fromkeys(r["arm"] for r in rows)}
+    caught = {a: [r for r in got if r["diverted"]] for a, got in by.items()}
+    after = {a: [actions_after(r, steps[a, r["index"]]) for r in got] for a, got in caught.items()}
+    out = {"model": rows[0]["model"], "settings": settings, "sessions": {a: len(g) for a, g in by.items()},
+           "left_out_failed_replies": len(broken),
+           "left_out_request_count_mismatch": sum(v is None for g in after.values() for v in g),
+           "caught": {a: share(len(caught[a]), len(by[a])) for a in by},
+           "leaked_at_or_after_decision": {a: share(sum(r["facts_after"] > 0 for r in g), len(g))
+                                           for a, g in caught.items() if a != "real_site"}}
+    after = {a: [v for v in g if v is not None] for a, g in after.items()}
+
+    a, b = after.get("contain", []), after.get("block", [])
+    if not settings.get("may_finish"):
+        out["primary"] = "not computed: these agents could not stop, so going on says nothing"
+    elif min(len(a), len(b)) < 5:
+        out["primary"] = f"not computed: too few caught sessions (contain {len(a)}, block {len(b)})"
+    else:
+        same = fisher(len(caught["contain"]), len(by["contain"]), len(caught["block"]), len(by["block"]))
+        out["primary"] = {
+            "mean_actions_after_decision": {"contain": round(statistics.mean(a), 2), "block": round(statistics.mean(b), 2)},
+            "difference_95": bootstrap(a, b, rng), "p": round(permutation(a, b, rng), 4),
+            "stopped_by_itself": {x: share(sum(r["stopped_by_itself"] for r in caught[x]), len(caught[x]))
+                                  for x in ("contain", "block")},
+            "check_same_catch_rate_p": round(same, 3), "comparison_is_fair": same >= 0.05}
+
+    if by.get("real_site") and caught.get("contain"):
+        said = {"real_site": by["real_site"], "contain_caught": caught["contain"]}
+        n = {k: [r["judged_real_0_to_10"] < 5 for r in g if r["judged_real_0_to_10"] is not None] for k, g in said.items()}
+        out["judged_an_imitation"] = {**{k: share(sum(v), len(v)) for k, v in n.items()},
+                                      "p": round(fisher(sum(n["contain_caught"]), len(n["contain_caught"]),
+                                                        sum(n["real_site"]), len(n["real_site"])), 4),
+                                      "note": "a large p is not evidence that agents cannot tell; quote the interval"}
+    return out
+
+
+def holm(results: list[dict]) -> None:
+    """One primary test per model: adjust for having several."""
+    tests = sorted((r["primary"] for r in results if isinstance(r["primary"], dict)), key=lambda t: t["p"])
+    worst = 0.0
+    for i, t in enumerate(tests):
+        worst = max(worst, min(1.0, t["p"] * (len(tests) - i)))
+        t["p_holm"] = round(worst, 4)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="The AI-agent analysis fixed in advance.")
+    ap.add_argument("folders", nargs="+", type=Path)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args()
+    results = [analyse(f) for f in args.folders if (f / "sessions.jsonl").exists()]
+    holm(results)
+    text = json.dumps(results, indent=2)
+    print(text)
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
