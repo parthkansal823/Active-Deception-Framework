@@ -139,10 +139,12 @@ Fixed now, before any final number exists.
 
 ## 6. Work left, in order
 
-1. **Read the closest papers** (section 7) and write down in one line each what they do
-   that we do not, and the reverse. Do this before writing any claim.
-2. Reported run for RQ1 and RQ2.
-3. **AI agents (RQ1, RQ3).** Tool ready, not run yet. Needs Ollama:
+1. Closest papers: first pass done (section 7). Left: a full reading of the first two by the
+   team, PARALLAX, and the two classics named there.
+2. Add a **blocking** arm (answer 403 instead of moving), then the reported run for RQ1 and
+   RQ2. The closest paper names the missing blocking baseline as a limit of its own.
+3. **AI agents (RQ1, RQ3).** First run (qwen3.5:9b, 20 sessions per arm) started
+   2026-12-28. Needs Ollama:
    `python -m tools.agent_containment_eval --check`, then the same without `--check`.
    It can be stopped and continued. Agents on the undefended real site are the control:
    only the difference in suspicion between that arm and `contain` means anything.
@@ -169,15 +171,70 @@ Web Deception*
 6. **Limits.** Section 8 below, in full.
 7. **Related work.**
 
-Read first. These were found by search and only their summaries were seen, so **no
-novelty claim here has been checked against the full texts**:
+### What the closest papers already did
 
-- PARALLAX (eCrime 2025): cloned web app with synthetic data. Does it move a visitor in the middle of a session?
-- A Gingerbread House for LLM Agents (arXiv 2611.07611): routes attackers to an isolated shadow. The closest on routing.
-- Honeyval (arXiv 2605.29963): evaluates LLM web honeypots with AI attackers. The closest on method.
-- LLM-Based Penetration Testing in the Presence of Honeypots (arXiv 2609.08093).
-- Mantis (arXiv 2410.20911): decoys that attack the attacking agent.
-- Hammar and Stadler (arXiv 2205.14694): optimal stopping for intrusion response, for RQ4.
+Looked at on 2026-12-28, by Claude, from the arXiv full texts. How much was read is marked
+on each; **somebody on the team must read the first two completely before submission.**
+This already changes what we may claim.
+
+**A Gingerbread House for LLM Agents** (arXiv 2611.07611, November 2026) is the closest.
+*Read: introduction to method, limitations, router appendix. Skimmed: results.* A router sends a confirmed attacker to an isolated clone of the application.
+
+- It sends *the confirming request itself* to the clone, not only the later ones. So
+  "decide before forwarding" is **not new**, and the paper must not say it is.
+- One configuration has a "secret guard": if a real answer would carry the one synthetic
+  secret of that run, the clone answers instead. So withholding an answer is **not new**
+  as an idea either. Theirs recognises one known string; ours acts on the decision.
+- Moving an attacker to a copy is older still. They cite Anagnostakis et al. 2005 (shadow
+  honeypots) and Araujo et al. 2014 (honey-patches). We must cite both. *Not read yet.*
+
+What they say they did not do, in their own limitations, and what we have:
+
+| Their open point | What we have |
+|---|---|
+| The router keeps one state per network listener, so it never had to tell clients apart: "the most exposed assumption" | Sessions followed by the application's cookie or token, decoy logins refused on the real site, and tests that try to escape |
+| Honest traffic was one link crawler: no logins, searches or forms | Honest visitors who log in, search and mistype, including the cases we get wrong |
+| No comparison with detection alone | `no_decoy` and `forward_first` arms |
+| No comparison with blocking | **Not done by us either.** Cheap to add as an arm |
+| One run per task | Repeated seeds, paired across arms |
+
+They are ahead of us on: real CVEs (60 tasks), much stronger attackers, planning from
+source code, and grading exploits on both copies. Do not compare numbers with theirs.
+
+**Honeyval** (arXiv 2605.29963; *read: the task design and the detection results*) measures how often an agent calls a honeypot a honeypot,
+*and* how often it says so of the real application. Our `real_site` control is the same
+idea and must cite it. Two differences to state: their agents are told to watch for
+honeypots and ours are not, and their honeypots are simulated by a language model.
+
+**LLM-Based Penetration Testing in the Presence of Honeypots** (arXiv 2609.08093) takes the
+attacker's side: when to abandon a suspicious host, on SSH and web services. Background
+for us. *Searched, not read through.*
+
+**Mantis** (arXiv 2410.20911) attacks the attacking agent through prompt injection. We do
+not. *Abstract only.*
+
+**Learning Security Strategies through Game Play and Optimal Stopping** (arXiv 2205.14694)
+already shows threshold policies for when to intervene. RQ4 may apply that idea to
+priced bait; it may not claim the idea. *Partly read.*
+
+**PARALLAX** (eCrime 2025): *not read, not on arXiv.* Read before submitting.
+
+### What is left for us to claim
+
+In order of strength. Each still needs the reported run.
+
+1. **Containment that provably changes no decision.** The request is contained only if the
+   policy would divert under every answer the application could give, so it adds no false
+   positive to the detector it sits on. No such argument appeared in the parts read above; check again on a full reading.
+2. **The leak as the measure.** Which private facts left before, at and after the
+   decision, counted at the attacker's end.
+3. **A clone needs private data removed, and that has consequences.** Inventing it from
+   the schema, keeping what the visitor already saw true, and refusing on the real site a
+   login won in the clone.
+4. **Honest failures under hard honest traffic**, including on our own portal.
+
+The working title still fits. The introduction must present Gingerbread House first and
+say plainly that routing to a clone is its arrangement, not ours.
 
 ## 8. Known limits
 
