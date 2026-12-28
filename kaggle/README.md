@@ -1,0 +1,21 @@
+# The AI-agent test on a free Kaggle GPU
+
+Everything runs inside the Kaggle machine and talks only to `127.0.0.1`. Nothing is attacked
+from outside, and the only downloads are Ollama, the models and the Python packages.
+
+1. On kaggle.com: sign in and verify your phone number (needed for the GPU and for internet).
+2. **Create > Notebook**, then **File > Import Notebook** and choose `adf_agent_test.ipynb`.
+3. **Add Input > Upload**: `adf-agent-test.zip`, as a **private** dataset.
+4. **Settings**: Accelerator **GPU T4 x2**, Internet **On**.
+5. **Save Version > Save & Run All (Commit)**. The browser can then be closed.
+6. When it ends, download `agent_results.zip` from the **Output** tab.
+
+Cut off half way? Add that `agent_results.zip` as a second input and run again: finished
+sessions are not repeated.
+
+Do not mix sessions from this machine with sessions from another in one result: the speed
+differs. The models are recorded by digest in `models.json`.
+
+To rebuild `adf-agent-test.zip` (not in git) from committed code:
+
+    git archive --format=zip -o kaggle/adf-agent-test.zip HEAD adf target_app decoy_app config tools tests data/models requirements.txt pytest.ini kaggle/run.py

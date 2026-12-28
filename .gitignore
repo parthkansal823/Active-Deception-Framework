@@ -143,3 +143,5 @@ data/twin/
 
 # servers' logs and databases from tools/agent_containment_eval.py
 data/eval/agent_containment/work/
+# built from the repository by hand; see kaggle/README.md
+kaggle/*.zip

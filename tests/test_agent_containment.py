@@ -101,3 +101,13 @@ def test_the_agent_uses_the_same_seeds_in_every_arm(monkeypatch):
 def test_arms_take_turns_and_finished_sessions_are_skipped():
     got = list(E.rounds({"a": {0, 1, 2}, "b": set()}, n=4, block=2))
     assert got == [("b", [0, 1]), ("a", [3]), ("b", [2, 3])]
+
+
+def test_a_run_refuses_ports_that_another_run_is_using(tmp_path):
+    from tools.containment_eval import HOST, start_stack
+    with socket.socket() as other:
+        other.bind((HOST, 0))
+        other.listen()
+        with pytest.raises(SystemExit, match="in use"):
+            start_stack(tmp_path, other.getsockname()[1] - 2, {})
+    assert not list(tmp_path.iterdir())  # refused before anything was made

@@ -32,6 +32,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import statistics
 import subprocess
 import sys
@@ -105,7 +106,20 @@ def _wait(url: str) -> None:
     raise RuntimeError(f"{url} did not come up")
 
 
+def require_free(*ports: int) -> None:
+    """Without this, a second run on the same ports finds the first run's servers healthy,
+    attacks those, and spoils both."""
+    for p in ports:
+        with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                s.bind((HOST, p))
+            except OSError:
+                raise SystemExit(f"port {p} is in use, perhaps by another run: choose another --port-base") from None
+
+
 def start_stack(work: Path, port: int, overrides: dict) -> tuple[list, dict]:
+    require_free(port, port + 1, port + 2)
     env = dict(os.environ, ADF_MODE="b4_full", ADF_BAIT__HOLDOUT_FRACTION="0",
                ADF_NETWORK__PROXY_PORT=str(port), ADF_NETWORK__TARGET_PORT=str(port + 1),
                ADF_NETWORK__DECOY_PORT=str(port + 2),
