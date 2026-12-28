@@ -145,3 +145,5 @@ data/twin/
 data/eval/agent_containment/work/
 # built from the repository by hand; see kaggle/README.md
 kaggle/*.zip
+kaggle/token.txt
+kaggle/kaggle.json

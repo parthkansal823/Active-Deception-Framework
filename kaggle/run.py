@@ -2,8 +2,9 @@
 The AI-agent evaluation on a machine with one or more GPUs (written for a free Kaggle
 notebook, but nothing here needs Kaggle).
 
-One Ollama server per GPU, one language model per server, all at once. Everything talks to
-127.0.0.1: the attacked application, the decoy, the proxy and the models are all inside
+Each Ollama server gets --gpus-per-model GPUs, and the servers work at the same time: with
+two GPUs, two small models side by side, or large ones in turn across both. Everything
+talks to 127.0.0.1: the attacked application, the decoy, the proxy and the models are all inside
 this machine, and no request leaves it except the model download.
 
     python kaggle/run.py --out /kaggle/working/agent_containment
@@ -41,8 +42,18 @@ def tags(endpoint: str) -> list[dict]:
         return json.load(r)["models"]
 
 
-def start_server(ollama: str, gpu: int, port: int, logs: Path) -> tuple[subprocess.Popen, str]:
-    env = dict(os.environ, OLLAMA_HOST=f"127.0.0.1:{port}", CUDA_VISIBLE_DEVICES=str(gpu),
+def running(endpoint: str, model: str) -> dict:
+    """How much of the loaded model is on the GPU. Below 1.0 the rest is on the slow CPU."""
+    try:
+        with urllib.request.urlopen(f"{endpoint}/api/ps", timeout=5) as r:
+            m = next(m for m in json.load(r)["models"] if m["name"] == model)
+        return {"size": m["size"], "share_on_gpu": round(m["size_vram"] / m["size"], 3)}
+    except (OSError, KeyError, ValueError, StopIteration, ZeroDivisionError):
+        return {}
+
+
+def start_server(ollama: str, slot: int, gpus: str, port: int, logs: Path) -> tuple[subprocess.Popen, str]:
+    env = dict(os.environ, OLLAMA_HOST=f"127.0.0.1:{port}", CUDA_VISIBLE_DEVICES=gpus,
                OLLAMA_KEEP_ALIVE="-1", OLLAMA_NUM_PARALLEL="1")
     endpoint = f"http://127.0.0.1:{port}"
     try:
@@ -51,7 +62,7 @@ def start_server(ollama: str, gpu: int, port: int, logs: Path) -> tuple[subproce
         pass
     else:
         raise SystemExit(f"something already answers on port {port}: choose another --first-port")
-    log = (logs / f"ollama-{gpu}.log").open("w")
+    log = (logs / f"ollama-{slot}.log").open("w")
     server = subprocess.Popen([ollama, "serve"], env=env, stdout=log, stderr=subprocess.STDOUT)
     for _ in range(120):
         try:
@@ -59,7 +70,7 @@ def start_server(ollama: str, gpu: int, port: int, logs: Path) -> tuple[subproce
             return server, endpoint
         except OSError:
             time.sleep(0.5)
-    raise SystemExit(f"Ollama did not start; see {logs}/ollama-{gpu}.log")
+    raise SystemExit(f"Ollama did not start; see {logs}/ollama-{slot}.log")
 
 
 def evaluate(model: str, endpoint: str, slot: int, args, deadline: float, results: dict) -> None:
@@ -80,11 +91,17 @@ def evaluate(model: str, endpoint: str, slot: int, args, deadline: float, result
         if results[model]:
             print(f"[{model}] {step} FAILED with code {results[model]}", flush=True)
             return
+        if step == "check":             # which exact file answered, and from where
+            digest = next((m["digest"] for m in tags(endpoint) if m["name"] == model), None)
+            about = {"name": model, "digest": digest, **running(endpoint, model)}
+            (out / "model.json").write_text(json.dumps(about, indent=1))
+            print(f"[{model}] {about}", flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--models", default="qwen3.5:9b,gemma4:12b")
+    ap.add_argument("--models", default="qwen3.6:35b,gemma4:26b")
+    ap.add_argument("--gpus-per-model", type=int, default=2)
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--arms", default="real_site,forward_first,contain,block")
     ap.add_argument("--hours", type=float, default=8.0, help="stop cleanly after this long")
@@ -107,25 +124,33 @@ def main() -> None:
                 shutil.copytree(old.parent, out / old.parent.name)
                 print(f"continuing from {old.parent}")
     models, gpus = [m for m in args.models.split(",") if m], gpu_count()
-    slots = max(1, min(len(models), gpus))
-    print(f"{gpus} GPU(s), {len(models)} model(s), {slots} at a time", flush=True)
+    each = max(1, min(args.gpus_per_model, gpus))
+    slots = max(1, min(len(models), gpus // each))
+    print(f"{gpus} GPU(s), {len(models)} model(s), {slots} at a time on {each} GPU(s) each", flush=True)
     if not gpus:
         print("WARNING: no GPU found. On Kaggle: Settings > Accelerator > GPU T4 x2.")
 
-    servers = [start_server(args.ollama, i, args.first_port + i, scratch) for i in range(slots)]
+    servers = [start_server(args.ollama, i, ",".join(str(i * each + g) for g in range(each)),
+                            args.first_port + i, scratch) for i in range(slots)]
     results: dict[str, int] = {}
     try:
-        for m in models:
-            print(f"downloading {m} ...", flush=True)
-            subprocess.run([args.ollama, "pull", m], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           env=dict(os.environ, OLLAMA_HOST=servers[0][1].removeprefix("http://")))
-        # which exact files answered: a tag can point to something else next month
-        (out / "models.json").write_text(json.dumps(
-            [{"name": m["name"], "digest": m["digest"]} for m in tags(servers[0][1])], indent=1))
+        def ollama(slot: int, *command: str) -> int:
+            return subprocess.run([args.ollama, *command], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  env=dict(os.environ, OLLAMA_HOST=servers[slot][1].removeprefix("http://"))).returncode
 
         def worker(slot: int) -> None:
-            for m in models[slot::slots]:
-                evaluate(m, servers[slot][1], slot, args, deadline, results)
+            mine = models[slot::slots]
+            for k, m in enumerate(mine):
+                print(f"[{m}] downloading ...", flush=True)
+                if results.setdefault(m, ollama(slot, "pull", m)):
+                    print(f"[{m}] download FAILED", flush=True)
+                    continue
+                # the time left is shared, so that a slow first model cannot use all of it
+                share = time.time() + (deadline - time.time()) / (len(mine) - k)
+                evaluate(m, servers[slot][1], slot, args, share, results)
+                if k + 1 < len(mine):       # room on the GPUs and on the disk for the next one
+                    ollama(slot, "stop", m)
+                    ollama(slot, "rm", m)
 
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(slots)]
         for t in threads:
