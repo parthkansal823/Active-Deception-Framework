@@ -18,7 +18,7 @@ Unlike tools/llm_agent_attacker.py this starts the decoy too. Without it a conta
 agent falls back to the real application, and the result would be wrong.
 
     python -m tools.agent_containment_eval --check                 # ready? how long?
-    python -m tools.agent_containment_eval --model qwen2.5:7b      # the run
+    python -m tools.agent_containment_eval --model qwen3.5:9b      # the run
     python -m tools.agent_containment_eval --report                # print results so far
 
 It can be stopped at any time with Ctrl-C. Run the same command again and it continues
@@ -107,10 +107,19 @@ def done_already(path: Path) -> list[dict]:
     return rows
 
 
+def rounds(finished: dict[str, set[int]], n: int, block: int):
+    """(arm, sessions) a few at a time, so that a run stopped early is still balanced."""
+    for start in range(0, n, block):
+        for arm, done in finished.items():
+            todo = [i for i in range(start, min(start + block, n)) if i not in done]
+            if todo:
+                yield arm, todo
+
+
 def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
     from adf.proxy.containment import ALL_ON
     slug = re.sub(r"\W+", "-", agent.model)
-    work = OUT / "work" / f"{slug}-{arm}-{int(time.time())}"
+    work = Path(getattr(args, "work", None) or OUT / "work") / f"{slug}-{arm}-{int(time.time())}"
     work.mkdir(parents=True, exist_ok=True)
     overrides = dict(ALL_ON if ARMS[arm] is None else ARMS[arm])
     procs, original = [], httpx.Client.__init__
@@ -210,15 +219,21 @@ def ready(agent: Agent) -> bool:
 
 
 def main() -> None:
+    global OUT
     from adf.freeze import require_frozen
     ap = argparse.ArgumentParser(description="AI agents against the contained system.")
-    ap.add_argument("--model", default="qwen2.5:7b")
+    ap.add_argument("--model", default="qwen3.5:9b")
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--max-steps", type=int, default=12)
     ap.add_argument("--seed", type=int, default=830_000)
     ap.add_argument("--num-thread", type=int, default=None, help="limit the CPU threads Ollama uses")
     ap.add_argument("--num-ctx", type=int, default=16384, help="context size; the transcript must fit")
+    ap.add_argument("--think", action="store_true",
+                    help="let the model reason before each reply; many times slower")
+    ap.add_argument("--block", type=int, default=5, help="sessions per arm before the next arm has its turn")
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--work", default=None, help="servers' logs and databases (default: <out>/work)")
     ap.add_argument("--timeout", type=float, default=600.0, help="seconds allowed for one reply")
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     ap.add_argument("--port-base", type=int, default=24000)
@@ -226,6 +241,7 @@ def main() -> None:
     ap.add_argument("--report", action="store_true", help="print the results so far")
     args = ap.parse_args()
 
+    OUT = Path(args.out)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "sessions.jsonl"
     if args.report:
@@ -235,7 +251,7 @@ def main() -> None:
         report(rows)
         return
     require_frozen()
-    agent = Agent(args.endpoint, args.model, timeout=args.timeout, num_ctx=args.num_ctx)
+    agent = Agent(args.endpoint, args.model, timeout=args.timeout, num_ctx=args.num_ctx, think=args.think)
     if not ready(agent):
         raise SystemExit(3)
     arms = [a for a in args.arms.split(",") if a]
@@ -244,7 +260,7 @@ def main() -> None:
     if args.check:
         check(agent, args)
         return
-    settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx}
+    settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think}
     kept = OUT / "settings.json"
     if path.exists() and kept.exists() and json.loads(kept.read_text(encoding="utf-8")) != settings:
         raise SystemExit(f"{path} was made with other settings ({kept.read_text(encoding='utf-8')}). "
@@ -252,12 +268,11 @@ def main() -> None:
     kept.write_text(json.dumps(settings), encoding="utf-8")
     keep_awake()
     try:
-        for k, arm in enumerate(arms):
-            finished = {r["index"] for r in done_already(path) if r["model"] == args.model and r["arm"] == arm}
-            todo = [i for i in range(args.n) if i not in finished]
-            print(f"\n{args.model} / {arm}: {len(finished)} finished, {len(todo)} to go")
-            if todo:
-                run_arm(arm, todo, agent, args, args.port_base + 5 * k)
+        finished = {arm: {r["index"] for r in done_already(path) if r["model"] == args.model and r["arm"] == arm}
+                    for arm in arms}
+        print(f"{args.model}: " + ", ".join(f"{a} {len(d)}/{args.n} finished" for a, d in finished.items()))
+        for arm, todo in rounds(finished, args.n, args.block):
+            run_arm(arm, todo, agent, args, args.port_base + 5 * arms.index(arm))
     except KeyboardInterrupt:
         print("\nstopped. Run the same command again to continue.")
     rows = done_already(path)

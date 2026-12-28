@@ -96,3 +96,8 @@ def test_the_agent_uses_the_same_seeds_in_every_arm(monkeypatch):
         agent.start(500)
         agent.generate_json("a"), agent.generate_json("b")
     assert seeds == [501, 502, 501, 502]
+
+
+def test_arms_take_turns_and_finished_sessions_are_skipped():
+    got = list(E.rounds({"a": {0, 1, 2}, "b": set()}, n=4, block=2))
+    assert got == [("b", [0, 1]), ("a", [3]), ("b", [2, 3])]

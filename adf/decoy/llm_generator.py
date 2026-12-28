@@ -56,11 +56,15 @@ class OllamaClient:
     """A minimal client for a LOCAL Ollama server. No external service."""
 
     def __init__(self, endpoint: str = DEFAULT_ENDPOINT, model: str = DEFAULT_MODEL,
-                 *, timeout: float = 60.0, num_ctx: int | None = None) -> None:
+                 *, timeout: float = 60.0, num_ctx: int | None = None,
+                 think: bool | None = None) -> None:
         self.endpoint = endpoint.rstrip("/")
         # Ollama silently cuts a prompt that exceeds its context, from the front, which
         # is where the instructions are. None keeps the server's default.
         self.num_ctx = num_ctx
+        # Newer models reason at length before answering unless told not to. None sends
+        # nothing, which is what models without that mode expect.
+        self.think = think
         self.model = model
         self.timeout = timeout
 
@@ -103,7 +107,8 @@ class OllamaClient:
             r = httpx.post(
                 f"{self.endpoint}/api/generate",
                 json={"model": self.model, "prompt": prompt, "stream": False,
-                      "format": "json", "options": options},
+                      "format": "json", "options": options,
+                      **({} if self.think is None else {"think": self.think})},
                 timeout=self.timeout,
             )
             r.raise_for_status()
