@@ -145,8 +145,19 @@ attack traffic (mean 0.91 SQL-keyword hits) while passing benign crawl (0.00) โ€
 on an app it never saw. The *app-agnostic* features (lexical SQL, error ratio,
 timing, headers) transfer; the *app-specific* auth features do not without
 re-pointing (Juice Shop authenticates via JSON `/rest/user/login`, not our
-form-POST `/login`). So the mechanism transfers; the magnitude, and a full B4
-run with a matched decoy on a second app, remain future work.
+form-POST `/login`). So the mechanism transfers; the magnitude does not follow.
+
+*Semester 8 update.* A matched decoy for Juice Shop now exists, generated from its
+schema, and the re-pointing is done ([SEM8_PLAN.md](SEM8_PLAN.md), section 4b). Before
+the re-pointing, honest visitors who mistyped a password there were diverted 10 times
+out of 10, which the ZAP crawl above could not show because it never signs in. A full B4
+run, with baits written for that application, is still open.
+
+The same work found a case on **our own portal**: an honest search for `O'Brien` within
+the first few pages of a session is diverted (p = 0.95 to 0.99), because one database
+error in three requests looks like probing. The benign corpus contains apostrophe
+searches, but its visitors browse more before making one. The reported false-positive
+rate holds for that corpus, not for every order of the same honest requests.
 
 ### 4. Scale
 One machine, seeded; a controlled laboratory measurement (spec ยง17), not an

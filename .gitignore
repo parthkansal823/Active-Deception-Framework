@@ -137,3 +137,6 @@ Untitled Diagram*
 
 # reports written by tools/attack_report.py quote raw log lines
 data/reports/
+
+# built by tools/twin_stack.py; holds a copy of the application's REAL database
+data/twin/

@@ -1,0 +1,299 @@
+"""
+A decoy built from another application's schema (adf/decoy/twin.py).
+
+The application here is a small shop written for this test, unlike both the portal and
+Juice Shop: its foreign keys are not declared, its hashes are SHA-1, and like Juice Shop
+it takes JSON logins, answers with a signed token, and keeps reviews outside its
+database. Nothing under test knows its name.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import random
+import sqlite3
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+from adf.decoy import twin
+from adf.meter import DualMeter
+from adf.policy.engine import DecisionPolicy
+from adf.proxy import Proxy, create_app
+from adf.proxy.dialect import Dialect
+from adf.schema import Record
+
+MEMBERS = [(1, "root@shop.test", "hunter2!", "admin"), (2, "ana.real@shop.test", "correct-horse", "buyer"),
+           (3, "ben.real@shop.test", "battery-staple", "buyer")]
+sha1 = lambda s: hashlib.sha1(s.encode()).hexdigest()
+UNION = "zz' UNION SELECT id, email, pwd FROM members -- "
+
+
+def _database(path: Path) -> Path:
+    c = sqlite3.connect(path)
+    c.executescript("""
+        CREATE TABLE members (id INTEGER PRIMARY KEY, email TEXT, pwd TEXT, role TEXT, created_at TEXT);
+        CREATE TABLE deliveries (id INTEGER PRIMARY KEY, member_id INTEGER, full_name TEXT, street TEXT, phone TEXT);
+        CREATE TABLE delivery_notes (id INTEGER PRIMARY KEY, delivery INTEGER REFERENCES deliveries(id), body TEXT);
+        CREATE TABLE goods (id INTEGER PRIMARY KEY, title TEXT, price REAL);""")
+    c.executemany("INSERT INTO members VALUES (?,?,?,?,'2026-01-01')", [(i, e, sha1(p), r) for i, e, p, r in MEMBERS])
+    c.executemany("INSERT INTO deliveries VALUES (?,?,?,?,?)",
+                  [(1, 2, "Ana Realname", "7 Secret Street", "555-010-7788"), (2, 3, "Ben Realname", "9 Hidden Road", "555-010-9911")])
+    c.execute("INSERT INTO delivery_notes VALUES (1, 1, 'The spare key is under the blue pot')")
+    c.executemany("INSERT INTO goods VALUES (?,?,?)", [(1, "Kettle", 20.5), (2, "Lamp", 12.0)])
+    c.commit(), c.close()
+    return path
+
+
+def _token(row) -> str:
+    part = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+    return f"{part({'alg': 'X'})}.{part({'id': row[0], 'email': row[1], 'pwd': row[2]})}.c2ln"
+
+
+def _shop(path: Path) -> FastAPI:
+    app = FastAPI()
+    db = lambda q, *a: sqlite3.connect(path).execute(q, a).fetchall()
+
+    @app.post("/session/new")
+    async def login(request: Request):
+        d = await request.json()
+        rows = db("SELECT id, email, pwd FROM members WHERE email = ? AND pwd = ?", d["email"], sha1(d["password"]))
+        return {"token": _token(rows[0]), "email": rows[0][1]} if rows else JSONResponse({"error": "no"}, 401)
+
+    @app.get("/goods")
+    def goods(q: str = ""):
+        try:
+            return [list(r) for r in db(f"SELECT id, title, price FROM goods WHERE title LIKE '%{q}%'")]
+        except sqlite3.Error as e:
+            return JSONResponse({"error": str(e)}, 500)
+
+    @app.get("/me")
+    def me(request: Request):
+        try:
+            data = json.loads(base64.urlsafe_b64decode(request.headers["authorization"].split(".")[1] + "=="))
+        except (KeyError, IndexError, ValueError):
+            return JSONResponse({"error": "sign in"}, 401)
+        return {"email": data["email"], "deliveries": [list(r) for r in db(
+            "SELECT full_name, street, phone FROM deliveries WHERE member_id = ?", data["id"])]}
+
+    @app.get("/reviews")
+    def reviews():                       # not in the database, as in Juice Shop
+        return [{"by": "ben.real@shop.test", "text": "Good kettle"}]
+    return app
+
+
+@pytest.fixture
+def folder(tmp_path):
+    twin.prepare(_database(tmp_path / "app.sqlite"), tmp_path / "twin", seed=5)
+    return tmp_path / "twin"
+
+
+# -- building the data ---------------------------------------------------------
+
+
+def test_personal_tables_are_found_without_declared_keys(folder):
+    plan = twin.Plan.load(folder / "plan.json")
+    assert plan.identity == "members"
+    assert {n for n, t in plan.tables.items() if t.personal} == {"members", "deliveries", "delivery_notes"}
+
+
+def test_no_real_value_survives_anywhere_in_the_file(folder):
+    raw = (folder / "twin.sqlite").read_bytes() + (folder / "load.sql").read_bytes()
+    for secret in ("ana.real", "ben.real", "Realname", "Secret Street", "555-010-7788", "blue pot", sha1("hunter2!")):
+        assert secret.encode() not in raw, secret
+    assert twin.surviving_values(folder / "source.sqlite", folder / "twin.sqlite", twin.Plan.load(folder / "plan.json")) == {}
+
+
+def test_the_survival_check_notices_a_leak(folder):
+    c = sqlite3.connect(folder / "twin.sqlite")
+    c.execute("UPDATE goods SET title = 'ana.real@shop.test' WHERE id = 1")
+    c.commit(), c.close()
+    assert "ana.real@shop.test" in twin.surviving_values(
+        folder / "source.sqlite", folder / "twin.sqlite", twin.Plan.load(folder / "plan.json"))
+
+
+def test_structure_ids_and_public_rows_are_unchanged(folder):
+    a, b = sqlite3.connect(folder / "source.sqlite"), sqlite3.connect(folder / "twin.sqlite")
+    for q in ("SELECT * FROM goods", "SELECT id, role, created_at FROM members WHERE role = 'buyer'",
+              "SELECT id, member_id FROM deliveries", "SELECT sql FROM sqlite_master"):
+        assert a.execute(q).fetchall() == b.execute(q).fetchall(), q
+    email, name = b.execute("SELECT email, full_name FROM members m JOIN deliveries d ON d.member_id = m.id").fetchone()
+    assert email.split("@")[0] == name.lower().replace(" ", ".")      # one invented person per account
+
+
+def test_the_script_rebuilds_the_twin_in_a_running_copy(folder, tmp_path):
+    live = sqlite3.connect(_database(tmp_path / "second.sqlite"))
+    live.executescript((folder / "load.sql").read_text())
+    want = sqlite3.connect(folder / "twin.sqlite")
+    for t in ("members", "deliveries", "delivery_notes", "goods"):
+        assert live.execute(f"SELECT * FROM {t}").fetchall() == want.execute(f"SELECT * FROM {t}").fetchall()
+
+
+# -- behind the proxy ----------------------------------------------------------
+
+
+class _Two(httpx.AsyncBaseTransport):
+    def __init__(self, folder: Path) -> None:
+        self.apps = {"target.local": httpx.ASGITransport(app=_shop(folder / "source.sqlite")),
+                     "decoy.local": httpx.ASGITransport(app=_shop(folder / "twin.sqlite"))}
+        self.seen, self.decoy_down = [], False
+
+    async def handle_async_request(self, request):
+        if request.url.host == "decoy.local" and self.decoy_down:
+            raise httpx.ConnectError("down", request=request)
+        self.seen.append((request.url.host.split(".")[0], request.url.path, dict(request.headers)))
+        return await self.apps[request.url.host].handle_async_request(request)
+
+
+@pytest.fixture
+def shop(folder, tmp_path):
+    from adf.logstore import LogStore
+    policy = DecisionPolicy.from_config()
+    policy.holdout_fraction = 0.0
+    proxy = Proxy(meter=DualMeter.load("data/models/meter.json"), policy=policy,
+                  target_upstream="http://target.local", decoy_upstream="http://decoy.local",
+                  log=LogStore(tmp_path / f"{random.random()}.jsonl"))
+    proxy.bait_engine = None
+    proxy.score_before_forward = proxy.withhold_response = proxy.link_sessions = True
+    proxy.sessions.app_cookie = "token"
+    proxy.dialect = Dialect("/session/new", "email")
+    proxy.twin = twin.load_overlay(folder, seed=5)
+    transport = _Two(folder)
+    proxy._client = proxy.new_client(transport)
+    app = create_app(proxy=proxy)
+    proxy.visitor = lambda: TestClient(app, headers={"user-agent": "Mozilla/5.0"})
+    proxy.transport = transport
+    return proxy
+
+
+def _login(c, email, password):
+    r = c.post("/session/new", json={"email": email, "password": password})
+    if r.status_code == 200:
+        c.headers["authorization"] = "Bearer " + r.json()["token"]
+    return r.status_code
+
+
+def test_the_dump_shows_invented_people_and_never_touches_the_real_app(shop):
+    c = shop.visitor()
+    rows = c.get("/goods", params={"q": UNION}).json()
+    assert len(rows) == 3 and not {e for _, e, _, _ in MEMBERS} & {r[1] for r in rows}
+    assert ("target", "/goods") not in [s[:2] for s in shop.transport.seen]
+
+
+def test_a_visitor_keeps_what_they_already_knew(shop):
+    c = shop.visitor()
+    assert _login(c, "ana.real@shop.test", "correct-horse") == 200
+    before = c.get("/me").json()
+    rows = c.get("/goods", params={"q": UNION}).json()                          # caught here
+    assert c.get("/me?again=1").json() == before                                # own details, not a cached page
+    mine = next(r for r in rows if r[0] == 2)
+    assert mine[1:] == ["ana.real@shop.test", mine[2]]
+    assert _login(c, "ana.real@shop.test", "correct-horse") == 200, "own login still works in the twin"
+    assert _login(c, "ben.real@shop.test", "battery-staple") == 401, "someone else's real login is not confirmed"
+
+
+def test_real_values_outside_the_database_are_hidden_too(shop):
+    c = shop.visitor()
+    c.get("/goods", params={"q": UNION})
+    assert "ben.real" not in c.get("/reviews").text and "Good kettle" in c.get("/reviews").text
+
+
+def test_a_review_read_before_being_caught_does_not_change(shop):
+    c = shop.visitor()
+    before = c.get("/reviews").json()
+    c.get("/goods", params={"q": UNION})
+    assert c.get("/reviews?page=1").json() == before
+
+
+def _token_from_the_twin(shop) -> str:
+    c = shop.visitor()
+    email = c.get("/goods", params={"q": UNION}).json()[0][1]
+    assert _login(c, email, twin.honey_password(5, 1)) == 200
+    return c.headers["authorization"]
+
+
+def test_a_login_won_in_the_decoy_does_not_open_the_real_site(shop):
+    bearer = _token_from_the_twin(shop)
+    shop.sessions._by_app.clear()                    # as after a restart of the proxy
+    shop.transport.seen.clear()
+    shop.visitor().get("/me", headers={"authorization": bearer})
+    assert [s[0] for s in shop.transport.seen] == ["decoy"]
+
+
+def test_not_even_while_the_decoy_is_down(shop):
+    bearer = _token_from_the_twin(shop)
+    shop.transport.decoy_down = True
+    shop.transport.seen.clear()
+    r = shop.visitor().get("/me", headers={"authorization": bearer})
+    assert r.status_code == 401
+    assert all("authorization" not in h for who, _, h in shop.transport.seen if who == "target")
+
+
+def test_a_password_cracked_from_the_twin_gives_its_user_away(shop):
+    c = shop.visitor()
+    _login(c, "root@shop.test", twin.honey_password(5, 1))
+    assert [s[0] for s in shop.transport.seen] == ["decoy"]
+
+
+def test_the_token_alone_links_a_caught_visitor(shop):
+    c = shop.visitor()
+    _login(c, "ana.real@shop.test", "correct-horse")
+    c.get("/goods", params={"q": UNION})
+    c.cookies.clear()
+    shop.transport.seen.clear()
+    c.get("/me")
+    assert [s[0] for s in shop.transport.seen] == ["decoy"]
+
+
+def test_passwords_in_json_are_not_logged(shop):
+    _login(shop.visitor(), "ana.real@shop.test", "correct-horse")
+    log = Path(shop.log.path).read_text()
+    assert "correct-horse" not in log and "[REDACTED]" in log
+
+
+def test_mistyping_a_json_login_twice_is_not_an_attack(shop):
+    c = shop.visitor()
+    for guess in ("corect-horse", "correct-hrose", "correct-horse"):
+        _login(c, "ana.real@shop.test", guess)
+    c.get("/me")
+    assert {s[0] for s in shop.transport.seen} == {"target"}
+
+
+def test_the_twin_needs_session_linking(folder, monkeypatch):
+    monkeypatch.setenv("ADF_DECOY__TWIN_DIR", str(folder))
+    monkeypatch.setattr("adf.config._SYSTEM", None)
+    with pytest.raises(ValueError, match="link_sessions"):
+        Proxy()
+
+
+# -- the dialect ---------------------------------------------------------------
+
+
+def _record(path, body, kind="application/json"):
+    r = Record(source="proxy")
+    r.request.method, r.request.path, r.request.body, r.request.content_type = "POST", path, body, kind
+    return r
+
+
+def test_without_configuration_nothing_is_translated():
+    r = _record("/rest/user/login", '{"email": "a", "password": "b"}')
+    assert Dialect().for_meter(r) is r
+
+
+def test_a_login_keeps_the_name_and_drops_the_password():
+    r = _record("/rest/user/login", json.dumps({"email": "' OR 1=1--", "password": "s3cret"}))
+    out = Dialect("/rest/user/login", "email").for_meter(r)
+    assert out.request.path == "/login" and out.request.query_params["username"] == ["' OR 1=1--"]
+    assert "s3cret" not in out.request.body
+    assert r.request.path == "/rest/user/login" and "s3cret" in r.request.body, "the original is untouched"
+
+
+@pytest.mark.parametrize("body", ["", "[]", "not json", '{"email": {"$ne": null}}'])
+def test_strange_login_bodies_do_not_break_scoring(body):
+    Dialect("/x", "email").for_meter(_record("/x", body))

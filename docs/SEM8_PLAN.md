@@ -27,6 +27,8 @@ p = 0.99999. Recall counts that session as a success.
 | Linking | `containment.link_sessions` | Follows a visitor by the app's own cookie; diverts anyone who presents a secret that exists only in the decoy | `adf/proxy/session.py` |
 | Live decoy | `decoy.live_sql` | SQL injection really works, on a fake database with crackable fake passwords | `adf/decoy/livedb.py` |
 | Session planning | not wired in | Decides over the whole session; learns from ignored bait | `adf/policy/sequential.py` |
+| Generated twin | `decoy.twin_dir` | A decoy for another application, built from its database schema | `adf/decoy/twin.py`, `tools/twin_stack.py` |
+| Dialect | `application.login_path` | Tells the frozen meter what another application calls its login | `adf/proxy/dialect.py` |
 | Attack report | tool | Timeline, ATT&CK mapping and a draft rule for each caught session | `tools/attack_report.py` |
 
 ## 3. Research questions
@@ -36,6 +38,7 @@ p = 0.99999. Recall counts that session as a success.
 | RQ1 | How much private data leaves *at or after* the decision, and does containment stop it? | `tools/containment_eval.py` | Development run done; reported run not done |
 | RQ2 | Does containment change who gets diverted? | same tool, paired sessions | Argued in `containment.py`, tested, 0 changes in development |
 | RQ3 | Can an attacker tell the live decoy from the site? | payload parity tests; AI agents | Parity tests done; agents not done |
+| RQ5 | Does all of this work on an application it was not built for? | `tools/twin_eval.py` on OWASP Juice Shop | Development run done, section 4b |
 | RQ4 | Does planning over the session beat the per-request rule? | `tools/sequential_study.py`, then a live arm | Model study done; live arm not built |
 
 **RQ2 is an argument, not only a measurement.** An answer can affect the decision in a
@@ -77,6 +80,50 @@ honest visitor's bite rate is at most 0.042% (95%). One bite then certifies an h
 visitor as hostile at most 0.075% of the time, at any session length. This covers bait
 evidence only, not diverts made on the passive score.
 
+## 4b. The second application: OWASP Juice Shop
+
+```bash
+python -m tools.twin_stack --review     # what would be replaced, for a person to check
+python -m tools.twin_stack              # run it; the proxy is on port 8000
+python -m tools.twin_eval --sessions 40 # about two minutes; needs Docker
+```
+
+The first decoy was written by hand for one portal. This one is generated: the schema
+says which tables belong to people, their values are replaced by invented ones of the
+same shape, and a second copy of the same application serves them. The proxy keeps what
+a visitor already knew true after the move, and hides every other real value, including
+the reviews Juice Shop keeps outside its database.
+
+Development run, 40 attack and 40 honest sessions per arm. **Not for the paper as results.**
+
+| | no decoy (sem 7) | forward first | contain | contain + dialect |
+|---|---|---|---|---|
+| Attack sessions caught | 19 | 19 | 19 | 24 |
+| Caught, but private data left at or after the decision | 3 | 3 | 0 | 0 |
+| Private facts that left at or after the decision | 111 | 3 | 0 | 0 |
+| Injections that ran on the real application | 40 | 8 | 0 | 0 |
+| Private facts taken by attackers never caught | 769 | 769 | 769 | 584 |
+| **Honest sessions diverted** | **20** | **20** | **20** | **10** |
+
+These are 5 attack scripts and 4 honest ones, repeated with small variations. Count them
+as 9 behaviours, not 80 independent people: no confidence interval belongs on this table.
+The honest mix is hard on purpose, so 10 of 40 is not an estimate of a real-world rate.
+
+What it says:
+
+- **Containment transfers.** Forward-first and contain agreed on all 80 sessions about who
+  to divert; only what the attacker received changed.
+- **The twin matches.** Asked the same 30 requests directly, 15 of them injections, both
+  copies gave the same status, headers and structure, at the same speed.
+- **The frozen meter does not transfer by itself.** It knew the login page only by the
+  portal's address, so an honest visitor who mistyped a password was diverted (10 of 10).
+  The dialect fixes that (0 of 10) and also catches every login bypass (3 of 8 to 8 of 8).
+- **An apostrophe in a short session is still diverted, 10 of 10.** See section 8. It
+  happens on our own portal as well.
+- **Attackers who send no payload are never caught**, 0 of 16: walking other people's
+  baskets, and reading a public endpoint that happens to include password hashes. This
+  is the case bait exists for, and the baits have not been written for this application.
+
 ## 5. Rules for the reported run
 
 Fixed now, before any final number exists.
@@ -98,8 +145,8 @@ Fixed now, before any final number exists.
 3. **AI agents (RQ3).** Needs a machine with Ollama. Set the four switches as environment
    variables, then run `tools/llm_agent_sweep.py` with and without them. Compare how long
    agents stay and whether they say they are in a decoy.
-4. A second application with its own decoy. This is the strongest answer to "does it
-   generalise?", and the most work.
+4. Second application: built (section 4b). Left: baits for Juice Shop with their own
+   invisibility test, so that the basket walker can be caught; then a run on fresh seeds.
 5. RQ4 live arm, only if 1–4 are finished.
 
 **No human study this semester** (decided 2026-12-28). So the paper may say that payloads
@@ -140,5 +187,19 @@ novelty claim here has been checked against the full texts**:
 - `pragma_database_list` in the live decoy shows an empty file name.
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.
-- All traffic so far is scripted and all of it targets one application.
+- All traffic so far is scripted, against two applications.
+- **An honest search with an apostrophe can be diverted early in a session.** On the
+  portal, signing in and searching `O'Brien` straight away gives p = 0.99, and after two
+  pages 0.95. After five pages it is 0.16. The application really does answer with a
+  database error, and one error in three requests looks like probing. Semester 7
+  reported no such diversions because its honest visitors browse more first. The number
+  was measured correctly; the claim must say so. Fixing it means refitting the meter.
+- The generated twin covers SQLite only, and recognises a submitted password only if the
+  application stores it as plain MD5, SHA-1 or SHA-256.
+- An account registered *after* the twin was built does not exist in it. Its token still
+  works there, but signing in again does not.
+- All diverted visitors share one twin, so one can see what another changes.
+- `decoy.twin_dir` and the proxy's memory hold real private values. Protect both like the
+  application's own database.
+- A signed token issued by the twin shows invented account details when decoded.
 - Nobody has tested whether a person notices the live decoy.

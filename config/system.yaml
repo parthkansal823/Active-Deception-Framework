@@ -71,6 +71,14 @@ session:
   idle_timeout_seconds: 1800
 
 # -----------------------------------------------------------------------------
+# What the protected application calls its login, when it is not this project's own
+# portal (adf/proxy/dialect.py). Empty = the portal, and nothing is translated.
+# -----------------------------------------------------------------------------
+application:
+  login_path: ""                 # Juice Shop: /rest/user/login
+  username_field: "username"     # Juice Shop: email
+
+# -----------------------------------------------------------------------------
 # Proxy behaviour.
 # -----------------------------------------------------------------------------
 proxy:
@@ -143,6 +151,10 @@ decoy:
   # Run the search box against a real SQLite database holding only fake rows, with the
   # target's schema, so an injection works instead of always failing (adf/decoy/livedb.py).
   live_sql: false
+  # Use a second copy of the protected application as the decoy, loaded with invented
+  # personal data. The folder comes from tools/twin_stack.py and holds REAL private data:
+  # protect it like the application's own database. Needs containment.link_sessions.
+  twin_dir: ""
 
 # -----------------------------------------------------------------------------
 # Logging (spec §6.11, NFR-13).

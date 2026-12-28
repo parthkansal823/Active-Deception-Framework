@@ -1703,3 +1703,35 @@ and is not wired into the proxy. It waits longer before diverting, which works a
 containment, so it has to earn its place in a live comparison first.
 
 438 tests pass; the frozen artefacts are unchanged.
+
+## 2026-12-28 (night) — A decoy generated from a schema, tried on OWASP Juice Shop
+
+**Decided: the decoy is a second copy of the application, not an imitation of it.** The
+code half then matches by construction. Only the personal data has to be invented, and
+the schema says where it is (`adf/decoy/twin.py`).
+
+**Rejected: "whatever an anonymous visitor can fetch is public".** It would have made the
+review step automatic, but Juice Shop's `/rest/memories` hands password hashes to anybody.
+A person reads `twin_stack --review` instead.
+
+**A danger the design creates, and how it is closed.** A session survives the move only
+because both copies sign tokens with the same key. So an administrator token won in the
+decoy would also open the real site. The proxy recognises such tokens by their invented
+contents, with no memory needed, sends the bearer to the decoy, and strips the token if
+the decoy is down and the request has to go to the real application. It refuses to start
+with a twin and without session linking.
+
+**Passwords sent as JSON were logged in clear.** The redaction knew only form bodies,
+which is all the portal uses. Fixed.
+
+**The frozen meter was not refitted.** On Juice Shop it diverted honest visitors who
+mistyped a password. The cause was the name of the login page, not the weights, so the
+request is translated for it (`adf/proxy/dialect.py`). The apostrophe case is a property
+of the weights and is reported as a limit (docs/SEM8_PLAN.md, section 8).
+
+**A false alarm worth remembering.** One session was caught in `forward_first` and not in
+`contain`, which would have broken the claim that containment changes no decision. Two
+scripted sessions had signed in to one account within the same second, received the same
+token, and were rightly linked. The evaluation now spaces them, and 0 of 80 differ.
+
+460 tests pass; the frozen artefacts are unchanged.

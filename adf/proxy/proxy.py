@@ -30,11 +30,13 @@ corpus reproducible, which is why the app is meant to run unreplicated.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import urllib.parse
 from dataclasses import dataclass, field
 from http.cookiejar import CookieJar, DefaultCookiePolicy
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
@@ -48,6 +50,7 @@ from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
 from adf.proxy.containment import divert_is_certain
+from adf.proxy.dialect import Dialect
 from adf.proxy.session import SessionRegistry
 
 # Hop-by-hop headers must not be forwarded verbatim (RFC 7230 §6.1); doing so
@@ -68,8 +71,29 @@ _INTERNAL_HEADERS = {"x-adf-authenticated", "x-adf-observed"}
 _REDACTED_BODY_FIELDS = {"password", "passwd", "pwd", "otp", "code", "token", "secret"}
 
 
+def _is_text(message) -> bool:
+    """JSON, HTML or a form: something whose values the twin overlay may translate.
+    Scripts and styles are the same file on both copies."""
+    kind = message.headers.get("content-type", "").lower()
+    return "json" in kind or "html" in kind or "form-urlencoded" in kind
+
+
+def _redact_json(value):
+    if isinstance(value, dict):
+        return {k: "[REDACTED]" if k.lower() in _REDACTED_BODY_FIELDS or "password" in k.lower()
+                else _redact_json(v) for k, v in value.items()}
+    return [_redact_json(v) for v in value] if isinstance(value, list) else value
+
+
 def _redact_form_secrets(body: str, content_type: str) -> str:
-    """Drop credential values from a form body, keeping the field names."""
+    """Drop credential values from a form or JSON body, keeping the field names."""
+    if body and "json" in content_type:
+        try:
+            sent = json.loads(body)
+        except ValueError:
+            return body
+        kept = _redact_json(sent)
+        return body if kept == sent else json.dumps(kept, ensure_ascii=False)
     if not body or "application/x-www-form-urlencoded" not in content_type:
         return body
     try:
@@ -128,6 +152,10 @@ class SessionState:
     #: hands these to the decoy on each diverted request and the decoy overlays
     #: them, so every surface agrees for seen ids (docs/LIMITATIONS.md §7).
     observed_entities: dict = field(default_factory=lambda: {"user": {}, "record": {}})
+
+    #: Real private values this session already knows, when the decoy is a twin of the
+    #: application (adf/decoy/twin.py). They stay true after the move.
+    seen_values: set = field(default_factory=set)
 
 
 class Proxy:
@@ -211,6 +239,17 @@ class Proxy:
         self.withhold_response = self._containment("withhold_response")
         self.link_sessions = self._containment("link_sessions")
         self.live_decoy = self.cfg.decoy_enabled and bool(self.cfg.get("decoy.live_sql", False))
+        self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
+                               str(self.cfg.get("application.username_field", "username")))
+        self.twin = None
+        twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
+        if self.cfg.decoy_enabled and twin_dir:
+            from adf.decoy.twin import load_overlay
+            if not self.link_sessions:
+                # Both copies accept each other's tokens. Without linking, a token won in
+                # the decoy opens the real site, so refuse to start (issued_by_twin).
+                raise ValueError("decoy.twin_dir needs containment.link_sessions: true")
+            self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
         self._state: dict[str, SessionState] = {}
         self.log = log or LogStore(default_log_path("proxy", self.cfg.log_dir))
         self._client = self.new_client()
@@ -392,7 +431,10 @@ class Proxy:
                 withheld = True
             except httpx.HTTPError:
                 self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
-        self.sessions.learn(session_id, upstream_response.headers.get_list("set-cookie"))
+        self.sessions.learn(session_id, upstream_response.headers.get_list("set-cookie"),
+                            upstream_response.content if request.method == "POST" else b"")
+        if self.twin is not None and from_target and not withheld:
+            self._remember_values(state, request, body, upstream_response)
         if self.live_decoy and from_target and not withheld:
             self._remember_account(state, request, body, upstream_response)
 
@@ -448,7 +490,7 @@ class Proxy:
                     and self.policy is not None and self.rules_waf is None):
                 bite = self._check_bite(request, body, session_id)
                 if divert_is_certain(
-                        record=self._to_record(request, body, None, state, session_id),
+                        record=self.dialect.for_meter(self._to_record(request, body, None, state, session_id)),
                         extractor=state.extractor, meter=self.meter, policy=self.policy,
                         bite_logodds=state.bite_logodds + (bite.logodds if bite else 0.0),
                         exposures=state.bait_exposures, categories=self._suspected_categories,
@@ -476,6 +518,11 @@ class Proxy:
         query = urllib.parse.unquote_plus(request.url.query)
         if planted_credential(self.cfg.seed).appears_in(request.url.path, query, text):
             return True
+        if self.twin is not None and (
+                self.twin.issued_by_twin(request.headers.get("authorization", ""))
+                or self.twin.issued_by_twin(request.headers.get("cookie", ""))
+                or self.twin.carries_honey(text)):
+            return True
         if request.method != "POST" or request.url.path != "/login":
             return False
         form = dict(urllib.parse.parse_qsl(text, keep_blank_values=True))
@@ -494,6 +541,25 @@ class Proxy:
             account["failed_logins"] = account.get("failed_logins", 0) + 1
             if b"Incorrect password" in response.content:
                 account["known"] = sorted({*account.get("known", []), name})
+
+    def _remember_values(self, state: SessionState, request: Request, body: bytes, response) -> None:
+        """What the real application has just told this visitor, for the twin to respect."""
+        text = body.decode("utf-8", "replace")
+        self.twin.notice(state.seen_values, urllib.parse.unquote_plus(request.url.query), text,
+                         response.text if _is_text(response) else "")
+        if request.method == "POST" and response.status_code < 400:
+            self.twin.notice_password(state.seen_values, text)
+
+    def _without_twin_tokens(self, headers: dict) -> dict:
+        """The decoy may be down, and then even a diverted session is served by the real
+        application. It must not arrive there with a login it won in the decoy."""
+        out = dict(headers)
+        for name, value in headers.items():
+            if name.lower() == "authorization" and self.twin.issued_by_twin(value):
+                del out[name]
+            elif name.lower() == "cookie" and self.twin.issued_by_twin(value):
+                out[name] = "; ".join(c for c in value.split("; ") if not self.twin.issued_by_twin(c))
+        return out
 
     # -- forwarding --------------------------------------------------------
 
@@ -575,6 +641,8 @@ class Proxy:
         # Vouch to the decoy that a diverted session was already authenticated
         # on the real site, so it does not force a re-login (which would itself
         # be a tell). Trusted because this path is localhost-only (NFR-14).
+        if self.twin is not None:
+            return await self._forward_twin(request, body, upstream, state, fwd_headers)
         if upstream == self.decoy_upstream and state.authenticated:
             fwd_headers["X-ADF-Authenticated"] = "1"
         # Hand the decoy the entity facts this session already saw on the target,
@@ -588,6 +656,32 @@ class Proxy:
             request.method, url, headers=fwd_headers, content=body,
             follow_redirects=False,
         )
+
+    async def _forward_twin(self, request: Request, body: bytes, upstream: str,
+                            state: SessionState, headers: dict) -> httpx.Response:
+        """Forwarding when the decoy is a second copy of the application itself. It knows
+        nothing of this proxy, so it gets no X-ADF headers; the visitor's values are
+        translated here instead."""
+        path, query = request.url.path, request.url.query
+        inside = upstream == self.decoy_upstream
+        if inside:
+            path = self.twin.for_twin(state.seen_values, path)
+            query = self.twin.for_twin(state.seen_values, query, quoted=True)
+            if body and _is_text(request):
+                body = self.twin.for_twin(state.seen_values, body.decode("utf-8", "surrogateescape")
+                                          ).encode("utf-8", "surrogateescape")
+        else:
+            headers = self._without_twin_tokens(headers)
+        answer = await self._client.request(
+            request.method, upstream.rstrip("/") + path + (f"?{query}" if query else ""),
+            headers=headers, content=body, follow_redirects=False)
+        if not inside or not _is_text(answer):
+            return answer
+        text = self.twin.for_visitor(state.seen_values, answer.text)
+        kept = [(k, v) for k, v in answer.headers.multi_items()
+                if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
+        return httpx.Response(answer.status_code, headers=kept, content=text.encode("utf-8"),
+                              request=answer.request)
 
     def _build_response(self, upstream: httpx.Response) -> Response:
         headers = {k: v for k, v in upstream.headers.items()
@@ -612,7 +706,7 @@ class Proxy:
 
     def _score_and_decide(self, request: Request, body: bytes, upstream: httpx.Response,
                           state: SessionState, session_id: str):
-        record = self._to_record(request, body, upstream, state, session_id)
+        record = self.dialect.for_meter(self._to_record(request, body, upstream, state, session_id))
         vector = state.extractor.observe(record)
         # FR-11: the record must carry the extracted feature vector and the
         # scores as they stood before this request's update.

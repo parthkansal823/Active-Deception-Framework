@@ -12,6 +12,7 @@ cookieless client is still tracked, by the stable parts of its request.
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 from collections import OrderedDict
 from http.cookies import CookieError, SimpleCookie
@@ -22,6 +23,10 @@ from fastapi.responses import Response
 
 #: Application sessions remembered for linking. Oldest are dropped first.
 _MAX_LINKED = 200_000
+
+#: Single-page applications hand the session over as a signed token in a JSON answer
+#: and get it back in the Authorization header, with no Set-Cookie at all.
+_TOKEN = re.compile(rb"eyJ[\w-]+\.[\w-]+\.[\w-]+")
 
 
 class SessionRegistry:
@@ -57,7 +62,9 @@ class SessionRegistry:
         fingerprint = self._fingerprint(request)
 
         if self.app_cookie:
-            linked = self._by_app.get(request.cookies.get(self.app_cookie, ""))
+            bearer = request.headers.get("authorization", "").partition(" ")[2].strip()
+            linked = (self._by_app.get(bearer)
+                      or self._by_app.get(request.cookies.get(self.app_cookie, "")))
             if linked is not None:
                 return linked, fingerprint, False
 
@@ -96,11 +103,16 @@ class SessionRegistry:
                 self._issued.popitem(last=False)
         return sid
 
-    def learn(self, session_id: str, set_cookie_headers: list[str]) -> None:
+    def learn(self, session_id: str, set_cookie_headers: list[str], body: bytes = b"") -> None:
         """Remember which application session an upstream just gave this visitor.
-        Called for the target AND the decoy, which issues its own."""
+        Called for the target AND the decoy, which issues its own. `body` is the answer
+        to a login-like request, for applications that put the token there."""
         if not self.app_cookie:
             return
+        for token in _TOKEN.findall(body):
+            self._by_app.setdefault(token.decode("ascii"), session_id)
+            if len(self._by_app) > _MAX_LINKED:
+                self._by_app.popitem(last=False)
         for header in set_cookie_headers:
             try:
                 morsel = SimpleCookie(header).get(self.app_cookie)
