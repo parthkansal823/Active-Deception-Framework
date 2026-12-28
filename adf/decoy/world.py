@@ -122,6 +122,14 @@ def gen_user(rng: random.Random, key: str) -> dict[str, Any]:
     }
 
 
+def gen_notes(seed: int, uid: int) -> str:
+    """The free-text note on a profile, for the live decoy (adf/decoy/livedb.py). Most
+    real profiles have one; the semester 7 decoy's never do."""
+    return random.Random(f"{seed}:notes:{uid}").choice([
+        "Primary contact for departmental queries.", "Part-time, Tuesdays and Thursdays.",
+        "On secondment until the end of the year.", ""])
+
+
 def gen_record(rng: random.Random, key: str) -> dict[str, Any]:
     # owner_id is a REFERENCE. It is chosen here; the decoy resolves it through
     # the notebook, which generates that user consistently (referential

@@ -44,6 +44,8 @@ def main() -> None:
                     help="b0_no_defence | b1_rules | b2_passive | b3_static | b4_full")
     ap.add_argument("--host", default=cfg.get("network.bind_host", "127.0.0.1"))
     ap.add_argument("--check", action="store_true", help="verify the frozen model and exit")
+    ap.add_argument("--contain", action="store_true",
+                    help="turn on every containment feature (docs/SEM8_PLAN.md)")
     args = ap.parse_args()
 
     if args.check:
@@ -65,6 +67,9 @@ def main() -> None:
 
     import os
     env = dict(os.environ, ADF_MODE=args.mode)
+    if args.contain:
+        from adf.proxy.containment import ALL_ON
+        env.update(ALL_ON)
 
     def uvicorn(app_path: str, port: int):
         return subprocess.Popen(

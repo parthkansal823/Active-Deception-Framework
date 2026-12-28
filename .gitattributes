@@ -12,3 +12,8 @@ data/** linguist-generated
 *.png binary
 *.jpg binary
 *.zip binary
+
+# config/model_freeze.json records the SHA-256 of this file as it was on Windows, with
+# CRLF. Without this line a clone on Linux or macOS gets LF, the hash differs, and every
+# evaluation refuses to run ("the trained meter changed since the freeze").
+data/models/meter.json text eol=crlf

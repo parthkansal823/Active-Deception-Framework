@@ -35,7 +35,7 @@ HEADER = "x-adf-observed"
 
 # Which rendered fields we lift for each entity. These are exactly the fields the
 # shared templates display, so overlaying them makes every surface consistent.
-_USER_FIELDS = ("full_name", "email", "phone", "department", "location")
+_USER_FIELDS = ("full_name", "email", "phone", "department", "location", "notes")
 _RECORD_FIELDS = ("title", "classification", "amount", "owner_id", "created_at", "body")
 
 _PROFILE_PATH = re.compile(r"^/(?:api/)?profile/(\d+)$")
@@ -87,6 +87,7 @@ def extract_entity(path: str, content_type: str, body: bytes) -> tuple[str, int,
             v = _dd(text, label)
             if v is not None:
                 fields[key] = v
+        fields["notes"] = _dd(text, "Notes") or ""      # the page omits an empty note
         return ("user", ent_id, fields)
 
     # record HTML
@@ -107,6 +108,45 @@ def extract_entity(path: str, content_type: str, body: bytes) -> tuple[str, int,
     if created:
         fields["created_at"] = created.group(1)
     return ("record", ent_id, fields)
+
+
+_DIRECTORY_ROW = re.compile(
+    r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*"
+    r'<td><a href="/profile/(\d+)">', re.S)
+_DASHBOARD_ROW = re.compile(
+    r'<tr>\s*<td><a href="/records/(\d+)">#\d+</a></td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*'
+    r'<td><span class="tag[^>]*>(.*?)</span></td>\s*<td>(.*?)</td>', re.S)
+
+
+def extract_listing(path: str, content_type: str, body: bytes) -> list[tuple[str, int, dict]]:
+    """The entities a LIST page showed. `extract_entity` reads only single-entity pages,
+    so a visitor who had opened /directory knew twelve colleagues by name and, once
+    diverted, met twelve different ones. ("listing", 0) carries the number of staff."""
+    if path not in ("/directory", "/dashboard") or "html" not in content_type:
+        return []
+    text = body.decode("utf-8", "replace")
+
+    def clean(s: str) -> str:
+        return html.unescape(s.strip())
+
+    if path == "/directory":
+        rows = _DIRECTORY_ROW.findall(text)
+        out = [("user", int(uid), {"full_name": clean(n), "department": clean(d), "location": clean(loc)})
+               for n, d, loc, uid in rows]
+        return out + ([("listing", 0, {"users": len(rows)})] if rows else [])
+
+    own = re.search(r'<a href="/profile/(\d+)">View full profile', text)
+    if own is None:
+        return []
+    uid = int(own.group(1))
+    profile = {key: v for label, key in (
+        ("Name", "full_name"), ("Email", "email"), ("Phone", "phone"),
+        ("Department", "department"), ("Location", "location"))
+        if (v := _dd(text, label)) is not None}
+    return [("user", uid, profile)] + [
+        ("record", int(rid), {"title": clean(t), "amount": clean(a), "classification": clean(c),
+                              "created_at": clean(d), "owner_id": uid})
+        for rid, t, a, c, d in _DASHBOARD_ROW.findall(text)]
 
 
 def encode(observed: dict[str, dict[int, dict]]) -> str:

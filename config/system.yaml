@@ -66,6 +66,8 @@ session:
   # cookie-refusing tool resetting its score (spec §5.2), accepting the
   # documented collision limitation. See adf/proxy/session.py.
   fingerprint_fallback: false
+  # The protected application's own session cookie, used by containment.link_sessions.
+  app_cookie_name: "portal_sid"
   idle_timeout_seconds: 1800
 
 # -----------------------------------------------------------------------------
@@ -92,6 +94,21 @@ proxy:
   replay_pre_divert_views: true   # cross-boundary consistency (page replay + entity overlay); false restores the pre-fix tell
   replay_cache_max_entries: 500
   replay_cache_max_bytes: 262144
+
+# -----------------------------------------------------------------------------
+# Containment (semester 8, docs/SEM8_PLAN.md). Detection says who is an attacker;
+# this decides what they take away. Each switch is one ablation arm, and all are OFF
+# by default because the published results were produced without them. Turn the whole
+# set on with `python -m tools.run_stack --contain`.
+# -----------------------------------------------------------------------------
+containment:
+  # Divert before forwarding when every possible answer would lead to a divert.
+  score_before_forward: false
+  # When the decision needed the real answer, drop that answer and let the decoy reply.
+  withhold_response: false
+  # Follow a session by the application's cookie as well as ours, and divert a visitor
+  # who presents a secret that exists only inside the decoy.
+  link_sessions: false
 
 # -----------------------------------------------------------------------------
 # Bait engine (spec §6.6). Content is randomised per session so no single
@@ -123,6 +140,9 @@ decoy:
   # slower than the real site, and a slow decoy is a detectable decoy (§6.8).
   allow_live_generation: false
   planted_credential_enabled: true
+  # Run the search box against a real SQLite database holding only fake rows, with the
+  # target's schema, so an injection works instead of always failing (adf/decoy/livedb.py).
+  live_sql: false
 
 # -----------------------------------------------------------------------------
 # Logging (spec §6.11, NFR-13).
@@ -133,6 +153,10 @@ logging:
   append_only: true
   hash_chain: true               # tamper-evident: each record chains to the last
   max_body_capture_bytes: 8192
+  # Passwords and one-time codes are replaced by [REDACTED] in the proxy log; the
+  # meter still scores what was really sent. Set false only to collect synthetic
+  # traffic for tools/waf_sweep.py, which replays logged bodies verbatim.
+  redact_credentials: true
 
 # -----------------------------------------------------------------------------
 # Reproducibility (NFR-08). Every experiment runs from a fixed seed.

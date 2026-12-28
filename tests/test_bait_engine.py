@@ -149,3 +149,40 @@ def test_no_bite_on_ordinary_traffic():
     eng.serve(session_id="s1", bait_id="B-SQL-1", response=_html(), likelihood_ratio=1000.0)
     assert eng.check_bite(session_id="s1", method="GET", path="/dashboard",
                           query="", body="") is None
+
+
+def test_the_json_bait_value_is_plausible_and_differs_between_visitors():
+    """Every visitor was shown `usr_6666666666` (spec §16: no fixed string)."""
+    import json
+    eng = BaitEngine(seed=1)
+
+    def value(sid):
+        baited, _ = eng.serve(session_id=sid, bait_id="B-IDOR-1", response=_json())
+        return json.loads(baited.body)["ref_uid"] if "ref_uid" in json.loads(baited.body) \
+            else json.loads(baited.body)["profile"]["ref_uid"]
+
+    values = {value(f"s{i}") for i in range(20)}
+    assert len(values) == 20
+    assert all(len(set(v[4:])) > 2 for v in values)
+    assert value("s0") == value("s0"), "one visitor must keep seeing the same value"
+
+
+@pytest.mark.parametrize("bait_id", ["B-SQL-1", "B-SQL-2", "B-AUTH-1"])
+def test_a_stolen_token_is_found_without_scanning_every_session(bait_id, monkeypatch):
+    """The cross-session check walked every token ever issued, on every request."""
+    from adf.bait.baits import Bait
+    eng = BaitEngine(seed=1)
+    issued = [eng.serve(session_id=f"v{i}", bait_id=bait_id, response=_html())[1] for i in range(200)]
+    checks = []
+    real = Bait.detect_bite
+    monkeypatch.setattr(Bait, "detect_bite", lambda self, **kw: checks.append(1) or real(self, **kw))
+
+    assert eng.check_bite(session_id="x", method="GET", path="/records/5", query="a=1", body="") is None
+    assert not checks, "an ordinary request should not be compared with other sessions' tokens"
+
+    token = issued[123].bait.token
+    where = {"path": token.upper(), "query": ""} if bait_id == "B-AUTH-1" else \
+        {"path": "/search", "query": f"q=1 FROM {token.upper()}x"}
+    bite = eng.check_bite(session_id="x", method="GET", body="", **where)
+    assert bite is not None and bite.cross_session and bite.issued_to_session == "v123"
+    assert len(checks) == 1

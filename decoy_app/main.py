@@ -49,6 +49,7 @@ from fastapi.templating import Jinja2Templates
 
 from adf.config import system
 from adf.decoy.credential import planted_credential
+from adf.decoy.livedb import LiveDecoy, World
 from adf.decoy.notebook import FactNotebook
 from adf.decoy.observed import HEADER as OBSERVED_HEADER
 from adf.decoy.observed import apply_overlay
@@ -56,6 +57,7 @@ from adf.decoy.observed import decode as decode_observed
 from adf.decoy.world import gen_notice, gen_record, gen_user, populate
 from adf.logstore import LogStore, default_log_path
 from adf.schema import Record
+from target_app.db import DatabaseError
 from target_app.otp import is_valid as otp_is_valid
 from target_app.seed import USERS as _TARGET_USERS
 
@@ -105,6 +107,10 @@ decoy_log = LogStore(default_log_path("decoy-access", cfg.log_dir))
 if notebook.count() == 0:
     populate(notebook, seed=SEED)
 
+# The live decoy (adf/decoy/livedb.py): every page and the SQL surface read one fake
+# database. None means the semester 7 decoy, which generates each page separately.
+LIVE = LiveDecoy(notebook, SEED) if cfg.get("decoy.live_sql", False) else None
+
 
 # ---------------------------------------------------------------------------
 # Sessions -- mirror the target's cookie + auth state machine
@@ -120,6 +126,7 @@ class DecoySession:
     user_id: int = 0
     failed_logins: int = 0
     otp_attempts: int = 0
+    adopted: bool = False       # has this session taken over what the target knew of it?
 
 
 _sessions: dict[str, DecoySession] = {}
@@ -152,6 +159,25 @@ def attach(response: Response, session: DecoySession) -> Response:
     return response
 
 
+def _adopt(session: DecoySession, overlay: dict) -> None:
+    """Continue the login the visitor had on the real site: who they are, and how many
+    failures it had counted. Restarting that counter at 1 told a password guesser that
+    something had changed."""
+    account = overlay.get("account", {}).get(0, {})
+    if session.adopted or not account:
+        return
+    session.adopted = True
+    session.failed_logins = int(account.get("failed_logins", 0))
+    if account.get("username") in _CREDS:
+        session.username = account["username"]
+        session.user_id = _CREDS[session.username][0]
+        session.otp_pending = not session.authenticated
+
+
+def _world() -> World:
+    return LIVE.world(_overlay.get() or {})
+
+
 def _require_auth(request: Request, session: DecoySession):
     """Mirror the target: an unauthenticated request to a gated page is
     redirected to /login, not served."""
@@ -181,7 +207,9 @@ async def decoy_middleware(request: Request, call_next):
     # fake world for everyone the visitor did not already know they were.
     overlay = decode_observed(request.headers.get(OBSERVED_HEADER, ""))
     _sess = get_session(request)
-    if _sess.user_id and _sess.user_id in _SEED_IDENTITY:
+    if LIVE is not None:
+        _adopt(_sess, overlay)
+    elif _sess.user_id and _sess.user_id in _SEED_IDENTITY:
         u = overlay.setdefault("user", {})
         u[_sess.user_id] = {**_SEED_IDENTITY[_sess.user_id], **u.get(_sess.user_id, {})}
     token = _overlay.set(overlay)
@@ -216,7 +244,9 @@ async def decoy_middleware(request: Request, call_next):
 
 @app.get("/healthz")
 async def healthz():
-    return {"status": "ok", "app": "decoy"}
+    # Byte-identical to the target's. This is reachable through the proxy, so
+    # answering "decoy" told a diverted attacker exactly where they were.
+    return {"status": "ok", "app": "target"}
 
 
 # Well-known files, identical to the target's, so the decoy's route surface and
@@ -243,7 +273,8 @@ async def favicon():
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     session = get_session(request)
-    notices = [notebook.get_or_generate("notice", i, gen_notice) for i in range(1, 9)]
+    notices = (_world().notices[::-1] if LIVE is not None else
+               [notebook.get_or_generate("notice", i, gen_notice) for i in range(1, 9)])
     return attach(templates.TemplateResponse(request, "home.html",
                                              {"notices": notices, "session": session}), session)
 
@@ -255,6 +286,15 @@ async def login_form(request: Request):
                                              {"error": None, "session": session}), session)
 
 
+def _credential(username: str) -> tuple[int, str] | None:
+    """(user id, password) for an account that exists here, or None."""
+    if LIVE is None:
+        return _CREDS.get(username)
+    world = _world()
+    user = world.by_username(username)
+    return (user["id"], world.password(user["id"])) if user else None
+
+
 @app.post("/login", response_class=HTMLResponse)
 async def login_submit(request: Request, username: str = Form(""), password: str = Form("")):
     session = get_session(request)
@@ -263,7 +303,7 @@ async def login_submit(request: Request, username: str = Form(""), password: str
     # verbose failures otherwise (unknown username vs wrong password -- the
     # enumeration weakness the target deliberately has). A stuffing attacker who
     # does not know a password still fails identically to the real site.
-    cred = _CREDS.get(username)
+    cred = _credential(username)
     if cred is None:
         session.failed_logins += 1
         error = f"No account found for username '{username}'."
@@ -346,8 +386,14 @@ async def dashboard(request: Request):
     # Scanned over the POPULATED range only (adf.decoy.world.populate seeds 60
     # records); MAX_RECORD_ID is the 404 boundary, not a range to generate, and
     # walking it would fabricate 900 records on every dashboard load.
-    records = [r for r in (_record_view(i) for i in range(1, _POPULATED_RECORDS + 1))
-               if r["owner_id"] == uid][:6]
+    # Filtered before the owner lookup, and read in one query: building the full
+    # view of all 60 took ~120 connections and made this page ~5x slower than the
+    # target's, a timing tell on the first page a diverted visitor reloads.
+    if LIVE is not None:
+        records = [r for r in _world().records.values() if r["owner_id"] == uid]
+    else:
+        records = [_record_view(r["id"]) for r in _records(range(1, _POPULATED_RECORDS + 1))
+                   if min(max(r["owner_id"], 1), MAX_USER_ID) == uid][:6]
     # If this fake world assigned them none, show none. An empty "Your records"
     # is ordinary (a new starter has none); falling back to an arbitrary few
     # would re-introduce exactly the ownership contradiction fixed above.
@@ -360,7 +406,8 @@ async def directory(request: Request):
     session = get_session(request)
     if (r := _require_auth(request, session)) is not None:
         return r
-    people = _users(list(range(1, 25)))
+    people = (sorted(_world().users.values(), key=lambda u: u["full_name"])
+              if LIVE is not None else _users(list(range(1, 25))))
     return attach(templates.TemplateResponse(request, "directory.html",
                                              {"people": people, "session": session}), session)
 
@@ -375,7 +422,7 @@ async def profile_page(request: Request, profile_id: int):
     session = get_session(request)
     if (r := _require_auth(request, session)) is not None:
         return r
-    if not 1 <= profile_id <= MAX_USER_ID:
+    if not _exists("user", profile_id):
         return attach(templates.TemplateResponse(request, "not_found.html",
                                                  {"what": "profile", "session": session}, status_code=404), session)
     p = _user(profile_id)
@@ -387,9 +434,9 @@ async def profile_api(request: Request, profile_id: int):
     session = get_session(request)
     if not session.authenticated:
         return attach(JSONResponse({"error": "authentication required"}, status_code=401), session)
-    if not 1 <= profile_id <= MAX_USER_ID:
+    if not _exists("user", profile_id):
         return attach(JSONResponse({"error": "not found"}, status_code=404), session)
-    return attach(JSONResponse({"profile": _user(profile_id)}), session)
+    return attach(JSONResponse({"profile": _columns(_user(profile_id), _PROFILE_COLUMNS)}), session)
 
 
 @app.get("/records/{record_id}", response_class=HTMLResponse)
@@ -397,7 +444,7 @@ async def record_page(request: Request, record_id: int):
     session = get_session(request)
     if (r := _require_auth(request, session)) is not None:
         return r
-    if not 1 <= record_id <= MAX_RECORD_ID:
+    if not _exists("record", record_id):
         return attach(templates.TemplateResponse(request, "not_found.html",
                                                  {"what": "record", "session": session}, status_code=404), session)
     return attach(templates.TemplateResponse(request, "record.html",
@@ -409,9 +456,31 @@ async def record_api(request: Request, record_id: int):
     session = get_session(request)
     if not session.authenticated:
         return attach(JSONResponse({"error": "authentication required"}, status_code=401), session)
-    if not 1 <= record_id <= MAX_RECORD_ID:
+    if not _exists("record", record_id):
         return attach(JSONResponse({"error": "not found"}, status_code=404), session)
-    return attach(JSONResponse({"record": _record_view(record_id)}), session)
+    return attach(JSONResponse({"record": _columns(_record_view(record_id), _RECORD_COLUMNS)}), session)
+
+
+# The columns the target's tables have, in order. Its JSON twins return whole rows, so
+# an extra or missing key tells the two sites apart from one response. The semester 7
+# decoy has that tell (`role`, `username`, `owner_name` extra; `user_id`, `notes`
+# missing) and keeps it, because its published consistency check reads those fields.
+_PROFILE_COLUMNS = ("id", "user_id", "full_name", "email", "phone", "department", "location", "notes")
+_RECORD_COLUMNS = ("id", "owner_id", "title", "body", "amount", "classification", "created_at")
+
+
+def _columns(row: dict, names: tuple[str, ...]) -> dict:
+    if LIVE is None:
+        return row
+    row = {**row, "user_id": row["id"]}
+    return {k: row[k] for k in names}
+
+
+def _exists(kind: str, ent_id: int) -> bool:
+    if LIVE is not None:
+        world = _world()
+        return ent_id in (world.users if kind == "user" else world.records)
+    return 1 <= ent_id <= (MAX_USER_ID if kind == "user" else MAX_RECORD_ID)
 
 
 # Per-request overlay of facts the attacker already saw on the target, decoded
@@ -422,6 +491,8 @@ _overlay: ContextVar[dict | None] = ContextVar("_overlay", default=None)
 
 
 def _user(uid: int) -> dict:
+    if LIVE is not None:
+        return _world().users.get(uid) or next(iter(_world().users.values()))
     return apply_overlay("user", notebook.get_or_generate("user", uid, gen_user), _overlay.get() or {})
 
 
@@ -430,7 +501,15 @@ def _users(ids: list[int]) -> list[dict]:
     return [apply_overlay("user", u, ov) for u in notebook.get_many_or_generate("user", ids, gen_user)]
 
 
+def _records(ids) -> list[dict]:
+    ov = _overlay.get() or {}
+    return [apply_overlay("record", r, ov)
+            for r in notebook.get_many_or_generate("record", list(ids), gen_record)]
+
+
 def _record_view(record_id: int) -> dict:
+    if LIVE is not None:
+        return _world().records[record_id]
     ov = _overlay.get() or {}
     rec = apply_overlay("record", notebook.get_or_generate("record", record_id, gen_record), ov)
     owner_id = min(max(rec["owner_id"], 1), MAX_USER_ID)
@@ -457,6 +536,18 @@ async def search(request: Request, q: str = ""):
     if not q:
         return attach(templates.TemplateResponse(request, "search.html",
                                                  {"q": q, "rows": [], "error": None, "session": session}), session)
+
+    if LIVE is not None:
+        # The target's own statement, concatenated the same way, on fake rows.
+        sql = ("SELECT id, title, body, posted_at FROM notices "
+               f"WHERE title LIKE '%{q}%' OR body LIKE '%{q}%' ORDER BY id DESC")
+        try:
+            rows, error = _world().query_raw(sql), None
+        except DatabaseError as exc:
+            rows, error = [], {"message": exc.raw, "sqlstate": exc.sqlstate, "statement": sql}
+        return attach(templates.TemplateResponse(
+            request, "search.html", {"q": q, "rows": rows, "error": error, "session": session},
+            status_code=200 if error is None else 500), session)
 
     # Injection-shaped input reproduces the target's verbose DB error, so the
     # decoy looks exactly as injectable as the real site. The error is drawn

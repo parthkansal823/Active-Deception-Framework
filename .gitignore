@@ -134,3 +134,6 @@ writing/report/drawio/
 * - Copy.*
 * - Copy/
 Untitled Diagram*
+
+# reports written by tools/attack_report.py quote raw log lines
+data/reports/

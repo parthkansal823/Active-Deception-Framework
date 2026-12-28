@@ -281,3 +281,20 @@ def test_the_fuzzer_would_catch_a_duplicated_name(decoy_module, authed):
     result = FuzzResult()
     fz.probe_distinctness(result, range(1, 4))
     assert result.plausibility, "the probe passed a decoy that issues one person three times"
+
+
+def test_healthz_does_not_say_it_is_the_decoy(anon):
+    """It is reachable through the proxy, and it answered {"app": "decoy"}."""
+    import target_app.main as target
+    with TestClient(target.app) as tc:
+        assert anon.get("/healthz").content == tc.get("/healthz").content
+
+
+def test_dashboard_does_not_open_a_connection_per_record(authed, decoy_module, monkeypatch):
+    """~120 connections made it ~5x slower than the target's dashboard."""
+    opened = []
+    real = decoy_module.notebook._connect
+    monkeypatch.setattr(decoy_module.notebook, "_connect", lambda: opened.append(1) or real())
+    page = authed.get("/dashboard")
+    assert page.status_code == 200
+    assert len(opened) < 30, f"{len(opened)} connections for one page"

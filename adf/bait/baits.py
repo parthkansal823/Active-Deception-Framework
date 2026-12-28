@@ -84,9 +84,10 @@ def make_token(spec: BaitSpec, rng: random.Random) -> str:
 class Bait:
     """A bait bound to a session token, ready to inject and to watch for."""
 
-    def __init__(self, spec: BaitSpec, token: str) -> None:
+    def __init__(self, spec: BaitSpec, token: str, value_seed: str = "") -> None:
         self.spec = spec
         self.token = token
+        self._value_seed = value_seed or token
 
     @property
     def bait_id(self) -> str:
@@ -156,11 +157,16 @@ class Bait:
         return self.token
 
     def _json_value(self) -> str:
-        """A plausible value for name baits injected as JSON fields."""
+        """A plausible value for name baits injected as JSON fields.
+
+        Stable within a session, different between sessions (spec §16). It used to
+        reseed the generator for every character, from the fixed field name, so
+        every visitor was shown the same obvious plant: `usr_6666666666`."""
+        rng = random.Random(self._value_seed)
         if self.spec.bait_id == "B-IDOR-1":
-            return "usr_" + "".join(random.Random(self.token).choice("0123456789abcdef") for _ in range(10))
+            return "usr_" + "".join(rng.choice("0123456789abcdef") for _ in range(10))
         if self.spec.bait_id == "B-AUTH-2":
-            return "dbg_" + "".join(random.Random(self.token).choice("0123456789abcdef") for _ in range(12))
+            return "dbg_" + "".join(rng.choice("0123456789abcdef") for _ in range(12))
         return "1"
 
     # -- bite detection ----------------------------------------------------
@@ -195,4 +201,4 @@ def build_bait(bait_id: str, session_id: str, seed: int = 0) -> Bait:
     """Construct the session-bound bait the policy selected."""
     spec = BAIT_SPECS[bait_id]
     rng = random.Random(f"{seed}:{session_id}:{bait_id}")
-    return Bait(spec, make_token(spec, rng))
+    return Bait(spec, make_token(spec, rng), value_seed=f"value:{seed}:{session_id}:{bait_id}")

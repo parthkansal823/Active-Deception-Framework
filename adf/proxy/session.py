@@ -13,15 +13,41 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+from collections import OrderedDict
+from http.cookies import CookieError, SimpleCookie
 
 from fastapi import Request
 from fastapi.responses import Response
 
 
+#: Application sessions remembered for linking. Oldest are dropped first.
+_MAX_LINKED = 200_000
+
+
 class SessionRegistry:
-    def __init__(self, *, cookie_name: str = "adf_sid", fingerprint_fallback: bool = True) -> None:
+    """Maps a request to a detection session.
+
+    `app_cookie` names the PROTECTED APPLICATION's own session cookie and turns on
+    linking (`containment.link_sessions`). Without it a diverted visitor could delete
+    `adf_sid`, keep the application's cookie, and be back on the real site still signed
+    in: two cookies describe one session and only ours was being read. With it:
+
+      * the application cookie decides. It is learned only from the `Set-Cookie` an
+        upstream actually sent, so a client cannot invent a link;
+      * an `adf_sid` this proxy never issued is treated as no cookie at all, instead of
+        starting a clean session under whatever value the client made up.
+
+    What it cannot do is recognise somebody who throws away BOTH cookies and signs in
+    again. Nothing in the request says it is the same person, and linking by account
+    name instead would divert the real owner of a stolen account."""
+
+    def __init__(self, *, cookie_name: str = "adf_sid", fingerprint_fallback: bool = True,
+                 app_cookie: str = "") -> None:
         self.cookie_name = cookie_name
         self.fingerprint_fallback = fingerprint_fallback
+        self.app_cookie = app_cookie
+        self._by_app: OrderedDict[str, str] = OrderedDict()
+        self._issued: OrderedDict[str, None] = OrderedDict()
         # fingerprint -> synthetic session id, so a cookieless client keeps one
         # identity across requests
         self._by_fingerprint: dict[str, str] = {}
@@ -30,8 +56,13 @@ class SessionRegistry:
         """Return (session_id, fingerprint, is_new)."""
         fingerprint = self._fingerprint(request)
 
+        if self.app_cookie:
+            linked = self._by_app.get(request.cookies.get(self.app_cookie, ""))
+            if linked is not None:
+                return linked, fingerprint, False
+
         cookie = request.cookies.get(self.cookie_name)
-        if cookie:
+        if cookie and (not self.app_cookie or cookie in self._issued):
             return cookie, fingerprint, False
 
         # No cookie. This is either a first contact by a cookie-capable client,
@@ -51,11 +82,34 @@ class SessionRegistry:
             existing = self._by_fingerprint.get(fingerprint)
             if existing is not None:
                 return existing, fingerprint, False
-            sid = "sid-" + secrets.token_hex(12)
+            sid = self._mint()
             self._by_fingerprint[fingerprint] = sid
             return sid, fingerprint, True
 
-        return "sid-" + secrets.token_hex(12), fingerprint, True
+        return self._mint(), fingerprint, True
+
+    def _mint(self) -> str:
+        sid = "sid-" + secrets.token_hex(12)
+        if self.app_cookie:
+            self._issued[sid] = None
+            if len(self._issued) > _MAX_LINKED:
+                self._issued.popitem(last=False)
+        return sid
+
+    def learn(self, session_id: str, set_cookie_headers: list[str]) -> None:
+        """Remember which application session an upstream just gave this visitor.
+        Called for the target AND the decoy, which issues its own."""
+        if not self.app_cookie:
+            return
+        for header in set_cookie_headers:
+            try:
+                morsel = SimpleCookie(header).get(self.app_cookie)
+            except CookieError:
+                continue
+            if morsel is not None and morsel.value:       # empty value = a logout
+                self._by_app.setdefault(morsel.value, session_id)
+                if len(self._by_app) > _MAX_LINKED:
+                    self._by_app.popitem(last=False)
 
     def attach(self, response: Response, session_id: str) -> None:
         # Always set the cookie. A cookie-capable client will carry it and

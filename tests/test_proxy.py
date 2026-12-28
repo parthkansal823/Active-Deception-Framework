@@ -328,3 +328,111 @@ def test_an_out_of_range_404_seen_before_divert_stays_404_after(tmp_path):
     assert "DECOY" not in after.text
     # the un-probed id is allowed to 200 (indistinguishable from a real DB gap)
     assert fresh.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Found by attacking the running stack, 2026-12-28 (docs/DECISIONS.md)
+# ---------------------------------------------------------------------------
+
+
+class _RecordingUpstream(httpx.AsyncBaseTransport):
+    """Answers as target or decoy by host, and keeps every request it was sent."""
+
+    def __init__(self):
+        self.seen: list[httpx.Request] = []
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        import asyncio
+        self.seen.append(request)
+        await asyncio.sleep(0.01)            # long enough for a burst to overlap
+        who = "TARGET" if request.url.host == "target.local" else "DECOY"
+        return httpx.Response(
+            500 if request.url.path == "/search" else 200,
+            headers=[("content-type", "text/html; charset=utf-8"),
+                     ("set-cookie", "a=1; Path=/"), ("set-cookie", "b=2; Path=/")],
+            content=f"<p>{who} says {request.url.query.decode()}</p>".encode())
+
+
+def _recording_proxy(tmp_path):
+    proxy = _split_proxy(tmp_path)
+    upstream = _RecordingUpstream()
+    proxy._client = httpx.AsyncClient(transport=upstream)
+    return proxy, upstream
+
+
+def test_the_error_that_got_them_caught_does_not_change_when_re_sent(tmp_path):
+    """The payload that trips the divert usually ERRORED on the target, and only
+    200s and 404s were replayed. So re-sending it, the first thing an attacker
+    does, came back with a different database error."""
+    from fastapi.testclient import TestClient
+    proxy, _ = _recording_proxy(tmp_path)
+    with TestClient(create_app(proxy=proxy)) as tc:
+        before = tc.get("/search", params={"q": "x' AND"})
+        for st in proxy._state.values():
+            st.diverted = True
+        after = tc.get("/search", params={"q": "x' AND"})
+        fresh = tc.get("/search", params={"q": "y' AND"})
+    assert before.status_code == after.status_code == 500
+    assert after.text == before.text
+    assert "DECOY" in fresh.text, "a payload never sent before still reaches the decoy"
+
+
+def test_a_client_cannot_set_the_headers_the_decoy_trusts(tmp_path):
+    """Sending X-ADF-Authenticated logged a diverted visitor into the decoy."""
+    from fastapi.testclient import TestClient
+    proxy, upstream = _recording_proxy(tmp_path)
+    spoof = {"X-ADF-Authenticated": "1", "X-ADF-Observed": "e30="}
+    with TestClient(create_app(proxy=proxy)) as tc:
+        tc.get("/a", headers=spoof)
+        for st in proxy._state.values():
+            st.diverted = True
+        tc.get("/b", headers=spoof)
+        for request in upstream.seen:
+            assert "x-adf-authenticated" not in request.headers
+            assert "x-adf-observed" not in request.headers
+        for st in proxy._state.values():
+            st.authenticated = True
+        tc.get("/c")
+    assert upstream.seen[-1].headers["x-adf-authenticated"] == "1", "the proxy's own vouch must survive"
+
+
+def test_passwords_and_codes_are_not_written_to_the_proxy_log(tmp_path):
+    """The target redacted its own log; the proxy, whose log is the dataset, did not."""
+    from fastapi.testclient import TestClient
+    proxy, upstream = _recording_proxy(tmp_path)
+    with TestClient(create_app(proxy=proxy)) as tc:
+        tc.post("/login", data={"username": "a.mirza", "password": "Summer2024!"})
+        tc.post("/otp", data={"code": "418293"})
+    raw = proxy.log.path.read_text(encoding="utf-8")
+    assert "Summer2024" not in raw and "418293" not in raw
+    assert "a.mirza" in raw, "the username is a feature and must stay"
+    assert b"Summer2024" in upstream.seen[0].content, "the application still gets the real one"
+
+
+def test_an_app_that_sets_two_cookies_keeps_both(tmp_path):
+    """They were comma-joined into one header, which browsers cannot parse."""
+    from fastapi.testclient import TestClient
+    proxy, _ = _recording_proxy(tmp_path)
+    with TestClient(create_app(proxy=proxy)) as tc:
+        response = tc.get("/")
+        names = [c.split("=")[0] for c in response.headers.get_list("set-cookie")]
+        rebuilt = proxy._build_response(httpx.Response(
+            200, headers=[("set-cookie", "a=1"), ("set-cookie", "b=2")], content=b"<p>x</p>"))
+        baited = proxy._from_baited(proxy._to_baited(rebuilt), rebuilt)
+    assert names == ["a", "b", "adf_sid"]
+    assert baited.headers.getlist("set-cookie") == ["a=1", "b=2"], "baiting must not drop one"
+
+
+def test_parallel_requests_keep_distinct_indexes(tmp_path):
+    """A browser loads assets in parallel; 13 requests used to log 3 indexes."""
+    import asyncio
+    proxy, _ = _recording_proxy(tmp_path)
+
+    async def burst():
+        transport = httpx.ASGITransport(app=create_app(proxy=proxy))
+        async with httpx.AsyncClient(transport=transport, base_url="http://proxy.local") as c:
+            await c.get("/")
+            await asyncio.gather(*[c.get(f"/?i={i}") for i in range(8)])
+
+    asyncio.run(burst())
+    assert sorted(r.session.request_index for r in proxy.log.read()) == list(range(9))

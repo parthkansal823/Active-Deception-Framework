@@ -23,11 +23,23 @@ spec's "the malice score jumps sharply"; nothing here is a hand-set constant.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 from adf.bait.baits import Bait, build_bait, BAIT_SPECS
 from adf.bait.channels import BaitedResponse, BaitInjectionError
 from adf.bait.gate import certificate_id
+
+
+# One pattern per bait whose token is unique to a session. Tokens are matched by
+# shape and then looked up, so the cost of the cross-session check no longer grows
+# with every session the proxy has ever seen (21.7 ms per request at 10,000). The
+# lookahead keeps overlapping candidates, as the substring test it replaces did.
+_UNIQUE_TOKEN_SHAPES = [
+    re.compile("(?=(" + re.escape(spec.token_template).replace(
+        re.escape("{suffix}"), "[a-f0-9]{6}") + "))")
+    for spec in BAIT_SPECS.values() if "{suffix}" in spec.token_template
+]
 
 
 @dataclass
@@ -133,8 +145,11 @@ class BaitEngine:
         # about identity rotation: a second attacker could simply have guessed
         # the same plausible parameter name. Reporting that as a cross-session
         # bite would put false evidence in the released dataset (spec §11).
-        for issued in self._by_token.values():
-            if issued.session_id == session_id:
+        haystack = f"{path}?{query} {body}".lower()
+        seen = {m for shape in _UNIQUE_TOKEN_SHAPES for m in shape.findall(haystack)}
+        for token in sorted(seen):
+            issued = self._by_token.get(token)
+            if issued is None or issued.session_id == session_id:
                 continue
             if not issued.bait.token_is_session_unique:
                 continue

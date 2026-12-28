@@ -46,6 +46,28 @@ class PlantedCredential:
         return self.secret in hay or self.key_id in hay
 
 
+_WORDS = ("Harbour", "Meadow", "Lantern", "Copper", "Juniper", "Granite", "Willow", "Falcon",
+          "Orchard", "Compass", "Marble", "Thistle", "Beacon", "Saffron", "Cobalt", "Heather")
+
+
+def honey_password(seed: int, user_id: int) -> str:
+    """The password behind a fake user's hash in the live decoy's `users` table.
+
+    Weak in shape (word, four digits, symbol) so a cracking tool finds it quickly, and
+    yet not something a real person types by accident: whoever presents it dumped the
+    decoy's table and cracked it."""
+    digest = hashlib.sha256(f"honey-password:{seed}:{user_id}".encode("utf-8")).digest()
+    return f"{_WORDS[digest[0] % len(_WORDS)]}{1000 + int.from_bytes(digest[1:3], 'big') % 9000}!"
+
+
+def is_honey_login(seed: int, username: str, password: str, *, users: int = 24) -> bool:
+    """Is this a login that could only have come out of the decoy's password table?
+    The username is required to be non-empty but not matched: the decoy shows a session
+    the real names it had already seen, so the same row can carry either name."""
+    return bool(username) and any(
+        password == honey_password(seed, uid) for uid in range(1, users + 1))
+
+
 def planted_credential(seed: int = 0) -> PlantedCredential:
     """Derive the deployment's planted credential from the seed. Stable within
     a run, reproducible across runs, never a fixed published string."""
