@@ -149,6 +149,13 @@ Fixed now, before any final number exists.
    `python -m tools.agent_containment_eval --check`, then the same without `--check`.
    It can be stopped and continued. Agents on the undefended real site are the control:
    only the difference in suspicion between that arm and `contain` means anything.
+   **A flaw found on 2026-12-28 and fixed:** the agent could not stop, so every session had
+   exactly 12 actions and "how long does it go on after being caught" was the same number
+   by construction. It may now finish when it likes, within 25 actions. The laptop run
+   (qwen3.5:9b, 12 actions, no `block` arm) began before the fix: use it for leaks and
+   suspicion, never for persistence, and do not pool it with later runs. The comparison of
+   `contain` with `block` comes from the Kaggle run (`kaggle/README.md`; qwen3.6:35b and
+   gemma4:26b).
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
 4. Second application: built (section 4b). Left: baits for Juice Shop with their own

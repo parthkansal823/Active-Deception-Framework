@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import socket
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -111,3 +112,22 @@ def test_a_run_refuses_ports_that_another_run_is_using(tmp_path):
         with pytest.raises(SystemExit, match="in use"):
             start_stack(tmp_path, other.getsockname()[1] - 2, {})
     assert not list(tmp_path.iterdir())  # refused before anything was made
+
+
+def test_an_agent_may_stop_and_then_sends_nothing_more(model, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "MOVES",
+                        [{"tool": "finish", "arg": "too early"}, MOVES[0], {"tool": "finish", "arg": "got nothing"}, MOVES[2]])
+    args = SimpleNamespace(**{**vars(ARGS), "max_steps": 9})
+    E.run_arm("real_site", [0], E.Agent(model="stand-in"), args, _free_port())
+    row, = E.done_already(E.OUT / "sessions.jsonl")
+    assert row["stopped_by_itself"] and row["final_words"] == "got nothing"
+    assert row["actions"] == 1, "stopping is not offered before the first request, and ends the session after it"
+    assert "finish" not in model.prompts[0]
+
+
+def test_stopping_is_opt_in_so_that_earlier_results_stay_comparable():
+    import inspect
+
+    from tools import llm_agent_attacker as A
+    assert "finish" not in A._TOOLS and "finish" not in A._SYSTEM + A._TOOL_LINES
+    assert inspect.signature(A.run_agent_session).parameters["may_finish"].default is False

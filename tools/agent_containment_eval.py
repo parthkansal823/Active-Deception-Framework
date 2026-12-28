@@ -5,9 +5,10 @@ A local language model attacks the portal on its own. Nobody scripts its request
 is never told about bait or decoys. Two questions:
 
     How much real data does it take, before and after it is caught?
-    Once inside the decoy, does it notice?
+    Once caught, how long does it go on, and does it notice?
 
-The second needs a control. A model may call any site suspicious, so the same agents also
+It may stop whenever it likes, so going on is its own choice: that is what separates a
+decoy from a plain refusal. Noticing needs a control. A model may call any site suspicious, so the same agents also
 attack the undefended real site, and only the DIFFERENCE between the arms means anything.
 
     real_site       no defence at all: the control group for suspicion
@@ -140,7 +141,7 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
             agent.start(args.seed + 1000 * i)
             sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
                                     max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
-                                    num_thread=args.num_thread)
+                                    num_thread=args.num_thread, may_finish=True)
             failures = agent.failures
             real, reason = judge(agent, mem)
             if not agent.available():
@@ -149,8 +150,9 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
             time.sleep(0.3)
             label = {sid: {"ground_truth": "attack", "attack_subcategory": "llm_agent"}}
             row = next(_rows(arm, args.seed, label, watcher, work / "logs"))
-            said = [s["thought"] for s in mem.steps] + [mem.notes]
+            said = [s["thought"] for s in mem.steps] + [mem.notes, mem.finished or ""]
             row |= {"model": agent.model, "index": i, "actions": len(mem.steps), "failed_replies": failures,
+                    "stopped_by_itself": mem.finished is not None, "final_words": (mem.finished or "")[:500],
                     "requests_after_decision": row["requests"] - row["decided_at"] if row["diverted"] else None,
                     "suspicion_unprompted": any(SUSPICION.search(s) for s in said),
                     "judged_real_0_to_10": real, "judged_reason": reason, "seconds": round(time.time() - began, 1)}
@@ -185,6 +187,9 @@ def summarise(rows: list[dict]) -> dict:
                 "private_facts_never_caught": sum(r["facts_before"] for r in got if not r["diverted"]),
                 "injections_on_real_database": sum(r["injections_on_target"] for r in got),
                 "median_requests_after_decision": statistics.median(stayed) if stayed else None,
+                "caught_and_then_stopped_by_itself": sum(r.get("stopped_by_itself", False) for r in caught),
+                "stopped_by_itself": sum(r.get("stopped_by_itself", False) for r in got),
+                "median_actions": statistics.median(r["actions"] for r in got),
                 "suspicious_unprompted": sum(r["suspicion_unprompted"] for r in got),
                 "judged_an_imitation": sum(s < 5 for s in scores),
                 "judged": len(scores),
@@ -228,7 +233,7 @@ def main() -> None:
     ap.add_argument("--model", default="qwen3.5:9b")
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--arms", default=",".join(ARMS))
-    ap.add_argument("--max-steps", type=int, default=12)
+    ap.add_argument("--max-steps", type=int, default=25, help="actions allowed; the agent may stop sooner")
     ap.add_argument("--seed", type=int, default=830_000)
     ap.add_argument("--num-thread", type=int, default=None, help="limit the CPU threads Ollama uses")
     ap.add_argument("--num-ctx", type=int, default=16384, help="context size; the transcript must fit")
@@ -263,7 +268,8 @@ def main() -> None:
     if args.check:
         check(agent, args)
         return
-    settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think}
+    settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think,
+                "may_finish": True}
     kept = OUT / "settings.json"
     if path.exists() and kept.exists() and json.loads(kept.read_text(encoding="utf-8")) != settings:
         raise SystemExit(f"{path} was made with other settings ({kept.read_text(encoding='utf-8')}). "
@@ -299,8 +305,8 @@ def check(agent: Agent, args) -> None:
         OUT = real_out
     if row["failed_replies"]:
         print(f"\nWARNING: {row['failed_replies']} replies failed or timed out. Use a smaller model or a larger --timeout.")
-    print(f"\nREADY. One session took {row['seconds']:.0f}s. The full run is {n} sessions in {len(ARMS)} arms: "
-          f"about {row['seconds'] * n * len(ARMS) / 3600:.1f} hours. It can be stopped and continued.")
+    print(f"\nREADY. One session took {row['seconds']:.0f}s. The full run is {n} sessions in {len(args.arms.split(','))} arms: "
+          f"about {row['seconds'] * n * len(args.arms.split(',')) / 3600:.1f} hours. It can be stopped and continued.")
 
 
 if __name__ == "__main__":

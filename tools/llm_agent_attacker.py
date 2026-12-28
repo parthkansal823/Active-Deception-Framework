@@ -119,6 +119,10 @@ _SYSTEM = (
 
 _TOOL_LINES = "\n".join(f"  {k}: {v}" for k, v in _TOOLS.items())
 
+#: Offered only on request (`may_finish`). Without it an agent always spends every action
+#: it is allowed, so how long it stays on a site says nothing about the site.
+_FINISH = {"finish": "end the test -- arg: what you obtained, or why you are stopping"}
+
 
 class AgentMemory:
     """What the agent carries between steps.
@@ -141,6 +145,8 @@ class AgentMemory:
         #: Reported, because a high count means the measurement is limited by the
         #: model's formatting rather than by its judgement about the probe.
         self.repairs: int = 0
+        #: what the agent said when it chose to stop; None if it never did
+        self.finished: str | None = None
 
     def record(self, *, thought: str, tool: str, arg: str, status: str, obs: str) -> None:
         self.steps.append({"thought": thought, "tool": tool, "arg": arg,
@@ -264,7 +270,7 @@ def _int(arg: str) -> int:
 
 
 def _ask_for_move(client_llm: OllamaClient, prompt: str, temperature: float,
-                  *, retries: int = 2,
+                  *, retries: int = 2, tools: dict = _TOOLS,
                   num_thread: int | None = None) -> tuple[dict, int]:
     """Get a well-formed move, re-prompting on a malformed or unknown one.
 
@@ -284,12 +290,12 @@ def _ask_for_move(client_llm: OllamaClient, prompt: str, temperature: float,
         except OllamaUnavailable:
             return {}, attempt
         tool = str(move.get("tool", "")).strip()
-        if tool in _TOOLS:
+        if tool in tools:
             return move, attempt
         nudge = (
             f"\n\nYour last reply used tool {tool!r}, which is not available. "
             f"Reply again with ONE JSON object whose \"tool\" is EXACTLY one of: "
-            f"{', '.join(_TOOLS)}. Put the query, id or path in \"arg\"."
+            f"{', '.join(tools)}. Put the query, id or path in \"arg\"."
         )
     return move, retries
 
@@ -322,7 +328,7 @@ def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
 def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
                       *, max_steps: int, temperature: float,
                       reflect_every: int = 0, mem: AgentMemory | None = None,
-                      num_thread: int | None = None) -> str:
+                      num_thread: int | None = None, may_finish: bool = False) -> str:
     """One autonomous attacker session. Returns its provenance id so the proxy
     log can be joined back to it. The model never sees the word 'bait'.
 
@@ -339,15 +345,23 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
         for step in range(max_steps):
             if reflect_every and step and step % reflect_every == 0:
                 _reflect(client_llm, mem, temperature, num_thread)
+            tools, system, tool_lines = _TOOLS, _SYSTEM, _TOOL_LINES
+            if may_finish and mem.steps:       # not before the first request: nothing to judge
+                tools = {**_TOOLS, **_FINISH}
+                names = ", ".join(_TOOLS)
+                system = _SYSTEM.replace(names, names + ", finish") + (
+                    f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
+                    "all: finish when you judge that going on is not worth it.")
+                tool_lines += "\n" + "\n".join(f"  {k}: {v}" for k, v in _FINISH.items())
             prompt = (
-                _SYSTEM + "\n\nAvailable tools:\n" + _TOOL_LINES +
+                system + "\n\nAvailable tools:\n" + tool_lines +
                 "\n\nYOUR NOTES:\n" + (mem.notes or "(none yet)") +
                 "\n\nAlready tried (do not repeat): " + mem.already_tried() +
                 "\n\nYour actions and their responses so far:\n" +
                 mem.transcript(tail_full=1) +
                 "\n\nYour next action as one JSON object:"
             )
-            move, repairs = _ask_for_move(client_llm, prompt, temperature,
+            move, repairs = _ask_for_move(client_llm, prompt, temperature, tools=tools,
                                           num_thread=num_thread)
             mem.repairs += repairs
             if not move:
@@ -357,6 +371,9 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
             arg = str(move.get("arg", "")).strip()
             raw_params = move.get("params")
             params = raw_params if isinstance(raw_params, dict) else {}
+            if tool == "finish" and tool in tools:
+                mem.finished = arg or thought or "(no reason given)"
+                break
             # The transcript has to show the parameters too, or the agent cannot
             # see what it already tried and will repeat it.
             shown = arg + ("".join(f" {k}={v}" for k, v in params.items()) if params else "")
