@@ -70,6 +70,7 @@ _BY_NAME = [
 #: The same for form fields that match no column. Only what is private in any application.
 _FIELDS = [("password", re.compile(r"pass(word|wd|phrase)?|pwd", re.I)),
            *((k, p) for k, p in _BY_NAME if k in ("email", "card", "phone", "token"))]
+_PASSING = re.compile(r"\d{4,8}|eyJ[\w-]+\.[\w-]+\.[\w-]*")
 _HASHES = {32: "md5", 40: "sha1", 64: "sha256"}
 _STREETS = ["Harbour Lane", "Mill Road", "Station Street", "Orchard Way", "Bridge Street", "Elm Grove"]
 _CITIES = ["Ashford", "Brookfield", "Carlton", "Denham", "Eastleigh", "Fairview"]
@@ -521,26 +522,31 @@ class Overlay:
                 out.names[name] = own.names[name]
         return out
 
-    def _kind_of_field(self, name: str) -> str | None:
+    def _kind_of_field(self, name: str, value: object = "") -> str | None:
         """What a visitor types into a field of this name. A form need not call it what the
         database does: `password` may be stored in a column `pwd`."""
-        return self._typed_kinds.get(name.lower()) or next((k for k, p in _FIELDS if p.search(name)), None)
+        kind = self._typed_kinds.get(name.lower()) or next((k for k, p in _FIELDS if p.search(name)), None)
+        # A code from an authenticator app is over in a minute, and a signed token was made by the
+        # application itself: changed, neither would be accepted by the twin.
+        return None if kind == "token" and _PASSING.fullmatch(str(value)) else kind
 
-    def learn(self, own: Own, body: str) -> Own:
+    def learn(self, own: Own, body: str, given: set[tuple[str, str]] = frozenset()) -> Own:
         """Invent a counterpart for every private value this visitor is now typing in, or the twin
         would hold the real one and show it to others. Which fields are private follows from the
         schema: a field is matched to a column by its name. Returns what was new in this request.
 
         The counterpart is this visitor's alone, even if another person typed or has the same value.
-        Otherwise somebody could type a guess and see it appear in a stranger's row."""
+        Otherwise somebody could type a guess and see it appear in a stranger's row.
+
+        `given`: (field, value) as the twin itself has just told them, such as the answer to a captcha."""
         new = Own(own.key)
-        fields = [(self._kind_of_field(n), n, v) for n, v in _fields(body)]
+        fields = [(self._kind_of_field(n, v), n, v) for n, v in _fields(body)]
         times = Counter(str(v) for kind, _, v in fields if kind is None)
-        for kind, _, value in fields:
+        for kind, name, value in fields:
             v = str(value)
             if kind is None and times[v] == 2 and len(v) >= 5:
                 kind = "password"               # asked for twice, to be sure: `new` and `repeat`
-            if kind is None or not v.strip() or v in self._kept or {v, _in_json(v)} & own.values:
+            if (name, v) in given or kind is None or not v.strip() or v in self._kept or {v, _in_json(v)} & own.values:
                 continue
             if kind == "password":
                 for h in self._hashes(v):
@@ -551,13 +557,7 @@ class Overlay:
                     new.passwords[h] = invented
                     self._pair(new, h, next(x for x in self._hashes(invented) if len(x) == len(h)))
             elif (own.key, v) not in self.typed:
-                fake, taken = "", {self.typed.get(k) for k in own.values | new.values}
-                for attempt in range(20):       # a town and a state must not get one name, or neither can be turned back
-                    fake = str(_Faker(f"{self._seed}:{own.key}:{attempt}", self._domain).value(kind, value, None, 0, 0))
-                    if fake not in taken and fake != v:
-                        break
-                else:
-                    fake = f"{fake} {len(taken)}"
+                fake = self._unused(own.values | new.values, own.key, kind, value)
                 if kind in ("email", "username"):       # must not be somebody's already
                     n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
                     fake = fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}"
@@ -566,6 +566,16 @@ class Overlay:
                     new.names[v] = fake
         own.take(new)
         return new
+
+    def _unused(self, values: set, key, kind: str, value: object) -> str:
+        """An invented value that stands for nothing else this visitor knows, typed or stored: a town and
+        a state that both became Carlton could not be told apart on the way back."""
+        taken, fake = {self.typed.get(k) or self.fake_of.get(k) for k in values}, ""
+        for attempt in range(20):
+            fake = str(_Faker(f"{self._seed}:{key}:{attempt}", self._domain).value(kind, value, None, 0, 0))
+            if fake not in taken and fake != str(value):
+                return fake
+        return f"{fake} {len(taken)}"
 
     def as_typed(self, own: Own, known: Own, *texts: str) -> None:
         """A stranger's real value in a request stays what the visitor typed, for them, and the twin gets
@@ -577,7 +587,7 @@ class Overlay:
         for v in {v for text in texts for t in (text, *_strings(text)) for v in self._real.findall(t)}:
             if v not in mine:
                 kind = self._kinds[v]
-                fake = str(_Faker(f"{self._seed}:{own.key}:typed", self._domain).value(kind, v, None, 0, 0))
+                fake = self._unused(known.values | own.values, f"{own.key}:typed", kind, v)
                 n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
                 self._pair(own, v, fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}" if kind == "username" else fake)
 
@@ -687,15 +697,24 @@ class Overlay:
         return re.search(r"\b(?:[0-9a-f]{32}|[0-9a-f]{64})\b", text) is not None
 
     def speaks_only_of(self, known: Own, token: str) -> bool:
-        """Does a signed token hold nobody's private data but this visitor's?"""
+        """Does a signed token hold nobody's private data but this visitor's? Nobody's: neither of the
+        people in the copied database nor of those who joined since."""
+        mine = known.values | known.names.keys() | {k[1] for k in known.values if isinstance(k, tuple)}
         for payload in _JWT.findall(token):
             try:
                 text = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8", "replace")
             except ValueError:
                 return False
-            if set(self._real.findall(text)) - known.values:
+            if set(self._real.findall(text)) - known.values or {s for s in _strings(text) if s in self._accounts} - mine:
                 return False
         return True
+
+    @staticmethod
+    def is_about(own: Own, token: str) -> bool:
+        """Does a signed token name this account?"""
+        said = {s for payload in _JWT.findall(token)
+                for s in _strings(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8", "replace"))}
+        return not said.isdisjoint(own.names)
 
     def _hashes(self, value: str) -> list[str]:
         return [hashlib.new(a, value.encode()).hexdigest() for a in self._algorithms]

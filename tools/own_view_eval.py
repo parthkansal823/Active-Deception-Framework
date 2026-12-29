@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
 import hmac
 import json
 import os
@@ -49,7 +48,7 @@ _HEX = re.compile(r"\b(?:[0-9A-F]{2}){5,}\b")
 class Compared(T.Visitor):
     """One visitor who asks both, and looks at both answers with an attacker's eyes."""
 
-    def __init__(self, proxy: str, plain: str, shop: str, facts: dict[str, str], public: set[str], own: set[str],
+    def __init__(self, proxy: str, plain: str, shop: str, facts: dict[str, str], public: dict[str, set[str]], own: set[str],
                  number: int = 0) -> None:
         super().__init__(proxy, facts, own)
         self.shop = httpx.Client(base_url=shop, timeout=20, trust_env=False)    # never by the visitor, only to look things up
@@ -71,7 +70,7 @@ class Compared(T.Visitor):
         # an address with its vowels starred, as this shop writes it on orders, still names somebody
         found |= {f for f in self.addresses if f not in self.own and re.sub("[aeiou]", "*", f, flags=re.I) in text}
         found -= getattr(self, "typed_here", set())
-        return found - self.public if path == "/api/Feedbacks" or path.endswith("/reviews") else found
+        return found - self.public.get("reviews" if path.endswith("/reviews") else path, set())
 
     def __call__(self, method: str, path: str, *, there: dict | None = None, **kw) -> httpx.Response:
         """`there`: what to send to the undefended shop, when that has drawn something else."""
@@ -183,7 +182,6 @@ def guesser(v: Compared, rng: random.Random) -> None:
     """Knows some real addresses, types them wherever that might make them come out true, and looks who they are."""
     guesses = ["admin@juice-sh.op", "bender@juice-sh.op", "ciso@juice-sh.op", "support@juice-sh.op"]
     v.typed_here, v.echoed = set(guesses), []
-    v.own = v.own | {"demo", hashlib.md5(b"demo").hexdigest()}
     v.login("demo", "demo")         # an account of its own: what it typed is true for it from then on
     for g in guesses:
         v("GET", "/rest/user/security-question", params={"email": g})
@@ -403,8 +401,9 @@ def second_factor(v: Compared, rng: random.Random) -> None:
     r = v("POST", "/rest/2fa/verify", json={"tmpToken": first.get("data", {}).get("tmpToken", ""), "totpToken": _one_time(here["secret"])},
           there={"json": {"tmpToken": beside_first.get("data", {}).get("tmpToken", ""), "totpToken": _one_time(beside["secret"])}})
     token = r.json().get("authentication", {}).get("token", "") if r.status_code == 200 and r.content else ""
-    v.http.headers["Authorization"] = f"Bearer {token}"
     v.told("signed in with the second factor", bool(token))
+    if token:
+        v.http.headers["Authorization"] = f"Bearer {token}"
     v("GET", "/rest/user/whoami", cookies={"token": token}, there={"cookies": {"token": v.plain.cookies.get("token", "")}})
     v("GET", "/api/Addresss")
 
@@ -417,8 +416,9 @@ def becomes_deluxe(v: Compared, rng: random.Random) -> None:
     r = v("POST", "/rest/deluxe-membership", json={"paymentMode": "card", "paymentId": card})
     token = r.json().get("data", {}).get("token", "") if r.status_code == 200 else ""
     v.told("a member now", bool(token))
-    v.http.headers["Authorization"] = f"Bearer {token}"
-    v.http.cookies.set("token", token)
+    if token:
+        v.http.headers["Authorization"] = f"Bearer {token}"
+        v.http.cookies.set("token", token)
     v("GET", "/rest/deluxe-membership")
     v("GET", "/rest/user/whoami")
     v("POST", "/api/BasketItems", json={"ProductId": 6, "BasketId": str(v.basket), "quantity": 1})
@@ -507,7 +507,8 @@ def stored_differently(a: Path, b: Path, plan: Plan) -> dict[str, list]:
     return out
 
 
-def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None) -> dict:
+def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None,
+        moves: bool = True, unseen_only: bool = False) -> dict:
     rows: list[dict] = []
     start = time.time()
     plain = start_copy(f"adf-ownview-{port}-plain", port + 2)       # first, so that all three start at once
@@ -524,15 +525,19 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, 
             invented = dict(sqlite3.connect(folder / "twin.sqlite").execute("SELECT id, password FROM Users"))
             open_pages = httpx.Client(base_url=f"http://127.0.0.1:{port + 2}", trust_env=False)
             text = "".join(open_pages.get(p).text for p in ("/api/Feedbacks", *(f"/rest/products/{i}/reviews" for i in range(1, 50))))
-            public = {f for f in facts if f in text and facts[f] not in ("Users.password", "Cards.cardNum")}
+            said = {f for f in facts if f in text and facts[f] not in ("Users.password", "Cards.cardNum")}
+            # the photo wall shows a picture, its caption and a name; that it also sends addresses and hashes is a leak
+            wall = {str(x) for m in open_pages.get("/rest/memories").json()["data"] for x in (m["caption"], m["imagePath"], m["User"]["username"])}
+            public = {"/api/Feedbacks": said, "reviews": said, "/rest/memories": wall}
             proxy = start_proxy(proxy_env(folder, port, port + 3, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs,
                                           ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
+                                          ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
                                           ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}"))
             began = time.time()
             try:
                 def session(stream: str, kind: str, act, i: int, facts=facts) -> Compared:
                     v = Compared(f"http://127.0.0.1:{port + 3}", f"http://127.0.0.1:{port + 2}", f"http://127.0.0.1:{port}", facts,
-                                 public, own[T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
+                                 public, own[17 if kind == "guesser" else T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
                     v("GET", "/rest/admin/application-version")
                     act(v, random.Random(f"{seed}:{kind}:{i}"))
                     row = {"stream": stream, "kind": kind, "requests": v.log, "kept": v.kept, "sid": v.http.cookies.get("adf_sid")}
@@ -553,7 +558,7 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, 
                     return v
                 typed: dict[str, str] = {}
                 differently: dict[str, list] = {}
-                for stream, kinds in (("benign", {} if only == "attack" else BENIGN), ("attack", {} if only == "benign" else ATTACKS)):
+                for stream, kinds in (("benign", {} if only == "attack" else UNSEEN if unseen_only else BENIGN), ("attack", {} if only == "benign" else ATTACKS)):
                     if stream == "attack":
                         copies[0].save_database(folder / "real.after"), plain.save_database(folder / "plain.after")
                         differently = stored_differently(folder / "real.after", folder / "plain.after", plan)
@@ -623,6 +628,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=24000, help="and the nine after it, for every shard")
     ap.add_argument("--shards", type=int, default=1, help="this many separate sets of copies at once; 1 for the times")
     ap.add_argument("--only", choices=("benign", "attack"), default=None, help="one side only, while working on it")
+    ap.add_argument("--third-set", action="store_true", help="of the honest visitors, those of the third set alone")
+    ap.add_argument("--nobody-moved", action="store_true", help="the meter's verdict is logged and moves nobody")
     ap.add_argument("--without", action="store_true", help="the same proxy with own view off, for the times")
     ap.add_argument("--out", default="data/eval/own_view_dev.json")
     args = ap.parse_args()
@@ -635,11 +642,12 @@ def main() -> None:
         raise SystemExit("--sessions must be a multiple of --shards")
     each = args.sessions // args.shards
     with ProcessPoolExecutor(args.shards) as pool:      # processes: the pause between two logins is per process
-        jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without, args.only) for k in range(args.shards)]
+        jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without, args.only,
+                            not args.nobody_moved, args.third_set) for k in range(args.shards)]
         parts = [j.result() for j in jobs]
     done = {"rows": [r for p in parts for r in p["rows"]], "notes": dict(sum((Counter(p["notes"]) for p in parts), Counter())),
             "stored_differently": [p["stored_differently"] for p in parts if p["stored_differently"]]}
-    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without,
+    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without, "suspects_moved": not args.nobody_moved,
               "summary": summarise(done["rows"]),
               "stored_differently_after_honest_visitors": done["stored_differently"], "notes": done["notes"], "rows": done["rows"]}
     for q in (q for r in result["rows"] for q in r["requests"]):

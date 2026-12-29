@@ -20,28 +20,44 @@ An attacker who knows all of this gains nothing by it, so the decoy no longer ha
 
 | | Without a defence | Own view |
 |---|---|---|
-| Other people's private values that got out, 132 attack sessions of 11 kinds | 4,976 | **0** |
-| Blind injection, 24 sessions: whose password hash did it read? | the real one | **the invented one, 24 of 24** |
-| Honest answers exactly as without us, 96 sessions of 8 kinds | | **693 of 705 (98.3%)** |
+| Other people's private values that got out, 156 attack sessions of 13 kinds | 5,091 | **0** |
+| Blind injection, 24 sessions: whose password hash did it read? | the real one, 19 of 24 (the other 5: an honest visitor had just reset it) | **the invented one, 24 of 24** |
 
-- 48 of those 132 attack sessions were never noticed by our detector. They got nothing either.
-- All 12 changed honest answers are the same one: after signing up, the application repeats a scrambled form of the security
-  answer, and it is another scramble. **Our gate was 99%, so it is not met yet.**
-- What honest visitors wrote arrived in the real database as without us. The only differing rows were the random captchas
-  and Juice Shop's own score board.
-- The blind attacks were also run with nothing in their way: they read the real hash 24 of 24 times, so they do work.
-- No slower, in a small side-by-side run of 3 sessions per kind: median 28.5 ms with it, 31.4 ms without.
+48 of those 156 attack sessions were never noticed by our detector. They got nothing either.
+
+**What it costs honest visitors.** We wrote three sets of honest visitors, the second and third each before they were run.
+
+| Honest answers exactly as without us | First run | After repairs |
+|---|---|---|
+| Set 1: looking, searching, ordering, joining (8 kinds) | 693 of 705 (98.3%) | 705 of 705 |
+| Set 2: a whole purchase, passwords, wallet, profile (7 kinds) | **163 of 236 (69.1%)** | 696 of 708 (98.3%) |
+| Set 3: ten functions nobody had used yet | **876 of 1008 (86.9%)** | 972 of 1008 (96.4%) |
+
+- **The first column is the honest one.** On functions nobody tuned it for, between one answer in three and one in eight was
+  different. The second column comes from repairs made while looking at these same visitors.
+- Our gate (99% over sets 1 and 2, no value lost) is now met: 1,401 of 1,413 (99.2%). It was fixed before any run and has not moved.
+- What still differs: the text after resetting a forgotten password (12), which the shop's own page never uses, and the photo wall
+  (36), where the shop sends everybody's password hash and we do not.
+- Most repairs were *declarations*, not code: this page is public, this field is drawn at random. That is the real price of the
+  idea. Somebody has to know the application.
+- **Nobody has to be moved any more.** `containment.own_view_moves_suspects: false` only logs the meter's verdict. The table is the
+  same with it, and the 25 of 300 honest sessions the meter suspects no longer lose what they write.
+- Time, measured alone on one machine: reading 8.1 ms against 7.7; changing something 22.4 against 17.1, because three copies are asked.
+  (An earlier version of this page said "no slower". That run was too small.)
 
 **Limits.**
 
 - Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
   prevented. The detector is still needed for that.
-- An honest visitor whom the detector wrongly moves (all 12 who searched with an apostrophe) sees no difference when reading,
-  but what they write from then on is lost.
+- **A guess can be confirmed.** Somebody who already has a real address can have the database put it together from two pieces
+  (`'adm'||'in@…'`). It comes back as another address, so it is real, and that is its row: 12 of 12. No new value is learned.
+- If suspects are still moved, an honest visitor moved by mistake (all 12 who searched with an apostrophe) loses what they write
+  from then on. If they are not, an attacker's writes reach the real database.
+- What is inside an uploaded file is not looked at and goes to every copy.
 - Kept as they are, in invented rows: ids, dates, roles, and values many people share.
 - Staff who may see everybody need another entrance. Not built.
 - People who join later are known only until the proxy restarts. After that the twin must be built again.
-- An application that changes data on a GET (Juice Shop's password change) changes only the twin.
+- An address that changes something although it is read (Juice Shop's password change) must be declared, or only the twin changes.
 - While the twin is down, the real application answers, as in all our modes.
 - A person must list the public pages. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.
 

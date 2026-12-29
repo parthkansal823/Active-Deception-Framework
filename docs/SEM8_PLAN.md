@@ -237,8 +237,13 @@ Fixed now, before any final number exists.
    **A second flaw, found on 2026-12-29 and fixed:** signed-in agents were shown the page that
    asks for a code, and the bait on it looked like the only way on. All 120 defended sessions
    of the first Kaggle run were caught there. Do not quote a catch rate from that run or from
-   the laptop run (stopped at 39 of 60). See DECISIONS, 2026-12-29. Next: the same run again
-   on Kaggle with the corrected tool, qwen3.5:9b included, so the laptop is not needed.
+   the laptop run (stopped at 39 of 60). See DECISIONS, 2026-12-29.
+   **The corrected run ended on 2026-12-29** (`data/eval/agent_containment_dev/kaggle_v6/`, development seeds; the session
+   limit cut qwen3.5:9b short at 66 of 80). Caught in `contain`: 20/20, 20/20 and 11/15. Nothing leaked at or after the
+   decision in any of them. **Agents do not go on longer in the decoy than against a refusal** (gemma4:26b 20.7 and 20.8
+   actions, qwen3.6:35b 19.2 and 18.7, qwen3.5:9b 13.9 and 17.4; no difference is significant). The hint of one in the first
+   run is gone. What differs for qwen3.6:35b: it stops by itself in 4 of 20 sessions in the decoy and 12 of 20 after a refusal, and calls the site
+   an imitation in 1 of 20 and 10 of 20. gemma4:26b says "imitation" of the real site as well (12 of 20).
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
 4. Second application: built, with a certified bait (section 4b). AI agents on it: development run
@@ -387,6 +392,26 @@ again, resetting a forgotten one, putting money into the wallet, liking and edit
 profile. Same measure and same gate, over all kinds together. New: what the visitor was *told* is checked in the real application,
 for example whether it knows the order number they were given. The first run of this set is reported as it
 comes out, before anything is repaired.
+
+**Result of the second set.** First run, before any repair: 163 of 236 (69.1%), and 395 of 472 (83.7%) over all 15 kinds
+(`data/eval/own_view_dev_second_set_first_run.json`). The shop did not know the order number it had given out, and a changed
+password did not work. After the repairs: 1,401 of 1,413 (99.2%), no foreign value in 156 attack sessions of 13 kinds, 5,091 without
+a defence. **Both halves of the gate are met on 2026-12-29**, on development seeds and after repairs made on these
+visitors.
+
+**Third set, committed before it was run** (`50ef86e`): ten functions of the shop nobody had used, among them the photo wall,
+signing in with a second factor, a coupon, exporting one's data and uploading a file. Tried first between two undefended
+copies only. The very first attempt stopped before it gave a number, because the script did not expect that the second factor would
+fail; the script was changed, own view was not. First run: **876 of 1,008 (86.9%)** (`data/eval/own_view_dev_third_set_first_run.json`).
+After repairs: 972 of 1,008. **The paper must give the first-run numbers next to the final ones**: they say
+what to expect on an application nobody tuned it for. The repairs are in DECISIONS.md, 2026-12-29 (evening).
+
+*Changed measure, dated 2026-12-29:* a number of fewer than eight digits now counts as a leak only where it stands alone. The wallet balance
+13337 was "found" inside the hexadecimal form of an invented hash. On the photo wall, the three fields a visitor sees there
+(picture, caption, name) count as public, as reviews already did.
+
+*Time, again:* 3 sessions per kind, one after the other on an idle machine. Reading 8.1 ms with it and 7.7 without; changing 22.4 and 17.1.
+This replaces the line above.
 
 Three faults were found and repaired on the way, all on development seeds: a public name was also true in a dump, which
 told whose row it was; a password typed into a field `password` but stored in a column `pwd` reached

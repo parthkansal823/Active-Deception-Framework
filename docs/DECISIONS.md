@@ -1961,3 +1961,39 @@ random and every number changed at the moment of a capture. The stars of a publi
 numbers measured before today used the older twin.
 
 **The gate is not met.** 98.3% of honest answers are unchanged and we had asked for 99%. We did not change the gate.
+
+## 2026-12-29 (evening) — Own view, tried on visitors it was not made for
+
+**Two more sets of honest visitors, each written before it was run.** The first eight kinds were easy, and 98.3% on them said
+little. The second set alone gave 69.1%, the third 86.9%. We keep and publish both first runs.
+
+**A copy only for caught visitors.** Somebody caught writes in the twin, and from then on the twin and the shop count
+differently. Everybody else now reads from a second twin (`decoy.view_upstream`), which gets exactly the changes the shop
+gets. It costs one more copy of the application.
+
+**Everything about an application that cannot be guessed is declared**, in `decoy:` of the settings: public pages, now also a
+single field of one; pages each copy draws for itself; fields each copy draws; reading addresses that change something;
+pages about a name. For Juice Shop that is one block of seven lines in `tools/twin_stack.py`.
+
+**A value typed in is never confirmed or translated twice.** Typing an administrator's address into any form gave the
+invented address back. That told a visitor whose row was whose, and that this was a decoy. It was so in the older twin
+mode as well. One way is left and documented: having the database put the value together.
+
+**Two faults older than own view, found by the third set:**
+
+1. *Every visitor who uploaded a file was diverted.* A form with a file separates its parts with a line that starts with `--`, and
+   the meter reads that as an SQL comment. Now the fields and the file names are scored, not the form around them
+   (`adf/proxy/multipart.py`). Weights, features and thresholds are untouched, and no frozen result contains such a
+   request, so no published number changes.
+2. *An address was sent on decoded.* `%23` became `#`, and the application saw only what stood before it.
+
+**Signing in with a second factor.** The proxy checks the password itself, and the application then asks for a code. When it
+accepts the code, that opens only the account whose password was right, whatever name is in the token.
+
+**Suspects need not be moved** (`containment.own_view_moves_suspects`). Moving protects the real database from an attacker's
+writes and costs an honest visitor theirs. With own view the reading is safe either way, so it is a real choice now. It is on
+by default, as before; the paper should show both.
+
+**What our own tests had missed.** The test for a forgotten password passed while the twin refused the new password, because it only
+looked at the page. It now also asks whether the twin signed the visitor in. And the clash of two invented towns was visible only with
+suspects *not* moved: a mode that hides a fault is not a mode without it.

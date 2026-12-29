@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from adf.decoy import twin
-from adf.proxy import Proxy
+from adf.proxy import Proxy, multipart
+from adf.proxy.dialect import Dialect
 from adf.proxy.ownview import OwnView, expand
 from tests import test_twin as base
 from tests.test_twin import MEMBERS, UNION, _login, sha1
@@ -92,6 +94,30 @@ def _shop(path: Path):
     def question(email: str):
         found = sqlite3.connect(path).execute("SELECT 1 FROM members WHERE email = ?", (email,)).fetchone()
         return {"question": "Your favourite colour?"} if found else JSONResponse({}, 404)
+
+    @app.post("/photos")
+    async def photo(request: Request):
+        form = dict(urllib.parse.parse_qsl(multipart.as_form(await request.body(), request.headers["content-type"])))
+        return {"id": write("INSERT INTO delivery_notes (delivery, body) VALUES (1, ?)", form["body"])}
+
+    @app.put("/coupons/{code}")
+    def coupon(code: str):
+        return {"code": code}
+
+    def row(n: int):
+        return sqlite3.connect(path).execute("SELECT id, email, pwd FROM members WHERE id = ?", (n,)).fetchone()
+
+    @app.post("/session/two")
+    async def first_step(request: Request):
+        d = await request.json()
+        found = sqlite3.connect(path).execute("SELECT id FROM members WHERE email = ? AND pwd = ?", (d["email"], sha1(d["password"]))).fetchone()
+        return JSONResponse({"half": found[0]} if found else {}, 401)
+
+    @app.post("/session/code")
+    async def second_step(request: Request):
+        d = await request.json()
+        who = {"123456": d["half"], "999999": 2}.get(d["oneTimeToken"])       # the second is a hole in the application
+        return {"token": base._token(row(who))} if who else JSONResponse({}, 401)
 
     @app.post("/orders")
     async def order(request: Request):
@@ -277,6 +303,17 @@ def test_what_was_put_in_is_not_replaced_again(shop):
     assert shop.twin.for_owner(own, "lee.park@shop.test and Ravi") == "kim@mail.test and lee"
 
 
+def test_a_new_town_is_not_taken_for_the_old_one(shop):
+    """There are six invented towns. Somebody who moves must not see the old one come back."""
+    own = shop.twin.proven(json.dumps({"email": ANA[1], "password": ANA[2]}))
+    shop.twin.fake_of |= {f"Old Town {i}": t for i, t in enumerate(twin._CITIES)}
+    own.values |= {f"Old Town {i}" for i in range(len(twin._CITIES))}
+    shop.twin._typed_kinds["city"] = "city"
+    shop.twin.learn(own, json.dumps({"city": "Newtown"}))
+    sent = shop.twin.body_into_twin(own, json.dumps({"city": "Newtown"}))
+    assert json.loads(sent)["city"] not in {"Newtown", *twin._CITIES} and "Newtown" in shop.twin.for_owner(own, sent)
+
+
 def test_a_guess_is_not_confirmed(shop):
     """Whoever types a stranger's name into their own form must not see it turn up in the stranger's row."""
     c = shop.visitor()
@@ -360,11 +397,79 @@ def test_a_renewed_token_stays_the_applications_own(shop):
     assert shop.real("SELECT street FROM deliveries WHERE id = 3") == [("1 New Street",)], "still the real person there"
 
 
+def test_an_address_arrives_as_it_was_written(shop):
+    assert shop.visitor().put("/coupons/l%7D6D%23hz%2F3").status_code == 404, "%2F is not a slash and never was"
+    assert shop.visitor().put("/coupons/l%7D6D%23hz").json() == {"code": "l}6D#hz"}
+
+
+def test_a_field_sent_with_a_picture_is_invented_too(shop):
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    text = "Ring twice, I am in the garden"
+    assert c.post("/photos", data={"body": text}, files={"image": ("a.png", b"\x89PNG", "image/png")}).status_code == 200
+    assert (text,) in shop.real("SELECT body FROM delivery_notes")
+    assert not any(text in told for told in shop.transport.told)
+
+
+def _two_steps(shop, code: str):
+    shop.dialect = Dialect("/session/two", "email")
+    c = shop.visitor()
+    first = c.post("/session/two", json={"email": BEN[1], "password": BEN[2]})
+    assert first.status_code == 401 and first.json() == {"half": 3}
+    r = c.post("/session/code", json={"half": 3, "oneTimeToken": code})
+    c.headers["authorization"] = "Bearer " + r.json()["token"]
+    return c, r.json()["token"]
+
+
+def test_signing_in_can_take_two_steps(shop):
+    c, _ = _two_steps(shop, "123456")
+    assert c.get("/me").json()["email"] == BEN[1]
+    c.post("/deliveries", json={"full_name": "Ben Realname", "street": "1 New Street", "phone": "12345"})
+    assert shop.real("SELECT street FROM deliveries WHERE member_id = 3 AND street LIKE '1 New%'"), "and the real shop knows them"
+
+
+def test_the_second_step_opens_only_the_account_whose_password_was_right(shop):
+    c, token = _two_steps(shop, "999999")
+    assert ANA[1] not in c.get("/me").text and not shop.twin.is_about(shop.twin.account(ANA[1]), token)
+
+
+def test_a_token_of_somebody_who_joined_later_is_not_handed_on(shop):
+    c = shop.visitor()
+    c.post("/members", json={"email": "newer@mail.test", "password": "a long one"})
+    token = base._token((4, "newer@mail.test", "x"))
+    assert shop.twin.speaks_only_of(shop.twin.account("newer@mail.test"), token)
+    assert not shop.twin.speaks_only_of(shop.twin.account(ANA[1]), token)
+
+
+def test_a_page_can_be_public_in_one_field_only(shop):
+    everything = shop.visitor().get("/reviews").json()
+    shop.own_view = OwnView(shop, {"public_pages": "/reviews:text"}.get)
+    assert BEN[1] in str(everything) and BEN[1] not in shop.visitor().get("/reviews").text
+
+
+def test_nobody_has_to_be_moved(shop):
+    """Then somebody suspected by mistake loses nothing, and somebody suspected rightly learns nothing."""
+    shop.moves_suspects = False
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    rows = c.get("/goods", params={"q": UNION}).json()
+    assert BEN[1] not in str(rows) and not any(s.diverted for s in shop._state.values())
+    c.post("/deliveries", json={"full_name": "Ana Realname", "street": "1 New Street", "phone": "12345"})
+    assert shop.real("SELECT 1 FROM deliveries WHERE street = '1 New Street'")
+
+
 def test_a_puzzle_drawn_by_each_copy_can_be_solved(shop):
     c = shop.visitor()
     seen = c.get("/puzzle").json()
     assert c.post("/puzzle", json=seen).status_code == 200
     assert shop.visitor().post("/puzzle", json={"answer": "n0"}).status_code == 401
+
+
+def test_the_answer_to_a_puzzle_is_not_taken_for_a_secret(shop):
+    """A security question is also answered in a field called `answer`, and that answer is private."""
+    shop.twin._typed_kinds["answer"] = "text"
+    c = shop.visitor()
+    assert c.post("/puzzle", json={"answer": c.get("/puzzle").json()["answer"]}).json() == {"ok": True}
 
 
 def test_a_twin_token_does_not_open_the_application(shop):

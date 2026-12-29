@@ -51,8 +51,9 @@ JSON_NOTES = ("B-IDOR-2",)
 #: All that has to be said about Juice Shop for containment.own_view (adf/proxy/ownview.py).
 OWN_VIEW = {
     "ADF_DECOY__PUBLIC_PAGES": "/api/Feedbacks, /rest/products/{1-49}/reviews, =/rest/products/reviews, /, "
-                               "/rest/admin/application-configuration, /assets/i18n/en.json",
-    "ADF_DECOY__PAIRED_PAGES": "/rest/captcha, /rest/captcha/, /rest/products/*/reviews",
+                               "/rest/admin/application-configuration, /assets/i18n/en.json, "
+                               "/rest/memories:caption, /rest/memories:username, /rest/memories:imagePath",       # it also sends everybody's password hash
+    "ADF_DECOY__PAIRED_PAGES": "/rest/captcha, /rest/captcha/, /rest/image-captcha, /rest/products/*/reviews",
     "ADF_DECOY__DRAWN_FIELDS": "orderConfirmation, /api/SecurityAnswers:answer",     # the second: a digest of what they typed
     "ADF_DECOY__CHANGING_GETS": "/rest/user/change-password, /rest/saveLoginIp",
     "ADF_DECOY__NAME_PAGES": "/rest/user/security-question, /rest/user/reset-password",

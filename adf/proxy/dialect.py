@@ -19,6 +19,7 @@ import urllib.parse
 from dataclasses import dataclass
 
 from adf.decoy.twin import _strings
+from adf.proxy import multipart
 from adf.schema import Record
 
 
@@ -39,6 +40,14 @@ class Dialect:
         return path
 
     def for_meter(self, record: Record) -> Record:
+        if "multipart/form-data" in record.request.content_type.lower():
+            # what was filled in and the names of the files, without the form's own dashes and quotes.
+            # What is inside a file is not scored.
+            body = record.request.body.encode("utf-8", "replace")
+            record = copy.copy(record)
+            record.request = copy.copy(record.request)
+            record.request.body = " ".join(body[p.start:p.end].decode("utf-8", "replace") if p.filename is None else p.filename
+                                           for p in multipart.parts(body, record.request.content_type))
         if not self.login_path:
             return record
         is_json = "json" in record.request.content_type

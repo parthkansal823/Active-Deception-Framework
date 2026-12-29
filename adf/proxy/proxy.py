@@ -52,7 +52,7 @@ from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
 from adf.decoy.twin import Own
-from adf.proxy import etag
+from adf.proxy import etag, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.containment import divert_is_certain
 from adf.proxy.dialect import Dialect
@@ -78,11 +78,11 @@ _INTERNAL_HEADERS = {"x-adf-authenticated", "x-adf-observed"}
 _REDACTED_BODY_FIELDS = {"password", "passwd", "pwd", "otp", "code", "token", "secret"}
 
 
-def _is_text(message) -> bool:
-    """JSON, HTML or a form: something whose values the twin overlay may translate.
-    Scripts and styles are the same file on both copies."""
-    kind = message.headers.get("content-type", "").lower()
-    return "json" in kind or "html" in kind or "form-urlencoded" in kind
+def _raw_path(request: Request) -> str:
+    """The path as it was sent. `request.url.path` is decoded: sent on like that, a %23 in it became
+    a # and the application saw only what stood before it (found 2026-12-29 with a coupon code)."""
+    raw = request.scope.get("raw_path") or request.url.path.encode()
+    return urllib.parse.quote(raw.split(b"?")[0], safe="%/:@!$&'()*+,;=~-._")
 
 
 def _redact_json(value):
@@ -169,9 +169,10 @@ class SessionState:
     #: With containment.own_view (adf/proxy/ownview.py): what each account they proved to be may see of
     #: itself, and for each copy the application's session tokens -> its own.
     accounts: list = field(default_factory=list)
+    half_in: Own | None = None          # their password was right, and the application asked for more
     twin_tokens: dict = field(default_factory=dict)
     #: What the copies drew or counted differently, for every copy but the one the visitor reads from:
-    #: the value the visitor knows -> the one of that copy. And the page each value was read on.
+    #: the value the visitor knows -> the one of that copy. And where each was read: (page, field).
     paired_paths: dict = field(default_factory=dict)
     paired_values: dict = field(default_factory=dict)
     paired_on: dict = field(default_factory=dict)
@@ -279,6 +280,9 @@ class Proxy:
                 raise ValueError("decoy.twin_dir needs containment.link_sessions: true")
             self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
         self.own_view = None
+        #: With own view nobody has to be moved to keep the data safe, and somebody moved by mistake
+        #: loses what they write. False: the meter's verdict is only logged. A secret from the decoy still moves.
+        self.moves_suspects = not self._containment("own_view") or self._containment("own_view_moves_suspects")
         if self._containment("own_view"):
             if self.twin is None or self.block:
                 raise ValueError("containment.own_view needs decoy.twin_dir, and excludes containment.block")
@@ -609,7 +613,7 @@ class Proxy:
         try:
             if self.link_sessions and self._carries_decoy_secret(request, body):
                 return "contained: presented a secret that exists only in the decoy"
-            if (self.score_before_forward and self.meter is not None
+            if (self.score_before_forward and self.meter is not None and self.moves_suspects
                     and self.policy is not None and self.rules_waf is None):
                 bite = self._check_bite(request, body, session_id)
                 if divert_is_certain(
@@ -670,9 +674,9 @@ class Proxy:
 
     def _remember_values(self, state: SessionState, request: Request, body: bytes, response) -> None:
         """What the real application has just told this visitor, for the twin to respect."""
-        text = body.decode("utf-8", "replace")
+        text = multipart.typed_text(request, body) or body.decode("utf-8", "replace")
         self.twin.notice(state.seen_values, urllib.parse.unquote_plus(request.url.query), text,
-                         response.text if _is_text(response) else "")
+                         response.text if multipart.is_text(response) else "")
         if request.method == "POST" and response.status_code < 400:
             self.twin.notice_password(state.seen_values, text)
 
@@ -758,7 +762,7 @@ class Proxy:
         if self.block and upstream == self.decoy_upstream:
             return httpx.Response(403, headers={"content-type": "text/html; charset=utf-8"},
                                   content=b"<html><body><h1>403 Forbidden</h1></body></html>")
-        url = upstream.rstrip("/") + request.url.path
+        url = upstream.rstrip("/") + _raw_path(request)
         if request.url.query:
             url += "?" + request.url.query
         # The client's Cookie header is forwarded as-is via fwd_headers (cookie
@@ -791,28 +795,33 @@ class Proxy:
         """Forwarding when the decoy is a second copy of the application itself. It knows
         nothing of this proxy, so it gets no X-ADF headers; the visitor's values are
         translated here instead."""
-        path, query = request.url.path, request.url.query
+        path, raw, query = request.url.path, _raw_path(request), request.url.query
         view = self.own_view
         inside = upstream == self.decoy_upstream or (view is not None and upstream == view.upstream)
-        text = body.decode("utf-8", "surrogateescape") if body and _is_text(request) else ""
+        text, kind = multipart.typed_text(request, body), request.headers.get("content-type", "")
         if inside:
             known = view.known(request, state, text) if view is not None else self.twin.seen_before(state.seen_values, state.own)
             self.twin.as_typed(state.own, known, path, urllib.parse.unquote_plus(query), text)
             known.values |= state.own.values        # not the passwords: an account's own come last and count
-            path, query = self.twin.into_twin(known, path), self.twin.fields_into_twin(known, query)
-            body = self.twin.body_into_twin(known, text).encode("utf-8", "surrogateescape") if text else body
+            there, query = self.twin.into_twin(known, path), self.twin.fields_into_twin(known, query)
+            if there != path:
+                raw = urllib.parse.quote(there, safe="/:@!$&'()*+,;=~-._")
+            if "multipart/form-data" in kind.lower():
+                body = multipart.rewritten(body, kind, lambda name, value: self.twin.into_twin(known, value, name))
+            elif text:
+                body = self.twin.body_into_twin(known, text).encode("utf-8", "surrogateescape")
             if view is not None:
-                path, body = view.for_copy(state, upstream, path, body)
+                raw, body = view.for_copy(state, upstream, raw, body)
             for real, invented in state.twin_tokens.get(upstream, {}).items():
                 headers = {k: v.replace(real, invented) for k, v in headers.items()}
         else:
             headers = self._without_twin_tokens(headers)
             if view is not None:
-                path, body = view.for_copy(state, upstream, path, body)
+                raw, body = view.for_copy(state, upstream, raw, body)
         answer = await self._client.request(
-            request.method, upstream.rstrip("/") + path + (f"?{query}" if query else ""),
+            request.method, upstream.rstrip("/") + raw + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
-        if not inside or not _is_text(answer):
+        if not inside or not multipart.is_text(answer):
             return answer
         content = self.twin.for_owner(known, answer.text).encode("utf-8")
         kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else v)
@@ -898,7 +907,7 @@ class Proxy:
             exposures=state.bait_exposures,
             applicable_baits=self._applicable_baits(upstream.headers.get("content-type", "")),
         )
-        if decision.action == "divert":
+        if decision.action == "divert" and self.moves_suspects:
             state.diverted = True   # subsequent requests route to the decoy (Phase 5)
         # stash for logging
         state._last_scores = scores  # type: ignore[attr-defined]
