@@ -34,7 +34,12 @@ DATABASE = "/juice-shop/data/juiceshop.sqlite"
 NODE = "/nodejs/bin/node"
 APP_COOKIE = "token"
 #: What this application calls its login (adf/proxy/dialect.py).
-DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__USERNAME_FIELD": "email"}
+DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__USERNAME_FIELD": "email",
+           "ADF_APPLICATION__OBJECT_PATH": r"^/(?:rest/basket|api/(?:Users|Cards|Addresss|BasketItems|Complaints))/\d+"}
+#: Baits that fit an application whose pages are drawn from JSON, and the proof that they
+#: are invisible in it (tools/certify_twin.py). Without that file no bait is shown.
+BAITS = ("B-IDOR-1",)
+CERTIFICATES = "config/bait_certificates_juiceshop.json"
 
 #: The image has no shell and no sqlite3 program, but it does have node and the driver.
 _LOAD = ("const s=require('/juice-shop/node_modules/sqlite3');const d=new s.Database(process.argv[1]);"
@@ -58,6 +63,17 @@ def wait(url: str, seconds: int = 90) -> None:
                 return
         time.sleep(0.25)
     raise RuntimeError(f"{url} did not come up")
+
+
+@contextlib.contextmanager
+def one_copy(port: int, *, name: str):
+    """The unmodified application alone. Yields its address."""
+    _docker("run", "-d", "--name", name, "-p", f"127.0.0.1:{port}:3000", IMAGE)
+    try:
+        wait(f"http://127.0.0.1:{port}/rest/products/search?q=")
+        yield f"http://127.0.0.1:{port}"
+    finally:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
 
 
 @contextlib.contextmanager
@@ -89,8 +105,7 @@ def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:
     from adf.proxy.containment import ALL_ON
     return dict(os.environ, **{
         **ALL_ON, **DIALECT, "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false",
-        # The baits were written for the portal, and their invisibility was tested there.
-        "ADF_BAIT__ENABLED": "false",
+        "ADF_BAIT__ENABLED": str(Path(CERTIFICATES).exists()).lower(), "ADF_BAIT__CERTIFICATES": CERTIFICATES,
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_SESSION__APP_COOKIE_NAME": APP_COOKIE,
         "ADF_NETWORK__PROXY_PORT": str(port),
         "ADF_NETWORK__TARGET_UPSTREAM": f"http://127.0.0.1:{app_port}",

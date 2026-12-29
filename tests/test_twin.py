@@ -82,6 +82,10 @@ def _shop(path: Path) -> FastAPI:
         return {"email": data["email"], "deliveries": [list(r) for r in db(
             "SELECT full_name, street, phone FROM deliveries WHERE member_id = ?", data["id"])]}
 
+    @app.get("/deliveries/{n}")
+    def delivery(n: int):                # anybody's, by number: the hole the bait watches
+        return {"delivery": [list(r) for r in db("SELECT full_name, street FROM deliveries WHERE id = ?", n)]}
+
     @app.get("/reviews")
     def reviews():                       # not in the database, as in Juice Shop
         return [{"by": "ben.real@shop.test", "text": "Good kettle"}]
@@ -297,3 +301,43 @@ def test_a_login_keeps_the_name_and_drops_the_password():
 @pytest.mark.parametrize("body", ["", "[]", "not json", '{"email": {"$ne": null}}'])
 def test_strange_login_bodies_do_not_break_scoring(body):
     Dialect("/x", "email").for_meter(_record("/x", body))
+
+
+def test_the_dialect_names_the_page_only_for_choosing_a_bait():
+    d = Dialect("/rest/user/login", "email", r"^/rest/basket/\d+")
+    assert d.surface("/rest/basket/3") == "/records/0" and d.surface("/rest/user/login") == "/login"
+    assert d.surface("/rest/baskets") == "/rest/baskets" and Dialect().surface("/login") == "/login"
+    r = _record("/rest/basket/3", "", kind="")
+    assert d.for_meter(r) is r, "the score sees the address as it was sent"
+
+
+# -- bait on the second application --------------------------------------------
+
+
+def test_someone_who_tries_the_planted_field_is_contained(shop, tmp_path):
+    """Walking other people's deliveries sends no payload, so the score alone lets it pass."""
+    from adf.bait.engine import BaitEngine
+    proof = tmp_path / "proof.json"
+    proof.write_text(json.dumps({"certificates": {"B-IDOR-1": {"passed": True, "ts": "T"}}}))
+    shop.dialect = Dialect("/session/new", "email", r"^/deliveries/\d+")
+    shop.bait_engine = BaitEngine(seed=1, certificates=proof)
+    c = shop.visitor()
+    first = c.get("/deliveries/1").json()
+    assert first.pop("ref_uid").startswith("usr_") and first == {"delivery": [["Ana Realname", "7 Secret Street"]]}
+    second = c.get("/deliveries/2", params={"ref_uid": "usr_1"}).json()["delivery"][0]
+    assert "Ben Realname" not in second and "9 Hidden Road" not in second
+    honest = shop.visitor()
+    honest.get("/deliveries/1")
+    assert honest.get("/deliveries/2").json()["delivery"] == [["Ben Realname", "9 Hidden Road"]]
+
+
+def test_juice_shop_is_shown_only_bait_that_was_certified_on_it():
+    from tools.twin_stack import BAITS, CERTIFICATES, IMAGE, proxy_env
+    proof = json.loads(Path(CERTIFICATES).read_text())
+    assert proof["application"] == IMAGE and set(proof["certificates"]) == set(BAITS)
+    for c in proof["certificates"].values():
+        seen = c["browser"]
+        assert c["passed"] and not seen["failures"] and seen["use"]["same"] and len(seen["pages"]) >= 10
+        assert set(seen["control"]["noticed_in"]) == {"text", "document", "pixels"}
+    env = proxy_env(Path("x"), 1, 2)
+    assert env["ADF_BAIT__CERTIFICATES"] == CERTIFICATES and env["ADF_BAIT__ENABLED"] == "true"

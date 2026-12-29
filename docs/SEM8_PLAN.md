@@ -61,6 +61,12 @@ development numbers. Do not put them in the paper as results.**
 | Private facts taken *before* the decision | 89 | 89 | 89 | 89 |
 | Median time of the deciding request (ms) | 9.7 | 16.3 | 11.5 | 12.9 |
 
+The fifth arm, `block` (403 instead of the decoy), was run on the same traffic on 2026-12-29:
+168 caught, 0 honest diverted, 0 facts after the decision, 17 injections, and no decision
+changed in 300 sessions. For the data, refusing is as good as containing. What the decoy adds
+can only show in what the attacker does next, and scripts do not react: that is the question
+for the AI agents.
+
 What this already says:
 
 - Withholding alone stops the leak, but the payload still runs on the real database and
@@ -94,35 +100,48 @@ same shape, and a second copy of the same application serves them. The proxy kee
 a visitor already knew true after the move, and hides every other real value, including
 the reviews Juice Shop keeps outside its database.
 
-Development run, 40 attack and 40 honest sessions per arm. **Not for the paper as results.**
+Development run, 48 attack and 48 honest sessions per arm. **Not for the paper as results.**
 
-| | no decoy (sem 7) | forward first | contain | contain + dialect |
-|---|---|---|---|---|
-| Attack sessions caught | 19 | 19 | 19 | 24 |
-| Caught, but private data left at or after the decision | 3 | 3 | 0 | 0 |
-| Private facts that left at or after the decision | 111 | 3 | 0 | 0 |
-| Injections that ran on the real application | 40 | 8 | 0 | 0 |
-| Private facts taken by attackers never caught | 769 | 769 | 769 | 584 |
-| **Honest sessions diverted** | **20** | **20** | **20** | **10** |
+| | no decoy (sem 7) | forward first | contain | contain + dialect | + bait |
+|---|---|---|---|---|---|
+| Attack sessions caught | 22 | 22 | 22 | 24 | 32 |
+| Caught, but private data left at or after the decision | 6 | 6 | 0 | 0 | 0 |
+| Private facts that left at or after the decision | 222 | 6 | 0 | 0 | 0 |
+| Injections that ran on the real application | 40 | 8 | 0 | 0 | 0 |
+| Private facts taken by attackers never caught | 946 | 946 | 946 | 872 | 584 |
+| **Honest sessions diverted** | **24** | **24** | **24** | **12** | **12** |
 
-These are 5 attack scripts and 4 honest ones, repeated with small variations. Count them
-as 9 behaviours, not 80 independent people: no confidence interval belongs on this table.
-The honest mix is hard on purpose, so 10 of 40 is not an estimate of a real-world rate.
+These are 6 attack scripts and 4 honest ones, repeated with small variations. Count them
+as 10 behaviours, not 96 independent people: no confidence interval belongs on this table.
+The honest mix is hard on purpose, so 12 of 48 is not an estimate of a real-world rate.
 
 What it says:
 
-- **Containment transfers.** Forward-first and contain agreed on all 80 sessions about who
+- **Containment transfers.** Forward-first and contain agreed on all 96 sessions about who
   to divert; only what the attacker received changed.
 - **The twin matches.** Asked the same 30 requests directly, 15 of them injections, both
   copies gave the same status, headers and structure, at the same speed.
 - **The frozen meter does not transfer by itself.** It knew the login page only by the
-  portal's address, so an honest visitor who mistyped a password was diverted (10 of 10).
-  The dialect fixes that (0 of 10) and also catches every login bypass (3 of 8 to 8 of 8).
-- **An apostrophe in a short session is still diverted, 10 of 10.** See section 8. It
+  portal's address, so an honest visitor who mistyped a password was diverted (12 of 12).
+  The dialect fixes that (0 of 12) and also catches every login bypass (6 of 8 to 8 of 8).
+- **An apostrophe in a short session is still diverted, 12 of 12.** See section 8. It
   happens on our own portal as well.
-- **Attackers who send no payload are never caught**, 0 of 16: walking other people's
-  baskets, and reading a public endpoint that happens to include password hashes. This
-  is the case bait exists for, and the baits have not been written for this application.
+- **Attackers who send no payload are not caught by the score**, 0 of 24: walking other
+  people's baskets, and reading a public endpoint that happens to include password hashes.
+- **Bait closes a part of that gap.** One of the portal's baits fits Juice Shop: an extra
+  field in a JSON answer. A basket walker who tries that field is contained, 8 of 8, before
+  any private fact leaves. One who ignores it is not caught, 0 of 8, and neither is the
+  reader who needs a single request. No honest session took the field, 0 of 48, and bait
+  changed no other session. **The script takes the field because it was written to**: this
+  shows that the mechanism works, not how many attackers would do it.
+
+**The bait has its own certificate here** (`python -m tools.certify_twin`, about a minute,
+needs Docker and Chromium). Juice Shop draws its pages in the browser from JSON, so the
+portal's certificate proves nothing about it. In Chromium, 16 pages had the same text,
+document and pixels with bait as without; signing in, filling and emptying the basket went
+the same way; and one changed letter in a product name was noticed by all three comparisons.
+Without that file the proxy shows no bait on this application. The bite rates the policy
+uses are still the portal's.
 
 ## 5. Rules for the reported run
 
@@ -161,8 +180,8 @@ Fixed now, before any final number exists.
    on Kaggle with the corrected tool, qwen3.5:9b included, so the laptop is not needed.
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
-4. Second application: built (section 4b). Left: baits for Juice Shop with their own
-   invisibility test, so that the basket walker can be caught; then a run on fresh seeds.
+4. Second application: built, with a certified bait (section 4b). Left: a run on fresh
+   seeds, and AI agents on Juice Shop, which would show whether real attackers take the bait.
 5. RQ4 live arm, only if 1–4 are finished.
 
 **No human study this semester** (decided 2026-12-28). So the paper may say that payloads

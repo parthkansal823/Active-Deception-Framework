@@ -220,3 +220,27 @@ def test_a_user_reference_differs_between_records_and_not_between_visits():
     ref = lambda i: json.loads(bait.inject(BaitedResponse(  # noqa: E731
         body=json.dumps({"id": i}), content_type="application/json")).body)["ref_uid"]
     assert ref(1) == ref(1) and len({ref(i) for i in range(8)}) == 8
+
+
+# ---------------------------------------------------------------------------
+# Another application (semester 8)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("body", ['[{"id": 7}]', "", "{not json", '"text"'])
+def test_json_without_room_for_a_field_is_served_as_it_is(body):
+    response = BaitedResponse(body=body, content_type="application/json")
+    out, issued = BaitEngine(seed=1).serve(session_id="s1", bait_id="B-IDOR-1", response=response)
+    assert issued is None and out.body == body
+
+
+def test_a_certificate_counts_only_for_the_application_it_was_made_on(tmp_path, monkeypatch):
+    import json
+
+    from adf.bait import gate
+    monkeypatch.setattr("adf.bait.engine.certificate_id", gate.certificate_id)
+    other = tmp_path / "other.json"
+    serve = lambda: BaitEngine(seed=1, certificates=other).serve(session_id="s1", bait_id="B-IDOR-1", response=_json())[1]
+    assert serve() is None, "no file for this application: no bait, whatever the portal's file says"
+    other.write_text(json.dumps({"certificates": {"B-IDOR-1": {"passed": True, "ts": "T"}}}))
+    assert serve().certificate.endswith("@T")

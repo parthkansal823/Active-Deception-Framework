@@ -120,7 +120,7 @@ class Bait:
         ctype = (response.content_type or "").lower()
         is_json = "json" in ctype or response.body.lstrip()[:1] in ("{", "[")
         if self.spec.channel == "json_field":
-            return is_json
+            return is_json and response.body.lstrip()[:1] == "{"     # a list has nowhere to put a field
         if self.spec.channel == "html_comment":
             return not is_json and "<" in response.body
         return True  # response_header applies to anything

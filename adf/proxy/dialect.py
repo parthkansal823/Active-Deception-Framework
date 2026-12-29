@@ -14,6 +14,7 @@ Configured in the `application:` section, and empty by default, which changes no
 from __future__ import annotations
 
 import copy
+import re
 import urllib.parse
 from dataclasses import dataclass
 
@@ -25,6 +26,17 @@ from adf.schema import Record
 class Dialect:
     login_path: str = ""
     username_field: str = "username"
+    #: Pattern for addresses that name one person's object by its number.
+    object_path: str = ""
+
+    def surface(self, path: str) -> str:
+        """The portal page this address corresponds to. Used only to choose which bait
+        fits what the visitor is doing; the score never sees it."""
+        if self.login_path and path == self.login_path:
+            return "/login"
+        if self.object_path and re.match(self.object_path, path):
+            return "/records/0"
+        return path
 
     def for_meter(self, record: Record) -> Record:
         if not self.login_path:

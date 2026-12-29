@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from adf.bait.baits import Bait, build_bait, BAIT_SPECS
 from adf.bait.channels import BaitedResponse, BaitInjectionError
@@ -70,8 +71,11 @@ class _Issued:
 
 
 class BaitEngine:
-    def __init__(self, *, seed: int = 0, require_certificate: bool = True) -> None:
+    def __init__(self, *, seed: int = 0, require_certificate: bool = True,
+                 certificates: str | Path | None = None) -> None:
         self.seed = seed
+        #: Invisibility is shown per application, so another one brings its own file.
+        self.certificates = Path(certificates) if certificates else None
         self.require_certificate = require_certificate
         # session -> {bait_id: _Issued}
         self._by_session: dict[str, dict[str, _Issued]] = {}
@@ -100,7 +104,7 @@ class BaitEngine:
         # invisibility rule (spec §6.6) and the id that goes into the log, so
         # an authorised injection is provable after the fact rather than
         # merely asserted.
-        cert_id = certificate_id(bait_id)
+        cert_id = certificate_id(bait_id, self.certificates)
         if self.require_certificate and not cert_id:
             # Refuse to serve an uncertified bait.
             return response, None

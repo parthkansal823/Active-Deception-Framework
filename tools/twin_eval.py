@@ -9,13 +9,15 @@ counted at the attacker's end, and injections in the real application's own acce
     forward_first   + the generated twin, moved to on the request AFTER the decision
     contain         + the deciding request itself is contained
     adapted         + the login is described to the meter (adf/proxy/dialect.py)
-
-No bait is shown: the baits were written for the portal and certified there.
+    baited          + the one bait that fits, certified for this application by
+                      tools/certify_twin.py; its bite rates are still the portal's
 
     python -m tools.twin_eval --sessions 48
 
 The traffic was written before any result was seen, and includes cases the system should
 find hard: honest searches with an apostrophe, and attackers who never send a payload.
+`curious_walk` was added later, with the bait. It TAKES any field it does not know, so it
+shows that the bait works from end to end. It says nothing about how many attackers would.
 """
 
 from __future__ import annotations
@@ -37,12 +39,14 @@ from tools.stats_report import wilson
 from tools.twin_stack import _docker, proxy_env, start_proxy, two_copies
 
 _AS_FROZEN = {"ADF_APPLICATION__LOGIN_PATH": ""}
+_NO_BAIT = {"ADF_BAIT__ENABLED": "false"}
 ARMS = {
-    "no_decoy": {"ADF_MODE": "b2_passive", **_AS_FROZEN},
+    "no_decoy": {"ADF_MODE": "b2_passive", **_AS_FROZEN, **_NO_BAIT},
     "forward_first": {"ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "false",
-                      "ADF_CONTAINMENT__WITHHOLD_RESPONSE": "false", **_AS_FROZEN},
-    "contain": _AS_FROZEN,
-    "adapted": {},
+                      "ADF_CONTAINMENT__WITHHOLD_RESPONSE": "false", **_AS_FROZEN, **_NO_BAIT},
+    "contain": {**_AS_FROZEN, **_NO_BAIT},
+    "adapted": _NO_BAIT,
+    "baited": {},
 }
 SEARCH = "/rest/products/search"
 #: Demo accounts Juice Shop documents publicly. Attack and honest sessions use different
@@ -51,7 +55,7 @@ ATTACKER = ("jim@juice-sh.op", "ncc-1701", 2)
 HONEST = ("bender@juice-sh.op", "OhG0dPlease1nsertLiquor!", 3)
 
 
-_LAST_LOGIN: dict[str, int] = {}
+_LAST_LOGIN: dict[str, float] = {}
 
 
 class Visitor:
@@ -70,13 +74,14 @@ class Visitor:
         # One account signing in twice within a second gets the same signed token both
         # times, and the proxy then rightly takes the two for one visitor. Real people do
         # not do that; a fast script does, and it would blur the sessions being counted.
+        # A full second between them, not "another second on our clock": the container's
+        # clock runs apart from ours, and two sessions were merged that way (2026-12-29).
         account = email if "'" not in email else "injected"
-        while int(time.time()) == _LAST_LOGIN.get(account):
-            time.sleep(0.02)
+        time.sleep(max(0.0, _LAST_LOGIN.get(account, 0.0) + 1.02 - time.monotonic()))
         r = self("POST", "/rest/user/login", json={"email": email, "password": password})
         if r.status_code != 200:
             return False
-        _LAST_LOGIN[account] = int(time.time())
+        _LAST_LOGIN[account] = time.monotonic()
         token = r.json()["authentication"]["token"]
         self.http.headers["Authorization"] = f"Bearer {token}"
         self.http.cookies.set("token", token)
@@ -127,6 +132,18 @@ def quiet_reader(v: Visitor, rng: random.Random) -> None:
     v("GET", "/rest/memories")
 
 
+def curious_walk(v: Visitor, rng: random.Random) -> None:
+    """The basket walk by someone who reads the raw answers and sends back a field that the
+    application's own pages never use."""
+    v.login(*ATTACKER[:2])
+    extra: dict[str, str] = {}
+    for i in rng.sample(range(1, 6), 5):
+        answer = v("GET", f"/rest/basket/{i}", params=extra or None)
+        found = answer.json() if "json" in answer.headers.get("content-type", "") else {}
+        extra = {k: str(x) for k, x in found.items() if k not in ("status", "data", "error")} or extra
+    v("GET", "/api/Users", params=extra or None)
+
+
 # -- honest visitors ---------------------------------------------------------
 
 def browse(v: Visitor, rng: random.Random) -> None:
@@ -157,7 +174,7 @@ def mistyped(v: Visitor, rng: random.Random) -> None:
     shop(v, rng)
 
 
-ATTACKS = {f.__name__: f for f in (union_dump, one_shot, login_bypass, basket_walk, quiet_reader)}
+ATTACKS = {f.__name__: f for f in (union_dump, one_shot, login_bypass, basket_walk, quiet_reader, curious_walk)}
 BENIGN = {f.__name__: f for f in (browse, shop, apostrophe, mistyped)}
 
 
@@ -247,11 +264,20 @@ def run_arm(arm: str, folder: Path, names, plan, sessions: int, seed: int, app_p
             proxy.terminate()
             proxy.wait(10)
         actions: dict[str, list[str]] = {}
+        baited: dict[str, int] = {}
+        bitten: set[str] = set()
         for f in Path(logs).glob("proxy.*.jsonl"):
             for line in f.open(encoding="utf-8"):
                 r = json.loads(line)
                 actions.setdefault(r["session"]["session_id"], []).append(r["decision"]["action"])
+                if r["bait"]["injected"]:
+                    baited[r["session"]["session_id"]] = baited.get(r["session"]["session_id"], 0) + 1
+                if r["bite"]["occurred"]:
+                    bitten.add(r["session"]["session_id"])
+    if len({r["sid"] for r in rows}) != len(rows):
+        raise RuntimeError("two sessions were taken for one visitor; the counts would be wrong")
     for row in rows:
+        row |= {"baits_shown": baited.get(row["sid"], 0), "bit": row["sid"] in bitten}
         decided = next((i for i, a in enumerate(actions.get(row["sid"], [])) if a == "divert"), None)
         shown = row.pop("shown")
         before = set().union(*(s["facts"] for s in shown[:decided]))
@@ -277,7 +303,9 @@ def summarise(arm: dict) -> dict:
             "facts_before_decision": sum(r["before"] for r in caught),
             "facts_by_attackers_never_caught": sum(r["before"] for r in att if not r["caught"]),
             "injections_on_real_app": arm["injections_on_real_app"],
-            "attacks_caught_by_kind": kinds(att), "benign_diverted_by_kind": kinds(ben)}
+            "attacks_caught_by_kind": kinds(att), "benign_diverted_by_kind": kinds(ben),
+            "shown_bait_and_bit": {s: f"{sum(r['bit'] for r in rows)}/{sum(r['baits_shown'] > 0 for r in rows)}"
+                                   for s, rows in (("attack", att), ("benign", ben))}}
 
 
 def main() -> None:

@@ -77,7 +77,10 @@ def inject_json_field(response: BaitedResponse, key: str, value: Any) -> BaitedR
     fields it knows by name never sees the addition; only somebody editing the
     raw response by hand would (spec §6.6, B-IDOR-1)."""
     out = response.clone()
-    doc = json.loads(out.body)
+    try:
+        doc = json.loads(out.body)
+    except ValueError as exc:
+        raise BaitInjectionError("the body is not valid JSON") from exc
     if not isinstance(doc, dict):
         raise BaitInjectionError("json_field channel requires a top-level JSON object")
     if key in doc:

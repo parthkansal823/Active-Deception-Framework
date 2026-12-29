@@ -245,7 +245,8 @@ class Proxy:
         if self.block:
             self.live_decoy = self._replay_enabled = False
         self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
-                               str(self.cfg.get("application.username_field", "username")))
+                               str(self.cfg.get("application.username_field", "username")),
+                               str(self.cfg.get("application.object_path", "") or ""))
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -268,6 +269,7 @@ class Proxy:
             self.bait_engine = BaitEngine(
                 seed=self.cfg.seed,
                 require_certificate=bool(self.cfg.get("bait.require_invisibility_certificate", True)),
+                certificates=str(self.cfg.get("bait.certificates", "") or "") or None,
             )
 
     def new_client(self, transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
@@ -752,7 +754,7 @@ class Proxy:
             session_id=session_id,
             automation=scores.automation,
             malice=effective_malice,
-            suspected_categories=self._suspected_categories(vector, request.url.path),
+            suspected_categories=self._suspected_categories(vector, self.dialect.surface(request.url.path)),
             feature_contributions=contributions,
             exposures=state.bait_exposures,
             applicable_baits=_applicable_baits(upstream.headers.get("content-type", "")),

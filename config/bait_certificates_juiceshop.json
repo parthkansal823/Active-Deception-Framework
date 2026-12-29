@@ -1,0 +1,112 @@
+{
+  "generated": "2026-12-29T01:17:19+00:00",
+  "gate_version": 1,
+  "application": "bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d",
+  "certificates": {
+    "B-IDOR-1": {
+      "bait_id": "B-IDOR-1",
+      "passed": true,
+      "tested_responses": 68,
+      "injected_responses": 51,
+      "median_overhead_ms": 0.0416,
+      "p95_overhead_ms": 0.5473,
+      "ts": "2026-12-29T01:17:24+00:00",
+      "browser": {
+        "browser": "Chromium 159.0.8154.112",
+        "pages": {
+          "/#/search": {
+            "answers_baited": 13,
+            "drawings_without_bait": 1
+          },
+          "/#/search?q=apple": {
+            "answers_baited": 13,
+            "drawings_without_bait": 1
+          },
+          "/#/basket": {
+            "answers_baited": 13,
+            "drawings_without_bait": 1
+          },
+          "/#/login": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/register": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/order-history": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/address/saved": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/saved-payment-methods": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/wallet": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/recycle": {
+            "answers_baited": 15,
+            "drawings_without_bait": 1
+          },
+          "/#/score-board": {
+            "answers_baited": 15,
+            "drawings_without_bait": 1
+          },
+          "/#/about": {
+            "answers_baited": 13,
+            "drawings_without_bait": 1
+          },
+          "/#/complain": {
+            "answers_baited": 12,
+            "drawings_without_bait": 1
+          },
+          "/#/contact": {
+            "answers_baited": 13,
+            "drawings_without_bait": 1
+          },
+          "/#/privacy-security/change-password": {
+            "answers_baited": 11,
+            "drawings_without_bait": 1
+          },
+          "review dialog": {
+            "answers_baited": 15,
+            "drawings_without_bait": 1
+          }
+        },
+        "not_counted": [],
+        "failures": [],
+        "control": {
+          "change": "one letter of a product name",
+          "noticed_in": [
+            "document",
+            "pixels",
+            "text"
+          ]
+        },
+        "use": {
+          "answers_baited": 74,
+          "same": true,
+          "steps": [
+            "signed in",
+            [
+              "Raspberry Juice (1000ml) 1 4.99\u00a4"
+            ],
+            [
+              "Raspberry Juice (1000ml) 1 4.99\u00a4",
+              "Lemon Juice (500ml) 1 2.99\u00a4"
+            ],
+            [
+              "Raspberry Juice (1000ml) 1 4.99\u00a4"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

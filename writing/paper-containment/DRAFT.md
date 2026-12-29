@@ -152,6 +152,9 @@ and removes them if the decoy is down and it must fall back to the original.
 
 **Applications.** The staff portal of [Pricing Deception], and OWASP Juice Shop, which
 the detector was not trained on.
+One bait of the published library fits Juice Shop's JSON answers. Its invisibility was tested
+there again and not assumed: a browser drew 16 pages with and without it, and text, document
+and pixels agreed. Its bite rates are those measured on the portal.
 
 **Arms.** Each adds one mechanism, on the same seeded traffic: *forward first* (the
 published system), *withhold*, *score first*, *contain* (everything), and *block*, which

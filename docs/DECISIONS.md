@@ -1807,3 +1807,30 @@ took that hint (B-AUTH-1, qwen2.5:7b), so the trend in RESULTS.md does not rest 
 model emitted only zeros, and the same prompt failed again until the model was loaded afresh.
 Such a reply is now asked for again after a reload and counted (`asked_again`). No kept
 session of the first Kaggle run or of the laptop run had a failed reply.
+
+## 2026-12-29 (morning) — A bait for the second application, with its own certificate
+
+**The portal's certificate does not count for Juice Shop.** It says that a bait is invisible in
+pages the portal sends. Juice Shop sends JSON and draws the page in the browser, so there the
+question is whether its own code ignores a field it does not know. `tools/certify_twin.py`
+asks Chromium. The proxy takes its certificates from `bait.certificates`, and without a file
+for the application it shows nothing.
+
+**Only one bait fits.** B-IDOR-1, the extra JSON field. The others live in HTML comments or
+speak of PostgreSQL; Juice Shop has neither. Nothing was refitted: the policy still uses
+the bite rates measured on the portal, and that is a limit to state.
+
+**Two drawings of one page are not always equal, even without bait.** The first version called
+that a failure of the bait, and each run accused other pages. The browser sometimes draws the
+edge of an icon differently, and the framework orders class names as its parts finish loading.
+Now the page is read once it has stopped changing, class order is ignored, and what is seen
+with bait must also be seen without it. A control with one changed letter must be noticed.
+
+**The same false alarm as on 2026-12-28, for a different reason.** Two sessions were merged
+again: same account, same second, same token. The spacing compared with our own clock, and the
+container's clock runs apart from it. There is now a full second between two logins, and the
+evaluation stops if two sessions come back as one. The committed run of 2026-12-28 was not
+affected (0 of 80 differ).
+
+**A JSON list has no place for a field**, so such an answer is no longer offered to the bait.
+It was served clean before as well, by way of an error.

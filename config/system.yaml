@@ -77,6 +77,8 @@ session:
 application:
   login_path: ""                 # Juice Shop: /rest/user/login
   username_field: "username"     # Juice Shop: email
+  # Addresses that name one person's object by its number. Chooses the bait, not the score.
+  object_path: ""                # Juice Shop: see tools/twin_stack.py
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.
@@ -133,6 +135,8 @@ bait:
   # record (spec §6.7, NFR-01). Refusing to serve unverified bait enforces
   # that rule at runtime instead of trusting the build process.
   require_invisibility_certificate: true
+  # Which certificates. Empty = config/bait_certificates.json, made on this project's portal.
+  certificates: ""
 
   # Fraction of sessions that reach the BAIT band but are deliberately NOT
   # baited (see adf/policy/engine.py, docs/NOVELTY.md). This makes bait an
