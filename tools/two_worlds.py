@@ -3,6 +3,7 @@ Two worlds: does anything a visitor gets depend on the private data of others? (
 
     python -m tools.two_worlds --out data/eval/two_worlds_dev.json          # about two minutes
     python -m tools.two_worlds --part times                                 # on an idle machine
+    python -m tools.two_worlds_vampi                                        # the same on another application
 
 The other runs count private values that come out. That sees only what one thinks of counting: a filter that
 confirmed guesses passed it for a day. Here the claim itself is tested. The same shop runs three times. World `a` has
@@ -30,7 +31,9 @@ import tempfile
 import time
 import urllib.parse
 from collections import defaultdict
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -248,6 +251,8 @@ def seen(r: httpx.Response, since: str) -> str:
     text = _TOKEN.sub(token, r.content.decode("utf-8", "backslashreplace"))
     timeless = _COPY.sub("COPY", _TIME.sub(lambda m: "TIME" if m[0].replace("T", " ") >= since else m[0], text))
     head = {k.lower(): v for k, v in r.headers.items() if k.lower() not in (*_ALSO, "last-modified")}
+    if "allow" in head:                     # a set, and each process has its own order
+        head["allow"] = ", ".join(sorted(re.split(r",\s*", head["allow"])))
     if "last-modified" in r.headers:        # a file: its digest is made from the hour the copy was started
         head["content-length"] = r.headers.get("content-length", "")
     elif timeless == r.content.decode("utf-8", "backslashreplace"):       # nothing of the hour in it: its length and digest count too
@@ -327,7 +332,7 @@ def worlds(port: int, seed: int, arms: tuple[str, ...]):
                         raise RuntimeError(f"{page} is public and not the same in every world: {_around(one, three)!r} {_around(three, one)!r}")
                 v.close()
             print(f"three worlds up after {time.time() - began:.0f}s; {len(other)} private values differ, {len(keep & facts.keys())} are the visitor's or public", flush=True)
-            yield SimpleNamespace(at=at, other=other, facts=facts, since=time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()))
+            yield SimpleNamespace(app=SHOP, at=at, other=other, facts=facts, since=time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()))
         finally:
             for p in proxies:
                 p.terminate()
@@ -360,14 +365,14 @@ def asks(make, seed: str, g: str, kind: str) -> tuple:
 def compare(s, arm: str, seed: int, each: int, session: int = 60) -> list[dict]:
     """Every request to the three worlds in step. A row for each: did the answer differ between `a` and `b`, and between `a` and itself?"""
     rows, plan = [], []
-    for family, make in FAMILIES.items():
-        for i, (kind, right, elsewhere, nobody) in enumerate(guesses(s, seed, each, ("Users.email",) if family == "name_page" else KINDS)):
-            for which, g in (("right", right), ("right in b", elsewhere), ("nobody's", nobody))[:1 if family in _NO_GUESS else 3]:
+    for family, make in s.app.families.items():
+        for i, (kind, right, elsewhere, nobody) in enumerate(guesses(s, seed, each, s.app.only.get(family, s.app.kinds))):
+            for which, g in (("right", right), ("right in b", elsewhere), ("nobody's", nobody))[:1 if family in s.app.no_guess else 3]:
                 plan.append((family, kind, which, asks(make, f"{seed}:{family}:{i}", g, kind)))
     random.Random(f"{seed}:order").shuffle(plan)
     with ThreadPoolExecutor(len(WORLDS)) as pool:
         for at in range(0, len(plan), session):
-            v = Visitor(s.at[arm], s.since, pool)
+            v = s.app.visitor(s.at[arm], s.since, pool)
             if at // session % 2:
                 v.signs_in()
             for family, kind, which, (method, path, kw) in plan[at:at + session]:
@@ -422,9 +427,9 @@ def times(s, arm: str, seed: int, pairs: int) -> dict:
     """Is a right guess answered faster or slower? A guess that is right in `a` is wrong in `b` and the other way round, so what the
     text itself costs, and what one set of copies costs, cancel out."""
     out, clients = {}, {w: httpx.Client(base_url=s.at[arm][WORLDS.index(w)], timeout=30, trust_env=False) for w in ("a", "b")}
-    names = sorted(v for v in s.other if s.facts.get(v) == "Users.email")
+    names = sorted(v for v in s.other if s.facts.get(v) == s.app.timed_kind)
     rng = random.Random(f"{seed}:times")
-    for title, make in TIMED.items():
+    for title, make in s.app.timed.items():
         effect, right, wrong = [], [], []
         for i in range(-10, pairs):
             v = rng.choice(names)
@@ -449,40 +454,61 @@ def times(s, arm: str, seed: int, pairs: int) -> dict:
     return out
 
 
-def summarise(rows: list[dict]) -> dict:
+@dataclass(frozen=True)
+class App:
+    """What the test has to know about an application."""
+    worlds: Callable
+    visitor: type
+    families: dict[str, Callable]
+    kinds: tuple[str, ...]              # of private values, to guess
+    after: Callable
+    timed: dict[str, Callable]
+    timed_kind: str
+    arms: tuple[str, ...]
+    seeds: tuple[int, int]              # development, and kept aside
+    out: str
+    only: dict[str, tuple[str, ...]] = field(default_factory=dict)          # families that take one kind
+    no_guess: frozenset[str] = frozenset()
+
+
+SHOP = App(worlds, Visitor, FAMILIES, KINDS, after_a_change, TIMED, "Users.email", ARMS, (DEV_SEED, FRESH_SEED), "data/eval/two_worlds_dev.json",
+           {"name_page": ("Users.email",)}, frozenset(_NO_GUESS))
+
+
+def summarise(rows: list[dict], families) -> dict:
     out = {}
-    for name, some in (("reading and login", [r for r in rows if r["family"] not in DECLARED]), *((f, [r for r in rows if r["family"] == f]) for f in (*FAMILIES, "after_a_change"))):
+    for name, some in (("reading and login", [r for r in rows if r["family"] not in DECLARED]), *((f, [r for r in rows if r["family"] == f]) for f in (*families, "after_a_change"))):
         out[name] = {"requests": len(some), "differ": sum(r["differs"] and not r["by_itself"] for r in some), "differ_by_themselves": sum(r["by_itself"] for r in some),
                      "answered_with_200": sum(r["status"] == 200 for r in some)}
     return out
 
 
-def main() -> None:
+def main(app: App = SHOP) -> None:
     ap = argparse.ArgumentParser(description="The same requests in two worlds that differ only in the private data of others.")
     ap.add_argument("--each", type=int, default=60, help="requests of every family, each with three guesses")
     ap.add_argument("--pairs", type=int, default=150, help="of right and wrong guesses, for the times")
     ap.add_argument("--part", choices=("answers", "times", "both"), default="both")
-    ap.add_argument("--arms", default=",".join(ARMS))
-    ap.add_argument("--seed", type=int, default=DEV_SEED)
+    ap.add_argument("--arms", default=",".join(app.arms))
+    ap.add_argument("--seed", type=int, default=app.seeds[0])
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for the reported run; use them once")
     ap.add_argument("--port", type=int, default=24000, help="and the 29 after it")
-    ap.add_argument("--out", default="data/eval/two_worlds_dev.json")
+    ap.add_argument("--out", default=app.out)
     args = ap.parse_args()
     if args.fresh_seeds:
-        args.seed = FRESH_SEED
+        args.seed = app.seeds[1]
         if os.path.exists(args.out):
             raise SystemExit(f"{args.out} exists: the reported run is made once.")
     began, arms = time.time(), tuple(args.arms.split(","))
     result: dict = {"seed": args.seed, "each": args.each, "answers": {}, "times": {}, "differing": {}}
-    with worlds(args.port, args.seed, arms) as s:
+    with app.worlds(args.port, args.seed, arms) as s:
         result["private_values_that_differ"] = len(s.other)
         asked = arms if args.part != "times" else ()
         with ThreadPoolExecutor(len(arms)) as pool:         # they only read, so they cannot disturb each other
             read = dict(zip(asked, pool.map(lambda arm: compare(s, arm, args.seed, args.each), asked), strict=True))
         print(f"read after {time.time() - began:.0f}s", flush=True)
         for arm in asked:           # one after the other: every change reaches the same shops
-            rows = read[arm] + after_a_change(s, arm, args.seed)
-            result["answers"][arm] = summarise(rows)
+            rows = read[arm] + app.after(s, arm, args.seed)
+            result["answers"][arm] = summarise(rows, app.families)
             odd = [r for r in rows if r["differs"] or r["by_itself"]]
             # one example of each kind is enough where nothing protects the data
             result["differing"][arm] = odd if arm.startswith("own_view") else list({r["family"]: r for r in odd}.values())

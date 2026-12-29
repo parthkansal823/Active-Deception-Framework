@@ -708,6 +708,26 @@ answer can depend on others' data through an earlier answer. The test sees that.
   identities 0 guesses of 179 are confirmed instead of 1; that one was chance, so this is no improvement.
 - What it does not show: other applications, files outside the database, and what somebody learns from more than one visit at the same time. The requests are of ten families that we wrote.
 
+### Fixed in advance: two worlds on VAmPI
+
+Written on 2026-12-29, after the run on Juice Shop and before own view was run in this test on VAmPI.
+
+**Why.** Juice Shop is where own view was built. VAmPI is not ("a third application", below), and it differs where this test looks: passwords are stored as they are, the injection sits in the address
+of a page, and somebody else's book is one request away. `python -m tools.two_worlds_vampi`, development seeds 890_000 (990_000 kept aside).
+
+Names, addresses and titles are shown to anybody by the application. So the worlds differ in everybody else's password and the secrets of their books, and in nothing more. The rules are those of Juice Shop:
+
+1. **Answers** (primary). The same ten kinds of request, 60 of each, most with three guesses, written for VAmPI's pages. **Own view must give 0 that differ**, with suspects moved and without. There is no page left out of the gate for
+   telling names, as these are public here.
+2. **After a change**, beside it: a new account whose password and book hold the guess. On Juice Shop this showed a fault; 0 is expected now.
+3. The undefended application must differ often, and own view of commit `ba4a631` must fail as well. If the old version passes, that is reported, since its filter had nothing to work on in some answers.
+4. **Time:** four kinds of request, 150 pairs, within 0.80 to 1.25.
+
+Not asked for in either: a login with somebody's name and their right password. It opens the account, here as anywhere.
+
+*Known before the run:* tried on the undefended application only. While making world `b` the invented copy could not be built for some seeds: two titles came out the same, and the column allows each once (9 of 300 seeds).
+Repaired before this test; Juice Shop's copy is the same, byte for byte, for the five seeds compared.
+
 ### Fixed in advance: a third application, never seen before
 
 Written on 2026-12-29, before own view met this application.

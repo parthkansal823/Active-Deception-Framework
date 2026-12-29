@@ -261,14 +261,16 @@ class _Faker:
             return f"{rng.choice(_TEXTS)[:-1]} (ref {rng.randint(1000, 9999)})."
         return self.shape(rng, text)
 
-    def other(self, kind: str, real, uid: int | None, low, high):
+    def other(self, kind: str, real, uid: int | None, low, high, taken: set | frozenset = frozenset()):
         """A value that is not the real one. There are few towns: drawn by chance, a person's own came back as the invented one,
-        was taken for a value that everybody shares, and a guess of it was left as it is."""
+        was taken for a value that everybody shares, and a guess of it was left as it is. Nor one of `taken`, for a column
+        that allows each value once."""
         out = self.value(kind, real, uid, low, high)
-        for n in range(20):
-            if str(out) != str(real) or kind in ("number", "password"):
+        for n in range(60):
+            if out not in taken and (str(out) != str(real) or kind in ("number", "password")):
                 break
-            out = _Faker(f"{self.seed}:again{n}", self.domain).value(kind, real, None, low, high)
+            again = _Faker(f"{self.seed}:again{n}", self.domain)
+            out = again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real)
         return out
 
     @staticmethod
@@ -293,7 +295,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
     conn = sqlite3.connect(out)
     try:
         plan = read_plan(conn, identity=identity, overrides=overrides)
-        faker = _Faker(seed, _common_domain(conn, plan))
+        faker, once = _Faker(seed, _common_domain(conn, plan)), _unique_columns(source, plan)
         for t in plan.tables.values():
             columns = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
             if not columns:
@@ -302,9 +304,10 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                 (c for c, to in t.refs.items() if to == plan.identity), None)
             rows = conn.execute(f"SELECT rowid, {_q(person) if person else 'NULL'}, "
                                 f"{', '.join(map(_q, columns))} FROM {_q(t.name)}").fetchall()
-            shared, span = {}, {}
+            shared, span, taken = {}, {}, {}
             for i, c in enumerate(columns, start=2):
                 values = [r[i] for r in rows if r[i] not in (None, "")]
+                taken[c] = set(values) if c in once else set()          # the real ones too: they stand there until their row is written
                 shared[c] = {v for v, n in Counter(values).items() if n > 1}
                 if t.kinds[c] == "number":
                     numbers = [float(v) for v in values]
@@ -315,7 +318,9 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                     kind = t.kinds[c]
                     keepable = kind in ("number", "text", "path") and real in shared[c]
                     new.append(real if real in (None, "") or keepable else
-                               faker.other(kind, real, row[1], *span.get(c, (0, 0))))
+                               faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c]))
+                    if c in once:
+                        taken[c].add(new[-1])
                 conn.execute(f"UPDATE {_q(t.name)} SET {', '.join(f'{_q(c)} = ?' for c in columns)} "
                              "WHERE rowid = ?", (*new, row[0]))
         conn.commit()

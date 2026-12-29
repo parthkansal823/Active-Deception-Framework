@@ -25,6 +25,9 @@ def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
     assert switches(step.command) == switches(step.rehearsal), "and the same mode"
 
 
+SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds) for s in (m.DEV_SEED, m.FRESH_SEED)}
+
+
 def test_seeds_do_not_meet():
     dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED}
     fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,

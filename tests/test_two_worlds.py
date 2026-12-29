@@ -18,6 +18,7 @@ from tests import test_twin as base
 from tests.test_own_view import folder, shop  # noqa: F401
 from tests.test_twin import _login
 from tools.two_worlds import FAMILIES, LONGEST, TIMED, asks, belongs_to, other_world, seen
+from tools.two_worlds_vampi import SEEDS as VAMPI_SEEDS
 
 PUBLIC = {"ben.real@shop.test"}             # signs a review
 
@@ -104,6 +105,13 @@ def test_only_the_clock_and_the_name_of_a_copy_are_left_out():
     assert answer("made 2026-12-01T11:00:00.123Z") != answer("made 2026-12-02T11:00:00.123Z"), "a date in the data"
     assert answer("at /tmp/adf-juiceshop-aa_1/juice-shop/x.js") == answer("at /tmp/adf-juiceshop-bb22/juice-shop/x.js")
     assert answer("yes") != answer("no")
+    allow = lambda x: seen(httpx.Response(200, headers={"allow": x}), "9")
+    assert allow("GET, HEAD, OPTIONS") == allow("HEAD, OPTIONS, GET") != allow("GET, HEAD")
+
+
+def test_the_seeds_of_the_second_application_are_its_own():
+    from tests.test_reported_run import SEEDS_IN_USE
+    assert all(abs(a - b) >= 10_000 for a in VAMPI_SEEDS for b in SEEDS_IN_USE)
 
 
 def _changes(proxy, words: list[str]) -> list[str]:
@@ -173,3 +181,17 @@ def test_an_invented_value_is_never_the_real_one(tmp_path):
         assert set(towns) <= set(twin._CITIES) and all(a != b for a, b in zip(towns, twin._CITIES, strict=True))
         rows += len(towns)
     assert rows == 20 * len(twin._CITIES)
+
+
+def test_a_column_that_allows_each_value_once_gets_each_value_once(tmp_path):
+    """The copy of VAmPI could not be made with 9 of 300 seeds: two books were given one title (2026-12-29)."""
+    source = tmp_path / "source.sqlite"
+    with sqlite3.connect(source) as c:
+        c.execute("CREATE TABLE members (id INTEGER PRIMARY KEY, email TEXT, pwd TEXT, city TEXT UNIQUE)")
+        c.executemany("INSERT INTO members VALUES (?, ?, ?, ?)",
+                      [(i, f"p{i}@shop.test", base.sha1(str(i)), town) for i, town in enumerate([*twin._CITIES, "Realtown", "Truewick"], 1)])
+    for seed in range(20):          # more people than there are towns to draw
+        twin.build_twin(source, tmp_path / f"{seed}.sqlite", seed=seed)
+        with sqlite3.connect(source) as a, sqlite3.connect(tmp_path / f"{seed}.sqlite") as b:
+            real, new = ([t for t, in c.execute("SELECT city FROM members ORDER BY id")] for c in (a, b))
+        assert len(set(new)) == len(real) and not set(new) & set(real), "nor anybody's real one"
