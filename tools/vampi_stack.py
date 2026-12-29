@@ -22,6 +22,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import httpx
@@ -76,10 +77,17 @@ class Copy:
                                             env={"PATH": os.environ.get("PATH", ""), "HOME": str(self.home)},
                                             stdout=out, stderr=subprocess.STDOUT)
 
+    def _tables(self) -> None:
+        """It names its first three books at random and fails when two get the same name, so more than once."""
+        for _ in range(20):
+            if httpx.get(self.url + "/createdb", trust_env=False).status_code == 200:
+                return
+        raise RuntimeError("VAmPI could not make its database")
+
     def fill(self) -> None:
         """Through its own API, as people would."""
+        self._tables()
         with httpx.Client(base_url=self.url, trust_env=False) as http:
-            http.get("/createdb").raise_for_status()
             for p in PEOPLE:
                 http.post("/users/v1/register", json={"username": p.name, "password": p.password, "email": p.email}).raise_for_status()
                 token = http.post("/users/v1/login", json={"username": p.name, "password": p.password}).json()["auth_token"]
@@ -91,7 +99,7 @@ class Copy:
         shutil.copyfile(self.home / "app" / DATABASE, to)
 
     def load(self, sql: str) -> None:
-        httpx.get(self.url + "/createdb", trust_env=False).raise_for_status()       # makes the empty tables
+        self._tables()
         conn = sqlite3.connect(self.home / "app" / DATABASE)
         conn.executescript(sql)
         conn.close()
@@ -116,6 +124,9 @@ def copies(folder: Path, port: int):
             started.append(Copy(p))
         for c in started:
             wait(c.url + "/")
+        time.sleep(0.5)
+        if any(c.process.poll() is not None for c in started):      # then something older answered on that port
+            raise RuntimeError(f"a copy of VAmPI stopped at once; is one of the ports from {port} on in use?")
         real, decoy, untouched, view = started
         real.fill()
         real.save_database(folder / "source.sqlite")
