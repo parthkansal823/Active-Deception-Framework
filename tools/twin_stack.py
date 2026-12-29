@@ -9,6 +9,9 @@ file: the image, where its database is, and its cookie name.
     python -m tools.twin_stack             # start everything, proxy on port 8000
     python -m tools.twin_stack --review    # print what would be replaced, then stop
 
+Without Docker, unpack the same image with tools/fetch_juiceshop.py and name the folder in
+JUICESHOP_DIR.
+
 Localhost only. Juice Shop is vulnerable on purpose; never expose it.
 """
 
@@ -17,8 +20,10 @@ from __future__ import annotations
 import argparse
 import contextlib
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -30,8 +35,8 @@ from adf.decoy.twin import Plan, prepare, surviving_values
 #: Pinned, so that a later release cannot change the evaluation. This is v20.5.0.
 IMAGE = ("bkimminich/juice-shop@sha256:"
          "c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d")
-DATABASE = "/juice-shop/data/juiceshop.sqlite"
-NODE = "/nodejs/bin/node"
+DATABASE = "data/juiceshop.sqlite"
+NODE = "nodejs/bin/node"
 APP_COOKIE = "token"
 #: What this application calls its login (adf/proxy/dialect.py).
 DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__USERNAME_FIELD": "email",
@@ -42,10 +47,15 @@ BAITS = ("B-IDOR-1",)
 CERTIFICATES = "config/bait_certificates_juiceshop.json"
 
 #: The image has no shell and no sqlite3 program, but it does have node and the driver.
-_LOAD = ("const s=require('/juice-shop/node_modules/sqlite3');const d=new s.Database(process.argv[1]);"
+#: Arguments: the application's folder, and in it the database and the script.
+_LOAD = ("const [,a,b,q]=process.argv;const s=require(a+'/node_modules/sqlite3');const d=new s.Database(a+'/'+b);"
          "d.configure('busyTimeout',5000);"
-         "d.exec(require('fs').readFileSync('/juice-shop/data/load.sql','utf8'),"
+         "d.exec(require('fs').readFileSync(a+'/'+q,'utf8'),"
          "e=>{if(e){console.error(e.message);process.exit(1)}d.close()})")
+#: Outside a container the application would listen on every network the machine is on.
+_LOCAL_ONLY = ("const S=require('net').Server.prototype,l=S.listen;S.listen=function(p,...r){"
+               "return typeof p==='object'?l.call(this,{...p,host:'127.0.0.1'},...r)"
+               ":l.call(this,{port:Number(p),host:'127.0.0.1'},...r.filter(x=>typeof x==='function'))}")
 
 
 def _docker(*args: str) -> str:
@@ -65,40 +75,112 @@ def wait(url: str, seconds: int = 90) -> None:
     raise RuntimeError(f"{url} did not come up")
 
 
+class InDocker:
+    """One copy of the application in a container of its own."""
+
+    def __init__(self, name: str, port: int) -> None:
+        self.name = name
+        _docker("run", "-d", "--name", name, "-p", f"127.0.0.1:{port}:3000", IMAGE)
+
+    def save_database(self, to: Path) -> None:
+        _docker("cp", f"{self.name}:/juice-shop/{DATABASE}", str(to))
+
+    def load(self, sql: Path) -> None:
+        _docker("cp", str(sql), f"{self.name}:/juice-shop/data/load.sql")
+        _docker("exec", self.name, f"/{NODE}", "-e", _LOAD, "/juice-shop", DATABASE, "data/load.sql")
+
+    def access_log(self) -> str:
+        with tempfile.TemporaryDirectory() as d:
+            _docker("cp", f"{self.name}:/juice-shop/logs", d)
+            return _read_logs(Path(d))
+
+    def stop(self) -> None:
+        subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)
+
+
+class InFolder:
+    """The same files without Docker. They run on the image's own Node and C library, so the
+    machine's versions do not matter."""
+
+    def __init__(self, image: Path, port: int) -> None:
+        image = image.resolve()
+        libs = image / "usr/lib/x86_64-linux-gnu"
+        self.node = [str(libs / "ld-linux-x86-64.so.2"), "--library-path", str(libs), str(image / NODE)]
+        self.home = Path(tempfile.mkdtemp(prefix="adf-juiceshop-"))
+        self.app = self.home / "juice-shop"
+        try:
+            shutil.copytree(image / "juice-shop", self.app, symlinks=True)     # it writes into its own folder
+            (self.home / "local.js").write_text(_LOCAL_ONLY)
+            with (self.home / "out.log").open("w") as out:
+                self.process = subprocess.Popen([*self.node, "-r", str(self.home / "local.js"), "build/app.js"], cwd=self.app,
+                                                env={"PORT": str(port), "PATH": os.environ.get("PATH", ""), "HOME": str(self.home)},
+                                                stdout=out, stderr=subprocess.STDOUT)
+        except OSError:
+            shutil.rmtree(self.home, ignore_errors=True)
+            raise
+
+    def save_database(self, to: Path) -> None:
+        shutil.copyfile(self.app / DATABASE, to)
+
+    def load(self, sql: Path) -> None:
+        shutil.copyfile(sql, self.app / "data/load.sql")
+        done = subprocess.run([*self.node, "-e", _LOAD, str(self.app), DATABASE, "data/load.sql"], capture_output=True, text=True)
+        if done.returncode:
+            raise RuntimeError(f"the twin's data could not be loaded: {done.stderr.strip()}")
+
+    def access_log(self) -> str:
+        return _read_logs(self.app / "logs")
+
+    def stop(self) -> None:
+        self.process.terminate()
+        try:
+            self.process.wait(10)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait()
+        shutil.rmtree(self.home, ignore_errors=True)
+
+
+def _read_logs(folder: Path) -> str:
+    return "".join(f.read_text("utf-8", "replace") for f in sorted(folder.rglob("access.log*")))
+
+
+def start_copy(name: str, port: int):
+    image = os.environ.get("JUICESHOP_DIR")
+    return InFolder(Path(image), port) if image else InDocker(name, port)
+
+
 @contextlib.contextmanager
 def one_copy(port: int, *, name: str):
     """The unmodified application alone. Yields its address."""
-    _docker("run", "-d", "--name", name, "-p", f"127.0.0.1:{port}:3000", IMAGE)
+    copy = start_copy(name, port)
     try:
         wait(f"http://127.0.0.1:{port}/rest/products/search?q=")
         yield f"http://127.0.0.1:{port}"
     finally:
-        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        copy.stop()
 
 
 @contextlib.contextmanager
 def two_copies(folder: Path, port: int, *, name: str = "adf-twin"):
-    """The real application on `port`, its twin on `port` + 1. Yields (names, plan)."""
-    names = (f"{name}-real", f"{name}-decoy")
+    """The real application on `port`, its twin on `port` + 1. Yields ((real, twin), plan)."""
     started = []
     try:
-        for i, n in enumerate(names):
-            _docker("run", "-d", "--name", n, "-p", f"127.0.0.1:{port + i}:3000", IMAGE)
-            started.append(n)
+        for i, which in enumerate(("real", "decoy")):
+            started.append(start_copy(f"{name}-{which}", port + i))
         for i in range(2):
             wait(f"http://127.0.0.1:{port + i}/rest/products/search?q=")
         folder.mkdir(parents=True, exist_ok=True)
-        _docker("cp", f"{names[0]}:{DATABASE}", str(folder / "source.sqlite"))
+        started[0].save_database(folder / "source.sqlite")
         plan = prepare(folder / "source.sqlite", folder, seed=system().seed)
         left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")
-        _docker("cp", str(folder / "load.sql"), f"{names[1]}:/juice-shop/data/load.sql")
-        _docker("exec", names[1], NODE, "-e", _LOAD, DATABASE)
-        yield names, plan
+        started[1].load(folder / "load.sql")
+        yield tuple(started), plan
     finally:
-        for n in started:
-            subprocess.run(["docker", "rm", "-f", n], capture_output=True)
+        for copy in started:
+            copy.stop()
 
 
 def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:

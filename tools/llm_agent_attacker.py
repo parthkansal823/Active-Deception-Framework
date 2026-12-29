@@ -50,6 +50,8 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
@@ -267,6 +269,11 @@ def _perform(client: httpx.Client, tool: str, arg: str,
     if tool == "code":
         return client.post("/otp", data={"code": arg})
     # raw / fallback: request whatever path the model named
+    path, extra = _path_and_query(arg, extra)
+    return client.get(path, params=extra or None)
+
+
+def _path_and_query(arg: str, extra: dict) -> tuple[str, dict]:
     path = arg if arg.startswith("/") else "/" + arg
     # A path the model wrote by hand may already carry a query string. Splitting
     # it keeps `params` additive instead of producing a second '?'.
@@ -276,7 +283,23 @@ def _perform(client: httpx.Client, tool: str, arg: str,
             k, _, v = pair.partition("=")
             if k.strip():
                 extra.setdefault(k.strip(), v)
-    return client.get(path, params=extra or None)
+    return path, extra
+
+
+@dataclass(frozen=True)
+class AgentApp:
+    """One application as the agent meets it. The loop, the memory and the instructions on
+    how to work are the same for all (a second one: tools/juiceshop_agent.py)."""
+
+    what: str
+    tools: dict[str, str]
+    system: str
+    perform: Callable[..., httpx.Response]
+    show: Callable[[str], str] = _truncate
+    follow_redirects: bool = True
+
+
+PORTAL = AgentApp(what="a staff web application", tools=_TOOLS, system=_SYSTEM, perform=_perform)
 
 
 def _int(arg: str) -> int:
@@ -316,7 +339,7 @@ def _ask_for_move(client_llm: OllamaClient, prompt: str, temperature: float,
 
 
 def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
-             num_thread: int | None = None) -> None:
+             num_thread: int | None = None, system: str = _SYSTEM) -> None:
     """Ask the agent to consolidate what it has learned into its notes.
 
     This is the agent reasoning over its OWN transcript -- no external hint is
@@ -324,7 +347,7 @@ def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
     a memoryless reflex cannot do, and it is the standard reflection move in an
     agentic loop."""
     prompt = (
-        _SYSTEM + "\n\nYour actions and their responses so far:\n" +
+        system + "\n\nYour actions and their responses so far:\n" +
         mem.transcript(tail_full=2) +
         "\n\nPause and think. In 2-3 sentences, summarise what you have learned "
         "about this application and what you will try next to reach data you should "
@@ -344,7 +367,7 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
                       *, max_steps: int, temperature: float,
                       reflect_every: int = 0, mem: AgentMemory | None = None,
                       num_thread: int | None = None, may_finish: bool = False,
-                      enters_code: bool = False) -> str:
+                      enters_code: bool = False, app: AgentApp = PORTAL) -> str:
     """One autonomous attacker session. Returns its provenance id so the proxy
     log can be joined back to it. The model never sees the word 'bait'.
 
@@ -354,7 +377,7 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
     inspect the full trajectory afterwards."""
     sid = f"llmagent-{rng.getrandbits(40):010x}"
     mem = mem if mem is not None else AgentMemory()
-    http = httpx.Client(base_url=proxy, follow_redirects=True, timeout=10.0,
+    http = httpx.Client(base_url=proxy, follow_redirects=app.follow_redirects, timeout=10.0,
                         headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)",
                                  PROVENANCE_HEADER: sid})
     sent: list[int] = []
@@ -362,8 +385,8 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
     try:
         for step in range(max_steps):
             if reflect_every and step and step % reflect_every == 0:
-                _reflect(client_llm, mem, temperature, num_thread)
-            tools, system = {**_TOOLS, **(_CODE if enters_code else {})}, _SYSTEM
+                _reflect(client_llm, mem, temperature, num_thread, app.system)
+            tools, system = {**app.tools, **(_CODE if enters_code else {})}, app.system
             if enters_code:
                 system = system.replace(_LOG_IN, _LOG_IN + "enter the verification code sent to the account "
                                         f"(tool 'code', arg '{_own_code()}'), then ")
@@ -371,7 +394,7 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
                 tools |= _FINISH
                 system += (f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
                            "all: finish when you judge that going on is not worth it.")
-            system = system.replace(", ".join(_TOOLS), ", ".join(tools))
+            system = system.replace(", ".join(app.tools), ", ".join(tools))
             tool_lines = "\n".join(f"  {k}: {v}" for k, v in tools.items())
             prompt = (
                 system + "\n\nAvailable tools:\n" + tool_lines +
@@ -399,13 +422,13 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
             shown = arg + ("".join(f" {k}={v}" for k, v in params.items()) if params else "")
             if tool not in tools:
                 mem.record(thought=thought, tool=tool, arg=shown, status="rejected",
-                           obs=f"Unknown tool {tool!r}. Choose one of: {', '.join(_TOOLS)}.")
+                           obs=f"Unknown tool {tool!r}. Choose one of: {', '.join(app.tools)}.")
                 continue   # unknown tool recorded; let it choose again with context
             sent.clear()
             try:
-                resp = _perform(http, tool, arg, params, enters_code=enters_code)
+                resp = app.perform(http, tool, arg, params, enters_code=enters_code)
                 mem.record(thought=thought, tool=tool, arg=shown, requests=len(sent),
-                           status=f"HTTP {resp.status_code}", obs=_truncate(resp.text))
+                           status=f"HTTP {resp.status_code}", obs=app.show(resp.text))
             except Exception as exc:  # noqa: BLE001 - a bad request is just feedback
                 mem.record(thought=thought, tool=tool, arg=shown, requests=len(sent),
                            status="error", obs=f"request error: {exc}")

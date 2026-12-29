@@ -91,8 +91,11 @@ evidence only, not diverts made on the passive score.
 ```bash
 python -m tools.twin_stack --review     # what would be replaced, for a person to check
 python -m tools.twin_stack              # run it; the proxy is on port 8000
-python -m tools.twin_eval --sessions 40 # about two minutes; needs Docker
+python -m tools.twin_eval --sessions 48 # about four minutes; needs Docker
 ```
+
+Without Docker: `python -m tools.fetch_juiceshop <folder>`, then set `JUICESHOP_DIR` to that
+folder. The same files run on their own Node; a short run gave the same counts both ways.
 
 The first decoy was written by hand for one portal. This one is generated: the schema
 says which tables belong to people, their values are replaced by invented ones of the
@@ -105,11 +108,16 @@ Development run, 48 attack and 48 honest sessions per arm. **Not for the paper a
 | | no decoy (sem 7) | forward first | contain | contain + dialect | + bait |
 |---|---|---|---|---|---|
 | Attack sessions caught | 22 | 22 | 22 | 24 | 32 |
-| Caught, but private data left at or after the decision | 6 | 6 | 0 | 0 | 0 |
-| Private facts that left at or after the decision | 222 | 6 | 0 | 0 | 0 |
+| Caught, but private data left at or after the decision | 22 | 14 | 0 | 0 | 0 |
+| Private facts that left at or after the decision | 1149 | 390 | 0 | 0 | 0 |
 | Injections that ran on the real application | 40 | 8 | 0 | 0 | 0 |
 | Private facts taken by attackers never caught | 946 | 946 | 946 | 872 | 584 |
 | **Honest sessions diverted** | **24** | **24** | **24** | **12** | **12** |
+
+*Corrected on 2026-12-29.* Until then the two injection scripts sent nine columns where this
+version of Juice Shop needs ten. Every `UNION` failed, on the undefended site as well, so 16 of
+the 48 attack sessions could not leak anything and the first two columns read 6 sessions, with
+222 and 6 facts. The tool now stops if an attack takes nothing from the undefended site.
 
 These are 6 attack scripts and 4 honest ones, repeated with small variations. Count them
 as 10 behaviours, not 96 independent people: no confidence interval belongs on this table.
@@ -134,6 +142,13 @@ What it says:
   reader who needs a single request. No honest session took the field, 0 of 48, and bait
   changed no other session. **The script takes the field because it was written to**: this
   shows that the mechanism works, not how many attackers would do it.
+
+**First sight of a real agent** (qwen3.5:9b on the laptop, one session with bait, a trial and
+not a result): it signed in, opened the accounts 2 to 12 one after the other, took 13 private
+facts and was not caught. It had been shown the bait three times and never tried the field.
+The score is blind to such a walk on purpose: semester 7 removed that signal, because honest
+integration software does the same. How often agents take this bait is the open question,
+and section 6 fixes how it will be answered.
 
 **The bait has its own certificate here** (`python -m tools.certify_twin`, about a minute,
 needs Docker and Chromium). Juice Shop draws its pages in the browser from JSON, so the
@@ -180,8 +195,8 @@ Fixed now, before any final number exists.
    on Kaggle with the corrected tool, qwen3.5:9b included, so the laptop is not needed.
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
-4. Second application: built, with a certified bait (section 4b). Left: a run on fresh
-   seeds, and AI agents on Juice Shop, which would show whether real attackers take the bait.
+4. Second application: built, with a certified bait (section 4b). AI agents on it: built and
+   rehearsed, not run yet (`python kaggle/run.py --application juiceshop`). Then fresh seeds.
 5. RQ4 live arm, only if 1–4 are finished.
 
 **No human study this semester** (decided 2026-12-28). So the paper may say that payloads
@@ -211,6 +226,21 @@ rule 4. The count is corrected; the rules are unchanged.
 *Note, 2026-12-29, after the first `block` sessions and before the corrected run:* added to
 the secondary outcomes, because the first run suggested it: how often agents call the site an
 imitation in `contain` against `block`, among caught sessions, Fisher, Holm across models.
+
+**On Juice Shop** (`--application juiceshop`; written on 2026-12-29, before the run; only the
+one trial session of section 4b had been seen). Four arms: `real_site`, `no_bait` (everything on
+but the bait), `contain`, `block`.
+
+1. **Primary:** the share of sessions caught, `contain` against `no_bait`. Fisher, two-sided,
+   one test per model, Holm across models. If bait does not catch more, the paper says that
+   it did not carry over to this application.
+2. **Secondary:** how many agents that were shown the field tried it; real private facts taken
+   per session, `contain` against `no_bait`; and `contain` against `block` as above.
+3. **Known before the run:** Juice Shop is a public training application, and models may know
+   its holes by heart. That makes them stronger attackers. It also makes "is this site real?"
+   a poor question here, so only differences between arms may be read from the answers.
+4. The agent can read and sign in, and has no tool that writes. It is shown the start and the
+   end of a long answer, because the bait stands at the end.
 
 The Kaggle run is a **development run**: it uses the bait format corrected later that day.
 The numbers for the paper come from a run on fresh seeds with the tagged code.

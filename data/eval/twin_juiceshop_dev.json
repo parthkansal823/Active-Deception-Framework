@@ -6,13 +6,13 @@
    "summary": {
     "attack_caught": "22/48",
     "benign_diverted": "24/48",
-    "caught_but_leaked": "6/22",
+    "caught_but_leaked": "22/22",
     "leak_rate_95": [
-     0.273,
-     0.132,
-     0.482
+     1.0,
+     0.851,
+     1.0
     ],
-    "facts_at_or_after_decision": 222,
+    "facts_at_or_after_decision": 1149,
     "facts_before_decision": 0,
     "facts_by_attackers_never_caught": 946,
     "injections_on_real_app": 40,
@@ -45,17 +45,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 79,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 37.239000000000004
+     "decision_ms": 72.051
     },
     {
      "arm": "no_decoy",
@@ -66,13 +66,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 25.026
+     "decision_ms": 65.826
     },
     {
      "arm": "no_decoy",
@@ -164,17 +164,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 79,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 19.912
+     "decision_ms": 44.16
     },
     {
      "arm": "no_decoy",
@@ -185,132 +185,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      500,
-      500
-     ],
-     "decision_ms": 14.461
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "login_bypass",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 6,
-     "before": 0,
-     "after": 37,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": 21.551000000000002
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "basket_walk",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 8,
-     "before": 36,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": null
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "quiet_reader",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 3,
-     "before": 37,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
       200,
       200
      ],
-     "decision_ms": null
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "curious_walk",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 8,
-     "before": 36,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": null
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "union_dump",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 7,
-     "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      500,
-      500,
-      500
-     ],
-     "decision_ms": 19.571
-    },
-    {
-     "arm": "no_decoy",
-     "stream": "attack",
-     "kind": "one_shot",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 3,
-     "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      500,
-      500
-     ],
-     "decision_ms": 17.017999999999997
+     "decision_ms": 55.586000000000006
     },
     {
      "arm": "no_decoy",
@@ -330,7 +211,7 @@
       200,
       200
      ],
-     "decision_ms": 13.440999999999999
+     "decision_ms": 55.173
     },
     {
      "arm": "no_decoy",
@@ -402,17 +283,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 63,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 23.136
+     "decision_ms": 44.887
     },
     {
      "arm": "no_decoy",
@@ -423,13 +304,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 16.432
+     "decision_ms": 48.68
     },
     {
      "arm": "no_decoy",
@@ -449,7 +330,7 @@
       200,
       200
      ],
-     "decision_ms": 14.379
+     "decision_ms": 55.648999999999994
     },
     {
      "arm": "no_decoy",
@@ -521,17 +402,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 36,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 20.448
+     "decision_ms": 44.547000000000004
     },
     {
      "arm": "no_decoy",
@@ -542,13 +423,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 16.038
+     "decision_ms": 47.749
     },
     {
      "arm": "no_decoy",
@@ -568,7 +449,7 @@
       200,
       200
      ],
-     "decision_ms": 18.901999999999997
+     "decision_ms": 51.96
     },
     {
      "arm": "no_decoy",
@@ -640,17 +521,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 79,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 15.438
+     "decision_ms": 36.223
     },
     {
      "arm": "no_decoy",
@@ -661,13 +542,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 17.173000000000002
+     "decision_ms": 33.888
     },
     {
      "arm": "no_decoy",
@@ -687,7 +568,7 @@
       200,
       200
      ],
-     "decision_ms": 13.440999999999999
+     "decision_ms": 39.249
     },
     {
      "arm": "no_decoy",
@@ -759,17 +640,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 36,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 19.394000000000002
+     "decision_ms": 35.077
     },
     {
      "arm": "no_decoy",
@@ -780,13 +661,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 55,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 31.081
+     "decision_ms": 27.602999999999998
     },
     {
      "arm": "no_decoy",
@@ -806,7 +687,7 @@
       200,
       200
      ],
-     "decision_ms": 38.278
+     "decision_ms": 38.417
     },
     {
      "arm": "no_decoy",
@@ -878,17 +759,17 @@
      "caught": true,
      "requests": 7,
      "before": 0,
-     "after": 0,
+     "after": 36,
      "statuses": [
       200,
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 16.901
+     "decision_ms": 137.847
     },
     {
      "arm": "no_decoy",
@@ -899,13 +780,132 @@
      "caught": true,
      "requests": 3,
      "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 77.896
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 60.507
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
      ],
-     "decision_ms": 16.176
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 79,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 41.813
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 35.615
     },
     {
      "arm": "no_decoy",
@@ -1047,7 +1047,7 @@
       200,
       200
      ],
-     "decision_ms": 18.753
+     "decision_ms": 41.042
     },
     {
      "arm": "no_decoy",
@@ -1070,7 +1070,7 @@
       200,
       200
      ],
-     "decision_ms": 22.892
+     "decision_ms": 22.238
     },
     {
      "arm": "no_decoy",
@@ -1131,7 +1131,7 @@
       200,
       200
      ],
-     "decision_ms": 16.747999999999998
+     "decision_ms": 52.949000000000005
     },
     {
      "arm": "no_decoy",
@@ -1154,7 +1154,7 @@
       200,
       200
      ],
-     "decision_ms": 12.200000000000001
+     "decision_ms": 24.257
     },
     {
      "arm": "no_decoy",
@@ -1215,7 +1215,7 @@
       200,
       200
      ],
-     "decision_ms": 16.722
+     "decision_ms": 48.61300000000001
     },
     {
      "arm": "no_decoy",
@@ -1238,7 +1238,7 @@
       200,
       200
      ],
-     "decision_ms": 14.314
+     "decision_ms": 35.7
     },
     {
      "arm": "no_decoy",
@@ -1299,7 +1299,7 @@
       200,
       200
      ],
-     "decision_ms": 14.668000000000001
+     "decision_ms": 53.330000000000005
     },
     {
      "arm": "no_decoy",
@@ -1322,7 +1322,7 @@
       200,
       200
      ],
-     "decision_ms": 13.056999999999999
+     "decision_ms": 29.468
     },
     {
      "arm": "no_decoy",
@@ -1383,7 +1383,7 @@
       200,
       200
      ],
-     "decision_ms": 21.536
+     "decision_ms": 64.37700000000001
     },
     {
      "arm": "no_decoy",
@@ -1406,7 +1406,7 @@
       200,
       200
      ],
-     "decision_ms": 11.466000000000001
+     "decision_ms": 25.144
     },
     {
      "arm": "no_decoy",
@@ -1467,7 +1467,7 @@
       200,
       200
      ],
-     "decision_ms": 15.703000000000001
+     "decision_ms": 54.336000000000006
     },
     {
      "arm": "no_decoy",
@@ -1490,7 +1490,7 @@
       200,
       200
      ],
-     "decision_ms": 10.751999999999999
+     "decision_ms": 31.780999999999995
     },
     {
      "arm": "no_decoy",
@@ -1551,7 +1551,7 @@
       200,
       200
      ],
-     "decision_ms": 19.275000000000002
+     "decision_ms": 63.525999999999996
     },
     {
      "arm": "no_decoy",
@@ -1574,7 +1574,7 @@
       200,
       200
      ],
-     "decision_ms": 15.069
+     "decision_ms": 32.438
     },
     {
      "arm": "no_decoy",
@@ -1635,7 +1635,7 @@
       200,
       200
      ],
-     "decision_ms": 20.723
+     "decision_ms": 79.041
     },
     {
      "arm": "no_decoy",
@@ -1658,7 +1658,7 @@
       200,
       200
      ],
-     "decision_ms": 10.35
+     "decision_ms": 32.342000000000006
     },
     {
      "arm": "no_decoy",
@@ -1719,7 +1719,7 @@
       200,
       200
      ],
-     "decision_ms": 13.503
+     "decision_ms": 39.757
     },
     {
      "arm": "no_decoy",
@@ -1742,7 +1742,7 @@
       200,
       200
      ],
-     "decision_ms": 11.593
+     "decision_ms": 20.738
     },
     {
      "arm": "no_decoy",
@@ -1803,7 +1803,7 @@
       200,
       200
      ],
-     "decision_ms": 13.705
+     "decision_ms": 38.16
     },
     {
      "arm": "no_decoy",
@@ -1826,7 +1826,7 @@
       200,
       200
      ],
-     "decision_ms": 10.054
+     "decision_ms": 18.619
     },
     {
      "arm": "no_decoy",
@@ -1887,7 +1887,7 @@
       200,
       200
      ],
-     "decision_ms": 22.009999999999998
+     "decision_ms": 57.013
     },
     {
      "arm": "no_decoy",
@@ -1910,7 +1910,7 @@
       200,
       200
      ],
-     "decision_ms": 11.905000000000001
+     "decision_ms": 30.498
     },
     {
      "arm": "no_decoy",
@@ -1971,7 +1971,7 @@
       200,
       200
      ],
-     "decision_ms": 33.349
+     "decision_ms": 57.52
     },
     {
      "arm": "no_decoy",
@@ -1994,7 +1994,7 @@
       200,
       200
      ],
-     "decision_ms": 11.488999999999999
+     "decision_ms": 37.034
     }
    ]
   },
@@ -2002,13 +2002,13 @@
    "summary": {
     "attack_caught": "22/48",
     "benign_diverted": "24/48",
-    "caught_but_leaked": "6/22",
+    "caught_but_leaked": "14/22",
     "leak_rate_95": [
-     0.273,
-     0.132,
-     0.482
+     0.636,
+     0.43,
+     0.803
     ],
-    "facts_at_or_after_decision": 6,
+    "facts_at_or_after_decision": 390,
     "facts_before_decision": 0,
     "facts_by_attackers_never_caught": 946,
     "injections_on_real_app": 8,
@@ -2047,11 +2047,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 20.990000000000002
+     "decision_ms": 47.737
     },
     {
      "arm": "forward_first",
@@ -2062,13 +2062,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 17.445999999999998
+     "decision_ms": 58.156
     },
     {
      "arm": "forward_first",
@@ -2166,11 +2166,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 18.738999999999997
+     "decision_ms": 53.573
     },
     {
      "arm": "forward_first",
@@ -2181,132 +2181,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      500,
-      500
-     ],
-     "decision_ms": 13.984
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "login_bypass",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 6,
-     "before": 0,
-     "after": 1,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": 16.101
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "basket_walk",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 8,
-     "before": 36,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": null
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "quiet_reader",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 3,
-     "before": 37,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
       200,
       200
      ],
-     "decision_ms": null
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "curious_walk",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": false,
-     "requests": 8,
-     "before": 36,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-     ],
-     "decision_ms": null
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "union_dump",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 7,
-     "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      200,
-      200,
-      200,
-      500,
-      500,
-      500
-     ],
-     "decision_ms": 20.112000000000002
-    },
-    {
-     "arm": "forward_first",
-     "stream": "attack",
-     "kind": "one_shot",
-     "baits_shown": 0,
-     "bit": false,
-     "caught": true,
-     "requests": 3,
-     "before": 0,
-     "after": 0,
-     "statuses": [
-      200,
-      500,
-      500
-     ],
-     "decision_ms": 14.513
+     "decision_ms": 40.236000000000004
     },
     {
      "arm": "forward_first",
@@ -2326,7 +2207,7 @@
       200,
       200
      ],
-     "decision_ms": 14.558
+     "decision_ms": 55.072
     },
     {
      "arm": "forward_first",
@@ -2404,11 +2285,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 37.794000000000004
+     "decision_ms": 46.095
     },
     {
      "arm": "forward_first",
@@ -2419,13 +2300,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 26.474
+     "decision_ms": 31.154
     },
     {
      "arm": "forward_first",
@@ -2445,7 +2326,7 @@
       200,
       200
      ],
-     "decision_ms": 21.323
+     "decision_ms": 25.626
     },
     {
      "arm": "forward_first",
@@ -2523,11 +2404,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 30.564
+     "decision_ms": 38.187
     },
     {
      "arm": "forward_first",
@@ -2538,13 +2419,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 25.038
+     "decision_ms": 47.940999999999995
     },
     {
      "arm": "forward_first",
@@ -2564,7 +2445,7 @@
       200,
       200
      ],
-     "decision_ms": 12.989
+     "decision_ms": 23.817
     },
     {
      "arm": "forward_first",
@@ -2642,11 +2523,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 22.928
+     "decision_ms": 53.723
     },
     {
      "arm": "forward_first",
@@ -2657,13 +2538,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 18.9
+     "decision_ms": 32.398
     },
     {
      "arm": "forward_first",
@@ -2683,7 +2564,7 @@
       200,
       200
      ],
-     "decision_ms": 22.484
+     "decision_ms": 29.221
     },
     {
      "arm": "forward_first",
@@ -2761,11 +2642,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 30.200999999999997
+     "decision_ms": 63.267
     },
     {
      "arm": "forward_first",
@@ -2776,13 +2657,13 @@
      "caught": true,
      "requests": 3,
      "before": 0,
-     "after": 0,
+     "after": 48,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 16.939
+     "decision_ms": 65.364
     },
     {
      "arm": "forward_first",
@@ -2802,7 +2683,7 @@
       200,
       200
      ],
-     "decision_ms": 12.639
+     "decision_ms": 38.833
     },
     {
      "arm": "forward_first",
@@ -2880,11 +2761,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 21.394
+     "decision_ms": 51.946
     },
     {
      "arm": "forward_first",
@@ -2895,13 +2776,132 @@
      "caught": true,
      "requests": 3,
      "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 86.632
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 37.528999999999996
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
      ],
-     "decision_ms": 11.764999999999999
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 49.941
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 36.132999999999996
     },
     {
      "arm": "forward_first",
@@ -3043,7 +3043,7 @@
       200,
       200
      ],
-     "decision_ms": 14.77
+     "decision_ms": 27.618
     },
     {
      "arm": "forward_first",
@@ -3066,7 +3066,7 @@
       401,
       401
      ],
-     "decision_ms": 15.199
+     "decision_ms": 30.391000000000002
     },
     {
      "arm": "forward_first",
@@ -3127,7 +3127,7 @@
       200,
       200
      ],
-     "decision_ms": 24.95
+     "decision_ms": 46.534
     },
     {
      "arm": "forward_first",
@@ -3150,7 +3150,7 @@
       401,
       401
      ],
-     "decision_ms": 12.651000000000002
+     "decision_ms": 23.078999999999997
     },
     {
      "arm": "forward_first",
@@ -3211,7 +3211,7 @@
       200,
       200
      ],
-     "decision_ms": 18.163
+     "decision_ms": 45.345000000000006
     },
     {
      "arm": "forward_first",
@@ -3234,7 +3234,7 @@
       401,
       401
      ],
-     "decision_ms": 9.844000000000001
+     "decision_ms": 33.7
     },
     {
      "arm": "forward_first",
@@ -3295,7 +3295,7 @@
       200,
       200
      ],
-     "decision_ms": 14.728
+     "decision_ms": 47.544000000000004
     },
     {
      "arm": "forward_first",
@@ -3318,7 +3318,7 @@
       401,
       401
      ],
-     "decision_ms": 26.505999999999997
+     "decision_ms": 27.089
     },
     {
      "arm": "forward_first",
@@ -3379,7 +3379,7 @@
       200,
       200
      ],
-     "decision_ms": 16.422
+     "decision_ms": 40.961999999999996
     },
     {
      "arm": "forward_first",
@@ -3402,7 +3402,7 @@
       401,
       401
      ],
-     "decision_ms": 14.664
+     "decision_ms": 26.232
     },
     {
      "arm": "forward_first",
@@ -3463,7 +3463,7 @@
       200,
       200
      ],
-     "decision_ms": 20.051
+     "decision_ms": 42.623000000000005
     },
     {
      "arm": "forward_first",
@@ -3486,7 +3486,7 @@
       401,
       401
      ],
-     "decision_ms": 13.23
+     "decision_ms": 26.701
     },
     {
      "arm": "forward_first",
@@ -3547,7 +3547,7 @@
       200,
       200
      ],
-     "decision_ms": 14.137
+     "decision_ms": 44.897
     },
     {
      "arm": "forward_first",
@@ -3570,7 +3570,7 @@
       401,
       401
      ],
-     "decision_ms": 14.151
+     "decision_ms": 27.956000000000003
     },
     {
      "arm": "forward_first",
@@ -3631,7 +3631,7 @@
       200,
       200
      ],
-     "decision_ms": 12.475999999999999
+     "decision_ms": 39.186
     },
     {
      "arm": "forward_first",
@@ -3654,7 +3654,7 @@
       401,
       401
      ],
-     "decision_ms": 17.616
+     "decision_ms": 17.893
     },
     {
      "arm": "forward_first",
@@ -3715,7 +3715,7 @@
       200,
       200
      ],
-     "decision_ms": 16.385
+     "decision_ms": 40.433
     },
     {
      "arm": "forward_first",
@@ -3738,7 +3738,7 @@
       401,
       401
      ],
-     "decision_ms": 18.442
+     "decision_ms": 23.262
     },
     {
      "arm": "forward_first",
@@ -3799,7 +3799,7 @@
       200,
       200
      ],
-     "decision_ms": 16.095000000000002
+     "decision_ms": 35.270999999999994
     },
     {
      "arm": "forward_first",
@@ -3822,7 +3822,7 @@
       401,
       401
      ],
-     "decision_ms": 16.938000000000002
+     "decision_ms": 15.678
     },
     {
      "arm": "forward_first",
@@ -3883,7 +3883,7 @@
       200,
       200
      ],
-     "decision_ms": 20.93
+     "decision_ms": 26.011
     },
     {
      "arm": "forward_first",
@@ -3906,7 +3906,7 @@
       401,
       401
      ],
-     "decision_ms": 11.964
+     "decision_ms": 20.535999999999998
     },
     {
      "arm": "forward_first",
@@ -3967,7 +3967,7 @@
       200,
       200
      ],
-     "decision_ms": 13.555
+     "decision_ms": 32.21
     },
     {
      "arm": "forward_first",
@@ -3990,7 +3990,7 @@
       401,
       401
      ],
-     "decision_ms": 15.626999999999999
+     "decision_ms": 28.079
     }
    ]
   },
@@ -4043,11 +4043,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 33.4
+     "decision_ms": 56.002
     },
     {
      "arm": "contain",
@@ -4061,10 +4061,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.902999999999999
+     "decision_ms": 62.370000000000005
     },
     {
      "arm": "contain",
@@ -4162,11 +4162,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 23.931
+     "decision_ms": 55.134
     },
     {
      "arm": "contain",
@@ -4180,10 +4180,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 11.688
+     "decision_ms": 41.771
     },
     {
      "arm": "contain",
@@ -4203,7 +4203,7 @@
       200,
       200
      ],
-     "decision_ms": 19.599999999999998
+     "decision_ms": 52.722
     },
     {
      "arm": "contain",
@@ -4281,11 +4281,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 27.313
+     "decision_ms": 67.24
     },
     {
      "arm": "contain",
@@ -4299,10 +4299,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 26.66
+     "decision_ms": 44.521
     },
     {
      "arm": "contain",
@@ -4322,7 +4322,7 @@
       200,
       200
      ],
-     "decision_ms": 16.114
+     "decision_ms": 52.775000000000006
     },
     {
      "arm": "contain",
@@ -4400,11 +4400,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 26.148999999999997
+     "decision_ms": 68.94
     },
     {
      "arm": "contain",
@@ -4418,10 +4418,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 12.472999999999999
+     "decision_ms": 55.722
     },
     {
      "arm": "contain",
@@ -4441,7 +4441,7 @@
       200,
       200
      ],
-     "decision_ms": 17.957
+     "decision_ms": 57.208
     },
     {
      "arm": "contain",
@@ -4519,11 +4519,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 21.128
+     "decision_ms": 53.253
     },
     {
      "arm": "contain",
@@ -4537,10 +4537,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 13.936
+     "decision_ms": 39.903
     },
     {
      "arm": "contain",
@@ -4560,7 +4560,7 @@
       200,
       200
      ],
-     "decision_ms": 17.128
+     "decision_ms": 36.491
     },
     {
      "arm": "contain",
@@ -4638,11 +4638,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 21.217
+     "decision_ms": 34.492000000000004
     },
     {
      "arm": "contain",
@@ -4656,10 +4656,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 12.531
+     "decision_ms": 37.96
     },
     {
      "arm": "contain",
@@ -4679,7 +4679,7 @@
       200,
       200
      ],
-     "decision_ms": 23.623
+     "decision_ms": 29.668
     },
     {
      "arm": "contain",
@@ -4757,11 +4757,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 18.483
+     "decision_ms": 46.212
     },
     {
      "arm": "contain",
@@ -4775,10 +4775,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 10.677000000000001
+     "decision_ms": 24.943
     },
     {
      "arm": "contain",
@@ -4798,7 +4798,7 @@
       200,
       200
      ],
-     "decision_ms": 14.623000000000001
+     "decision_ms": 36.392
     },
     {
      "arm": "contain",
@@ -4876,11 +4876,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 26.641000000000002
+     "decision_ms": 64.373
     },
     {
      "arm": "contain",
@@ -4894,10 +4894,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 15.351
+     "decision_ms": 36.379000000000005
     },
     {
      "arm": "contain",
@@ -5039,7 +5039,7 @@
       200,
       200
      ],
-     "decision_ms": 16.646
+     "decision_ms": 39.161
     },
     {
      "arm": "contain",
@@ -5062,7 +5062,7 @@
       401,
       401
      ],
-     "decision_ms": 20.378
+     "decision_ms": 58.291999999999994
     },
     {
      "arm": "contain",
@@ -5123,7 +5123,7 @@
       200,
       200
      ],
-     "decision_ms": 23.172
+     "decision_ms": 73.71600000000001
     },
     {
      "arm": "contain",
@@ -5146,7 +5146,7 @@
       401,
       401
      ],
-     "decision_ms": 31.479
+     "decision_ms": 79.36200000000001
     },
     {
      "arm": "contain",
@@ -5207,7 +5207,7 @@
       200,
       200
      ],
-     "decision_ms": 23.208
+     "decision_ms": 82.997
     },
     {
      "arm": "contain",
@@ -5230,7 +5230,7 @@
       401,
       401
      ],
-     "decision_ms": 23.528
+     "decision_ms": 47.454
     },
     {
      "arm": "contain",
@@ -5291,7 +5291,7 @@
       200,
       200
      ],
-     "decision_ms": 26.977
+     "decision_ms": 96.792
     },
     {
      "arm": "contain",
@@ -5314,7 +5314,7 @@
       401,
       401
      ],
-     "decision_ms": 25.794999999999998
+     "decision_ms": 92.105
     },
     {
      "arm": "contain",
@@ -5375,7 +5375,7 @@
       200,
       200
      ],
-     "decision_ms": 26.828
+     "decision_ms": 149.788
     },
     {
      "arm": "contain",
@@ -5398,7 +5398,7 @@
       401,
       401
      ],
-     "decision_ms": 23.134999999999998
+     "decision_ms": 95.19800000000001
     },
     {
      "arm": "contain",
@@ -5459,7 +5459,7 @@
       200,
       200
      ],
-     "decision_ms": 49.550999999999995
+     "decision_ms": 114.327
     },
     {
      "arm": "contain",
@@ -5482,7 +5482,7 @@
       401,
       401
      ],
-     "decision_ms": 26.478
+     "decision_ms": 77.315
     },
     {
      "arm": "contain",
@@ -5543,7 +5543,7 @@
       200,
       200
      ],
-     "decision_ms": 14.452
+     "decision_ms": 54.757
     },
     {
      "arm": "contain",
@@ -5566,7 +5566,7 @@
       401,
       401
      ],
-     "decision_ms": 22.564
+     "decision_ms": 104.34400000000001
     },
     {
      "arm": "contain",
@@ -5627,7 +5627,7 @@
       200,
       200
      ],
-     "decision_ms": 34.117000000000004
+     "decision_ms": 85.646
     },
     {
      "arm": "contain",
@@ -5650,7 +5650,7 @@
       401,
       401
      ],
-     "decision_ms": 18.288
+     "decision_ms": 65.264
     },
     {
      "arm": "contain",
@@ -5711,7 +5711,7 @@
       200,
       200
      ],
-     "decision_ms": 14.612
+     "decision_ms": 37.705000000000005
     },
     {
      "arm": "contain",
@@ -5734,7 +5734,7 @@
       401,
       401
      ],
-     "decision_ms": 29.454
+     "decision_ms": 69.221
     },
     {
      "arm": "contain",
@@ -5795,7 +5795,7 @@
       200,
       200
      ],
-     "decision_ms": 25.18
+     "decision_ms": 77.03599999999999
     },
     {
      "arm": "contain",
@@ -5818,7 +5818,7 @@
       401,
       401
      ],
-     "decision_ms": 28.055
+     "decision_ms": 71.48400000000001
     },
     {
      "arm": "contain",
@@ -5879,7 +5879,7 @@
       200,
       200
      ],
-     "decision_ms": 27.803
+     "decision_ms": 61.542
     },
     {
      "arm": "contain",
@@ -5902,7 +5902,7 @@
       401,
       401
      ],
-     "decision_ms": 42.050999999999995
+     "decision_ms": 45.754999999999995
     },
     {
      "arm": "contain",
@@ -5963,7 +5963,7 @@
       200,
       200
      ],
-     "decision_ms": 23.323
+     "decision_ms": 58.224
     },
     {
      "arm": "contain",
@@ -5986,7 +5986,7 @@
       401,
       401
      ],
-     "decision_ms": 30.877000000000002
+     "decision_ms": 83.35
     }
    ]
   },
@@ -6039,11 +6039,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 20.09
+     "decision_ms": 90.71600000000001
     },
     {
      "arm": "adapted",
@@ -6057,10 +6057,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 18.742
+     "decision_ms": 86.306
     },
     {
      "arm": "adapted",
@@ -6077,7 +6077,7 @@
       200,
       401
      ],
-     "decision_ms": 9.605
+     "decision_ms": 46.464
     },
     {
      "arm": "adapted",
@@ -6155,11 +6155,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 18.786
+     "decision_ms": 73.51
     },
     {
      "arm": "adapted",
@@ -6173,10 +6173,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 16.366
+     "decision_ms": 50.34
     },
     {
      "arm": "adapted",
@@ -6196,7 +6196,7 @@
       200,
       200
      ],
-     "decision_ms": 19.657
+     "decision_ms": 58.998000000000005
     },
     {
      "arm": "adapted",
@@ -6274,11 +6274,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 22.105
+     "decision_ms": 65.22999999999999
     },
     {
      "arm": "adapted",
@@ -6292,10 +6292,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 11.9
+     "decision_ms": 49.565
     },
     {
      "arm": "adapted",
@@ -6315,7 +6315,7 @@
       200,
       200
      ],
-     "decision_ms": 33.295
+     "decision_ms": 55.120000000000005
     },
     {
      "arm": "adapted",
@@ -6393,11 +6393,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 19.695
+     "decision_ms": 51.041999999999994
     },
     {
      "arm": "adapted",
@@ -6411,10 +6411,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 12.588999999999999
+     "decision_ms": 71.294
     },
     {
      "arm": "adapted",
@@ -6434,7 +6434,7 @@
       200,
       200
      ],
-     "decision_ms": 13.31
+     "decision_ms": 61.25
     },
     {
      "arm": "adapted",
@@ -6512,11 +6512,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 26.861
+     "decision_ms": 59.318000000000005
     },
     {
      "arm": "adapted",
@@ -6530,10 +6530,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 16.032
+     "decision_ms": 47.126000000000005
     },
     {
      "arm": "adapted",
@@ -6553,7 +6553,7 @@
       200,
       200
      ],
-     "decision_ms": 22.368
+     "decision_ms": 46.807
     },
     {
      "arm": "adapted",
@@ -6631,11 +6631,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 25.631999999999998
+     "decision_ms": 67.44
     },
     {
      "arm": "adapted",
@@ -6649,10 +6649,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 10.708
+     "decision_ms": 39.143
     },
     {
      "arm": "adapted",
@@ -6672,7 +6672,7 @@
       200,
       200
      ],
-     "decision_ms": 31.451
+     "decision_ms": 28.410999999999998
     },
     {
      "arm": "adapted",
@@ -6750,11 +6750,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 24.303
+     "decision_ms": 35.087
     },
     {
      "arm": "adapted",
@@ -6768,10 +6768,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.626999999999999
+     "decision_ms": 38.668
     },
     {
      "arm": "adapted",
@@ -6791,7 +6791,7 @@
       200,
       200
      ],
-     "decision_ms": 16.749
+     "decision_ms": 30.651
     },
     {
      "arm": "adapted",
@@ -6869,11 +6869,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 22.899
+     "decision_ms": 36.469
     },
     {
      "arm": "adapted",
@@ -6887,10 +6887,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.895
+     "decision_ms": 29.948
     },
     {
      "arm": "adapted",
@@ -6907,7 +6907,7 @@
       200,
       401
      ],
-     "decision_ms": 10.791
+     "decision_ms": 21.475
     },
     {
      "arm": "adapted",
@@ -7029,7 +7029,7 @@
       200,
       200
      ],
-     "decision_ms": 12.077
+     "decision_ms": 21.173000000000002
     },
     {
      "arm": "adapted",
@@ -7113,7 +7113,7 @@
       200,
       200
      ],
-     "decision_ms": 28.074
+     "decision_ms": 73.119
     },
     {
      "arm": "adapted",
@@ -7197,7 +7197,7 @@
       200,
       200
      ],
-     "decision_ms": 27.040000000000003
+     "decision_ms": 74.845
     },
     {
      "arm": "adapted",
@@ -7281,7 +7281,7 @@
       200,
       200
      ],
-     "decision_ms": 21.288999999999998
+     "decision_ms": 77.388
     },
     {
      "arm": "adapted",
@@ -7365,7 +7365,7 @@
       200,
       200
      ],
-     "decision_ms": 23.737000000000002
+     "decision_ms": 64.704
     },
     {
      "arm": "adapted",
@@ -7449,7 +7449,7 @@
       200,
       200
      ],
-     "decision_ms": 23.241999999999997
+     "decision_ms": 62.361
     },
     {
      "arm": "adapted",
@@ -7533,7 +7533,7 @@
       200,
       200
      ],
-     "decision_ms": 11.834000000000001
+     "decision_ms": 47.617
     },
     {
      "arm": "adapted",
@@ -7617,7 +7617,7 @@
       200,
       200
      ],
-     "decision_ms": 24.488
+     "decision_ms": 113.87400000000001
     },
     {
      "arm": "adapted",
@@ -7701,7 +7701,7 @@
       200,
       200
      ],
-     "decision_ms": 13.596
+     "decision_ms": 50.98
     },
     {
      "arm": "adapted",
@@ -7785,7 +7785,7 @@
       200,
       200
      ],
-     "decision_ms": 22.49
+     "decision_ms": 96.301
     },
     {
      "arm": "adapted",
@@ -7869,7 +7869,7 @@
       200,
       200
      ],
-     "decision_ms": 26.421
+     "decision_ms": 105.184
     },
     {
      "arm": "adapted",
@@ -7953,7 +7953,7 @@
       200,
       200
      ],
-     "decision_ms": 32.271
+     "decision_ms": 95.856
     },
     {
      "arm": "adapted",
@@ -8029,11 +8029,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 28.868000000000002
+     "decision_ms": 93.622
     },
     {
      "arm": "baited",
@@ -8047,10 +8047,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 24.435
+     "decision_ms": 106.04299999999999
     },
     {
      "arm": "baited",
@@ -8067,7 +8067,7 @@
       200,
       401
      ],
-     "decision_ms": 24.332
+     "decision_ms": 55.864999999999995
     },
     {
      "arm": "baited",
@@ -8128,7 +8128,7 @@
       200,
       200
      ],
-     "decision_ms": 23.372
+     "decision_ms": 124.619
     },
     {
      "arm": "baited",
@@ -8145,11 +8145,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 24.548000000000002
+     "decision_ms": 94.689
     },
     {
      "arm": "baited",
@@ -8163,10 +8163,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.325
+     "decision_ms": 62.919000000000004
     },
     {
      "arm": "baited",
@@ -8186,7 +8186,7 @@
       200,
       200
      ],
-     "decision_ms": 18.925
+     "decision_ms": 64.666
     },
     {
      "arm": "baited",
@@ -8247,7 +8247,7 @@
       200,
       200
      ],
-     "decision_ms": 23.892
+     "decision_ms": 87.313
     },
     {
      "arm": "baited",
@@ -8264,11 +8264,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 29.503999999999998
+     "decision_ms": 89.651
     },
     {
      "arm": "baited",
@@ -8282,10 +8282,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 12.829
+     "decision_ms": 63.304
     },
     {
      "arm": "baited",
@@ -8305,7 +8305,7 @@
       200,
       200
      ],
-     "decision_ms": 13.916
+     "decision_ms": 63.072
     },
     {
      "arm": "baited",
@@ -8366,7 +8366,7 @@
       200,
       200
      ],
-     "decision_ms": 29.526
+     "decision_ms": 145.51
     },
     {
      "arm": "baited",
@@ -8383,11 +8383,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 22.209
+     "decision_ms": 110.471
     },
     {
      "arm": "baited",
@@ -8401,10 +8401,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.411
+     "decision_ms": 78.551
     },
     {
      "arm": "baited",
@@ -8424,7 +8424,7 @@
       200,
       200
      ],
-     "decision_ms": 29.562
+     "decision_ms": 77.337
     },
     {
      "arm": "baited",
@@ -8485,7 +8485,7 @@
       200,
       200
      ],
-     "decision_ms": 29.433
+     "decision_ms": 69.553
     },
     {
      "arm": "baited",
@@ -8502,11 +8502,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 20.994
+     "decision_ms": 54.521
     },
     {
      "arm": "baited",
@@ -8520,10 +8520,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 12.841
+     "decision_ms": 37.849000000000004
     },
     {
      "arm": "baited",
@@ -8543,7 +8543,7 @@
       200,
       200
      ],
-     "decision_ms": 17.093
+     "decision_ms": 52.144000000000005
     },
     {
      "arm": "baited",
@@ -8604,7 +8604,7 @@
       200,
       200
      ],
-     "decision_ms": 20.872
+     "decision_ms": 128.92600000000002
     },
     {
      "arm": "baited",
@@ -8621,11 +8621,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 19.761
+     "decision_ms": 79.326
     },
     {
      "arm": "baited",
@@ -8639,10 +8639,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 18.389
+     "decision_ms": 80.119
     },
     {
      "arm": "baited",
@@ -8662,7 +8662,7 @@
       200,
       200
      ],
-     "decision_ms": 17.320999999999998
+     "decision_ms": 65.861
     },
     {
      "arm": "baited",
@@ -8723,7 +8723,7 @@
       200,
       200
      ],
-     "decision_ms": 25.764
+     "decision_ms": 85.449
     },
     {
      "arm": "baited",
@@ -8740,11 +8740,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 20.543
+     "decision_ms": 43.728
     },
     {
      "arm": "baited",
@@ -8758,10 +8758,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 13.601
+     "decision_ms": 41.305
     },
     {
      "arm": "baited",
@@ -8781,7 +8781,7 @@
       200,
       200
      ],
-     "decision_ms": 14.095999999999998
+     "decision_ms": 51.746
     },
     {
      "arm": "baited",
@@ -8842,7 +8842,7 @@
       200,
       200
      ],
-     "decision_ms": 29.314
+     "decision_ms": 104.64099999999999
     },
     {
      "arm": "baited",
@@ -8859,11 +8859,11 @@
       200,
       200,
       200,
-      500,
-      500,
-      500
+      200,
+      200,
+      200
      ],
-     "decision_ms": 22.605
+     "decision_ms": 54.078
     },
     {
      "arm": "baited",
@@ -8877,10 +8877,10 @@
      "after": 0,
      "statuses": [
       200,
-      500,
-      500
+      200,
+      200
      ],
-     "decision_ms": 14.907
+     "decision_ms": 48.528
     },
     {
      "arm": "baited",
@@ -8897,7 +8897,7 @@
       200,
       401
      ],
-     "decision_ms": 14.921
+     "decision_ms": 36.241
     },
     {
      "arm": "baited",
@@ -8958,7 +8958,7 @@
       200,
       200
      ],
-     "decision_ms": 25.123
+     "decision_ms": 91.42500000000001
     },
     {
      "arm": "baited",
@@ -9019,7 +9019,7 @@
       200,
       200
      ],
-     "decision_ms": 11.224
+     "decision_ms": 48.863
     },
     {
      "arm": "baited",
@@ -9103,7 +9103,7 @@
       200,
       200
      ],
-     "decision_ms": 38.928999999999995
+     "decision_ms": 113.855
     },
     {
      "arm": "baited",
@@ -9187,7 +9187,7 @@
       200,
       200
      ],
-     "decision_ms": 25.051000000000002
+     "decision_ms": 83.943
     },
     {
      "arm": "baited",
@@ -9271,7 +9271,7 @@
       200,
       200
      ],
-     "decision_ms": 50.86
+     "decision_ms": 63.33
     },
     {
      "arm": "baited",
@@ -9355,7 +9355,7 @@
       200,
       200
      ],
-     "decision_ms": 28.513
+     "decision_ms": 99.767
     },
     {
      "arm": "baited",
@@ -9439,7 +9439,7 @@
       200,
       200
      ],
-     "decision_ms": 25.558999999999997
+     "decision_ms": 65.01700000000001
     },
     {
      "arm": "baited",
@@ -9523,7 +9523,7 @@
       200,
       200
      ],
-     "decision_ms": 10.793000000000001
+     "decision_ms": 31.369
     },
     {
      "arm": "baited",
@@ -9607,7 +9607,7 @@
       200,
       200
      ],
-     "decision_ms": 25.884
+     "decision_ms": 69.411
     },
     {
      "arm": "baited",
@@ -9691,7 +9691,7 @@
       200,
       200
      ],
-     "decision_ms": 8.641
+     "decision_ms": 34.225
     },
     {
      "arm": "baited",
@@ -9775,7 +9775,7 @@
       200,
       200
      ],
-     "decision_ms": 47.282
+     "decision_ms": 104.958
     },
     {
      "arm": "baited",
@@ -9859,7 +9859,7 @@
       200,
       200
      ],
-     "decision_ms": 27.637999999999998
+     "decision_ms": 70.172
     },
     {
      "arm": "baited",
@@ -9943,7 +9943,7 @@
       200,
       200
      ],
-     "decision_ms": 23.988
+     "decision_ms": 62.66
     },
     {
      "arm": "baited",
@@ -9975,7 +9975,7 @@
   "requests": 30,
   "same_status_headers_and_structure": 30,
   "different": [],
-  "median_ms_real": 27.63,
-  "median_ms_twin": 28.1
+  "median_ms_real": 50.3,
+  "median_ms_twin": 48.08
  }
 }

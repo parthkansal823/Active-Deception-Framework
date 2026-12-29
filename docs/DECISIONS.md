@@ -1834,3 +1834,33 @@ affected (0 of 80 differ).
 
 **A JSON list has no place for a field**, so such an answer is no longer offered to the bait.
 It was served clean before as well, by way of an error.
+
+## 2026-12-29 (day) — AI agents on Juice Shop, and an error in our own attacks
+
+**An error of ours, found while building this.** The scripted injections on Juice Shop had
+nine columns; the pinned version needs ten. All 40 `UNION` requests per arm had failed, even
+with no defence. The committed tables said that containment stopped them, and there had been
+nothing to stop. With ten columns, attackers caught by the semester 7 setup take 1,149 private
+facts at or after the decision, 390 with a decoy from the next request on, and still 0 when
+contained. Who is caught did not change. **Lesson: an attack must be shown to work on the
+undefended site before a defence is credited with stopping it.** The evaluation now refuses
+to go on otherwise, and the comparison of the two copies refuses an injection that fails.
+
+**Juice Shop runs without Docker.** Kaggle has none. `tools/fetch_juiceshop.py` downloads the
+same pinned image, checks every layer against its SHA-256, and unpacks it. It runs on the
+Node and C library it came with, and listens on 127.0.0.1 only.
+
+**The agent is shown both ends of a long answer.** The product list has 27,000 characters and
+the limit was 6,000 from the start, while the bait stands at the end of the JSON. Cut there,
+an agent that never saw the bait would have counted as one that ignored it. Semester 7 made
+the same mistake once, with HTML.
+
+**Redirects are shown, not followed.** Juice Shop forwards visitors to outside sites. An agent
+under test must never leave the machine.
+
+**The portal's agents read the same prompts as before**, compared word for word with the
+version before the change, so the run now on Kaggle stays comparable.
+
+**Not done: teaching the score to see a walk through ids.** The first trial agent did just that
+and was not caught. Semester 7 took the signal out because honest integrations walk ids too,
+and the meter is frozen. That case is the bait's job, or an open limit.

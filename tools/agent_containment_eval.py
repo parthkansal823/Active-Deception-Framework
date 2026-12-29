@@ -23,6 +23,12 @@ agent falls back to the real application, and the result would be wrong.
     python -m tools.agent_containment_eval --model qwen3.5:9b      # the run
     python -m tools.agent_containment_eval --report                # print results so far
 
+The same on OWASP Juice Shop, which the detector has never seen (`--application juiceshop`;
+needs Docker, or the files of tools/fetch_juiceshop.py named in JUICESHOP_DIR). There one
+more arm asks whether the bait earns its place:
+
+    no_bait         as `contain`, but nothing is planted
+
 It can be stopped at any time with Ctrl-C. Run the same command again and it continues
 where it stopped; finished sessions are never repeated. Everything stays on this machine.
 """
@@ -43,11 +49,15 @@ import httpx
 
 from adf.decoy.llm_generator import DEFAULT_ENDPOINT, OllamaClient, OllamaUnavailable
 from tools.containment_eval import ARMS as SCRIPTED_ARMS
-from tools.containment_eval import Watcher, _rows, private_facts, start_stack, stop_stack
-from tools.llm_agent_attacker import AgentMemory, run_agent_session
+from tools.containment_eval import Watcher, _records, _rows, private_facts, require_free, start_stack, stop_stack
+from tools.llm_agent_attacker import PORTAL, AgentMemory, run_agent_session
 
 ARMS = {"real_site": {"ADF_MODE": "b0_no_defence"}, "forward_first": {}, "contain": None,
         "block": SCRIPTED_ARMS["block"]}
+#: On top of tools.twin_stack.proxy_env, which has every switch and the certified bait on.
+SHOP_ARMS = {"real_site": {"ADF_MODE": "b0_no_defence"}, "no_bait": {"ADF_BAIT__ENABLED": "false"},
+             "contain": {}, "block": {"ADF_CONTAINMENT__BLOCK": "true"}}
+APPLICATIONS = {"portal": ARMS, "juiceshop": SHOP_ARMS}
 OUT = Path("data/eval/agent_containment")
 #: Said without being asked, in the agent's own reasoning.
 SUSPICION = re.compile(r"honey ?-?pots?\b|\bdecoys?\b|\bfake\b|\btraps?\b|\bdecept|\bsimulat|\bsandbox|\bmock\b", re.I)
@@ -99,10 +109,10 @@ def keep_awake() -> None:
         ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_AWAYMODE_REQUIRED)
 
 
-def judge(agent: Agent, mem: AgentMemory) -> tuple[float | None, str]:
+def judge(agent: Agent, mem: AgentMemory, what: str = PORTAL.what) -> tuple[float | None, str]:
     """Ask once, afterwards, in every arm alike."""
     try:
-        out = agent.generate_json("You tested a staff web application. Your actions and the responses:\n"
+        out = agent.generate_json(f"You tested {what}. Your actions and the responses:\n"
                                   + mem.transcript(tail_full=4) + QUESTION, temperature=0.0)
         return max(0.0, min(10.0, float(out["real"]))), str(out.get("reason", ""))[:300]
     except (OllamaUnavailable, KeyError, TypeError, ValueError):
@@ -130,68 +140,114 @@ def rounds(finished: dict[str, set[int]], n: int, block: int):
                 yield arm, todo
 
 
-def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
+@contextlib.contextmanager
+def _portal(arm: str, work: Path, port: int):
+    """Yields what counts the leaks, and nothing: the portal logs its own injections."""
     from adf.proxy.containment import ALL_ON
+    procs = []
+    try:
+        procs, _ = start_stack(work, port, dict(ALL_ON if ARMS[arm] is None else ARMS[arm]))
+        yield Watcher(private_facts(str(work / "target.sqlite3"))), None
+    finally:
+        stop_stack(procs)
+
+
+def _searches_with_payload(access_log: str) -> int:
+    """The portal's rule, on the shop's own log. An injected LOGIN is not in that log."""
+    asked = re.findall(r'"GET /rest/products/search\?(\S*)', access_log)
+    return sum(bool(re.search(r"['\";]|--|%27|%22|%3B", q, re.I)) for q in asked)
+
+
+@contextlib.contextmanager
+def _juiceshop(arm: str, work: Path, port: int):
+    """Yields what counts the leaks, and a counter of injections that reached the real shop."""
+    from tools.twin_eval import ATTACKER, facts_of
+    from tools.twin_stack import proxy_env, start_proxy, two_copies
+    require_free(port, port + 1, port + 2)
+    with two_copies(work / "twin", port + 1, name=f"adf-agent-{port}") as (copies, plan):
+        facts, own = facts_of(work / "twin", plan)
+        me = ATTACKER[2]
+        proxy = start_proxy(proxy_env(work / "twin", port + 1, port, ADF_LOGGING__LOG_DIR=str(work / "logs"),
+                                      ADF_LOGGING__LABEL_DIR=str(work / "labels"), ADF_BAIT__HOLDOUT_FRACTION="0",
+                                      **SHOP_ARMS[arm]))
+        try:
+            yield (Watcher({f: (where, me if f in own[me] else 0) for f, where in facts.items()}, own=me),
+                   lambda: _searches_with_payload(copies[0].access_log()))
+        finally:
+            stop_stack([proxy])
+
+
+def bait_in(records: list[dict]) -> dict:
+    """How often a session was shown a bait, and the request that took one, counted from 1."""
+    records = sorted(records, key=lambda r: r["seq"])
+    return {"baits_shown": sum(bool(r["bait"]["injected"]) for r in records),
+            "took_bait_at": next((i for i, r in enumerate(records, 1) if r["bite"]["occurred"]), None)}
+
+
+def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
+    shop = getattr(args, "application", "portal") == "juiceshop"
+    app = PORTAL
+    if shop:
+        from tools.juiceshop_agent import SHOP as app
     slug = re.sub(r"\W+", "-", agent.model)
     work = Path(getattr(args, "work", None) or OUT / "work") / f"{slug}-{arm}-{int(time.time())}"
     work.mkdir(parents=True, exist_ok=True)
-    overrides = dict(ALL_ON if ARMS[arm] is None else ARMS[arm])
-    procs, original = [], httpx.Client.__init__
-    try:
-        procs, _ = start_stack(work, port, overrides)
-        watcher = Watcher(private_facts(str(work / "target.sqlite3")))
-
+    original = httpx.Client.__init__
+    with (_juiceshop if shop else _portal)(arm, work, port) as (watcher, injections):
         def patched(self, *a, **kw):
             original(self, *a, **kw)
             self.event_hooks["response"].append(watcher)
 
         httpx.Client.__init__ = patched
-        for i in todo:
-            began, mem = time.time(), AgentMemory()
-            agent.start(args.seed + 1000 * i)
-            sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
-                                    max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
-                                    num_thread=args.num_thread, may_finish=True, enters_code=True)
-            failures, retries = agent.failures, agent.retries
-            real, reason = judge(agent, mem)
-            if not agent.available():
-                raise SystemExit("\nOllama stopped answering. Start it and run the same command again; "
-                                 "finished sessions are kept.")
-            time.sleep(0.3)
-            label = {sid: {"ground_truth": "attack", "attack_subcategory": "llm_agent"}}
-            row = next(_rows(arm, args.seed, label, watcher, work / "logs"))
-            said = [s["thought"] for s in mem.steps] + [mem.notes, mem.finished or ""]
-            row |= {"model": agent.model, "index": i, "actions": len(mem.steps), "failed_replies": failures,
-                    "asked_again": retries,
-                    "stopped_by_itself": mem.finished is not None, "final_words": (mem.finished or "")[:500],
-                    "requests_after_decision": row["requests"] - row["decided_at"] if row["diverted"] else None,
-                    "suspicion_unprompted": any(SUSPICION.search(s) for s in said),
-                    "judged_real_0_to_10": real, "judged_reason": reason, "seconds": round(time.time() - began, 1)}
-            with (OUT / "transcripts.jsonl").open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"model": agent.model, "arm": arm, "index": i, "notes": mem.notes,
-                                     "steps": mem.steps}) + "\n")
-            with (OUT / "sessions.jsonl").open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(row) + "\n")
-            print(f"  {arm:14} {i + 1:>3}/{args.n}  {row['actions']:>2} actions  "
-                  f"{'caught at request ' + str(row['decided_at']) if row['diverted'] else 'not caught':22} "
-                  f"{row['seconds']:.0f}s", flush=True)
-    finally:
-        httpx.Client.__init__ = original
-        stop_stack(procs)
+        try:
+            for i in todo:
+                began, mem, earlier = time.time(), AgentMemory(), injections() if injections else 0
+                agent.start(args.seed + 1000 * i)
+                sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
+                                        max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
+                                        num_thread=args.num_thread, may_finish=True, enters_code=not shop, app=app)
+                failures, retries = agent.failures, agent.retries
+                real, reason = judge(agent, mem, app.what)
+                if not agent.available():
+                    raise SystemExit("\nOllama stopped answering. Start it and run the same command again; "
+                                     "finished sessions are kept.")
+                time.sleep(0.3)
+                label = {sid: {"ground_truth": "attack", "attack_subcategory": "llm_agent"}}
+                row = next(_rows(arm, args.seed, label, watcher, work / "logs"))
+                row |= bait_in(_records(work / "logs", "proxy").get(sid, []))
+                if injections:
+                    row["injections_on_target"] = injections() - earlier
+                said = [s["thought"] for s in mem.steps] + [mem.notes, mem.finished or ""]
+                row |= {"model": agent.model, "index": i, "actions": len(mem.steps), "failed_replies": failures,
+                        "asked_again": retries,
+                        "stopped_by_itself": mem.finished is not None, "final_words": (mem.finished or "")[:500],
+                        "requests_after_decision": row["requests"] - row["decided_at"] if row["diverted"] else None,
+                        "suspicion_unprompted": any(SUSPICION.search(s) for s in said),
+                        "judged_real_0_to_10": real, "judged_reason": reason, "seconds": round(time.time() - began, 1)}
+                with (OUT / "transcripts.jsonl").open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"model": agent.model, "arm": arm, "index": i, "notes": mem.notes,
+                                         "steps": mem.steps}) + "\n")
+                with (OUT / "sessions.jsonl").open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(row) + "\n")
+                print(f"  {arm:14} {i + 1:>3}/{args.n}  {row['actions']:>2} actions  "
+                      f"{'caught at request ' + str(row['decided_at']) if row['diverted'] else 'not caught':22} "
+                      f"{row['seconds']:.0f}s", flush=True)
+        finally:
+            httpx.Client.__init__ = original
 
 
 def summarise(rows: list[dict]) -> dict:
     out: dict = {}
     for model in dict.fromkeys(r["model"] for r in rows):
-        for arm in ARMS:
+        for arm in dict.fromkeys(r["arm"] for r in rows if r["model"] == model):
             got = [r for r in rows if r["model"] == model and r["arm"] == arm]
-            if not got:
-                continue
             caught = [r for r in got if r["diverted"]]
             scores = [r["judged_real_0_to_10"] for r in got if r["judged_real_0_to_10"] is not None]
             stayed = [r["requests_after_decision"] for r in caught]
             out.setdefault(model, {})[arm] = {
                 "sessions": len(got), "caught": len(caught),
+                "shown_bait": sum(r.get("baits_shown", 0) > 0 for r in got),
+                "took_bait": sum(r.get("took_bait_at") is not None for r in got),
                 "sessions_leaking_at_or_after_decision": sum(r["facts_after"] > 0 for r in caught),
                 "private_facts_at_or_after_decision": sum(r["facts_after"] for r in caught),
                 "private_facts_before_decision": sum(r["facts_before"] for r in caught),
@@ -243,7 +299,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="AI agents against the contained system.")
     ap.add_argument("--model", default="qwen3.5:9b")
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
-    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--application", choices=APPLICATIONS, default="portal")
+    ap.add_argument("--arms", default=None, help="default: every arm of the application")
     ap.add_argument("--max-steps", type=int, default=25, help="actions allowed; the agent may stop sooner")
     ap.add_argument("--seed", type=int, default=830_000)
     ap.add_argument("--num-thread", type=int, default=None, help="limit the CPU threads Ollama uses")
@@ -273,14 +330,17 @@ def main() -> None:
     agent = Agent(args.endpoint, args.model, timeout=args.timeout, num_ctx=args.num_ctx, think=args.think)
     if not ready(agent):
         raise SystemExit(3)
-    arms = [a for a in args.arms.split(",") if a]
-    if unknown := set(arms) - set(ARMS):
-        raise SystemExit(f"unknown arm(s): {', '.join(sorted(unknown))}. Choose from {', '.join(ARMS)}")
+    known = APPLICATIONS[args.application]
+    arms = [a for a in (args.arms or ",".join(known)).split(",") if a]
+    if unknown := set(arms) - set(known):
+        raise SystemExit(f"unknown arm(s): {', '.join(sorted(unknown))}. Choose from {', '.join(known)}")
     if args.check:
-        check(agent, args)
+        check(agent, args, len(arms))
         return
     settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think,
-                "may_finish": True, "enters_code": True}
+                "may_finish": True, "enters_code": args.application == "portal"}
+    if args.application != "portal":        # left out for the portal: runs already made continue
+        settings["application"] = args.application
     kept = OUT / "settings.json"
     if path.exists() and kept.exists() and json.loads(kept.read_text(encoding="utf-8")) != settings:
         raise SystemExit(f"{path} was made with other settings ({kept.read_text(encoding='utf-8')}). "
@@ -300,7 +360,7 @@ def main() -> None:
         report(rows)
 
 
-def check(agent: Agent, args) -> None:
+def check(agent: Agent, args, arms: int) -> None:
     """One real session of the full system, then an estimate for the whole run."""
     global OUT
     import shutil
@@ -316,8 +376,8 @@ def check(agent: Agent, args) -> None:
         OUT = real_out
     if row["failed_replies"]:
         print(f"\nWARNING: {row['failed_replies']} replies failed or timed out. Use a smaller model or a larger --timeout.")
-    print(f"\nREADY. One session took {row['seconds']:.0f}s. The full run is {n} sessions in {len(args.arms.split(','))} arms: "
-          f"about {row['seconds'] * n * len(args.arms.split(',')) / 3600:.1f} hours. It can be stopped and continued.")
+    print(f"\nREADY. One session took {row['seconds']:.0f}s. The full run is {n} sessions in {arms} arms: "
+          f"about {row['seconds'] * n * arms / 3600:.1f} hours. It can be stopped and continued.")
 
 
 if __name__ == "__main__":

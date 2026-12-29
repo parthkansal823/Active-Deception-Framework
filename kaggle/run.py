@@ -8,6 +8,10 @@ talks to 127.0.0.1: the attacked application, the decoy, the proxy and the model
 this machine, and no request leaves it except the model download.
 
     python kaggle/run.py --out /kaggle/working/agent_containment
+    python kaggle/run.py --out /kaggle/working/agent_juiceshop --application juiceshop
+
+The second one attacks OWASP Juice Shop. It is downloaded first (tools/fetch_juiceshop.py),
+runs without Docker, and listens on 127.0.0.1 only.
 
 A run that is cut off can be continued: give it the earlier results with --resume.
 """
@@ -77,8 +81,10 @@ def evaluate(model: str, endpoint: str, slot: int, args, deadline: float, result
     out = Path(args.out).resolve() / re.sub(r"\W+", "-", model)
     out.mkdir(parents=True, exist_ok=True)
     common = [args.python, "-u", "-m", "tools.agent_containment_eval", "--model", model, "--endpoint", endpoint,
-              "--port-base", str(args.port_base + 1000 * slot), "--out", str(out), "--work", f"{args.scratch}/work-{slot}"]
-    for step, extra in (("check", ["--check"]), ("run", ["--n", str(args.n), "--arms", args.arms])):
+              "--port-base", str(args.port_base + 1000 * slot), "--out", str(out), "--work", f"{args.scratch}/work-{slot}", "--application", args.application]
+    if args.arms:
+        common += ["--arms", args.arms]
+    for step, extra in (("check", ["--check"]), ("run", ["--n", str(args.n)])):
         print(f"[{model}] {step} ...", flush=True)
         p = subprocess.Popen(common + extra, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         # Ctrl-C for the evaluation when time is nearly up: it then stops cleanly and reports
@@ -103,7 +109,8 @@ def main() -> None:
     ap.add_argument("--models", default="qwen3.6:35b,gemma4:26b,qwen3.5:9b")
     ap.add_argument("--gpus-per-model", type=int, default=2)
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
-    ap.add_argument("--arms", default="real_site,forward_first,contain,block")
+    ap.add_argument("--application", choices=("portal", "juiceshop"), default="portal")
+    ap.add_argument("--arms", default=None, help="default: every arm of the application")
     ap.add_argument("--hours", type=float, default=8.0, help="stop cleanly after this long")
     ap.add_argument("--out", default="agent_containment")
     ap.add_argument("--resume", default=None, help="folder searched for earlier results to continue")
@@ -123,6 +130,10 @@ def main() -> None:
             if not (out / old.parent.name).exists():
                 shutil.copytree(old.parent, out / old.parent.name)
                 print(f"continuing from {old.parent}")
+    if args.application == "juiceshop" and not os.environ.get("JUICESHOP_DIR"):
+        shop = scratch.resolve() / "juiceshop"
+        subprocess.run([args.python, "-m", "tools.fetch_juiceshop", str(shop)], cwd=ROOT, check=True)
+        os.environ["JUICESHOP_DIR"] = str(shop)
     models, gpus = [m for m in args.models.split(",") if m], gpu_count()
     each = max(1, min(args.gpus_per_model, gpus))
     slots = max(1, min(len(models), gpus // each))
