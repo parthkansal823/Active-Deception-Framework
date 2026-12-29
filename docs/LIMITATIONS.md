@@ -150,8 +150,10 @@ form-POST `/login`). So the mechanism transfers; the magnitude does not follow.
 *Semester 8 update.* A matched decoy for Juice Shop now exists, generated from its
 schema, and the re-pointing is done ([SEM8_PLAN.md](SEM8_PLAN.md), section 4b). Before
 the re-pointing, honest visitors who mistyped a password there were diverted 10 times
-out of 10, which the ZAP crawl above could not show because it never signs in. A full B4
-run, with baits written for that application, is still open.
+out of 10, which the ZAP crawl above could not show because it never signs in. One bait of
+the library fits that application and has its own certificate there; a full B4 run with
+baits written for it is still open. The limits of the semester 8 work itself are in
+[SEM8_PLAN.md](SEM8_PLAN.md), section 8.
 
 The same work found a case on **our own portal**: an honest search for `O'Brien` within
 the first few pages of a session is diverted (p = 0.95 to 0.99), because one database

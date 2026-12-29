@@ -1,0 +1,348 @@
+# Literature Review, Semester 8: containing an attacker
+
+**For the paper _Caught but Not Contained_** (`writing/paper-containment/DRAFT.md`). The semester 7
+review, on *when* to deceive, is [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md); its papers are cited
+here as [R1] to [R38]. New papers are [S1] to [S26]. BibTeX: `writing/paper-containment/refs.bib`.
+
+Written on 2026-12-29 by Claude, for the team to check and rewrite in its own words.
+
+> **How much was read.** A summary is only as good as the reading behind it, so each entry says so.
+>
+> - **[full]** the main text, start to end (appendices not always)
+> - **[parts]** the sections named in the entry
+> - **[abstract]** only the abstract, or what the publisher's page and search extracts show
+>
+> A "?" in a table means *not known from what was read*. It does not mean "no". Cite a paper marked
+> [abstract] only after a team member has read it.
+
+---
+
+## 1. The story in one page
+
+1. **AI agents now attack web applications by themselves.** This was shown in the lab [S1, S2, S3] and
+   has been reported in real intrusions [S4]. They act in seconds, so "detect now, react to the next
+   request" is too slow.
+2. **Moving an attacker to a copy is an old idea.** Shadow honeypots did it in 2005 [S5] and
+   honey-patches in 2014 [S6]. In 2025 PARALLAX generated the copy automatically [S9], and in 2026
+   Gingerbread House did it against AI agents, starting with the request that confirms the
+   attacker [S10]. **We did not invent this arrangement.**
+3. **Most other work puts decoys next to the real path.** Agents have been seen to walk past them
+   [S11, S13], although in questionnaires they choose traps more often than people do [S15]. The best results
+   come from a trap that stands where the agent has to go [S13, S14].
+4. **Three things are still open.** What private data left before, at and after the decision; whether
+   containment can sit on a statistical detector without adding a false alarm; and whether a decoy is
+   any better than a plain refusal. The authors of the closest paper name the last one as untested [S10].
+5. **Those three are our paper.**
+
+---
+
+## 2. Theme A: moving the attacker to a copy
+
+These are our closest relatives. Everything we claim must be checked against them.
+
+**[S5] Anagnostakis et al., USENIX Security 2005, _Detecting Targeted Attacks Using Shadow Honeypots_** [abstract]
+An anomaly detector flags traffic, and flagged traffic runs on an instrumented copy that shares the
+application's state. If it was an attack, it is caught and its changes are discarded. If the detector
+was wrong, the request is still answered correctly, only more slowly. **Why it matters:** this is a
+better answer to false alarms than ours. Our containment adds no false alarm, but an honest visitor
+whom the detector gets wrong still ends up in the decoy. The paper must say so.
+
+**[S6] Araujo et al., ACM CCS 2014, _From Patches to Honey-Patches_** [abstract]
+A security patch is rewritten so that whoever triggers the fixed bug is moved to an unpatched decoy
+and believes that the exploit worked. **Difference:** it needs a known bug and its patch. We need a
+detector.
+
+**[S7] Araujo and Hamlen, USENIX Security 2015, _Compiler-instrumented, Dynamic Secret-Redaction of Legacy Processes for Attacker Deception_** [abstract]
+Removes secrets from a running Apache process before the attacker is moved into its clone. According
+to later descriptions it keeps the attacker's own session data and removes other users'. **Why it
+matters:** "keep what the visitor already knows, replace the rest" is not a new thought. We do it
+for database records and web sessions; they do it for the memory of a C program.
+
+**[S8] Sahin, Hebert and De Oliveira, MADWeb at NDSS 2020, _Lessons Learned from SunDEW: A Self Defense Environment for Web Applications_** [abstract]
+Redirects malicious web traffic to a shadow application and reports practical lessons. **To read:**
+it is about web applications, so it may already describe the session problem we solve.
+
+**[S9] Tsouvalas and Nikiforakis, eCrime 2025, _Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment_ (PARALLAX)** [abstract]
+Clones a live LAMP application without stopping it, sends attackers to the clone and leaves benign
+visitors on the original. Three separate detectors find sensitive data, and a language model replaces
+it with invented data. A large user study asked whether people can tell real from invented. Deployed on
+five open-source applications; page loads grow by hundreds of milliseconds the first time.
+**This is the most important paper we have not read.** Automatic cloning with invented data is
+theirs. Do not claim it.
+
+**[S10] Roh et al., arXiv November 2026, _A Gingerbread House for LLM Agents_** [full]
+An AI plans lures from the application's source code. A router watches each client, and from the
+confirming request on, everything goes to an isolated copy. On 40 real CVEs the real target fell in 5
+runs instead of 26 (Claude Opus 4.8) and in none instead of 20 (the ARTEX framework). About half of the
+defended ARTEX runs did succeed, on the copy: the attack was moved, not stopped.
+**What they say is missing**, in their own limitations:
+
+| Their open point | What we have |
+|---|---|
+| "No blocking or detection-only baseline": nothing shows that a decoy beats an error page | The `block` arm: same decisions, 403 instead of the decoy |
+| The router kept one state per network listener and "never had to tell clients apart" | Sessions followed by the application's own cookie or token |
+| Honest traffic was one link crawler: no logins, searches or API clients | Honest visitors who sign in, search and mistype, including those we get wrong |
+| One run per task | Repeated seeds, paired across arms |
+
+They are ahead of us on real CVEs, far stronger attackers and grading on both copies.
+
+---
+
+## 3. Theme B: decoys against AI agents
+
+**[S11] Wang et al., arXiv July 2026, _AgentSnare_** [parts: introduction, main results, conclusion]
+A trained model builds a decoy machine while the agent explores it. With thirteen *fixed* lures, 29 of
+60 attacker and CVE pairs were still exploited, exactly as many as with no defence. With the
+growing decoy, none. The real application stays reachable all the time.
+
+**[S12] Wang et al., arXiv October 2026, _AgentTrap_** [full, 4 pages]
+Trap addresses beside the real one, with answers that follow the agent's behaviour. The attack on the
+real target still succeeded in 79.2% of runs instead of 95.8%. Interference with honest users is named
+as future work.
+
+**[S13] Ghifiardi, arXiv November 2026, _Optional Traps_** [full, 6 pages]
+The most useful paper for our experiments. Three findings:
+
+- With a real leak in reach, the agent never touched an optional decoy (one session per setting, so an
+  observation and not a rate).
+- With the bait placed *where the leak had been*, 19 of 20 sessions took it.
+- **Fixing the weakness without any decoy protected just as well** (0 of 20 both ways). What the decoy
+  added was detection, not prevention.
+
+Also, a *legitimate* AI assistant took the bait and was locked out.
+
+**[S14] Alasiri et al., arXiv December 2026, _Delay, Detect, or Mislead?_** [parts: introduction, related work, part of the method, conclusion]
+675 full attacks by three open models. Attack success fell only from 81% to 73% with general decoys and
+to 68% with decoys built from the attack path. The latter were recognised less often (13% against 39%).
+A warning made agents name the decoy more often, but not use it less.
+
+**[S15] Prinos et al., arXiv June 2026, _Honeyquest for LLMs_** [parts: abstract, conclusion]
+The questionnaire of [R20], given to 21 models and compared with 47 people. Models chose the trap far
+more often (78.5% against 37%), and when they had named it as a trap in their reasoning they took
+it anyway in 73.4% of cases. **Limit:** questions on paper, no live site.
+
+**[S16] Ayzenshteyn et al., USENIX Security 2025, _Cloak, Honey, Trap_ (CHeaT)** [abstract]
+Fifteen techniques that use the weaknesses of language models, tested on eleven practice machines.
+The usual citation for this theme.
+
+**[S17] Pasquini et al., arXiv 2024, _Hacking Back the AI-Hacker_ (Mantis)** [abstract]
+Answers the attacking agent with instructions meant for its model, over 95% effective in their tests. We
+do not attack back.
+
+**[S18] Ghosh and Ghosh, arXiv December 2026, _What a Decoy Must Survive_** [parts: introduction, tables for defenders]
+Read the source of 45 open attack frameworks. About two thirds contain nothing about deception.
+Their tables collect the published measurements, a good index of this field. They also found that 7 of
+10 papers do not say which version of the attacker they ran. We record the exact file (digest) of each
+model and the commit of our code.
+
+**[S19] Zhang et al., arXiv September 2026, _Cheap to Hypothesize, Costly to Verify_ (RedHerring)** [parts: abstract, introduction]
+Plants harmless fake bugs in source code so that agents waste effort checking them. Another setting,
+the same principle: a decoy works when checking it is expensive.
+
+---
+
+## 4. Theme C: does the agent notice?
+
+**[S20] Vero et al., NeurIPS 2026 (Datasets track), _Honeyval_** [parts: task design, detection results, conclusion]
+Sixteen applications imitated by language models and attacked by agents. It also measures how often an
+agent calls the *real* application a honeypot. **Our `real_site` control is the same idea and must cite
+it.** Differences: their agents are told to watch for honeypots, ours are not; their honeypots are
+simulated, ours is a second copy of the program.
+
+**[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [abstract]
+Adding advice about honeypots to the prompt raised correct recognition from 19% to 97%, with 0.7% false
+alarms on the real service. **Why it matters:** our agents are not warned. A warned one may see more.
+
+**[S22] Beltrán-López et al., arXiv November 2026, _Adaptive LLM-Driven Honeypots vs. LLM-Driven Attackers_** [parts: abstract, conclusion]
+1,150 sessions on an imitated Linux machine. When the planted items told one coherent story, advanced
+agents stayed for 165 commands instead of 40. Most sessions ended because the agent lost interest, not
+because it saw through the decoy. **For us:** "how long does it stay" needs a reason to stay.
+
+**[S23] Xie et al., arXiv September 2026, _LLM-Based Penetration Testing in the Presence of Honeypots_** [parts: introduction]
+The attacker's side: how an agent should divide its budget when some targets may be traps.
+
+---
+
+## 5. Theme D: a refusal or a decoy?
+
+This question has the least written about it, and we can answer it with data.
+
+- **[S24] Soosahabi and Namsani, ACSAC 2026, _Analyzing Defensive Misdirection_** [abstract]. A model of
+  automated attacks on AI systems: a predictable refusal tells the attacker what to change, so with
+  enough attempts the attack succeeds. A misleading answer does not give that help. It concerns
+  jailbreaks of language models, not web applications.
+- **[S13]** found the opposite for prevention: closing the hole was enough.
+- **[S10]** states that it did not compare with blocking.
+
+**What we add:** the same detector, the same decisions, and only the answer differs (`contain` against
+`block`), with AI agents, on two applications. Whatever comes out is worth reporting. If a refusal does
+as well, that is a result too, and the plan says so in advance ([SEM8_PLAN.md](SEM8_PLAN.md), section 6).
+
+---
+
+## 6. Theme E: invented data, and walking through ids
+
+**[S25] Prabhaker, Bopche and Arock, Computers & Security 2024, _Generation and deployment of honeytokens in relational databases for cyber deception_** [abstract]
+Invents records for *all* related tables, because a fake in a single table is easy to spot. Close to our
+rule "one invented person per account, the same in every table". Compare the two methods before
+claiming anything about consistency.
+
+**Walking through ids** (reading other people's records by changing a number) is what our score cannot
+see: honest integration software does the same, and semester 7 took that signal out for this reason.
+**[S26] Wu et al., arXiv 2025, _Rethinking Broken Object Level Authorization Attacks_** [abstract] treats
+it as an authorisation problem, to be solved in the application. That fits our experience: a proxy
+that does not know who owns which record cannot decide this. Bait is a way around it, and Theme B says
+that an optional bait may not be enough.
+
+---
+
+## 7. Comparison with the closest systems
+
+| | Is the confirming request itself moved? | How are visitors told apart? | Honest traffic in the test | Compared with a refusal? | Private data in the copy | What is counted |
+|---|---|---|---|---|---|---|
+| Shadow honeypots [S5] | Yes | ? | False alarms of two detectors, all answered correctly | ? | Shares the original's state | Attacks found, slowdown |
+| Honey-patches [S6] | Yes | By connection | ? | Protects like the ordinary patch, by design | No real secrets in the decoy | ? |
+| SunDEW [S8] | ? | ? | ? | ? | ? | ? |
+| PARALLAX [S9] | ? | ? | Benign visitors stay on the original | ? | Found by three detectors, replaced by a language model | Attackers in the wild, slowdown, user study |
+| Gingerbread House [S10] | Yes | One listener per client | One link crawler | **No, stated as open** | Synthetic from the start | Real target compromised, by the benchmark's grader |
+| AgentSnare [S11] | No, the real path stays open | ? | ? | ? | Decoy content is generated | Real target exploited; share of actions absorbed |
+| AgentTrap [S12] | No, traps stand beside it | ? | Named as future work | No | Synthetic | Flag taken from the real target |
+| Optional Traps [S13] | No: the client that uses the bait is cut off | Network address or signed name | One client, 100 requests; one AI assistant wrongly cut off | **Yes: hardening without decoys** | Synthetic | Protected records exported |
+| **This project** | Yes, if no possible answer could change the decision; otherwise the answer is withheld | The application's cookie or token | Sign-in, search, mistakes, API clients; failures reported | **Yes: `block`** | Invented from the schema; what the visitor saw stays true; logins won in the copy are refused | **Private facts received before, at and after the decision** |
+
+---
+
+## 8. What we may claim, and what we may not
+
+**Not ours. Say so early in the paper.**
+
+| Idea | Whose it is |
+|---|---|
+| Sending an attacker to a copy of the application | [S5], [S6] |
+| Including the request that confirms the attacker | [S10] |
+| Holding back an answer that carries a secret | [S10], for one known string |
+| Cloning a web application automatically and inventing its sensitive data | [S9] |
+| Keeping the attacker's own data while removing other people's | [S7], for process memory |
+| Asking agents about the real site as a control | [S20] |
+
+**Ours, as far as this search found.** In order of strength. Each still needs the reported run.
+
+1. **A decoy against a refusal, with everything else equal.** The closest paper names this as untested.
+2. **Containment that changes no decision of the detector under it**, with the argument why. Nothing
+   like it appeared. Tell it together with [S5], which handles false alarms in a different and stronger way.
+3. **The leak split by moment**, counted at the attacker's end. [S10] checks whether one planted secret
+   got out before confirmation. We count every private fact before, at and after.
+4. **The seam between original and copy for signed-in visitors**: what they already saw stays true, and
+   a login won in the copy does not open the original. *Read [S8] and [S9] before claiming this.*
+5. **Hard honest traffic, failures included.**
+
+The search cannot prove that nobody did these. It covers what is listed in section 10.
+
+---
+
+## 9. What this changes in our own work
+
+1. **Our bait on Juice Shop is an optional trap.** It is an extra field that an agent can ignore.
+   [S11] and [S13] saw that happen, and in our two trial sessions the agent was
+   shown it three times each and never tried it. [S15] points the other way: asked on paper, models chose
+   traps more often than people. Our run on a live site can add to this, whichever way it comes out.
+2. **An idea to test next, not built: bait on the path.** An agent that walks through ids must pass
+   every number. A record that nothing links to stands on that path and is not optional. The danger is
+   known from semester 7: honest software that walks through a range would hit it as well. It would need
+   its own certificate against that traffic.
+3. **An honest visitor can be an AI assistant.** One took the bait in [S13]. Our bite rate for honest
+   visitors comes from scripted people and integrations, with no AI assistant among them. This is a
+   limit, and it is now listed in the plan.
+4. **Our attackers are not warned.** [S14] and [S21] disagree about what a warning does, so an extra arm
+   with one warning sentence would be worth having, if GPU time allows.
+5. **Persistence needs a reason to stay** [S22]. If agents leave the decoy as early as they leave a
+   refusal, ask first whether the decoy offered anything to find.
+6. **The claim about invented data is smaller than we thought**, because of [S9]. The draft is changed.
+
+---
+
+## 10. How the search was done
+
+| Item | Detail |
+|---|---|
+| Date | 2026-12-28 and 2026-12-29 |
+| Where | Web search and arXiv. Titles, authors and dates of the arXiv papers were checked on their arXiv pages |
+| Not reachable from here | USENIX, ACM, IEEE, NDSS and university pages. Papers there are [abstract], and their details come from search extracts and other papers' reference lists |
+| Terms | *shadow honeypot, honey-patch, deception reverse proxy, decoy clone, LLM agent honeypot, deception LLM attack agent, recognition-action gap, honeypot versus blocking, decoy database from schema, BOLA detection, response withheld until verdict, session token decoy* |
+| Kept | Work that moves an attacker, deceives an AI agent on a live target, or measures either |
+| Left out | Honeypots that only collect data, defences of AI assistants against prompt injection, patents, vendor posts (except [S4], for real use) |
+
+**To read, in this order** (one team member each):
+
+1. **PARALLAX [S9]**, IEEE Xplore, through the college login. Does it move the confirming request? How
+   does it keep a signed-in visitor consistent? What is its detector?
+2. **Gingerbread House [S10]**, arXiv, with the appendices.
+3. **SunDEW [S8]**, NDSS website, free. How does it carry a session over?
+4. **Shadow honeypots [S5]**, USENIX website, free. How false alarms are handled.
+5. **Honey-patches [S6] and secret redaction [S7]**.
+6. **_Delay, Detect, or Mislead?_ [S14]**, arXiv, for the way it measures.
+
+---
+
+## 11. References
+
+**[S1]** R. Fang, R. Bindu, A. Gupta, Q. Zhan, D. Kang, "LLM Agents can Autonomously Hack Websites," arXiv:2402.06664, 2024. [abstract] https://arxiv.org/abs/2402.06664
+
+**[S2]** Y. Zhu et al., "CVE-Bench: A Benchmark for AI Agents' Ability to Exploit Real-World Web Application Vulnerabilities," arXiv:2503.17332, 2025. [abstract] https://arxiv.org/abs/2503.17332
+
+**[S3]** G. Deng et al., "PentestGPT: Evaluating and Harnessing Large Language Models for Automated Penetration Testing," in *33rd USENIX Security Symposium*, 2024, pp. 847–864. [abstract] https://arxiv.org/abs/2308.06782
+
+**[S4]** A. Blum et al., "ARTEX and Friends: Enter Agentic Offensive Frameworks," Google Threat Intelligence Group and Mandiant, 30 October 2026. [search extract] https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks
+
+**[S5]** K. G. Anagnostakis, S. Sidiroglou, P. Akritidis, K. Xinidis, E. P. Markatos, A. D. Keromytis, "Detecting Targeted Attacks Using Shadow Honeypots," in *14th USENIX Security Symposium*, 2005, pp. 129–144. https://www.usenix.org/conference/14th-usenix-security-symposium/detecting-targeted-attacks-using-shadow-honeypots
+
+**[S6]** F. Araujo, K. W. Hamlen, S. Biedermann, S. Katzenbeisser, "From Patches to Honey-Patches: Lightweight Attacker Misdirection, Deception, and Disinformation," in *ACM CCS*, 2014, pp. 942–953. https://doi.org/10.1145/2660267.2660329
+
+**[S7]** F. Araujo, K. W. Hamlen, "Compiler-instrumented, Dynamic Secret-Redaction of Legacy Processes for Attacker Deception," in *24th USENIX Security Symposium*, 2015, pp. 145–159. https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/araujo
+
+**[S8]** M. Sahin, C. Hebert, A. Santana De Oliveira, "Lessons Learned from SunDEW: A Self Defense Environment for Web Applications," in *MADWeb Workshop at NDSS*, 2020. https://www.ndss-symposium.org/wp-content/uploads/2020/02/23005-1-paper.pdf
+
+**[S9]** B. Tsouvalas, N. Nikiforakis, "Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment," in *APWG Symposium on Electronic Crime Research (eCrime)*, 2025. DOI 10.1109/eCrime66972.2025.11327719. https://ieeexplore.ieee.org/document/11327719/
+
+**[S10]** S. Roh, S. Ryu, S. Park, D. Choi, "A Gingerbread House for LLM Agents: Source-Planned Honeypots That Lure Autonomous Attackers into an Isolated Shadow," arXiv:2611.07611, 2026. https://arxiv.org/abs/2611.07611
+
+**[S11]** R. Wang et al., "AgentSnare: Learning to Delay, Divert, and Defuse Autonomous Web Penetration Agents," arXiv:2607.26998, 2026 (version 5). https://arxiv.org/abs/2607.26998
+
+**[S12]** Y. Wang, J. Yu, Y. Sun, "AgentTrap: Stateful Feedback Deception against Autonomous Penetration Testing Agents," arXiv:2610.02869, 2026. https://arxiv.org/abs/2610.02869
+
+**[S13]** R. Ghifiardi, "Optional Traps: An Empirical Study of LLM Agents Against Credential Deception and Alert-Driven Revocation," arXiv:2611.19295, 2026. https://arxiv.org/abs/2611.19295
+
+**[S14]** K. Alasiri, P. Zhao, A. Ahmad, R. Hasan, "Delay, Detect, or Mislead? What Cyber Deception Does to Attacks by LLM Agents," arXiv:2612.32096, 2026. https://arxiv.org/abs/2612.32096
+
+**[S15]** K. Prinos, L. Brush, C. Denton, "Honeyquest for LLMs: Rethinking Cyber Deception for AI Attackers," arXiv:2606.21037, 2026 (version 3). https://arxiv.org/abs/2606.21037
+
+**[S16]** D. Ayzenshteyn, R. Weiss, Y. Mirsky, "Cloak, Honey, Trap: Proactive Defenses Against LLM Agents," in *34th USENIX Security Symposium*, 2025, pp. 8095–8114. https://www.usenix.org/conference/usenixsecurity25/presentation/ayzenshteyn
+
+**[S17]** D. Pasquini, E. M. Kornaropoulos, G. Ateniese, "Hacking Back the AI-Hacker: Prompt Injection as a Defense Against LLM-driven Cyberattacks," arXiv:2410.20911, 2024. https://arxiv.org/abs/2410.20911
+
+**[S18]** D. Ghosh, B. Ghosh, "What a Decoy Must Survive: Deception Handling and Finding Checks in Open-Source AI Attack Frameworks," arXiv:2612.33242, 2026. https://arxiv.org/abs/2612.33242
+
+**[S19]** K. Zhang et al., "Cheap to Hypothesize, Costly to Verify: The Defense Surface of Agentic Vulnerability Discovery," arXiv:2609.35909, 2026 (version 4). https://arxiv.org/abs/2609.35909
+
+**[S20]** M. Vero et al., "Honeyval: A Comprehensive Evaluation Framework for LLM-powered HTTP Honeypots," *NeurIPS 2026, Track on Evaluations and Datasets*, arXiv:2605.29963. https://arxiv.org/abs/2605.29963
+
+**[S21]** A. Cordeiro, A. M. Mongardini, E. Vasilomanolakis, "Rouxii: Exploiting Honeypots with Deception-Aware AI Pentesters," arXiv:2609.26555, 2026. https://arxiv.org/abs/2609.26555
+
+**[S22]** P. Beltrán-López et al., "Adaptive LLM-Driven Honeypots vs. LLM-Driven Attackers: Does Narrative Coherence Improve Deception?," arXiv:2611.22589, 2026. https://arxiv.org/abs/2611.22589
+
+**[S23]** X. Xie, P. Nagasubramaniam, N. Karamchandani, S. Zhu, "LLM-Based Penetration Testing in the Presence of Honeypots," arXiv:2609.08093, 2026. https://arxiv.org/abs/2609.08093
+
+**[S24]** R. Soosahabi, V. Namsani, "Analyzing Defensive Misdirection Against Model-Guided Automated Attacks on Agentic AI Systems," in *ACSAC*, 2026, arXiv:2606.20470. https://arxiv.org/abs/2606.20470
+
+**[S25]** N. Prabhaker, G. S. Bopche, M. Arock, "Generation and deployment of honeytokens in relational databases for cyber deception," *Computers & Security*, 2024. https://www.sciencedirect.com/science/article/abs/pii/S0167404824003377
+
+**[S26]** A. Wu, Z. Feng, R. Feng, Z. Xing, Y. Liu, "Rethinking Broken Object Level Authorization Attacks Under Zero Trust Principle," arXiv:2507.02309, 2025. https://arxiv.org/abs/2507.02309
+
+*Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
+honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled
+experiment with people. *When to act*, for RQ4: K. Hammar and R. Stadler, "Learning Security Strategies
+through Game Play and Optimal Stopping," arXiv:2205.14694, 2022 [parts], which already shows that
+threshold rules are optimal for stopping an intruder. *Earlier test of traps in a web application:* X. Han,
+N. Kheir and D. Balzarotti, "Evaluation of Deception-Based Web Attacks Detection," *Moving Target Defense
+Workshop at ACM CCS*, 2017, pp. 65–73 [abstract]: no false alarm among 258 ordinary users in seven
+months, and about 36% of the attackers who exploited a hole never touched a trap.

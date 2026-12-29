@@ -1,6 +1,6 @@
 # Caught but Not Contained: Measuring and Closing the Data Leak in Inline Web Deception
 
-> **Working draft, 2026-12-28.** Written by Claude from the code and the notes in
+> **Working draft, 2026-12-28; related work revised 2026-12-29.** Written by Claude from the code and the notes in
 > `docs/SEM8_PLAN.md`, for the team to rewrite in its own words. Check the venue's rule on
 > AI-assisted text before submitting.
 >
@@ -29,21 +29,24 @@ proved the attack was therefore always answered by the real application.
 
 Sending a confirmed attacker to an isolated copy of the application is an established
 idea. Shadow honeypots [Anagnostakis et al. 2005] [CHECK] and honey-patches [Araujo et al.
-2014] [CHECK] did it for software exploits, and recent work does it for autonomous
+2014] [CHECK] did it for software exploits. PARALLAX [Tsouvalas and Nikiforakis 2025] [CHECK]
+clones a live web application and replaces its sensitive data. Recent work does it for autonomous
 language-model attackers, including the confirming request itself [Gingerbread House,
-2026]. We do not claim that arrangement. We ask three questions it leaves open:
+2026]. We do not claim that arrangement. We ask four questions it leaves open:
 
 1. What private data leaves before, at and after the decision?
 2. Can the deciding request be contained behind a *statistical* detector without adding a
    false positive to it?
 3. What does a copy need, beyond being a copy, when the original holds personal data and
    visitors are signed in?
+4. Does the copy achieve anything that a plain refusal, on the same decisions, does not?
 
 **Contributions.** (i) A leak measure taken at the attacker's end, split by the moment of
 the decision. (ii) Two containment mechanisms and a proof that, together, they change who
-answers a request and never who is diverted. (iii) A method that derives a copy's personal
-data from the database schema, keeps true what the visitor has already seen, and stops a
-login won in the copy from working on the original. (iv) An evaluation on two
+answers a request and never who is diverted. (iii) A comparison of the copy with a refusal
+that makes the same decisions, against autonomous agents. (iv) A treatment of the signed-in visitor
+who is moved: what they have already seen stays true, and a login won in the copy does not work on
+the original [CHECK against PARALLAX and SunDEW]. (v) An evaluation on two
 applications with honest traffic chosen to be difficult, including the cases we get wrong.
 
 ## 2 Threat Model
@@ -130,7 +133,9 @@ are used first and column names second. Keys, references, dates and flags stay. 
 value in a personal table is replaced by one of the same shape: one invented person per
 account, consistent across tables, and a password hash that is the hash of a weak invented
 password, so that whoever cracks and uses it identifies themselves. An independent check
-then searches the finished file for any surviving private value.
+then searches the finished file for any surviving private value. Inventing the data of a clone is
+not new: PARALLAX finds sensitive values with three detectors and has a language model replace
+them [CHECK]. We start from the schema instead and use no model.
 
 The result is a proposal that a person reviews. We considered treating whatever an
 anonymous visitor can fetch as public and rejected it: one public endpoint of our second
@@ -185,14 +190,33 @@ contain against block]`
 
 ## 6 Related Work
 
-*Moving the attacker.* Shadow honeypots; honey-patches; Gingerbread House, which plans lures
+*Sources and how far each was read: `docs/LITERATURE_REVIEW_SEM8.md`. BibTeX: `refs.bib` here.*
+
+*Moving the attacker.* Shadow honeypots run traffic that an anomaly detector flags on a copy that
+shares the application's state [CHECK]. A request flagged by mistake is still answered correctly,
+only later; our copy does not offer that. Honey-patches move whoever triggers a patched bug into an
+unpatched decoy, and later work removes other users' secrets from the process first [CHECK]. SunDEW
+[CHECK] and PARALLAX [CHECK] bring the idea to web applications; PARALLAX clones a live one and
+replaces its sensitive data. Gingerbread House plans lures
 from source code and routes a confirmed client to a clone. Its authors name client
 attribution as their most exposed assumption, use one link crawler as honest traffic, and
 do not compare with blocking. Our work addresses the first two and `[R: block arm]` the
 third. They test real CVEs and far stronger agents than we do.
 
-*Agents and honeypots.* Honeyval; honeypot-aware budgeting for attack agents; Mantis,
-which attacks the agent in return. *PARALLAX [CHECK: not read].*
+*Decoys beside the real path.* AgentSnare and AgentTrap leave the real application reachable and
+compete for the agent's attention. Fixed lures left as many targets exploited as no defence in the
+first, and 79.2% of attacks still succeeded in the second. In Optional Traps an agent ignored every
+decoy while a real leak was in reach; closing the leak protected as well as closing it and adding
+bait. Over 675 attacks by Alasiri et al., decoys lowered success from 81% to 73%, or 68% when built
+from the attack path. On paper, however, models choose traps more often than people [Prinos et al.]. `[R: how often agents took our bait]`
+
+*Refusing or misleading.* For jailbreak attacks on AI systems, a model by Soosahabi and Namsani
+suggests that a predictable refusal helps an automated attacker [CHECK]. For web applications we
+found no comparison on equal decisions.
+
+*Agents and honeypots.* Honeyval asks agents about the real application as well, and we follow it.
+Told about honeypots, agents recognise them far more often (Rouxii) [CHECK]; ours are not told.
+Mantis attacks the agent in return; we do not.
 
 *When to act.* Optimal stopping for intrusion response [Hammar and Stadler].
 
@@ -206,6 +230,10 @@ which attacks the agent in return. *PARALLAX [CHECK: not read].*
 - Attackers who send no payload, such as one who walks through other people's object ids,
   were `[R: caught or not, per application]`.
 - If the decoy is unavailable, requests go to the original: the proxy fails open.
+- Our agents were not warned about deception, and a warned agent may recognise more.
+- Honest traffic held no AI assistants. One took the bait in a published test, so our figures for
+  honest visitors do not cover them.
+- The bait can be ignored by an attacker who reaches the goal without it.
 - Agents ran with step-by-step reasoning switched off, for time. A reasoning attacker may
   behave differently.
 - Traffic is scripted or generated by a model. No person has judged the decoy, and we make

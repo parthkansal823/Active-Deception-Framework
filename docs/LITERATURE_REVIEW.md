@@ -3,6 +3,9 @@
 **For the paper: _An Active Deception Framework for Web Attack Detection Using
 Response-Side Probes and State-Consistent Decoys_**
 
+> **Semester 8:** the review for the second paper, on *containing* an attacker and on AI agents, is
+> [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md).
+
 This file is the raw material for the **Related Work** section. It is written
 in simple English so it can be read quickly and copied into the paper with
 small edits.

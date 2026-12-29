@@ -8,6 +8,7 @@ the repository root; nothing in here is imported or executed by it.
 | `report-formatted/` | **The current report source.** Eight chapter files (updated Nov 2026) that build `../PROJECT_REPORT_FORMATTED.docx` in the department format. Edit these. |
 | `report/` | An earlier report draft and its chapter files, kept for reference, plus the assembled `PROJECT_REPORT.md` and the boxed-algorithm source (`ALGORITHMS.txt`). The build tools default to this folder. |
 | `paper/latex/` | The research paper — the LNCS LaTeX source `iti2026.tex` ("Pricing Deception", ITI 2026), `refs.bib`, and the `llncs` template. |
+| `paper-containment/` | The second paper, *Caught but Not Contained* (semester 8): a draft with marked gaps instead of results, and its `refs.bib`. |
 | `planning/` | Working documents behind the above: the deadline abstract, the paper outline, and the content brief. Not submitted. |
 | `figures/` | Every rendered figure: `*.svg` at the top, `pdf/` and `png/` beside them, and `diagrams/` for draw.io exports. |
 | `diagrams/` | The `.drawio` sources for the structural diagrams. See `diagrams/README.md`. |

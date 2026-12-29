@@ -1,5 +1,8 @@
 # Running the human deception study — complete step-by-step guide
 
+> **Not planned for semester 8** (decided 2026-12-28): there are no human testers. The guide stays
+> for later use, and the paper makes no claim about people.
+
 **Who this is for:** the person running the sessions (the *facilitator*). You do
 not need to know anything about the code. Follow this page from top to bottom and
 you will be fine.

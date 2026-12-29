@@ -37,7 +37,7 @@ p = 0.99999. Recall counts that session as a success.
 |---|---|---|---|
 | RQ1 | How much private data leaves *at or after* the decision, and does containment stop it? | `tools/containment_eval.py` | Development run done; reported run not done |
 | RQ2 | Does containment change who gets diverted? | same tool, paired sessions | Argued in `containment.py`, tested, 0 changes in development |
-| RQ3 | Can an attacker tell the live decoy from the site? | payload parity tests; AI agents | Parity tests done; agents not done |
+| RQ3 | Can an attacker tell the live decoy from the site? | payload parity tests; AI agents | Parity tests done; development runs with agents on both applications running since 2026-12-29 |
 | RQ5 | Does all of this work on an application it was not built for? | `tools/twin_eval.py` on OWASP Juice Shop | Development run done, section 4b |
 | RQ4 | Does planning over the session beat the per-request rule? | `tools/sequential_study.py`, then a live arm | Model study done; live arm not built |
 
@@ -143,9 +143,12 @@ What it says:
   changed no other session. **The script takes the field because it was written to**: this
   shows that the mechanism works, not how many attackers would do it.
 
-**First sight of a real agent** (qwen3.5:9b on the laptop, one session with bait, a trial and
-not a result): it signed in, opened the accounts 2 to 12 one after the other, took 13 private
-facts and was not caught. It had been shown the bait three times and never tried the field.
+**First sight of a real agent** (qwen3.5:9b on the laptop, two sessions with bait, a trial and
+not a result): both signed in and walked through other people's accounts and baskets, took 13
+and 12 private facts, and were not caught. Each was shown the bait three times and never tried the
+field. The two sessions without bait broke off because the laptop was too slow, so this trial
+says nothing about the effect of bait. A published test saw the same: an agent with a
+working path left optional traps alone ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 3).
 The score is blind to such a walk on purpose: semester 7 removed that signal, because honest
 integration software does the same. How often agents take this bait is the open question,
 and section 6 fixes how it will be answered.
@@ -173,8 +176,8 @@ Fixed now, before any final number exists.
 
 ## 6. Work left, in order
 
-1. Closest papers: first pass done (section 7). Left: a full reading of the first two by the
-   team, PARALLAX, and the two classics named there.
+1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:
+   the team reads the six papers listed in its section 10, PARALLAX first.
 2. Reported run for RQ1 and RQ2, now with a **blocking** arm (`containment.block`: 403 instead
    of the decoy). It protects the same data, so what deception adds must show in what the
    attacker does next: run it with the AI agents too (`--arms block`).
@@ -195,8 +198,8 @@ Fixed now, before any final number exists.
    on Kaggle with the corrected tool, qwen3.5:9b included, so the laptop is not needed.
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
-4. Second application: built, with a certified bait (section 4b). AI agents on it: built and
-   rehearsed, not run yet (`python kaggle/run.py --application juiceshop`). Then fresh seeds.
+4. Second application: built, with a certified bait (section 4b). AI agents on it: development run
+   started on Kaggle on 2026-12-29 (`python kaggle/run.py --application juiceshop`). Then fresh seeds.
 5. RQ4 live arm, only if 1–4 are finished.
 
 **No human study this semester** (decided 2026-12-28). So the paper may say that payloads
@@ -263,68 +266,39 @@ Web Deception*
 
 ### What the closest papers already did
 
-Looked at on 2026-12-28, by Claude, from the arXiv full texts. How much was read is marked
-on each; **somebody on the team must read the first two completely before submission.**
-This already changes what we may claim.
+The full review, with a comparison table and how much of each paper was read, is
+[LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md) (2026-12-29). In short:
 
-**A Gingerbread House for LLM Agents** (arXiv 2611.07611, November 2026) is the closest.
-*Read: introduction to method, limitations, router appendix. Skimmed: results.* A router sends a confirmed attacker to an isolated clone of the application.
-
-- It sends *the confirming request itself* to the clone, not only the later ones. So
-  "decide before forwarding" is **not new**, and the paper must not say it is.
-- One configuration has a "secret guard": if a real answer would carry the one synthetic
-  secret of that run, the clone answers instead. So withholding an answer is **not new**
-  as an idea either. Theirs recognises one known string; ours acts on the decision.
-- Moving an attacker to a copy is older still. They cite Anagnostakis et al. 2005 (shadow
-  honeypots) and Araujo et al. 2014 (honey-patches). We must cite both. *Not read yet.*
-
-What they say they did not do, in their own limitations, and what we have:
-
-| Their open point | What we have |
-|---|---|
-| The router keeps one state per network listener, so it never had to tell clients apart: "the most exposed assumption" | Sessions followed by the application's cookie or token, decoy logins refused on the real site, and tests that try to escape |
-| Honest traffic was one link crawler: no logins, searches or forms | Honest visitors who log in, search and mistype, including the cases we get wrong |
-| No comparison with detection alone | `no_decoy` and `forward_first` arms |
-| No comparison with blocking | `block` arm built, not run yet |
-| One run per task | Repeated seeds, paired across arms |
-
-They are ahead of us on: real CVEs (60 tasks), much stronger attackers, planning from
-source code, and grading exploits on both copies. Do not compare numbers with theirs.
-
-**Honeyval** (arXiv 2605.29963; *read: the task design and the detection results*) measures how often an agent calls a honeypot a honeypot,
-*and* how often it says so of the real application. Our `real_site` control is the same
-idea and must cite it. Two differences to state: their agents are told to watch for
-honeypots and ours are not, and their honeypots are simulated by a language model.
-
-**LLM-Based Penetration Testing in the Presence of Honeypots** (arXiv 2609.08093) takes the
-attacker's side: when to abandon a suspicious host, on SSH and web services. Background
-for us. *Searched, not read through.*
-
-**Mantis** (arXiv 2410.20911) attacks the attacking agent through prompt injection. We do
-not. *Abstract only.*
-
-**Learning Security Strategies through Game Play and Optimal Stopping** (arXiv 2205.14694)
-already shows threshold policies for when to intervene. RQ4 may apply that idea to
-priced bait; it may not claim the idea. *Partly read.*
-
-**PARALLAX** (eCrime 2025): *not read, not on arXiv.* Read before submitting.
+- **Not ours:** moving an attacker to a copy (shadow honeypots 2005, honey-patches 2014);
+  including the request that confirms the attacker, and holding back an answer with a known
+  secret (Gingerbread House, arXiv 2611.07611); cloning a web application automatically and
+  inventing its sensitive data (PARALLAX, eCrime 2025); asking agents about the real site as a
+  control (Honeyval, arXiv 2605.29963).
+- **PARALLAX is the paper to read first.** Its real title is *Defense of the Clones*. Only the
+  abstract could be read from here; the team can get it through IEEE Xplore.
+- **They are ahead of us** on real CVEs, much stronger attackers and exploits graded on both
+  copies. Do not compare numbers with theirs.
+- **RQ4 may not claim the idea of a threshold for when to act** (Hammar and Stadler, arXiv
+  2205.14694). It may apply it to priced bait.
 
 ### What is left for us to claim
 
-In order of strength. Each still needs the reported run.
+In order of strength. Each still needs the reported run, and a full reading of the closest papers.
 
-1. **Containment that provably changes no decision.** The request is contained only if the
+1. **A decoy against a refusal, with everything else equal** (`contain` against `block`), with AI
+   agents. Gingerbread House names this comparison as untested. It moved to the first place.
+2. **Containment that provably changes no decision.** The request is contained only if the
    policy would divert under every answer the application could give, so it adds no false
-   positive to the detector it sits on. No such argument appeared in the parts read above; check again on a full reading.
-2. **The leak as the measure.** Which private facts left before, at and after the
+   positive to the detector it sits on. Shadow honeypots treat false alarms differently, and
+   better in one way: a request flagged by mistake is still answered correctly. Say so.
+3. **The leak as the measure.** Which private facts left before, at and after the
    decision, counted at the attacker's end.
-3. **A clone needs private data removed, and that has consequences.** Inventing it from
-   the schema, keeping what the visitor already saw true, and refusing on the real site a
-   login won in the clone.
-4. **Honest failures under hard honest traffic**, including on our own portal.
+4. **The seam for a signed-in visitor.** What they already saw stays true, and a login won in the
+   clone is refused on the real site. Inventing the data is no longer a claim of its own.
+5. **Honest failures under hard honest traffic**, including on our own portal.
 
-The working title still fits. The introduction must present Gingerbread House first and
-say plainly that routing to a clone is its arrangement, not ours.
+The working title still fits. The introduction must present Gingerbread House and
+PARALLAX first and say plainly that routing to a clone is their arrangement, not ours.
 
 ## 8. Known limits
 
@@ -353,3 +327,8 @@ say plainly that routing to a clone is its arrangement, not ours.
   application's own database.
 - A signed token issued by the twin shows invented account details when decoded.
 - Nobody has tested whether a person notices the live decoy.
+- **An honest visitor can be an AI assistant**, and one took the bait in a published test
+  (arXiv 2611.19295). Our honest visitors are scripted people and integrations, so the bite rate
+  and the bait certificate say nothing about assistants.
+- **The bait on Juice Shop is optional**: an agent that reaches its goal without it can ignore it.
+- Our agents are not warned that the site may deceive them. A warned one may notice more.

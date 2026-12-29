@@ -56,6 +56,27 @@ is hardening and the write-up (see [writing/planning/PAPER_OUTLINE.md](writing/p
 Phase 4 was built in the right order: the invisibility gate exists before the
 baits do, and a passing bait carries a certificate the engine checks at run time.
 
+### Semester 8: containing the attacker
+
+Semester 7 catches attackers, but the request that exposes them was still answered with real data.
+Semester 8 stops that request, keeps the attacker in a copy with a working fake database, and measures
+what private data leaves before, at and after the decision. It is **off by default**, so every
+semester 7 number can still be reproduced.
+
+| Part | State (2026-12-29) |
+|---|---|
+| Containment, session linking, live fake database | Built and tested |
+| Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Built, development runs done |
+| `block` arm: a plain refusal on the same decisions | Built, development runs done |
+| AI agents as attackers, on both applications | Development runs in progress |
+| Reported run on fresh seeds | **Not done.** No semester 8 number is final yet |
+
+```bash
+python -m tools.run_stack --contain
+```
+
+Plan, results so far and limits: [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md).
+
 ## Quick start
 
 ```bash
@@ -336,6 +357,9 @@ two load-bearing ablations — no-bait and no-notebook — are already done.)
 | [docs/REAL_ATTACK_EVAL.md](docs/REAL_ATTACK_EVAL.md)   | The defence against off-the-shelf attack tools we did not write (sqlmap, ghauri, wapiti, ZAP).                          |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md)             | Limitations, split into _eliminated_ (fixed) and _irreducible_.                                                         |
 | [docs/LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md) | Related work: 38 verified references, comparison tables, the gap matrix, and BibTeX.                                    |
+| [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)                 | **Semester 8:** what was built, development results, the rules for the reported run, known limits.                      |
+| [docs/LITERATURE_REVIEW_SEM8.md](docs/LITERATURE_REVIEW_SEM8.md) | Related work for the second paper: containment and AI agents, and what we may and may not claim.              |
+| [writing/paper-containment/DRAFT.md](writing/paper-containment/DRAFT.md) | Draft of the second paper. Every result is still a marked gap.                                        |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md)             | The complete method: every formula, flowcharts, feature and metric tables, experimental design.                         |
 | [docs/SPEC_REVIEW.md](docs/SPEC_REVIEW.md)             | Gaps found in the spec while implementing it, and what was done about each.                                             |
 | [docs/DECISIONS.md](docs/DECISIONS.md)                 | Dated log of every judgement call. Re-read before each evaluation run.                                                  |

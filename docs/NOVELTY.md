@@ -10,6 +10,9 @@ a contributions section that overclaims is the fastest way to lose a reviewer.
 > in plain language, with diagrams. This document assumes it and goes straight
 > to the arguments.
 
+> **Semester 8** has its own claims, and its own list of what is *not* new: see
+> [the last section](#semester-8-containment) and [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md).
+
 ---
 
 ## The short version
@@ -407,3 +410,22 @@ experimental design rather than a result that could fail to replicate.
 > cost accounting alone. We evaluate with a randomised holdout that identifies
 > the causal effect of probing on time-to-decision, and we measure what
 > probing costs the users it was never aimed at.
+
+---
+
+## Semester 8: containment
+
+For the second paper, *Caught but Not Contained*. None of this is proven yet: the reported run on fresh
+seeds is still to come ([SEM8_PLAN.md](SEM8_PLAN.md), section 5).
+
+**Not new:** moving an attacker to a copy; including the request that confirms the attacker; cloning a web
+application automatically and inventing its sensitive data; asking AI agents about the real site as a control.
+
+| Claim | Strength today | Evidence |
+|---|---|---|
+| A decoy compared with a refusal on the same decisions, with AI agents | Open. The closest paper names it as untested | `block` arm; development runs in progress |
+| Containment changes no decision, so it adds no false alarm | Argued, and tested | `adf/proxy/containment.py`; 0 of 300 portal sessions and 0 of 96 Juice Shop sessions differ (development) |
+| Private data counted before, at and after the decision | Measured, development only | `tools/containment_eval.py`, `tools/twin_eval.py` |
+| A signed-in visitor can be moved: seen facts stay true, logins won in the copy are refused | Built and tested. Read PARALLAX and SunDEW before claiming it | `adf/decoy/twin.py`, `adf/proxy/proxy.py` |
+
+Who had which idea first, paper by paper: [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.

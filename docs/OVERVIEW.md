@@ -12,6 +12,8 @@ a command that is given alongside it.
 | **OVERVIEW.md** (this file) | The whole project in plain language. Start here. |
 | [PROJECT_SPEC.txt](PROJECT_SPEC.txt) | The original specification. The authority on *what* is being built; section numbers like `§6.5` refer into it. |
 | [NOVELTY.md](NOVELTY.md) | What is actually new, stated as claims a reviewer can attack. Written for the paper. |
+| [SEM8_PLAN.md](SEM8_PLAN.md) | Semester 8: containing the attacker. What was built, results so far, limits. |
+| [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md) | Who did what before us, for the second paper. |
 | [SPEC_REVIEW.md](SPEC_REVIEW.md) | Twelve places where the spec was under-determined or wrong, and what was done about each. |
 | [DECISIONS.md](DECISIONS.md) | Dated log of every judgement call, with the reasoning. Re-read before each evaluation run. |
 | [../SAFETY.md](../SAFETY.md) | The rules for running deliberately vulnerable software. Non-optional. |
@@ -901,6 +903,22 @@ All eight phases are complete. Each met its exit condition before the next began
 — that sequencing is what prevents discovering in the final week that the data
 was collected in the wrong format. The remaining work is hardening and the
 write-up ([PAPER_OUTLINE.md](../writing/planning/PAPER_OUTLINE.md)).
+
+### Semester 8, in plain words
+
+The guard of section 3 had a weakness. He recognised the thief by what the thief asked for, and handed it
+over in the same moment; only the *next* request went to the fake room. Semester 8 changes four things:
+
+1. **The request that gives the attacker away is stopped too.** If no possible answer could change the
+   decision, the real application never sees it. Otherwise the real answer is held back.
+2. **The fake room works.** An injection there really runs, on an invented database.
+3. **It was tried on a second application**, OWASP Juice Shop, with a decoy generated from its schema.
+4. **The attackers are also AI agents**, and the decoy is compared with a plain "403 Forbidden".
+
+Who gets caught does not change, only what they receive. In development runs with scripts nothing private left at
+or after the decision, on both applications. What an attacker takes *before* being caught is unchanged, and
+one who only walks through other people's numbers can still go unnoticed. The final run is not done:
+[SEM8_PLAN.md](SEM8_PLAN.md).
 
 ### What "B2 validated" means
 

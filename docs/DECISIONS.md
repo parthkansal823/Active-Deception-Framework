@@ -1864,3 +1864,26 @@ version before the change, so the run now on Kaggle stays comparable.
 **Not done: teaching the score to see a walk through ids.** The first trial agent did just that
 and was not caught. Semester 7 took the signal out because honest integrations walk ids too,
 and the meter is frozen. That case is the bait's job, or an open limit.
+
+## 2026-12-29 (later) — What the literature changes
+
+Review: [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md). It moved our claims before any reported number exists.
+
+**One claim given up.** "Inventing a clone's personal data" is PARALLAX's (eCrime 2025), listed until
+today as "not read, not on arXiv" under its nickname. Its title is *Defense of the Clones*. Only the
+abstract was reachable, so somebody has to read it before the claim about signed-in visitors is made.
+
+**One claim moved to the front.** A decoy against a refusal on the same decisions. The closest paper
+says that it did not test this, and another found that closing the hole protected as well as closing it
+and adding bait. So the answer is open, and either answer is worth printing.
+
+**The bait on Juice Shop is an optional trap.** Two studies saw agents ignore those, and so did both
+trial sessions; a questionnaire study found the opposite tendency. The analysis fixed for that run stays as it is. If bait does not catch more, the
+paper says so and cites them.
+
+**Not built: bait on the path**, for example a record that nothing links to, which a walk through ids has to
+hit. Honest software that walks a range would hit it too. That needs its own certificate first.
+
+**A limit added.** None of our honest visitors is an AI assistant, and one took the bait in a published test.
+
+**One Kaggle account only.** A second person's token was offered and not used: Kaggle forbids sharing accounts.

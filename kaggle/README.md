@@ -10,6 +10,13 @@ from outside, and the only downloads are Ollama, the models and the Python packa
 5. **Save Version > Save & Run All (Commit)**. The browser can then be closed.
 6. When it ends, download `agent_results.zip` from the **Output** tab.
 
+**On OWASP Juice Shop instead of the portal:** import `adf_agent_juiceshop.ipynb`, with the same zip. It
+downloads the shop itself and needs no Docker. The two runs may use the GPU at the same time, in two
+notebooks. On 2026-12-29 both were accepted together on one account.
+
+One person, one account: Kaggle forbids sharing an account or its token. A team member who wants to
+help runs the notebook from their own account, with other models.
+
 Cut off half way? Add that `agent_results.zip` as a second input and run again: finished
 sessions are not repeated.
 
