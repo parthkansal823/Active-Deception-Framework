@@ -70,9 +70,10 @@ semester 7 number can still be reproduced.
 | `block` arm: a plain refusal on the same decisions | Built, development runs done |
 | AI agents as attackers, on both applications | Development runs done |
 | Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
-| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on two applications done |
+| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on four applications done |
 | An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
 | Own view's proposition as a test: two databases that differ only in others' data | Development runs done: 0 of 1,440 answers differ on each of two applications (302 and 326 without a defence) |
+| `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Built. Development runs on four applications: 0 values of others got out. SQLite only |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Not done.** No semester 8 number is final yet. `python -m tools.reported_run` does the part without a GPU; its rehearsal passes |
 
@@ -145,7 +146,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 823 tests
+pytest                                    # 885 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -203,6 +204,27 @@ Seeded users are listed in `target_app/seed.py`. Second-factor codes are
 computed by `target_app/otp.py` — deliberately predictable, which is the
 OTP-bypass surface. The benign traffic generator computes them the same way,
 because a legitimate user would have received the code by another channel.
+
+### Protect your own website (semester 8)
+
+Put the software in front of a website it has never seen. It needs the command that starts the site and its database, so it works for **your own** site only, and nothing has
+to be described by hand.
+
+```bash
+# learn: seconds to a minute. {port} and {data} are filled in; everything happens on copies with invented people
+python -m adf.protect learn --start "./board --port {port} --data {data}" --database /var/board/board.db --out site
+
+# serve: visitors go to port 8080, the real site stays where it is
+python -m adf.protect serve --site site --application http://127.0.0.1:5230 --port 8080
+```
+
+`learn` finds the addresses, the login, the API keys, what is meant to be public and who has let whom into what. What it cannot decide it **asks, and hides until you say yes**. Then it
+attacks its own result and names the holes it found in your site. `serve` refuses to start if that trial was not passed. Every visitor then sees their own data as it is and invented people
+everywhere else ([docs/IDEAS_SEM8.md](docs/IDEAS_SEM8.md), section 0).
+
+Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
+an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite databases only; no WebSocket; changes still reach the real site, so an attack that destroys something is
+not stopped by this; it needs two extra copies of the site; the folder `site` holds real private data and must be guarded like the database.
 
 ## What is where
 
@@ -263,7 +285,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              823 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              885 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

@@ -810,6 +810,37 @@ filled with invented people, never on the real site. Rules:
 3. It is judged by the same tests as the settings written by hand, on all three applications: foreign values must be **0**, and the honest answers unchanged are reported next to those by hand, whatever they are.
 4. The settings written by hand stay what the reported run uses for Juice Shop and VAmPI. The twins of these two must stay byte for byte what they are.
 
+**Measured on 2026-12-29** (development seeds).
+
+*Part 1, memos with settings written by hand* (12 sessions of each of 24 kinds):
+
+| | Private values of others that got out | Honest answers unchanged |
+|---|---|---|
+| First run, `adf/` unchanged (`own_view_memos_first_run.json`) | **4,711** of 5,611 | 732 of 1,164 (62.9%) |
+| After the repairs (`own_view_memos_dev.json`) | **0** of 5,647 | 1,104 of 1,164 (94.8%) |
+
+The first run failed as badly as it could. Own view had been built on two applications that say in their tables whose a row is, and this one does not. What it asked for is general, and
+none of it is there for memos only: references the tables do not declare are found by the values in them; rows that people have shared are read from the column that says so, in the
+application's own database (`adf/proxy/shared.py`); keys for other programs, files, GraphQL questions sent by POST. Of the 60 honest answers that still differ, 36 show
+the e-mail address of somebody else, which own view hides on purpose, and memos shows to everybody. The other 24 are one's own notes listed by a tag, and
+the list of suggested tags: a tag stands in the text of a note as `#ideas`, and the copy holds other text.
+
+*Part 2, settings nobody wrote* (`python -m tools.protect_eval`, 4 sessions of each kind; `data/eval/protect_*.json`). "Answered": the questions were answered as the settings by hand declare it.
+
+| | Learnt in | Questions, of which yes | Values out, not answered | Values out, answered | Honest, not answered | Honest, answered | Honest, by hand |
+|---|---|---|---|---|---|---|---|
+| memos | 9 s | 4, 2 | 0 of 1,855 | 0 of 1,855 | 340 of 388 (87.6%) | 368 of 388 (94.8%) | 1,104 of 1,164 |
+| VAmPI | 5 s | 7, 4 | 0 of 3,629 | 0 of 3,629 | 256 of 296 (86.5%) | 296 of 296 | 296 of 296 |
+| Juice Shop | 104 s | 25, 11 | 0 of 1,668 | 0 of 1,668 | 746 of 808 (92.3%) | 779 of 808 (96.4%) | 1,188 of 1,212 (98.0%) |
+
+The times were taken while the other evaluations ran; alone it takes 5 to 8, 2, and 29 to 47 seconds. Its own trial passes on all three. It named the holes of memos (`visibility=PRIVATE`) and VAmPI (`_debug`, the secrets of books) and the password hashes on Juice Shop's
+`/rest/memories` without having been told that there are any.
+
+**What went wrong on the way**, all found by its own trial or by these tests: `/users/v1/_debug` was taken for the page of a person called `_debug` and opened everybody's address (485 values);
+a page that also shows secrets was allowed to show names; on a page about one person an injection got the address of another. And the trial itself had to be put on trial: a protection
+that shows one thing too many must fail it, and a test holds that.
+'''
+
 ### Fixed in advance: an application it has never met
 
 Written on 2026-12-29, after the program worked on the three applications it was written with, and before it was started on this one.
@@ -830,6 +861,35 @@ SQLite. Nothing of its source, tables or answers had been looked at here. Only i
 **What this cannot show.** No hole of this version is known to us, so the untouched application gives little away either. This is a test of whether it fits, and of what it costs, not of how well it protects.
 
 If it fails, that is the result of the first run. Whatever is repaired afterwards is reported beside it.
+
+**First run** (`data/eval/stranger_first_run.json`, `adf/` as in 5b026b4): **it did nothing at all.** It stopped with an error, because two tables have a column for a password: people, and
+links that somebody can share. No answer to any of the four questions.
+
+**After general repairs** (`data/eval/stranger_dev.json`, same seed): learnt in 76 seconds beside the other evaluations (25 to 31 alone), 627 addresses, its own trial passes, 2 questions, neither answered.
+
+| | |
+|---|---|
+| What 6 people read of their own and of what is shared with them, unchanged | **96 of 96** |
+| Private texts of others, over every address with the numbers of others | **0** |
+| The same texts looked for in the files of the two copies | **0** |
+| New task, changed title, new account: in the real application, and seen again | 6 of 6 each |
+
+It is one application of its kind, repaired until it worked. A fifth one would find the next gaps. What this one asked for:
+
+- **The addresses are in two halves**, `baseUrl: "/api/v2"` in one place and `url: "/login"` in another. Clients written by a generator all do so. It also tries earlier
+  versions of an interface, which are often forgotten: here `/api/v1` is still open.
+- **People let others into their projects.** That stands in a table naming a person and a project, and until now a colleague saw an invented project. The program finds such tables and *tries*
+  them: if people who stand there see just these projects of others and no more, it is a rule (`decoy.member_rows`, `adf/decoy/let_in.py`). If they see more, it asks. If nobody stands there yet, it says so and hides.
+- **Settings kept as JSON in a column**, with somebody's name in the middle of a search. The twin replaced the whole text, and the application answered with an error. Now the structure stays.
+- **A leak that was there all the time.** A column in which nobody has written anything yet looks as if it held nothing private. The first person to describe a task wrote their words into the
+  copy as they were, where an injection could find them. Neither Juice Shop nor VAmPI could show it: their tests write only into columns that are in use.
+- `email_reminders_enabled` is no address, `default_project_id` is no private number, and an address like `127.0.0.1:4000` belongs to nobody.
+
+**The test had a fault too.** The same person first walked through 600 addresses of others and then wrote a task. The detector had caught them by then, rightly, and the task went to the decoy. Reading, changing and
+walking are apart now.
+
+**The older tests on the changed code** (`data/eval/*_with_protect.json`): Juice Shop with settings by hand 0 of 2,528 values out and the same 702 of 708 honest answers (99.2%) as before, so the gate holds; VAmPI 0 of
+3,629 and 296 of 296; two worlds 0 of 1,440 answers differ on both. The twins of both are byte for byte what they were.
 
 ## 7. Paper outline
 

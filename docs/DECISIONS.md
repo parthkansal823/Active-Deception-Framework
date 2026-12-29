@@ -2232,3 +2232,18 @@ SEM8_PLAN and were committed before own view ran in it).
   column own view would not have started, with a bad seed. A value for a column of this kind is now drawn until it is nobody else's, invented or real.
 - Looked for and not found: a visitor whose invented street is where somebody else really lives still sees their own. A test keeps it so.
 - *Lesson:* a second application costs an evening and finds what the first cannot show. Juice Shop has one column of this kind that is replaced, the e-mail address, and those are drawn so that they do not meet.
+
+## 2026-12-29 (night): own view for a website nobody has described
+
+`python -m adf.protect` finds by itself what a person had to write down for Juice Shop and VAmPI. Rules, first runs and tables are in [SEM8_PLAN.md](SEM8_PLAN.md), "a real application" and "an
+application it has never met".
+
+- **First contact failed both times, and that is the result.** On memos 4,711 of 5,611 private values got out, on Vikunja the program stopped with an error. Both runs are kept and committed before the repairs.
+- **It learns on copies with invented people**, never on the real site. So trying a hole costs nobody anything, and a real value seen on such a copy comes from outside the database.
+- **In doubt it hides, and asks.** A wrong "hidden" is a complaint, a wrong "shown" is a leak. Juice Shop gets 25 questions, which is too many for a person who does not know the application.
+- **Sharing is tried, not guessed.** A table naming a person and a project may mean a member or a visitor who once looked at it. The program signs in as people who stand there, and only if they see just these projects of
+  others does it become a rule. Then what is in the project is open to them, and of the people in it the names only.
+- **Rejected: a page with a changing part that says what is public** (`/people/{id}`). It was read from the real application when somebody first asked, and the part may be a statement for the database.
+- **An old leak found on the way.** What the first person writes into a column that has been empty so far went to the copy as it was. It counts as private now, except in columns called `language`, `kind`, `color` and
+  the like, where a word is the program's own.
+- *Lesson:* each new application found something the others could not show. Two of the four are made for practice, and all four use SQLite. "Any website" stays a goal, not a claim.

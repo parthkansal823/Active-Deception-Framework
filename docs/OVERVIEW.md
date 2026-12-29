@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **823 tests pass** (`pytest`).
+are the authoritative record. All **885 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -907,13 +907,18 @@ write-up ([PAPER_OUTLINE.md](../writing/planning/PAPER_OUTLINE.md)).
 ### Semester 8, in plain words
 
 The guard of section 3 had a weakness. He recognised the thief by what the thief asked for, and handed it
-over in the same moment; only the *next* request went to the fake room. Semester 8 changes four things:
+over in the same moment; only the *next* request went to the fake room. Semester 8 changes six things:
 
 1. **The request that gives the attacker away is stopped too.** If no possible answer could change the
    decision, the real application never sees it. Otherwise the real answer is held back.
 2. **The fake room works.** An injection there really runs, on an invented database.
 3. **It was tried on a second application**, OWASP Juice Shop, with a decoy generated from its schema.
 4. **The attackers are also AI agents**, and the decoy is compared with a plain "403 Forbidden".
+
+5. **Nobody has to be caught any more.** With *own view* every visitor gets the fake room's answer, with their own things put back into it. An honest visitor sees the normal
+   site. A thief sees invented people, found out or not.
+6. **It can be put in front of a website nobody has described to it** (`python -m adf.protect`). It starts copies of the site with invented people, finds out how one signs in, what is
+   public and who has let whom into what, asks what it cannot decide, and attacks its own result before a real visitor comes. For one's own website only, with an SQLite database.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired.
@@ -977,7 +982,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 823 tests
+pytest                                          # 885 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

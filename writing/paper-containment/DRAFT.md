@@ -207,7 +207,9 @@ contain against block]`
   byte for byte. `[R: Table; time of a right guess to a wrong one]`. It finds the filter without knowing the attack (126 of 1440 on development runs, 89 on VAmPI).
 - *Against FlowWatcher's principle* (hide other people's values in the real answer): `[R: Table, own view]`. Plain dumps are stopped by both.
   An encoded dump and a blind injection are not stopped by hiding. Hiding needs no second copy and may change fewer honest answers: say so.
-- *Price:* a second copy, slower changes, and declarations by somebody who knows the application. Give the first-run numbers too (86.9%, 44.1%).
+- **Who writes the settings?** A program finds them on copies with invented people (`python -m adf.protect`), and hides what it cannot decide. Two more applications, both in real use. Give the
+  first contact as it was: memos 4,711 of 5,611 values out, Vikunja an error. `[R: after the repairs, for all four: values out, honest answers unchanged, questions]`
+- *Price:* a second copy and slower changes. Give the first-run numbers too (86.9%, 44.1%).
 
 ## 6 Related Work
 
