@@ -166,8 +166,18 @@ uses are still the portal's.
 Fixed now, before any final number exists.
 
 1. Tag the code first: `git tag sem8-eval`.
-2. Run once on seeds no development run has used:
-   `python -m tools.containment_eval --seeds 20 --fresh-seeds --out-dir data/eval/containment`
+2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used:
+
+   | Run | Command | Where |
+   |---|---|---|
+   | Portal, scripts | `python -m tools.containment_eval --seeds 20 --fresh-seeds --out-dir data/eval/containment` | laptop or sandbox |
+   | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
+   | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
+   | Juice Shop, AI agents | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
+
+   The first two refuse to overwrite a reported run. The agent runs refuse to continue a
+   folder made on development seeds. *Added on 2026-12-29: until then only the first command
+   could leave the development seeds.*
 3. Primary metric: share of caught sessions where private data left at or after the
    decision, with 95% intervals. Secondary: injections run on the real database, benign
    diversions, time of the deciding request.
@@ -299,6 +309,25 @@ In order of strength. Each still needs the reported run, and a full reading of t
 
 The working title still fits. The introduction must present Gingerbread House and
 PARALLAX first and say plainly that routing to a clone is their arrangement, not ours.
+
+### Where to send it
+
+Wanted: India, a low fee in rupees, a result before April 2027, an established organiser and
+publisher. Looked up on 2026-12-29 through web search, the pages themselves could not be opened:
+**check every date on the website.** One paper goes to one conference at a time.
+
+| | CCGE 2027, RSCOE Pune | ICCCA 2027, Galgotias University | ICoICC 2027, SOA Bhubaneswar |
+|---|---|---|---|
+| Submit | 15 February | 15 February | 31 January |
+| Result | 25 March | 10 March | 15 March |
+| Held | 7-8 May | 10-12 April, 20% online | 7-8 May |
+| Student fee, not an IEEE member | Rs 7,500 in 2026 | Rs 8,260 | Rs 8,850 |
+| Security | A listed area | Mentioned | Mentioned |
+| Known acceptance | ? | 430 of 2,278 in 2025 | ? |
+| Website | rscoeccge-2027.com | iccca.co.in | icoicc.org.in |
+
+CCGE if it allows online presentation, otherwise ICCCA. Both close on 15 February, so the choice
+can wait for CCGE's answer. The paper is in `writing/paper-containment/latex/main.tex`, IEEE format, six pages at most.
 
 ## 8. Known limits
 

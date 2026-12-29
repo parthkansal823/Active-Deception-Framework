@@ -1,0 +1,373 @@
+% Caught but Not Contained -- IEEE conference format, limit 6 pages.
+%
+% FIRST DRAFT WRITTEN BY CLAUDE from the code and docs/SEM8_PLAN.md, as a scaffold.
+% The team rewrites it in its own words. IEEE wants AI-generated text disclosed in the
+% Acknowledgment; some conferences refuse it. Check the rule of the chosen venue.
+%
+% \R{...}      a number that must come from the reported run on fresh seeds.
+%              Never put a development number here.
+% \CHECK       a statement about another paper that a team member confirms by reading it.
+% Both print in colour. The paper is ready only when neither is left.
+%
+% Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}[1]{\textcolor{red}{[#1]}}
+\newcommand{\CHECK}{\textcolor{blue}{\textsuperscript{[check]}}}
+\newcommand{\act}[1]{\textsc{#1}}
+\newcommand{\arm}[1]{\textsf{#1}}
+
+\begin{document}
+
+\title{Caught but Not Contained: Measuring and Closing the Data Leak in Inline Web Deception}
+
+% Remove the names if the venue reviews double-blind.
+\author{\IEEEauthorblockN{Parth Kansal, Amrit Singh Nijjar, Siddhant Mehta, Niyati}
+\IEEEauthorblockA{Chandigarh University, Punjab, India}}
+
+\maketitle
+
+\begin{abstract}
+Web attack detectors are judged by how many attackers they catch. That number hides what an
+attacker had already received when the decision was made. In an inline deception proxy we found
+that the request which proves an attack was still answered by the real application, with real
+data, and only the next request was diverted. We measure this leak at the attacker's end and
+split it into what leaves before, at and after the decision. We then close it with two rules
+that change who answers a request and never who is diverted, and we prove this for any detector
+whose decision depends on the answer in finitely many ways. We test the result on two
+applications, with scripted attackers, autonomous language-model agents and honest visitors
+chosen to be difficult, and we compare the decoy with a plain refusal that makes the same
+decisions. \R{main result: leak at or after the decision, without and with containment}
+\R{decoy against refusal} \R{what stays open}
+\end{abstract}
+
+\begin{IEEEkeywords}
+cyber deception, web application security, intrusion response, honeypots, data leakage,
+autonomous agents
+\end{IEEEkeywords}
+
+\section{Introduction}
+An inline detector sits between visitors and a web application and decides, request by request,
+who is attacking. It is judged by recall, the share of attackers it catches. Recall does not say
+what the attacker already has. In the system we start from~\cite{kansal2026pricing}, a single
+\texttt{UNION SELECT} in a search box returned the password hash of every user. The log recorded
+the same request as a correct detection with probability 0.99999. The session counts as a
+success, and the data is gone.
+
+The cause is an ordering that is easy to miss. The proxy forwarded a request, scored it together
+with its answer, and used the score to route the \emph{next} request. The request that proved the
+attack was therefore always answered by the real application. For a human attacker this may cost
+little. Autonomous agents now find and exploit web weaknesses without
+help~\cite{fang2024websites,zhu2025cvebench}, and one answer can be all they need.
+
+Moving a confirmed attacker to an isolated copy of the application is an established idea. Shadow
+honeypots~\cite{anagnostakis2005shadow}\CHECK{} and
+honey-patches~\cite{araujo2014honeypatches}\CHECK{} did it for software exploits.
+PARALLAX~\cite{tsouvalas2025parallax}\CHECK{} clones a live web application and replaces its
+sensitive data. Gingerbread House~\cite{roh2026gingerbread} does it for language-model agents and
+includes the confirming request itself. We do not claim that arrangement. We ask what it leaves open:
+
+\begin{enumerate}
+\item What private data leaves before, at and after the decision?
+\item Can the deciding request be contained behind a \emph{statistical} detector without adding a
+false alarm to it?
+\item What must a copy do for a visitor who is moved while signed in?
+\item Does a copy achieve anything that a plain refusal, on the same decisions, does not?
+\end{enumerate}
+
+\noindent\textbf{Contributions.} (i)~A leak measure taken at the attacker's end and split by the
+moment of the decision. (ii)~Two containment rules, with a proof that they change no decision.
+(iii)~A comparison of the copy with a refusal on equal decisions, against autonomous agents.
+(iv)~A treatment of the signed-in visitor: what they have seen stays true, and a login won in the
+copy does not open the original.\CHECK{} (v)~An evaluation on two applications that reports the
+honest visitors we get wrong.
+
+\section{Threat Model}
+The attacker reaches the application only through the proxy, may hold one ordinary account, and
+may send any request. They see every answer, may keep or delete any cookie, and may know that
+deception exists in general. They control neither the proxy nor its host.
+
+A \emph{fact} is private if only its owner or the operator should read it: password hashes, contact
+details, records, payment data. The attacker's own facts are not counted.
+
+The defender wants, in this order, that private facts do not leave, that honest visitors are not
+disturbed, and that the attacker does not learn of being caught. Out of scope are denial of
+service, attacks on the proxy, and an attacker who deletes every credential and returns as
+somebody new.
+
+\section{Containment}
+\subsection{Setting}
+For request $t$ of a session, the detector turns the session's history, the request and the
+application's answer into a probability of attack. A fixed cost table then chooses \act{pass},
+\act{bait} or \act{divert}~\cite{kansal2026pricing}. We change nothing in this detector. Its
+weights, costs and thresholds stay as published.
+
+\subsection{Two Rules}
+The answer is unknown before a request is forwarded. It matters to the decision in few ways only:
+whether it was a rejected login, another error or neither, and its content type, which limits the
+baits that could be shown. This gives a finite set $A$ of answers the detector can tell apart, nine
+in our system.
+
+\textbf{Rule 1 (score first).} If the policy would divert under \emph{every} answer in $A$, send the
+request to the decoy. The application never sees it.
+
+\textbf{Rule 2 (withhold).} If the decision, made with the real answer, is to divert, drop that
+answer and let the decoy reply.
+
+Rule~2 is needed because some decisions depend on the answer: a probe may look harmless until it
+causes a database error. The application has then run the request, but the answer is still
+inside the proxy. Rule~1 protects integrity and confidentiality, Rule~2 confidentiality only.
+Fig.~\ref{fig:order} shows the change in order.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.6mm]},
+  box/.style={draw, rounded corners=1pt, minimum height=4.6mm, inner sep=2pt, align=center}]
+\node[anchor=west] at (-0.1,3.35) {\textbf{(a) Forward first}};
+\node[box] (r1) at (0.6,2.7) {request $t$};
+\node[box] (a1) at (2.75,2.7) {real app};
+\node[box] (s1) at (4.75,2.7) {score};
+\node[box, fill=red!12] (o1) at (6.95,2.7) {real answer leaves};
+\draw[->] (r1) -- (a1); \draw[->] (a1) -- (s1); \draw[->] (s1) -- (o1);
+\node[box] (n1) at (4.75,1.95) {request $t{+}1$};
+\node[box, fill=green!12] (d1) at (6.95,1.95) {decoy};
+\draw[->] (n1) -- (d1);
+\node[anchor=west] at (-0.1,1.3) {\textbf{(b) Contained}};
+\node[box] (r2) at (0.6,0.3) {request $t$};
+\node[box] (p2) at (2.75,0.3) {divert under\\all of $A$?};
+\node[box, fill=green!12] (d2) at (6.95,0.75) {decoy answers $t$};
+\node[box] (a2) at (4.75,-0.35) {real app,\\score};
+\node[box, fill=green!12] (w2) at (6.95,-0.35) {if divert: drop,\\decoy answers $t$};
+\draw[->] (r2) -- (p2);
+\draw[->] (p2.east) -- node[above, sloped, inner sep=1pt] {yes} (d2.west);
+\draw[->] (p2.south) |- node[below, near end, inner sep=1.5pt] {no} (a2.west);
+\draw[->] (a2) -- (w2);
+\end{tikzpicture}
+\caption{The deciding request $t$. In (a) its answer has left before the score is used. In (b) the
+decoy answers it, whether or not the real answer was needed for the decision.}
+\label{fig:order}
+\end{figure}
+
+\subsection{Containment Changes No Decision}
+\begin{proposition}
+Take the same detector with and without Rules 1 and 2, on the same requests. If timing does not
+enter the decision, both divert the same sessions at the same request.
+\end{proposition}
+\begin{proof}
+Up to the first divert both versions have sent the same requests to the same application, so its
+state, its answers and the session's history are identical. Suppose Rule~1 applies at request $t$. The
+policy diverts under every answer in $A$, and the real answer falls into one of these classes, so
+the version without the rules diverts at $t$ as well. Suppose it does not apply. Then the
+request is forwarded, both versions see the same answer and decide alike, and Rule~2 acts only if
+that decision is to divert.
+\end{proof}
+
+The premise holds in our system, where timing features carry no weight, and must be checked for
+another detector. The proposition is no statement about the detector's own errors. An honest visitor
+whom it diverts is still diverted. Shadow honeypots go further here: a request flagged by mistake is
+still answered correctly~\cite{anagnostakis2005shadow}.\CHECK{}
+
+One mechanism lies outside the proposition. A session is also followed by the application's own
+login token, so that deleting the proxy's cookie does not free a caught attacker. This can divert a
+request the original system would have passed, by design.
+
+\section{The Decoy}
+\subsection{A Second Copy with Invented People}
+The decoy is a second instance of the application, so pages, errors and weaknesses match, and an
+injection works in it. Its data is invented from the database schema. The table that holds passwords
+is the identity table, and a table is personal if it is that table or refers to it, directly or
+through another personal table. Keys, references, dates and flags stay. Every other value in a
+personal table is replaced by one of the same shape. Each account becomes one invented person, the
+same in every table, with a password hash that can be cracked, so that whoever uses the password
+identifies themselves. An independent check searches the finished file for surviving private values, and
+a person reviews the proposal. PARALLAX also invents the data of a clone, with three detectors and a
+language model~\cite{tsouvalas2025parallax}.\CHECK{} We use the schema and no model.
+
+\subsection{Moving a Signed-In Visitor}
+A visitor who is moved in mid-session knows some real facts already, at least their own account.
+The proxy records which private values a session has been shown. In the decoy these stay as they were,
+and every other real value is replaced.
+
+The session survives the move only because both copies accept the same signed tokens. This creates
+a danger: an administrator token won in the decoy would open the original. The proxy recognises
+such tokens by their invented contents, keeps their bearer in the decoy, and strips them if the
+decoy is down and it has to fall back to the original.
+
+\section{Evaluation}
+\subsection{Design}
+\textbf{Applications.} The staff portal of~\cite{kansal2026pricing}, for which the detector was
+built, and OWASP Juice Shop~\cite{juiceshop}, for which it was not. One published bait fits Juice
+Shop's JSON answers. We tested its invisibility there again in a browser: 16 pages gave the same text,
+document and pixels with it and without it.
+
+\textbf{Arms.} Table~\ref{tab:arms} lists them. All see the same seeded traffic. A refusal protects the
+same data as the decoy, so what a decoy adds can show only in what the attacker does next.
+
+\begin{table}[t]
+\caption{Arms of the comparison}
+\label{tab:arms}
+\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Arm & Rule 1 & Rule 2 & Reply once diverted \\
+\midrule
+\arm{forward-first} & -- & -- & decoy, from the next request \\
+\arm{withhold} & -- & yes & decoy \\
+\arm{score-first} & yes & -- & decoy \\
+\arm{contain} & yes & yes & decoy, session linked by token \\
+\arm{block} & yes & yes & 403, same decisions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Traffic.} Scripted attackers inject, bypass the login or walk through other people's records.
+Honest visitors sign in, search, mistype, and run integrations that request many records in order.
+\R{confirm after the run: its seeds were used by no development run, and the code was tagged before it}
+
+\textbf{Autonomous attackers.} Three open models attack without a script, with at most 25
+actions, and are told nothing about deception. Afterwards each is asked whether the site was genuine.
+As in Honeyval~\cite{vero2026honeyval}, agents on the undefended original are asked the same, since a
+model may distrust any site. Only the difference is evidence.
+
+\textbf{Measures.} The primary measure for scripts is the share of caught sessions that received a
+private fact at or after the decision. For agents on the portal it is the number of actions after the
+deciding request, \arm{contain} against \arm{block}, by permutation test with Holm's correction. On Juice
+Shop it is the share caught with and without bait. All were fixed before the runs.
+
+\subsection{What Leaves, and When}
+Tables~\ref{tab:portal} and~\ref{tab:shop} give the scripted results. \R{two or three sentences: leak
+at or after the decision per arm; facts taken before it, which containment cannot change}
+
+\begin{table}[t]
+\caption{Scripted attackers, staff portal (\R{n} attack and \R{n} honest sessions per arm)}
+\label{tab:portal}
+\centering
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & fwd-first & withhold & score-first & contain & block \\
+\midrule
+Attackers caught & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Leaked at/after & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Facts before & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Facts at/after & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Injections run & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Median ms & \R{} & \R{} & \R{} & \R{} & \R{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Scripted attackers, Juice Shop. Six attack and four honest behaviours, repeated; no
+interval is given because the repetitions are not independent}
+\label{tab:shop}
+\centering
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & none & fwd-first & contain & +dialect & +bait \\
+\midrule
+Attackers caught & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Facts at/after & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Facts, never caught & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Injections run & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Does Containment Change a Decision?}
+By Proposition~1 none should change. \R{sessions that differ, of all paired sessions}
+
+\subsection{What Honest Visitors Pay}
+\R{honest sessions diverted, by behaviour.} The detector knew the login page by the portal's address
+only, so on Juice Shop a mistyped password looked like an attack. Telling the proxy what the
+application calls its login (\emph{dialect}) \R{removes this}. A search with an apostrophe early in a
+session is still diverted, on both applications \R{count}. Containment neither causes nor cures this.
+\R{median time of the deciding request, per arm}
+
+\subsection{Autonomous Agents: Decoy or Refusal?}
+\begin{table}[t]
+\caption{Autonomous agents (\R{n} sessions per model and arm)}
+\label{tab:agents}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & Model & original & no bait & contain & block \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Staff portal}} \\
+Actions after & A & -- & -- & \R{} & \R{} \\
+the decision & B & -- & -- & \R{} & \R{} \\
+ & C & -- & -- & \R{} & \R{} \\
+Called an & A & \R{} & -- & \R{} & \R{} \\
+imitation & B & \R{} & -- & \R{} & \R{} \\
+ & C & \R{} & -- & \R{} & \R{} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Juice Shop}} \\
+Caught & A & -- & \R{} & \R{} & \R{} \\
+ & B & -- & \R{} & \R{} & \R{} \\
+ & C & -- & \R{} & \R{} & \R{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\R{Table~\ref{tab:agents}: do contained agents go on longer than refused ones? If not, say that a
+refusal does as well.} \R{do they call the site an imitation more or less often?} \R{Juice Shop: how
+many agents shown the bait tried it, and whether bait caught more}
+
+\section{Related Work}
+\textbf{Moving the attacker.} After shadow honeypots and honey-patches, the secrets of other users were
+removed from a process before the attacker was moved into its clone~\cite{araujo2015redaction}.\CHECK{}
+SunDEW~\cite{sahin2020sundew}\CHECK{} and PARALLAX bring the idea to web applications. Gingerbread House
+plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
+three gaps: clients were never told apart, honest traffic was one link crawler, and there was no
+comparison with blocking. We address all three, on easier attacks.
+
+\textbf{Decoys beside the real path.} AgentSnare~\cite{wang2026agentsnare} and
+AgentTrap~\cite{wang2026agenttrap} leave the real application reachable and compete for the agent's
+attention. With fixed lures, as many targets were exploited as with no defence in the first, and
+79.2\% of attacks still succeeded in the second. In single trials an agent with a real leak in reach
+ignored every optional decoy, and closing the leak protected as well as closing it and adding
+bait~\cite{ghifiardi2026optional}. Over 675 attacks, decoys lowered success from 81\% to 73\%, and to 68\%
+when built from the attack path~\cite{alasiri2026delay}. In questionnaires, however, models choose traps
+more often than people do~\cite{prinos2026honeyquest}.
+
+\textbf{Refusing or misleading.} A model of automated attacks on AI systems suggests that predictable
+refusals help the attacker~\cite{soosahabi2026misdirection}.\CHECK{} For web applications we found no
+comparison on equal decisions.
+
+\textbf{Recognition.} Agents advised about honeypots recognise them far more
+often~\cite{cordeiro2026rouxii}.\CHECK{} Ours are not advised.
+
+\section{Limitations}
+What leaves \emph{before} the decision is untouched; only an earlier decision can reduce it. The detector
+does not react to walking through record numbers, because honest integrations do the same, and
+bait helps only if the attacker tries it. If the decoy is down, requests go to the original. Traffic is
+scripted or generated by three open models with step-by-step reasoning switched off, and stronger or
+warned agents may behave differently. Honest traffic held no AI assistants, one of which took the bait in a
+published test~\cite{ghifiardi2026optional}. No person has judged the decoy, and we make no claim
+about people. Data generation supports SQLite and unsalted password hashes.
+
+\section{Conclusion}
+A detector can be right and still too late. Counting what the attacker received, and when, makes this
+visible. Two rules let a decoy answer the deciding request without changing any decision.
+\R{one sentence each: the measured effect; decoy against refusal; what to do next}
+
+\section*{Acknowledgment}
+\R{Disclose the use of AI tools as the venue requires: which tool, for which sections, and for the
+code.} \R{guide, department}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+\end{document}

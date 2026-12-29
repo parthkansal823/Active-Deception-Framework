@@ -14,6 +14,9 @@ from outside, and the only downloads are Ollama, the models and the Python packa
 downloads the shop itself and needs no Docker. The two runs may use the GPU at the same time, in two
 notebooks. On 2026-12-29 both were accepted together on one account.
 
+**For the reported run** (docs/SEM8_PLAN.md, section 5) add `--fresh-seeds` to the last command of the
+notebook, with a zip rebuilt from the tagged code. Not before: those seeds can be used only once.
+
 One person, one account: Kaggle forbids sharing an account or its token. A team member who wants to
 help runs the notebook from their own account, with other models.
 

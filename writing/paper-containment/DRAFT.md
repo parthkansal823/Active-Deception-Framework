@@ -4,6 +4,9 @@
 > `docs/SEM8_PLAN.md`, for the team to rewrite in its own words. Check the venue's rule on
 > AI-assisted text before submitting.
 >
+> The six-page IEEE version is `latex/main.tex`. Change the wording there; this file keeps the
+> longer explanations.
+>
 > `[R: ...]` marks a number that must come from the reported run on fresh seeds. No
 > development number may be put in its place. `[CHECK]` marks a claim about another paper
 > that a team member must confirm by reading it.

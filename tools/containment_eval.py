@@ -288,6 +288,8 @@ def main() -> None:
     args = ap.parse_args()
 
     base = FRESH_BASE if args.fresh_seeds else DEV_BASE
+    if args.fresh_seeds and (Path(args.out_dir) / "summary.json").exists():
+        raise SystemExit(f"{args.out_dir} has results: the reported run is made once. Move it away if the code has changed.")
     jobs = [(arm, base + k) for k in range(args.seeds) for arm in args.arms.split(",")]
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)

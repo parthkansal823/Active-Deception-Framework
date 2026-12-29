@@ -51,6 +51,8 @@ ARMS = {
 SEARCH = "/rest/products/search"
 #: What the search selects in the pinned version. With any other number a UNION only gives an error.
 COLUMNS = 10
+#: Development sessions, and the ones kept aside for the reported run.
+DEV_SEED, FRESH_SEED = 820_000, 920_000
 #: Demo accounts Juice Shop documents publicly. Attack and honest sessions use different
 #: ones, because a signed token for one account in one second is the same token.
 ATTACKER = ("jim@juice-sh.op", "ncc-1701", 2)
@@ -318,10 +320,17 @@ def summarise(arm: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Leak evaluation on OWASP Juice Shop.")
     ap.add_argument("--sessions", type=int, default=40, help="per stream and arm")
-    ap.add_argument("--seed", type=int, default=820_000)
+    ap.add_argument("--seed", type=int, default=DEV_SEED)
+    ap.add_argument("--fresh-seeds", action="store_true",
+                    help="the seeds kept aside for the reported run; use them once, with the tagged code")
     ap.add_argument("--port-base", type=int, default=23000)
-    ap.add_argument("--out", default="data/eval/twin_juiceshop_dev.json")
+    ap.add_argument("--out", default=None, help="default: data/eval/twin_juiceshop[_dev].json")
     args = ap.parse_args()
+    if args.fresh_seeds:
+        args.seed = FRESH_SEED
+    args.out = args.out or f"data/eval/twin_juiceshop{'' if args.fresh_seeds else '_dev'}.json"
+    if args.fresh_seeds and Path(args.out).exists():
+        raise SystemExit(f"{args.out} exists: the reported run is made once. Move it away if the code has changed.")
     started, result = time.time(), {"sessions_per_stream": args.sessions, "seed": args.seed, "arms": {}}
     with tempfile.TemporaryDirectory() as d, two_copies(Path(d), args.port_base, name="adf-twineval") as (copies, plan):
         result["parity"] = parity(args.port_base)

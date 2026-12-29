@@ -1887,3 +1887,18 @@ hit. Honest software that walks a range would hit it too. That needs its own cer
 **A limit added.** None of our honest visitors is an AI assistant, and one took the bait in a published test.
 
 **One Kaggle account only.** A second person's token was offered and not used: Kaggle forbids sharing accounts.
+
+## 2026-12-29 (evening) — Venue, and a gap in the reported run
+
+**The final run would have reused development seeds.** Only `tools/containment_eval.py` had a switch for
+fresh seeds. The Juice Shop tool needed a seed typed by hand, and `kaggle/run.py` could not pass one on, so the
+AI-agent numbers of the paper would have come from sessions we had already studied. All three now take
+`--fresh-seeds`, and `tests/test_fresh_seeds.py` checks it without running a session on those seeds.
+
+**Venue.** The semester 7 paper was accepted at ITI 2026 and presented. For the second one the user asked for an
+authentic conference in India, a small fee and a result before April. Three fit; the table is in
+[SEM8_PLAN.md](SEM8_PLAN.md), section 7. ISDFS (USA) and PST (UK) suit the topic and can be attended online, but
+cost more or answer too late.
+
+**Six pages, IEEE format.** `writing/paper-containment/latex/main.tex` is a scaffold written by Claude, with every
+result left as a red gap. IEEE wants AI-generated text disclosed, so the team rewrites it and says so.
