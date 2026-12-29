@@ -203,6 +203,8 @@ contain against block]`
 - *Not covered:* what the copy keeps on purpose (keys, dates, roles, form, equal values), changes, the login, data outside the database.
 - **The mistake we report.** A filter that searched answers for real values, meant as a second safety, broke the proposition and confirmed guesses. None of the
   thirteen kinds of attack had tried that. The two identities did.
+- **The proposition as a test.** The shop runs twice, with its database and with one where every private value of others is another one. Same requests, answers compared
+  byte for byte. `[R: Table; time of a right guess to a wrong one]`. It finds the filter without knowing the attack (126 of 1440 on development runs).
 - *Against FlowWatcher's principle* (hide other people's values in the real answer): `[R: Table, own view]`. Plain dumps are stopped by both.
   An encoded dump and a blind injection are not stopped by hiding. Hiding needs no second copy and may change fewer honest answers: say so.
 - *Price:* a second copy, slower changes, and declarations by somebody who knows the application. Give the first-run numbers too (86.9%, 44.1%).

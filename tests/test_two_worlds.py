@@ -17,7 +17,7 @@ from adf.proxy.ownview import OwnView
 from tests import test_twin as base
 from tests.test_own_view import folder, shop  # noqa: F401
 from tests.test_twin import _login
-from tools.two_worlds import belongs_to, other_world, seen
+from tools.two_worlds import FAMILIES, LONGEST, TIMED, asks, belongs_to, other_world, seen
 
 PUBLIC = {"ben.real@shop.test"}             # signs a review
 
@@ -86,6 +86,15 @@ def test_and_the_test_would_notice(pair, monkeypatch):
     here, there, other = pair
     a, b = (_answers(p, other, False) for p in (here, there))
     assert sum(x != y for x, y in zip(a, b, strict=True)) > 10
+
+
+def test_the_shop_reads_every_query_to_its_end():
+    """69 of 400 queries of one family were cut off, and so was the slow one that shows what a time can tell: its answer was an error (2026-12-29)."""
+    longest = "bjoern.kimminich.chaudhry@juice-sh.op"
+    asked = [asks(make, f"{name}:{i}", g, kind) for name, make in FAMILIES.items() for i in range(200)
+             for kind, g in (("Users.email", longest), ("Users.password", "7f311911af16fa8f418dd1a3051d6810"))]
+    queries = [r[2]["params"]["q"] for r in [*asked, *(make(longest) for make in TIMED.values())] if "q" in r[2].get("params", {})]
+    assert len(queries) > 1500 and max(map(len, queries)) <= LONGEST
 
 
 def test_only_the_clock_and_the_name_of_a_copy_are_left_out():

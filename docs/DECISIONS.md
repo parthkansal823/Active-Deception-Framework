@@ -2203,3 +2203,21 @@ open site on Juice Shop, 3 sessions each, then continued to 4, then analysed. It
 
 - `tools/agent_containment_analysis.py` printed an empty list for a wrong folder and passed over a folder without results in silence. With several models that also changes Holm's
   correction. It names what it leaves out now, and stops if nothing is left. The analysis itself is as it was fixed in advance: the same output, byte for byte, on three stored runs.
+
+## 2026-12-29 (late night): the proposition of own view tested as it is written
+
+The paper proves that no answer to a reading request depends on private data of others. Every run so far counted private values that came out, and a filter that confirmed guesses had
+passed all of them. Now the shop runs in two worlds that differ only in others' data, and any answer that is not the same is a fault (`tools/two_worlds.py`; the rules are in
+SEM8_PLAN and were committed before own view ran in it).
+
+- **First run: 0 of 1440 answers differ**, with suspects moved and without. Without a defence 302 do, with hiding 378, and with own view as it was before the filter went (commit `ba4a631`) 126.
+- **Time:** a right guess takes as long as a wrong one, 0.94 to 1.05 over five kinds of request. The undefended shop can be made 3.9 times slower by a right guess.
+- **After a change 72 of 192 differed.** That part was declared outside the gate, since the proposition speaks of reading. It was looked into all the same. The stand-in for a typed value is
+  drawn with the visitor's key, and the keys came from one counter that the rows of the database moved on: 203 for the shop's own data, 200 to 202 for five others. No value was shown and no
+  guess confirmed, but the answer did depend on others. Only a visitor takes a key now, and it is 0 of 192.
+- **Two more of the kind, found while reading that code, neither seen in a run.** Whether an invented town could be drawn depended on whether somebody really lives there. And an invented value could be the
+  real one by chance: there are six towns. It was then taken for a value that everybody shares, and a guess of it stayed as typed, which would have confirmed it. In Juice Shop that never happened, since
+  none of its towns is one of the six; in another application it could.
+- **The test had two faults of its own.** The shop cuts a search at 200 characters. That turned a part of one family into errors, and also the slow query that shows what a time can tell.
+  Nothing it said was wrong, but it had looked at less than we thought. Every query fits now, and a unit test holds that.
+- *Lesson:* test the sentence, not a list of ways in which it might fail. And a control that comes out weak (1.24 where 3 was expected) is a fault of the test until shown otherwise.

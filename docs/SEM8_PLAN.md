@@ -211,6 +211,7 @@ Fixed now, before any final number exists.
    | Own view, Juice Shop, suspects moved; and with `--nobody-moved` | `tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds` |
    | Hiding values instead | the same with `--redact` |
    | Two identities | `tools.two_identities --shards 2 --fresh-seeds` |
+   | Two worlds, answers and times | `tools.two_worlds --each 60 --pairs 150 --fresh-seeds` |
    | Own view, VAmPI; and with `--nobody-moved` | `tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds` |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
@@ -224,7 +225,7 @@ Fixed now, before any final number exists.
 
    *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, for hiding values and for two identities. *Later the same day*, after going through
    the paper gap by gap and asking which run fills it: honest searches with an apostrophe on the portal (the paper says they are moved, and the scripted run has no such visitor),
-   the times with and without own view, and the test of the decoy's speed. The number of sets of copies (`--shards`) is now written down; it is the one the development runs had.
+   the times with and without own view, and the test of the decoy's speed. *In the evening:* two worlds. The number of sets of copies (`--shards`) is now written down; it is the one the development runs had.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
@@ -677,6 +678,35 @@ passed it. Testing the sentence itself needs no idea of the attack.
 answer can depend on others' data through an earlier answer. The test sees that. On the small shop of the unit tests own view gave 0 differences, and with the old filter put back more than 10 of 250.
 
 **Expected.** Own view: 0 for reading, since the code on that path takes nothing from the pairs of others. For the time we do not know. Not covered: `outside_pages`, which Juice Shop does not need, and other applications.
+
+**Measured on 2026-12-29** (development seeds). Answers that are not the same in the two worlds; no answer differed between `a` and `again`, except one of hiding in the second run:
+
+| | No defence | Hiding values | Own view | the same, suspects moved | Own view before the filter was removed |
+|---|---|---|---|---|---|
+| First run (`data/eval/two_worlds_dev_first_run.json`, `..._before.json`), reading and login, of 1440 | 302 | 378 | **0** | **0** | 126 |
+| after a change, of 192 | 72 | 72 | **72** | **72** | 72 |
+| account page (declared), of 180 | 76 | 76 | 77 | 77 | 77 |
+| After the repairs, test repaired too (`two_worlds_dev.json`, `..._before_again.json`), reading and login | 302 | 384 | **0** | **0** | 135 |
+| after a change | 72 | 72 | **0** | **0** | 71 |
+| account page | 76 | 76 | 77 | 77 | 77 |
+
+- **(1) passed in the first run.** (3) holds: the undefended shop, hiding and the old version all fail.
+- **(2) after a change was a fault, though not in the gate.** The stand-in for a typed value depended on a count over others' data. Repaired, with two relatives of it that no run had shown; see DECISIONS.
+- **(4) Time: passed, and the first measurement was poor.** In the run after the repairs (`two_worlds_dev_after_repairs.json`, 60 pairs) all five requests lay within the limits, but the login's interval was 1.01 to 1.21, and the slow
+  query was only 1.24 times slower on the undefended shop. The login was measured again with 872 pairs: 0.998 (0.989 to 1.007), so that was noise. The slow query was longer than the 200 characters the shop reads and mostly
+  an error. *Changed because of this, before any reported run:* a shorter slow query, no query above 200 characters, 150 pairs instead of 60. Then:
+
+| Right guess against wrong, ratio of times (90% interval) | No defence | Own view |
+|---|---|---|
+| A slow query if the guess is right | **3.87** (3.66 to 4.10); told from one request 96% | 0.98 (0.94 to 1.02); 51% |
+| The guess said back | 0.99 (0.92 to 1.07) | 1.00 (0.96 to 1.05); 51% |
+| Searched for | 0.99 (0.92 to 1.06) | 1.01 (0.96 to 1.05); 50% |
+| In the address | 0.98 (0.91 to 1.05) | 0.99 (0.95 to 1.02); 51% |
+| At the login | 1.02 (0.94 to 1.11) | 0.99 (0.95 to 1.04); 51% |
+
+- The earlier evaluations were repeated on the repaired code and are the same: 0 of 5,091 private values on Juice Shop with 1401 of 1413 honest answers unchanged, 0 of 11,119 on VAmPI with 888 of 888. With two
+  identities 0 guesses of 179 are confirmed instead of 1; that one was chance, so this is no improvement.
+- What it does not show: other applications, files outside the database, and what somebody learns from more than one visit at the same time. The requests are of ten families that we wrote.
 
 ### Fixed in advance: a third application, never seen before
 

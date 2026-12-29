@@ -47,6 +47,7 @@ from tools.twin_stack import OVERRIDES, OWN_VIEW, proxy_env, start_copy, start_p
 from tools.two_identities import KINDS, another
 
 DEV_SEED, FRESH_SEED = 880_000, 980_000
+LONGEST = 200
 WORLDS = ("a", "again", "b")
 ARMS = ("none", "hiding", "own_view", "own_view_moves")
 #: The visitor: their own data is the same in every world.
@@ -347,13 +348,22 @@ def guesses(s, seed: int, times: int, kinds: tuple[str, ...] = KINDS):
         yield kind, right, s.other[right], another(right, rng, known)
 
 
+def asks(make, seed: str, g: str, kind: str) -> tuple:
+    """A request of this family that the shop reads to its end. It cuts a search at 200 characters, and what is left is an error in every world."""
+    for n in range(100):
+        r = make(random.Random(f"{seed}:{n}" if n else seed), g, kind)
+        if len(str((r[2].get("params") or {}).get("q", ""))) <= LONGEST:
+            return r
+    raise RuntimeError(f"no {make.__name__} with {g!r} is short enough")
+
+
 def compare(s, arm: str, seed: int, each: int, session: int = 60) -> list[dict]:
     """Every request to the three worlds in step. A row for each: did the answer differ between `a` and `b`, and between `a` and itself?"""
     rows, plan = [], []
     for family, make in FAMILIES.items():
         for i, (kind, right, elsewhere, nobody) in enumerate(guesses(s, seed, each, ("Users.email",) if family == "name_page" else KINDS)):
             for which, g in (("right", right), ("right in b", elsewhere), ("nobody's", nobody))[:1 if family in _NO_GUESS else 3]:
-                plan.append((family, kind, which, make(random.Random(f"{seed}:{family}:{i}"), g, kind)))
+                plan.append((family, kind, which, asks(make, f"{seed}:{family}:{i}", g, kind)))
     random.Random(f"{seed}:order").shuffle(plan)
     with ThreadPoolExecutor(len(WORLDS)) as pool:
         for at in range(0, len(plan), session):
@@ -398,7 +408,7 @@ def after_a_change(s, arm: str, seed: int, times: int = 8) -> list[dict]:
 
 # -- and the time ------------------------------------------------------------------
 
-_SLOW = "(SELECT count(*) FROM Products x, Products y, Products z, Feedbacks w)"
+_SLOW = "length(hex(randomblob(9000000)))"         # 47 ms against 15 on the shop itself
 TIMED = {
     "a slow query if the guess is right": lambda g: _search("1", f"CASE WHEN EXISTS(SELECT 1 FROM Users WHERE email={_q(g)}) THEN {_SLOW} ELSE 1 END"),
     "the guess said back": lambda g: _search("1", _q(g), f"substr({_q(g)},1,9)"),
@@ -450,7 +460,7 @@ def summarise(rows: list[dict]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description="The same requests in two worlds that differ only in the private data of others.")
     ap.add_argument("--each", type=int, default=60, help="requests of every family, each with three guesses")
-    ap.add_argument("--pairs", type=int, default=60, help="of right and wrong guesses, for the times")
+    ap.add_argument("--pairs", type=int, default=150, help="of right and wrong guesses, for the times")
     ap.add_argument("--part", choices=("answers", "times", "both"), default="both")
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--seed", type=int, default=DEV_SEED)

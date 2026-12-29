@@ -58,7 +58,7 @@ STEPS = [
     Step("Hiding values instead", "redaction.json", _OWN + " --redact", _OWN_SMALL + " --redact", "juiceshop"),
     Step("Two identities", "two_identities.json", "tools.two_identities --shards 2 --fresh-seeds --out {out}",
          "tools.two_identities --shards 1 --place address --out {out}", "juiceshop"),
-    Step("Two worlds", "two_worlds.json", "tools.two_worlds --each 60 --pairs 60 --fresh-seeds --out {out}",
+    Step("Two worlds", "two_worlds.json", "tools.two_worlds --each 60 --pairs 150 --fresh-seeds --out {out}",
          "tools.two_worlds --each 6 --pairs 10 --out {out}", "juiceshop"),
     Step("Own view, VAmPI", "own_view_vampi.json", "tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds --out {out}",
          "tools.own_view_vampi --sessions 2 --shards 2 --out {out}", "vampi"),
