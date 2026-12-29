@@ -31,6 +31,7 @@ import httpx
 
 from adf.config import system
 from adf.decoy.twin import Plan, prepare, surviving_values
+from tools import learnt_settings
 
 #: Pinned, so that a later release cannot change the evaluation. This is v20.5.0.
 IMAGE = ("bkimminich/juice-shop@sha256:"
@@ -58,8 +59,9 @@ OWN_VIEW = {
     "ADF_DECOY__CHANGING_GETS": "/rest/user/change-password, /rest/saveLoginIp",
     "ADF_DECOY__NAME_PAGES": "/rest/user/security-question, /rest/user/reset-password",
 }
-#: The stars of a customer review are public and name nobody.
-OVERRIDES = {"Feedbacks.rating": "keep"}
+#: The stars of a customer review are public and name nobody. The second is how the column was read before 2026-12-29,
+#: kept so that this twin stays the same one.
+OVERRIDES = {"Feedbacks.rating": "keep", "SecurityAnswers.answer": "text"}
 CERTIFICATES = "config/bait_certificates_juiceshop.json"
 
 #: The image has no shell and no sqlite3 program, but it does have node and the driver.
@@ -200,7 +202,7 @@ def two_copies(folder: Path, port: int, *, name: str = "adf-twin", view_port: in
             wait(f"http://127.0.0.1:{port + i}/rest/products/search?q=")
         folder.mkdir(parents=True, exist_ok=True)
         started[0].save_database(folder / "source.sqlite")
-        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=OVERRIDES)
+        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=learnt_settings.overrides(OVERRIDES))
         left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")

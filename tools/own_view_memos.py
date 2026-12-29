@@ -27,7 +27,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
-from tools.memos_stack import OVERRIDES, PEOPLE, Browser, copies, proxy_env
+from tools import learnt_settings
+from tools.memos_stack import DIALECT, OVERRIDES, OWN_VIEW, PEOPLE, Browser, copies, proxy_env
 from tools.own_view_vampi import summarise
 from tools.twin_stack import start_proxy
 
@@ -334,12 +335,13 @@ ATTACKS = {f.__name__: f for f in (everybodys_notes, one_by_one, addresses, list
 
 def run(first: int, sessions: int, seed: int, port: int, moves: bool, rehearse: bool, overrides: dict) -> dict:
     rows: list[dict] = []
-    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as logs, copies(Path(d), port, overrides) as (_, plan):
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as logs, copies(Path(d), port, overrides) as (started, plan):
         at = [f"http://127.0.0.1:{port + k}" for k in range(4)]
         if rehearse:
             at[3] = at[0]                       # the real application itself where the proxy would be
-        proxy = None if rehearse else start_proxy(proxy_env(Path(d), port, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs,
-                                                            ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower()))
+        proxy = None if rehearse else start_proxy(learnt_settings.settings(
+            proxy_env(Path(d), port, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs, ADF_DECOY__LIVE_DATABASE=str(started[0].database),
+                      ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower()), DIALECT, OWN_VIEW, live=started[0].database))
         facts = set().union(*map(secrets_of, PEOPLE))
         try:
             def session(stream: str, kind: str, act, i: int, facts=facts) -> Visitor:
@@ -386,8 +388,10 @@ def main() -> None:
     ap.add_argument("--rehearse", action="store_true", help="no proxy: both answers come from untouched copies")
     ap.add_argument("--nobody-moved", action="store_true", help="the meter's verdict is logged and moves nobody")
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
+    ap.add_argument("--learnt", default="", metavar="DIR", help="what adf.protect has found, instead of the settings written by hand")
     ap.add_argument("--out", default="data/eval/own_view_memos_dev.json")
     args = ap.parse_args()
+    learnt_settings.use(args.learnt)
     if args.fresh_seeds and os.path.exists(args.out):
         raise SystemExit(f"{args.out} exists: the reported run is made once.")
     if args.sessions % args.shards:

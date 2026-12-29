@@ -1,0 +1,171 @@
+"""
+A small website as they are built now, for the tests: one page drawn by a script, a JSON API behind it, a token that says nothing, keys for other programs,
+files, GraphQL. People decide who sees a post. It has one hole, of a kind found in real ones: the page of posts believes the address.
+
+    python tests/modern_app.py PORT FOLDER      (its database is FOLDER/board.db)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import secrets
+import sqlite3
+import sys
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+
+NAMES = ["anil", "bela", "chand", "devi", "elan", "firoz", "gita", "hari", "isha", "jaya"]
+SCHEMA = """
+CREATE TABLE account (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, mail TEXT, full_name TEXT, pass_hash TEXT NOT NULL,
+                      rank TEXT NOT NULL CHECK (rank IN ('OWNER', 'PLAIN')), api_key TEXT NOT NULL UNIQUE);
+CREATE TABLE post (id INTEGER PRIMARY KEY, author_id INTEGER NOT NULL, body TEXT, audience TEXT NOT NULL CHECK (audience IN ('PUBLIC', 'TEAM', 'SECRET')));
+CREATE TABLE label (name TEXT NOT NULL, author_id INTEGER NOT NULL, UNIQUE (name, author_id));
+CREATE TABLE upload (id INTEGER PRIMARY KEY, author_id INTEGER NOT NULL, filename TEXT, content BLOB);
+"""
+SCRIPT = """const api={get:u=>fetch(u),post:(u,b)=>fetch(u,{method:"POST",body:JSON.stringify(b)})};
+const enter=(h,p)=>api.post("/api/enter",{handle:h,pass:p}), join=(h,m,p)=>api.post("/api/accounts",{handle:h,mail:m,pass:p});
+const me=()=>api.get("/api/me"), wall=()=>api.get("/api/posts"), one=e=>api.get(`/api/posts/${e}`), who=e=>api.get(`/api/accounts/${e}`);
+const say=(b,a)=>api.post("/api/posts",{body:b,audience:a}), team=()=>api.get("/api/members"), file=e=>api.get(`/api/uploads/${e}`), ask=q=>api.post("/graphql",{query:q});
+const routes=["/","/login","/wall","/settings"];"""
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def person(n: int) -> dict:
+    name = NAMES[n]
+    return {"id": n + 1, "handle": f"{name}{70 + n}", "mail": f"{name}.real{n}@mail.test", "full_name": f"{name.title()} Realname", "password": f"Real-{name}-{n}"}
+
+
+def fill(path: Path) -> Path:
+    with sqlite3.connect(path) as conn:
+        conn.executescript(SCHEMA)
+        for n in range(len(NAMES)):
+            p = person(n)
+            conn.execute("INSERT INTO account VALUES (?, ?, ?, ?, ?, ?, ?)", (p["id"], p["handle"], p["mail"], p["full_name"], sha256(p["password"]), "PLAIN" if n else "OWNER",
+                                                                               sha256(f"key{n}")[:40]))
+            for audience in ("PUBLIC", "TEAM", "SECRET"):
+                conn.execute("INSERT INTO post (author_id, body, audience) VALUES (?, ?, ?)", (n + 1, f"Real {audience.lower()} words written by {NAMES[n]}", audience))
+            conn.executemany("INSERT INTO label VALUES (?, ?)", [("money", n + 1), ("health", n + 1)])
+            conn.execute("INSERT INTO upload (author_id, filename, content) VALUES (?, ?, ?)", (n + 1, f"letter-of-{NAMES[n]}.txt", f"A real letter of {NAMES[n]}, not for you".encode()))
+    conn.close()
+    return path
+
+
+def make(path: Path) -> FastAPI:
+    app, tokens = FastAPI(openapi_url=None), {}
+
+    def db(q: str, *a) -> list[tuple]:
+        with sqlite3.connect(path, timeout=10) as conn:
+            rows = conn.execute(q, a).fetchall()
+        conn.close()
+        return rows
+
+    def visitor(r: Request) -> int | None:
+        key = r.query_params.get("apiKey")
+        if key:
+            return next((i for (i,) in db("SELECT id FROM account WHERE api_key = ?", key)), None)
+        return tokens.get(r.headers.get("authorization", "").removeprefix("Bearer "))
+
+    def posts(rows) -> list[dict]:
+        return [{"id": i, "authorId": a, "author": h, "body": b, "audience": s} for i, a, h, b, s in rows]
+
+    no = JSONResponse({"error": "sign in first"}, 401)
+    select = "SELECT p.id, p.author_id, a.handle, p.body, p.audience FROM post p JOIN account a ON a.id = p.author_id WHERE "
+
+    @app.post("/api/enter")
+    async def enter(r: Request):
+        said = await r.json()
+        found = db("SELECT id FROM account WHERE handle = ? AND pass_hash = ?", said.get("handle"), sha256(str(said.get("pass"))))
+        if not found:
+            return JSONResponse({"error": "wrong name or password"}, 401)
+        token = secrets.token_hex(20)
+        tokens[token] = found[0][0]
+        return {"sessionKey": token}
+
+    @app.post("/api/accounts")
+    async def join(r: Request):
+        said = await r.json()
+        if not all(said.get(k) for k in ("handle", "mail", "pass")):
+            return JSONResponse({"error": "incomplete"}, 400)
+        key = secrets.token_hex(20)
+        try:
+            db("INSERT INTO account (handle, mail, full_name, pass_hash, rank, api_key) VALUES (?, ?, ?, ?, 'PLAIN', ?)", said["handle"], said["mail"], "", sha256(said["pass"]), key)
+        except sqlite3.IntegrityError:
+            return JSONResponse({"error": "that name is taken"}, 409)
+        return {"handle": said["handle"], "apiKey": key}
+
+    @app.get("/api/me")
+    def me(r: Request):
+        who = visitor(r)
+        if who is None:
+            return no
+        i, h, m, n, k = db("SELECT id, handle, mail, full_name, api_key FROM account WHERE id = ?", who)[0]
+        return {"id": i, "handle": h, "mail": m, "name": n, "apiKey": k, "labels": [x for (x,) in db("SELECT name FROM label WHERE author_id = ?", who)]}
+
+    @app.get("/api/accounts/{n}")
+    def account(n: int):
+        found = db("SELECT id, handle, mail, full_name FROM account WHERE id = ?", n)
+        return dict(zip(("id", "handle", "mail", "name"), found[0], strict=True)) if found else JSONResponse({}, 404)
+
+    @app.get("/api/members")
+    def members(r: Request):
+        return no if visitor(r) is None else [h for (h,) in db("SELECT handle FROM account")]
+
+    @app.get("/api/posts")
+    def wall(r: Request, audience: str = ""):
+        if audience:
+            return posts(db(select + "audience = ?", audience))         # the hole: whoever asks for the secret ones gets them
+        who = visitor(r)
+        return posts(db(select + "audience = 'PUBLIC' OR ? AND (audience = 'TEAM' OR author_id = ?)", who is not None, who))
+
+    @app.get("/api/posts/{n}")
+    def post(n: int, r: Request):
+        who, found = visitor(r), posts(db(select + "p.id = ?", n))
+        open_ = found and (found[0]["audience"] == "PUBLIC" or who and (found[0]["audience"] == "TEAM" or found[0]["authorId"] == who))
+        return found[0] if open_ else JSONResponse({}, 404)
+
+    @app.post("/api/posts")
+    async def say(r: Request):
+        who, said = visitor(r), await r.json()
+        if who is None:
+            return no
+        db("INSERT INTO post (author_id, body, audience) VALUES (?, ?, ?)", who, said["body"], said.get("audience", "SECRET"))
+        return {"said": said["body"]}
+
+    @app.post("/api/uploads")
+    async def upload(r: Request):
+        who, form = visitor(r), await r.form()
+        if who is None:
+            return no
+        db("INSERT INTO upload (author_id, filename, content) VALUES (?, ?, ?)", who, form["file"].filename, await form["file"].read())
+        return {"id": db("SELECT max(id) FROM upload")[0][0]}
+
+    @app.get("/api/uploads/{n}")
+    def download(n: int):
+        found = db("SELECT content FROM upload WHERE id = ?", n)            # and anybody may have any file
+        return Response(found[0][0], media_type="application/octet-stream") if found else JSONResponse({}, 404)
+
+    @app.post("/graphql")
+    async def graphql(r: Request):
+        said = json.loads(await r.body())
+        return {"data": {"posts": posts(db(select + "audience = 'PUBLIC'"))} if "posts" in said.get("query", "") else {"__typename": "Query"}}
+
+    @app.get("/app.js")
+    def script():
+        return Response(SCRIPT, media_type="text/javascript")
+
+    @app.get("/{any:path}")
+    def page(any: str):
+        return HTMLResponse('<!doctype html><title>Board</title><div id="app"></div><script src="/app.js"></script>') if not any.startswith("api/") else JSONResponse({}, 404)
+
+    return app
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(make(Path(sys.argv[2]) / "board.db"), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

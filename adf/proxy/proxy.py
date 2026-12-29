@@ -263,6 +263,7 @@ class Proxy:
             fingerprint_fallback=bool(self.cfg.get("session.fingerprint_fallback", True)),
             app_cookie=(str(self.cfg.get("session.app_cookie_name", "portal_sid"))
                         if self._containment("link_sessions") else ""),
+            token_fields=tuple(filter(None, (f.strip() for f in str(self.cfg.get("session.app_token_fields", "") or "").split(",")))),
         )
         # Containment (adf/proxy/containment.py). All off by default: the published
         # results were produced with the forward-first behaviour.
@@ -813,6 +814,8 @@ class Proxy:
         inside = upstream == self.decoy_upstream or (view is not None and upstream == view.upstream)
         text, kind = multipart.typed_text(request, body), request.headers.get("content-type", "")
         if inside:
+            if view is not None:
+                view.files(request, body, state)            # their names are among what this visitor may see
             known = view.known(request, state, text) if view is not None else self.twin.seen_before(state.seen_values, state.own)
             leave = frozenset() if view is not None and view.is_about_somebody(path) else self.twin.names_in_address(path, known)
             hide = view is None or view.hides(path)
@@ -824,13 +827,16 @@ class Proxy:
             if there != path:
                 raw = urllib.parse.quote(there, safe="/:@!$&'()*+,;=~-._")
             if "multipart/form-data" in kind.lower():
-                body = multipart.rewritten(body, kind, lambda name, value: self.twin.into_twin(known, value, name))
+                body = multipart.rewritten(body, kind, lambda name, value: self.twin.into_twin(known, value, name),
+                                           (lambda name, content: files.get((name, content), (name, content))) if (files := view.files(request, body, state) if view else {}) else None)
             elif text:
                 body = self.twin.body_into_twin(known, text).encode("utf-8", "surrogateescape")
             if view is not None:
                 raw, body = view.for_copy(state, upstream, raw, body)
             for real, invented in state.twin_tokens.get(upstream, {}).items():
                 headers = {k: v.replace(real, invented) for k, v in headers.items()}
+            for name in view.keys if view is not None else ():
+                headers = {k: self.twin.into_twin(known, v) if k.lower() == name else v for k, v in headers.items()}
         else:
             headers = self._without_twin_tokens(headers)
             if view is not None:
@@ -839,6 +845,11 @@ class Proxy:
             request.method, upstream.rstrip("/") + raw + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
         words = multipart.is_text(answer)
+        if inside and view is not None and request.method == "GET" and self.twin.files and answer.content:
+            theirs = await view.own_file(request, state, answer.content)
+            if theirs is not None:
+                return httpx.Response(answer.status_code, content=theirs, request=answer.request,
+                                      headers=[(k, v) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding", "etag")])
         if not inside or not words and "location" not in answer.headers:
             return answer
         if not hide and words and self.twin.holds_real(known, answer.text, path, urllib.parse.unquote_plus(request.url.query), text):
@@ -866,7 +877,8 @@ class Proxy:
     def _build_response(self, upstream: httpx.Response) -> Response:
         headers = {k: v for k, v in upstream.headers.items()
                    if k.lower() not in _HOP_BY_HOP and k.lower() != "set-cookie"}
-        response = Response(content=upstream.content, status_code=upstream.status_code,
+        # "no content" and "not modified" have none; with some, the server breaks off the connection
+        response = Response(content=b"" if upstream.status_code in (204, 304) else upstream.content, status_code=upstream.status_code,
                             headers=headers, media_type=upstream.headers.get("content-type"))
         # Set-Cookie is the one header that may not be comma-joined (RFC 6265 §3),
         # which is what a dict of headers does to an app that sets two cookies.

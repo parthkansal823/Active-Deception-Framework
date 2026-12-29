@@ -10,7 +10,9 @@ HOW IT DECIDES WHAT IS PRIVATE. The IDENTITY table is the one holding passwords.
 is PERSONAL if it is that table or refers to it, directly or through another personal
 table. Everything else (products, help texts) is shared by all visitors and is copied
 unchanged. Declared foreign keys are used first, then column names such as `owner_id`,
-because many applications never declare them.
+because many applications never declare them, and then the numbers themselves: a `creator_id` that
+only ever holds numbers of accounts points at accounts. In doubt a table is personal, because then
+the worst is that visitors see invented data where there was nothing to hide.
 
 WHAT HAPPENS TO PERSONAL DATA. Keys, references, dates and flags stay, so every link and
 id still works. Every other value is replaced by one of the same shape:
@@ -43,7 +45,9 @@ import re
 import secrets
 import shutil
 import sqlite3
+import struct
 import urllib.parse
+import zlib
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -55,11 +59,16 @@ from adf.decoy.world import _FIRST, _LAST
 _REFERS_TO_A_PERSON = re.compile(
     r"^(user|owner|account|customer|member|author|employee|client|patient|student)_?id$", re.I)
 
+#: A reference to something, whoever it is: `creator_id`, `createdBy`, `assignee`.
+_REFERS = re.compile(r"^(?P<what>\w+?)(_ids?|Ids?|ID)$|^\w+(_by|By)$|^(owner|author|creator|sender|recipient|receiver|assignee)$")
+#: Seconds or thousandths since 1970, in a column that says so.
+_MOMENT = re.compile(r"(^|_)(ts|time|timestamp|date|created|updated|modified|expires?|on|at)$|(Ts|Time|Date|At|On)$|^(created|updated|modified)", re.I)
+
 #: First match wins. Order matters: `passwordHint` is a secret, not a password.
 _BY_NAME = [
     ("password", re.compile(r"^(password|passwd|pwd|pass)(_?hash)?$", re.I)),
     ("email", re.compile(r"e?_?mail", re.I)),
-    ("username", re.compile(r"^(user_?name|login|handle|nick(name)?)$", re.I)),
+    ("username", re.compile(r"^(user_?name|login|handle)$", re.I)),
     ("card", re.compile(r"card_?(num|no)|^pan$|iban|account_?(num|no)", re.I)),
     ("phone", re.compile(r"phone|mobile|^tel", re.I)),
     ("ip", re.compile(r"(^|_)ip$|Ip$|ip_?addr", re.I)),
@@ -68,7 +77,7 @@ _BY_NAME = [
     ("shape", re.compile(r"zip|post_?code|postal", re.I)),
     ("keep", re.compile(r"^(state|country|region)$", re.I)),       # identifies nobody alone
     ("token", re.compile(r"token|secret|credential|(public|private|api)_?key|aaguid|session", re.I)),
-    ("name", re.compile(r"^(full|first|last|display|real)?_?name$", re.I)),
+    ("name", re.compile(r"^((full|first|last|display|real)?_?name|nick(_?name)?)$", re.I)),
 ]
 #: The same for form fields that match no column. Only what is private in any application.
 _FIELDS = [("password", re.compile(r"pass(word|wd|phrase)?|pwd", re.I)),
@@ -151,6 +160,11 @@ def read_plan(conn: sqlite3.Connection, *, identity: str | None = None,
         for c in t.columns:
             if c != t.key and c not in t.refs and _REFERS_TO_A_PERSON.match(c):
                 t.refs[c] = identity
+    accounts = {v for (v,) in conn.execute(f"SELECT {_q(tables[identity].key)} FROM {_q(identity)}")}
+    for t in tables.values():
+        for c in t.columns:
+            if t.name != identity and c != t.key and c not in t.refs and (to := _refers_to(conn, t, c, tables, identity, accounts)):
+                t.refs[c] = to
 
     changed = True
     while changed:
@@ -169,9 +183,34 @@ def read_plan(conn: sqlite3.Connection, *, identity: str | None = None,
     return Plan(identity, tables)
 
 
+def _refers_to(conn: sqlite3.Connection, t: Table, column: str, tables: dict[str, Table], identity: str, accounts: set) -> str:
+    """Which table an undeclared reference points at, "" for none. By its name if a table is called so, otherwise by what is in it."""
+    m = _REFERS.match(column)
+    if not m:
+        return ""
+    plain = lambda name: name.replace("_", "").lower()
+    what = plain(m["what"] or "")
+    named = next((n for n in tables if what and plain(n) in (what, what + "s", what + "es", re.sub("y$", "ies", what))), "")
+    if named:
+        return named if named != t.name else ""
+    values = {v for (v,) in conn.execute(f"SELECT DISTINCT {_q(column)} FROM {_q(t.name)}") if v not in (None, "")}
+    return identity if values and values <= accounts else ""
+
+
+def _enumerated(conn: sqlite3.Connection, table: str) -> set[str]:
+    """Columns the database itself allows only a few words in, such as a role. The words are in its schema, and another one is refused."""
+    (sql,) = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone()
+    return set(re.findall(r"""CHECK\s*\(\s*["`\[]?(\w+)["`\]]?\s+IN\s*\(""", sql or "", re.I))
+
+
+def _several_each(conn: sqlite3.Connection, t: Table) -> bool:
+    """Do any two rows of this table belong to the same account, or to the same row of another table?"""
+    return any(conn.execute(f"SELECT 1 FROM {_q(t.name)} WHERE {_q(c)} IS NOT NULL GROUP BY {_q(c)} HAVING count(*) > 1 LIMIT 1").fetchone() for c in t.refs)
+
+
 def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
     declared = t.columns[column]
-    if column == t.key or column in t.refs:
+    if column == t.key or column in t.refs or column in _enumerated(conn, t.name):
         return "keep"
     if "DATE" in declared or "TIME" in declared or re.search(r"(_at|At|_?date)$", column):
         return "keep"
@@ -179,14 +218,19 @@ def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
         return "city"                   # part of an address, not the state of a job
     for kind, pattern in _BY_NAME:
         if pattern.search(column):
+            if column.lower() == "name" and _several_each(conn, t):
+                break                   # somebody has many of them: tags, projects, lists. Nobody has many names
             return kind
     values = [v for (v,) in conn.execute(f"SELECT {_q(column)} FROM {_q(t.name)}") if v not in (None, "")]
     if not values or "BOOL" in declared or declared == "TINYINT(1)" or set(values) <= {0, 1}:
         return "keep"
     if all(isinstance(v, (int, float)) or re.fullmatch(r"-?\d+(\.\d+)?", str(v)) for v in values):
-        return "number"
+        moments = _MOMENT.search(column) and all(1e9 <= float(v) < 2.5e9 or 1e12 <= float(v) < 2.5e12 for v in values)
+        return "keep" if moments else "number"
     if all(re.fullmatch(r"[\w./-]+/[\w.-]+\.\w{2,4}", str(v)) for v in values):
         return "path"
+    if len(values) > 1 and len(set(map(len, map(str, values)))) == 1 and all(re.fullmatch(r"(?=\D*\d)[\w-]{20,}", str(v)) for v in values):
+        return "token"                  # all of one length, no spaces, digits in each: a machine made them
     return "text"
 
 
@@ -208,6 +252,8 @@ class _Faker:
         return _FIRST[i // len(_LAST)], _LAST[i % len(_LAST)] + suffix
 
     def value(self, kind: str, real, uid: int | None, low, high):
+        if isinstance(real, bytes):
+            return invented_file(self.rng("file", hashlib.sha256(real).hexdigest()), real)
         rng = self.rng(kind, real)
         first, last = self.person(uid if uid is not None else rng.randrange(400))
         digits = lambda n: str(rng.randint(1, 9)) + "".join(str(rng.randint(0, 9)) for _ in range(n - 1))
@@ -282,6 +328,24 @@ class _Faker:
                        else rng.choice(letters).upper() if ch.isupper() else ch for ch in text)
 
 
+def _is_picture(content: bytes) -> bool:
+    return content[:4] in (b"\x89PNG", b"GIF8") or content[:2] == b"\xff\xd8" or (content[:4] == b"RIFF" and content[8:12] == b"WEBP")
+
+
+def invented_file(rng: random.Random, real: bytes) -> bytes:
+    """What stands for a file somebody uploaded: a picture for a picture, or a page would show a broken one. As long as the real one
+    where that is possible, since many sites show the size. No two are the same."""
+    if _is_picture(real):
+        chunk = lambda name, data: struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+        out = [b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"\0" + rng.randbytes(3), 0)),
+               chunk(b"IEND", b"")]
+        mark = b"id\0" + rng.randbytes(8).hex().encode()
+        return out[0] + chunk(b"tEXt", mark + b"." * (len(real) - sum(map(len, out)) - len(mark) - 12)) + out[1]
+    mark = rng.randbytes(8).hex().encode()
+    text = b" ".join([mark, *(t.encode() for t in _TEXTS)])
+    return (text * (len(real) // len(text) + 1))[:max(len(real), len(mark))]
+
+
 def _luhn(digits: str) -> str:
     body = digits[:-1]
     total = sum(sum(divmod(int(d) * (2 if i % 2 == 0 else 1), 10)) for i, d in enumerate(reversed(body)))
@@ -305,6 +369,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
             rows = conn.execute(f"SELECT rowid, {_q(person) if person else 'NULL'}, "
                                 f"{', '.join(map(_q, columns))} FROM {_q(t.name)}").fetchall()
             shared, span, taken = {}, {}, {}
+            together, stands_for = _unique_together(conn, t.name), {}           # column -> invented value -> the real one
             for i, c in enumerate(columns, start=2):
                 values = [r[i] for r in rows if r[i] not in (None, "")]
                 taken[c] = set(values) if c in once else set()          # the real ones too: they stand there until their row is written
@@ -313,12 +378,19 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                     numbers = [float(v) for v in values]
                     span[c] = (min(numbers), max(numbers)) if numbers else (0, 0)
             for row in rows:
-                new = []
+                new, called = [], {}            # two names of one person need two invented ones, or neither can be turned back
                 for c, real in zip(columns, row[2:], strict=True):
                     kind = t.kinds[c]
-                    keepable = kind in ("number", "text", "path") and real in shared[c]
+                    keepable = kind in ("number", "text", "path") and real in shared[c] and not isinstance(real, bytes)
+                    also = {fake for fake, of in called.items() if of != real} if kind in ("name", "username") else set()
+                    if c in together:           # only the pair must be unique: two different ones may not become the same
+                        also |= {fake for fake, of in stands_for.setdefault(c, {}).items() if of != real}
                     new.append(real if real in (None, "") or keepable else
-                               faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c]))
+                               faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c] | also))
+                    if kind in ("name", "username"):
+                        called[new[-1]] = real
+                    if c in together:
+                        stands_for[c][new[-1]] = real
                     if c in once:
                         taken[c].add(new[-1])
                 conn.execute(f"UPDATE {_q(t.name)} SET {', '.join(f'{_q(c)} = ?' for c in columns)} "
@@ -353,7 +425,7 @@ def private_values(conn: sqlite3.Connection, plan: Plan) -> dict[str, str]:
             if kind == "keep":
                 continue
             values = Counter(str(v) for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}")
-                             if v not in (None, ""))
+                             if v not in (None, "") and not isinstance(v, bytes))
             for v, n in values.items():
                 if len(v) >= 5 and (n == 1 or kind not in ("number", "text", "path")):
                     out.setdefault(v, f"{t.name}.{c}")
@@ -384,9 +456,20 @@ def surviving_values(source: Path, twin: Path, plan: Plan) -> dict[str, str]:
             raw = raw.replace(sql.encode(), b"")        # an account may be called like a column: `admin`
         numbers = {str(v) for t in plan.tables.values() if t.personal for c in t.columns
                    for (v,) in check.execute(f"SELECT {_q(c)} FROM {_q(t.name)}") if isinstance(v, int)}
+        files = _files(source, plan).items() & _files(twin, plan).items()
     finally:
         check.close()
-    return {v: where for v, where in values.items() if v.encode() in raw or (v.isdigit() and v in numbers)}
+    return {v: where for v, where in values.items() if v.encode() in raw or (v.isdigit() and v in numbers)} | dict(files)
+
+
+def _files(database: Path, plan: Plan) -> dict[str, str]:
+    """digest -> "table.column" of every file kept in a private column."""
+    conn = sqlite3.connect(database)
+    try:
+        return {_sha(v): f"{t.name}.{c}" for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k != "keep"
+                for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}") if isinstance(v, bytes) and v}
+    finally:
+        conn.close()
 
 
 def load_script(twin: Path, plan: Plan) -> str:
@@ -437,9 +520,11 @@ class Own:
         self.said: dict[str, str] = {}              # passwords in the request being answered -> what the twin was told
         self.fresh: dict[str, str] = {}             # salted ones just typed, until adf/decoy/since.py has kept them
         self.ref = ""                               # whose this is, for that file
+        self.numbers: dict[tuple[str, str], str] = {}       # (column, invented number) -> the real one: never of anybody but them
 
     def take(self, other: Own) -> None:
         self.values |= other.values
+        self.numbers |= other.numbers
         self.passwords |= other.passwords
 
 
@@ -485,6 +570,10 @@ class Overlay:
             #: public tables contain the same word: real -> invented.
             self._plain: dict[str, str] = {}
             self._kept: set[str] = set()            # shared by many, so it identifies nobody
+            #: Files kept in the database, and files uploaded since: digest of the invented one -> (whose, digest of the real one).
+            self.files: dict[str, tuple[object, str]] = {}
+            #: What an account can be entered with instead of a password: the value of a column of tokens -> whose.
+            self._entries: dict[str, Own] = {}
             for t in plan.tables.values():
                 cols = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
                 if not cols:
@@ -497,6 +586,13 @@ class Overlay:
                 for rowid, *values in rows:
                     person = belong.get(rowid)
                     for c, a, b, n in zip(cols, values, invented.get(rowid, ()), often, strict=False):
+                        if isinstance(a, bytes) and isinstance(b, bytes):
+                            self.files[_sha(b)] = of(person).key, _sha(a)
+                            continue
+                        if t.kinds[c] == "token" and t.name == plan.identity and a:
+                            self._entries[str(a)] = of(person)
+                        if t.kinds[c] == "number" and person is not None and a not in (None, "") and str(a) != str(b):
+                            of(person).numbers[_plain(c), str(b)] = str(a)
                         if t.kinds[c] in ("password", "token", "card"):
                             self._secret.add(_in_json(a))
                         if t.name == plan.identity and a and t.kinds[c] in ("email", "username"):
@@ -522,6 +618,8 @@ class Overlay:
                             mine.salted = str(a) if stored_password.is_salted(str(a)) else ""
         finally:
             real.close(), fake.close()
+        #: Table -> its columns that hold something private and can be read as text.
+        self.replaced = {t.name: [c for c, k in t.kinds.items() if k not in ("keep", "password", "token", "card")] for t in plan.tables.values() if t.personal}
         self.fake_of = pairs
         # a fake standing for two real values cannot be turned back into either
         self.real_of = {b: next(iter(a)) for b, a in owners.items() if len(a) == 1 and b not in pairs}
@@ -581,6 +679,14 @@ class Overlay:
         self.notice(public.values, *texts)
         public.values.update(k for k in self.typed for text in texts for v in {k[1], _in_json(k[1])} if _bounded(v).search(text))
         public.values -= self._secret
+
+    def keys_of(self, value) -> set:
+        """A value from the application's own database, as `Own.values` holds it: one that was there when the copy was made, or one typed since."""
+        if value in (None, "") or isinstance(value, bytes):
+            return set()
+        v = str(value)
+        out = {k for k in (_in_json(v), v) if k in self.fake_of or k in self._plain} | ({self._stored[v]} if v in self._stored else set())
+        return out - self._secret
 
     def proven(self, body: str) -> Own | None:
         """Whose correct name and password is this? Decided here and not by the application, which
@@ -657,6 +763,33 @@ class Overlay:
                 out.values.add(theirs)
                 given.add((name, v))
         return out, given
+
+    def file_into_twin(self, own: Own, name: str, content: bytes) -> tuple[str, bytes]:
+        """A file this visitor uploads, as the twin gets it: another name of the same form, and other contents where the application can
+        be expected to take them. A PDF or a table is read by it, so that one stays, and is kept from everybody else on the way out."""
+        stem, dot, end = name.rpartition(".")
+        said = self.typed.get((own.key, name))
+        if said is None:
+            for attempt in range(20):
+                said = self.shape(_Faker(f"{self._seed}:{own.key}:{attempt}", "").rng("file", name), stem or end) + (dot + end if stem else "")
+                if said != name and said not in self._typed_fakes:
+                    break
+            self._pair(own, name, said)
+        plain = end.lower() in ("txt", "md", "log", name.lower()) and b"\0" not in content[:1000] and content.lstrip()[:1] not in (b"<", b"{", b"[", b"%")
+        invented = invented_file(_Faker(f"{self._seed}:{own.key}", "").rng("file", _sha(content)), content) if content and (plain or _is_picture(content)) else content
+        return said, invented
+
+    def nobodys_file(self, content: bytes) -> bytes:
+        """What a stranger gets for a file that every copy holds as it is."""
+        return invented_file(_Faker(f"{self._seed}:nobody", "").rng("file", _sha(content)), content)
+
+    def enters(self, token: str) -> Own | None:
+        """Whose key for other programs is this? Only for a field declared to hold one (`decoy.key_fields`): the application
+        lets anybody in who has it, so whoever has it is that person."""
+        return self._entries.get(token)
+
+    def can_enter(self, own: Own, token: str) -> None:
+        self._entries[token] = own
 
     def _kind_of_field(self, name: str, value: object = "") -> str | None:
         """What a visitor types into a field of this name. A form need not call it what the
@@ -914,7 +1047,10 @@ class Overlay:
             # what the application keeps outside its database is real in the twin too, also when shown in part
             other = (_same_mask(hidden, real, invented) for real, invented in self.fake_of.items() if hide and real not in known.values)
             return next((r for r in (*mine, *other) if r), hidden) if len(hidden.replace("*", "")) > 3 else hidden
-        return each_masked(text, unmask)
+        text = each_masked(text, unmask)
+        if known.numbers and "json" in kind:        # a number is told by the name of its field: alone it could stand for anything
+            text = _NUMBER_IN_JSON.sub(lambda m: f'"{m[1]}"{m[2]}{known.numbers.get((_plain(m[1]), m[3]), m[3])}', text)
+        return text
 
     @staticmethod
     def _holds_a_digest(text: str) -> bool:
@@ -990,6 +1126,13 @@ class Overlay:
     def carries_honey(self, body: str) -> bool:
         """A password that could only have been cracked from the twin's own table."""
         return any(v in self.honey for v in _strings(body))
+
+
+def _unique_together(conn: sqlite3.Connection, table: str) -> set[str]:
+    """Columns that must be unique only together with others: a tag may exist once for each person."""
+    groups = [[c for _, _, c in conn.execute(f"PRAGMA index_info({_q(index)})")]
+              for _, index, unique, *_ in conn.execute(f"PRAGMA index_list({_q(table)})").fetchall() if unique]
+    return {c for g in groups if len(g) > 1 for c in g}
 
 
 def _unique_columns(database: Path, plan: Plan) -> set[str]:
@@ -1076,6 +1219,18 @@ def _same_mask(hidden: str, invented: str, real: str) -> str | None:
     if len(real) != len(hidden):
         return None
     return "".join("*" if h == "*" else r for h, r in zip(hidden, real, strict=True))
+
+
+def _plain(name: str) -> str:
+    """`created_ts` in the database is `createdTs` in the answer."""
+    return name.replace("_", "").lower()
+
+
+_NUMBER_IN_JSON = re.compile(r'"(\w+)"(\s*:\s*)(-?\d+(?:\.\d+)?)(?=\s*[,}\]])')
+
+
+def _sha(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
 def _number(value: str) -> int:
@@ -1199,11 +1354,14 @@ def prepare(source: Path, folder: Path, *, seed: int, overrides: dict[str, str] 
     plan.save(folder / "plan.json")
     (folder / "load.sql").write_text(load_script(folder / "twin.sqlite", plan), encoding="utf-8")
     (folder / _MADE).write_text(_state_of(folder), encoding="utf-8")
+    (folder / _SEED).write_text(f"{seed}\n", encoding="utf-8")
     return plan
 
 
 #: What both files were when the twin was made.
 _MADE = "made.txt"
+#: What the invented passwords were drawn from. With another one nobody could be signed in on the twin.
+_SEED = "seed.txt"
 
 
 def _state_of(folder: Path) -> str:
@@ -1211,6 +1369,8 @@ def _state_of(folder: Path) -> str:
 
 
 def load_overlay(folder: Path, *, seed: int) -> Overlay:
+    if (folder / _SEED).exists() and (made_with := (folder / _SEED).read_text(encoding="utf-8").strip()) != str(seed):
+        raise ValueError(f"{folder}: this twin was made with the seed {made_with}, and the proxy runs with {seed}: its passwords would not open the twin")
     if (folder / _MADE).exists() and (folder / _MADE).read_text(encoding="utf-8") != _state_of(folder):
         raise ValueError(f"{folder}: source.sqlite or twin.sqlite has changed since the twin was made. The proxy pairs real and invented "
                          "values from them, so no application may run on these files: give the second copy load.sql, or a copy of twin.sqlite")

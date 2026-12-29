@@ -25,7 +25,10 @@ That one is told of every change too, so nothing disappears for a visitor who is
 WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.yaml:
   public_pages     pages whose personal values the site shows to anybody; `/path:field` if only that
                    field of the answer is meant to be public. `/people/{name}` is a page about the person
-                   named in it: true for that person is what the other pages show of them
+                   named in it: true for that person is what the other pages show of them. `=/page`
+                   may show public values, but is no page to learn them from; `{id}` in it stands for any part
+  closed_pages     addresses that `{id}` or `{name}` must not stand for: /users/_export is no person
+  shared_rows      rows people have opened to everybody or to members, by the column that says so (adf/proxy/shared.py)
   paired_pages     pages holding something each copy draws for itself, such as a captcha
   drawn_fields     fields of an answer in which each copy writes a value of its own that belongs to
                    this visitor, such as an order number; `/path:field` for one address only
@@ -35,6 +38,8 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
 
   outside_pages    pages that show private data kept outside the database, in a file or a second store. The twin has it as it
                    is, so there, and only there, real values are looked for in the answer and replaced
+  key_fields       names under which an API key is sent, in the address or a header, instead of signing in
+  reading_posts    addresses where a POST asks a question, such as /graphql (adf/proxy/graphql.py)
   private_fields   fields of a form that hold something private under a name nobody could guess, with its kind:
                    `new:password, word:text`. Known without: names like `password` or `email`, those of the
                    database's own private columns, and anything typed twice in one form
@@ -49,7 +54,9 @@ WHAT IT DOES NOT COVER.
   * A number computed for one person, such as a balance, is the invented one unless many share it.
   * Who joined, and every new password, survives a restart of the proxy (adf/decoy/since.py). The numbers
     of new rows that the copies count differently (`paired_paths`) and answers to a puzzle do not.
-  * A file somebody uploads is given to every copy as it is, and what is in it is not looked at.
+  * A picture or a plain text somebody uploads is another one in the copies, and its owner gets their own from the real
+    application. Any other file is given to every copy as it is. Nobody else can fetch it whole, but what the
+    application takes out of it is there.
   * A file the application makes for somebody (a PDF) holds the invented data.
   * While the twin is down the real application answers, as in every other mode (NFR-04).
 """
@@ -66,8 +73,9 @@ import httpx
 from fastapi import Request
 
 from adf.decoy.since import Since
-from adf.decoy.twin import Own, _fields, _swap, words_of
-from adf.proxy import multipart
+from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
+from adf.proxy import graphql, multipart
+from adf.proxy.shared import Shared
 
 _READS = {"GET", "HEAD", "OPTIONS"}
 _MOST_PAIRS = 2000
@@ -133,9 +141,18 @@ class OwnView:
         for page in expand(str(get("public_pages", "") or "")):
             at, _, name = page.rpartition(":")
             self._shows.setdefault(at or page, set()).update([name] if at else [])
+        #: Pages with a part that can be anything. What such a page answers proves nothing: the part may be a statement for the database.
+        self._any = [re.compile("[^/]+".join(map(re.escape, p.removeprefix("=").split("{id}")))) for p in self._shows if "{id}" in p]
+        if any("{id}" in p and not p.startswith("=") for p in self._shows):
+            raise ValueError("decoy.public_pages: a page with {id} can only show what is public (`=/page/{id}`), not say what is")
+        self.closed = set(_list(str(get("closed_pages", "") or "")))
+        self.shared = Shared(str(get("live_database", "") or ""), str(get("shared_rows", "") or ""), proxy.twin)
+        if self.shared.due():
+            self.shared.read()
+        self.keys, self.asked = [k.lower() for k in _list(str(get("key_fields", "") or ""))], _list(str(get("reading_posts", "") or ""))
         self._about = [re.compile("([^/]+)".join(map(re.escape, p.split("{name}")))) for p in self._shows if p.count("{name}") == 1]
         # "=/path": its answers may show public values, but it is not a page to read them from
-        self.pages = [p for p in self._shows if not p.startswith("=") and "{name}" not in p]
+        self.pages = [p for p in self._shows if not p.startswith("=") and "{name}" not in p and "{id}" not in p]
         self._open = {p.removeprefix("=") for p in self._shows}
         #: What each page shows to anybody. A page may show its own only, one with "=" those of all.
         self._public: dict[str, Own] = {p: Own(0) for p in self.pages}
@@ -158,8 +175,17 @@ class OwnView:
                     state.accounts.append(own)
                 for copy, other in theirs.items():
                     state.twin_tokens.setdefault(self._copies[copy], {})[token] = other
+        for key in self.keys_in(request):
+            own = self.proxy.twin.enters(key)
+            if own is not None and not any(own is a for a in state.accounts):
+                state.accounts.append(own)
         if request.url.path == self.proxy.dialect.login_path:
             await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
+
+    def keys_in(self, request: Request) -> list[str]:
+        """What is sent under a name that holds an API key: `?key=...`, or a header, there perhaps after a word like Bearer."""
+        said = [v for k, v in request.query_params.multi_items() if k.lower() in self.keys]
+        return [v for v in (*said, *(request.headers.get(k, "").rpartition(" ")[2] for k in self.keys)) if v]
 
     def known(self, request: Request, state, text: str = "") -> Own:
         """Everything real that this visitor may see on this page. A public name stays invented
@@ -171,8 +197,12 @@ class OwnView:
             request.state.adf_named = own or (p.twin.named(request.url.query, text) if path in self.names else None)
         out = Own(state.own.key)
         named = getattr(request.state, "adf_named", None)
-        public = self._public.values() if f"={path}" in self._shows else [self._public[path]] if path in self._public else []
-        about = [p.twin.shown_of(m[1], self._everything()) for x in self._about if (m := x.fullmatch(path))]
+        closed = path in self.closed
+        form = not closed and any(x.fullmatch(path) for x in self._any)
+        public = self._public.values() if f"={path}" in self._shows or form else [self._public[path]] if path in self._public else []
+        if not closed and not self.is_about_somebody(path):         # there it is shown of that person only, below
+            public = [*public, *self.shared.on(path, bool(state.accounts), path in self._open or form)]
+        about = [p.twin.shown_of(m[1], self._everything(path, bool(state.accounts))) for x in self._about if not closed and (m := x.fullmatch(path))]
         for own in (state.own, *state.accounts, *public, *about, getattr(request.state, "adf_taken", Own(0))):
             out.take(own)
         if named is not None:       # to be understood by the twin; their data is not opened by this
@@ -186,11 +216,11 @@ class OwnView:
         return any(fnmatchcase(path, x) for x in self.outside)
 
     def is_about_somebody(self, path: str) -> bool:
-        return any(x.fullmatch(path) for x in self._about)
+        return path not in self.closed and any(x.fullmatch(path) for x in self._about)
 
-    def _everything(self) -> Own:
+    def _everything(self, path: str, signed_in: bool) -> Own:
         out = Own(0)
-        for own in self._public.values():
+        for own in (*self._public.values(), *self.shared.on(path, signed_in)):
             out.take(own)
         return out
 
@@ -241,8 +271,10 @@ class OwnView:
         """(what the visitor gets, a remark for the log)"""
         p, path = self.proxy, request.url.path
         await self._refresh()
+        if self.shared.due():
+            await asyncio.to_thread(self.shared.read)
         text = multipart.typed_text(request, body)
-        changes = request.method not in _READS or path in self.changing
+        changes = (request.method not in _READS and not self._asks(request, text)) or path in self.changing
         if not changes:
             if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired):
                 return await self._paired(request, body, state)
@@ -254,6 +286,36 @@ class OwnView:
                 return await p._forward(request, body, p.decoy_upstream, state), ""
             return await self._sign_in(request, body, state, own)
         return await self._change(request, body, state, text or request.url.query)
+
+    def _asks(self, request: Request, text: str) -> bool:
+        return request.method == "POST" and any(fnmatchcase(request.url.path, x) for x in self.asked) and graphql.only_reads(text)
+
+    def files(self, request: Request, body: bytes, state) -> dict[tuple[str, bytes], tuple[str, bytes]]:
+        """(name, content) of every file in this request -> what the copies get instead. The same for each of them."""
+        if not hasattr(request.state, "adf_files"):
+            p, own = self.proxy, state.accounts[-1] if state.accounts else state.own
+            request.state.adf_files = {}
+            for name, content in multipart.files(body, request.headers.get("content-type", "")):
+                request.state.adf_files[name, content] = said, invented = p.twin.file_into_twin(own, name, content)
+                if content:
+                    p.twin.files[_sha(invented)] = own.key, _sha(content)
+        return request.state.adf_files
+
+    async def own_file(self, request: Request, state, content: bytes) -> bytes | None:
+        """The twin has answered with something that stands for a file. Its owner gets the real one from the application, if it is that one."""
+        p = self.proxy
+        whose, real = p.twin.files.get(_sha(content), (None, ""))
+        if whose is None:
+            return None
+        if whose not in {own.key for own in (state.own, *state.accounts)}:
+            return p.twin.nobodys_file(content) if real == _sha(content) else None
+        if real == _sha(content):
+            return None
+        try:
+            answer = await p._forward(request, b"", p.target_upstream, state)
+        except httpx.HTTPError:
+            return None
+        return answer.content if _sha(answer.content) == real else None
 
     async def answer_moved(self, request: Request, body: bytes, state) -> httpx.Response:
         """Somebody caught lives in the decoy, and only the decoy hears of what they change. What they type into a private field gets a
@@ -304,18 +366,28 @@ class OwnView:
         real, twin = await self._everywhere(request, body, state, answers, first)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
-        by_twin, agreed = isinstance(twin, httpx.Response) and twin.status_code < 400, {}
+        by_twin, agreed, keys = isinstance(twin, httpx.Response) and twin.status_code < 400, {}, []
         if real.status_code < 400 and state.half_in is not None:
             self._second_step(state, answers)
         if real.status_code < 400:
+            self.shared.soon()
             named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
+            joins = account is None and named is None and bool(new.names) and bool(new.passwords)
             p.twin.accepted(account or named, new, by_twin=by_twin)
             for name, invented, true in _differing(_json(twin), _json(real)) if by_twin else ():
                 if (isinstance(true, str) and _same_form(invented, true)
                         and any(name == field and fnmatchcase(at, where) for where, field in self.drawn)):
-                    p.twin._pair(account or state.own, true, invented)
+                    p.twin._pair(account or (new if joins else state.own), true, invented)
                     agreed[invented] = true
-            await asyncio.to_thread(self.since.note, account or state.own, account or named, new, by_twin=by_twin, drawn=agreed)
+                    if name.lower() in self.keys:
+                        keys.append(true)
+                        p.twin.can_enter(account or named or new, true)
+            files = {_sha(b): _sha(a) for (_, a), (_, b) in self.files(request, body, state).items() if a}
+            await asyncio.to_thread(self.since.note, account or state.own, account or named, new, by_twin=by_twin, drawn=agreed, keys=tuple(keys), files=files)
+            if joins and by_twin and p.sessions.issued(real.headers.get_list("set-cookie"), real.content):
+                # the application signs in whoever joins. It is an account made of what they have just typed, and nobody else's
+                state.accounts.append(new)
+                self._let_in(state, new, p.sessions.issued(real.headers.get_list("set-cookie"), real.content), answers[1:])
             # a new review, or a change to one: public from this moment on. A change to /people/7 changes the list /people
             above = {at[:i] for i, c in enumerate(at) if c == "/" and i}
             touched = {request.url.path, *above, *(page for value, (page, _) in state.paired_on.items() if value in text)}
@@ -464,5 +536,5 @@ class OwnView:
             got = await asyncio.gather(*(p._client.get(base + page) for page in pages[i:i + 10]), return_exceptions=True)
             for page, r in zip(pages[i:i + 10], got, strict=True):
                 if isinstance(r, httpx.Response) and r.status_code == 200:
-                    p.twin.notice_public(self._public[page], *(
-                        [str(v) for n, v in _fields(r.text) if n in self._shows[page]] if self._shows[page] else [words_of(r)]))
+                    only = self._shows[page]
+                    p.twin.notice_public(self._public[page], *([str(v) for n, v in _fields(r.text) if n in only] if only else [words_of(r)]))

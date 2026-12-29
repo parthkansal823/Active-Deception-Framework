@@ -47,10 +47,12 @@ class SessionRegistry:
     name instead would divert the real owner of a stolen account."""
 
     def __init__(self, *, cookie_name: str = "adf_sid", fingerprint_fallback: bool = True,
-                 app_cookie: str = "") -> None:
+                 app_cookie: str = "", token_fields: tuple[str, ...] = ()) -> None:
         self.cookie_name = cookie_name
         self.fingerprint_fallback = fingerprint_fallback
         self.app_cookie = app_cookie
+        #: Fields of a JSON answer that hold a token which does not look like one (`session.app_token_fields`).
+        self.token_fields = re.compile(rb'"(?:' + b"|".join(re.escape(f.encode()) for f in token_fields) + rb')"\s*:\s*"([\w.~+/=-]{16,})"') if token_fields else None
         self._by_app: OrderedDict[str, str] = OrderedDict()
         self._issued: OrderedDict[str, None] = OrderedDict()
         # fingerprint -> synthetic session id, so a cookieless client keeps one
@@ -134,6 +136,8 @@ class SessionRegistry:
     def issued(self, set_cookie_headers: list[str], body: bytes = b"") -> list[str]:
         """The application's session tokens in an answer."""
         tokens = [token.decode("ascii") for token in _TOKEN.findall(body)]
+        if self.token_fields is not None:
+            tokens += [t.decode("ascii") for t in self.token_fields.findall(body) if not _TOKEN.fullmatch(t)]
         for header in set_cookie_headers:
             try:
                 morsel = SimpleCookie(header).get(self.app_cookie)

@@ -38,7 +38,8 @@ import httpx
 
 from adf.decoy.twin import Plan, load_script
 from tools import twin_eval as T
-from tools.twin_stack import proxy_env, start_copy, start_proxy, two_copies, wait
+from tools import learnt_settings
+from tools.twin_stack import DATABASE, DIALECT, OWN_VIEW, proxy_env, start_copy, start_proxy, two_copies, wait
 
 DEV_SEED, FRESH_SEED = 840_000, 940_000
 #: Shown by the site to anybody: who wrote a review, and what customers say.
@@ -540,6 +541,7 @@ def stack(port: int, own_view: bool = True, moves: bool = True, app: str = "adf.
                             ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
                             ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
                             ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}")
+            env = learnt_settings.settings(env, DIALECT, OWN_VIEW, live=getattr(copies[0], "app", Path()) / DATABASE)
             s = SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts, own=own,
                                 public=public, process=start_proxy(env, app), proxy=f"http://127.0.0.1:{port + 3}",
                                 beside=f"http://127.0.0.1:{port + 2}", shop=f"http://127.0.0.1:{port}")
@@ -674,8 +676,10 @@ def main() -> None:
     ap.add_argument("--redact", action="store_true",
                     help="for comparison: the real answer with other people's values blacked out (tools/redacting_proxy.py). Nobody is moved")
     ap.add_argument("--without", action="store_true", help="the same proxy with own view off, for the times")
+    ap.add_argument("--learnt", default="", metavar="DIR", help="what adf.protect has found, instead of the settings written by hand")
     ap.add_argument("--out", default="data/eval/own_view_dev.json")
     args = ap.parse_args()
+    learnt_settings.use(args.learnt)
     if args.fresh_seeds:
         args.seed = FRESH_SEED
         if os.path.exists(args.out):

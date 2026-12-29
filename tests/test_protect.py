@@ -1,0 +1,156 @@
+"""`python -m adf.protect` (semester 8): it is given a website and its database, and nothing else."""
+
+from __future__ import annotations
+
+import ast
+import contextlib
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import httpx
+import pytest
+
+from adf.protect import check
+from adf.protect.check import Trial
+from adf.protect.learn import Learner, Learnt
+from adf.protect.pages import Pages, _script, concrete
+from adf.protect.site import Site, free_ports
+from tests import modern_app
+from tests.test_own_view_modern import BELA, CHAND
+
+ROOT = Path(__file__).resolve().parent.parent
+START = f"{sys.executable} -B {ROOT / 'tests' / 'modern_app.py'} {{port}} {{data}}"
+
+
+@pytest.fixture(scope="module")
+def learnt(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("site")
+    site = Site(START, str(modern_app.fill(folder / "board.db")))
+    before = (folder / "board.db").read_bytes()
+    out = Learner(site, seed=11).learn()
+    site.save(folder / "site.json")
+    out.save(folder / "learnt.json")
+    assert (folder / "board.db").read_bytes() == before, "the real database is only read"
+    return folder
+
+
+def _of(folder) -> tuple[Site, Learnt]:
+    return Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+
+
+def test_it_finds_out_how_the_website_works(learnt):
+    out = _of(learnt)[1]
+    said = out.settings
+    assert out.login == {"path": "/api/enter", "name": "handle", "password": "pass", "as": "json", "gives": "field", "called": "sessionKey", "column": "handle"}
+    assert said["ADF_SESSION__APP_TOKEN_FIELDS"] == "sessionKey"
+    assert said["ADF_DECOY__SHARED_ROWS"] == "post[audience=PUBLIC], post[audience=TEAM]:members", "the column says in words what is open"
+    assert said["ADF_DECOY__KEY_FIELDS"] == said["ADF_DECOY__DRAWN_FIELDS"] == "apiKey" and said["ADF_DECOY__READING_POSTS"] == "/graphql"
+    assert said["ADF_DECOY__NAME_PAGES"] == "/api/accounts" and not out.missing, "the login does not say which names there are; joining does"
+
+
+def test_what_it_cannot_decide_it_asks_and_hides_until_then(learnt):
+    out = _of(learnt)[1]
+    assert {q.rule for q in out.questions} == {"account.handle", "account.full_name", "account.mail@/api/accounts/{id}"} and not any(q.yes for q in out.questions)
+    assert "account" not in out.finish()["ADF_DECOY__SHARED_ROWS"]
+    next(q for q in out.questions if q.rule == "account.handle").yes = True
+    assert out.finish()["ADF_DECOY__SHARED_ROWS"].endswith("account.handle")
+
+
+def test_on_trial_nothing_gets_out_and_the_hole_is_reported(learnt):
+    site, out = _of(learnt)
+    report = Trial(site, out, seed=12).run()
+    assert report.passed and report.out == 0 < report.out_without
+    assert any("audience=" in h and "post.body" in h for h in report.holes) and any("upload.content" in h for h in report.holes)
+    assert not report.leaks
+
+
+def test_a_protection_that_does_not_protect_fails(learnt, monkeypatch):
+    site, out = _of(learnt)
+    held = check.protected                      # the proxy shows one thing more than the settings on trial say
+    monkeypatch.setattr(check, "protected", lambda site, said, *a, **k: held(site, said | {"ADF_DECOY__SHARED_ROWS": "account.mail"}, *a, **k))
+    report = Trial(site, out, seed=12).run()
+    assert not report.passed and report.out > 0 and report.leaks
+
+
+def _wait(url: str, seconds: float = 40) -> None:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        with contextlib.suppress(httpx.HTTPError):
+            return httpx.get(url, trust_env=False, timeout=5) and None
+        time.sleep(0.1)
+    raise AssertionError(url)
+
+
+def test_it_stands_in_front_of_the_real_one(learnt):
+    serve = [sys.executable, "-B", "-m", "adf.protect", "serve", "--site", str(learnt)]
+    (learnt / "passed").unlink(missing_ok=True)
+    port, at = free_ports(2)
+    refused = subprocess.run([*serve, "--application", f"http://127.0.0.1:{port}", "--port", str(at)], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert refused.returncode and "has not passed" in refused.stderr
+    (learnt / "passed").write_text("tests")
+    real = subprocess.Popen([sys.executable, "-B", str(ROOT / "tests" / "modern_app.py"), str(port), str(learnt)])
+    shield = None
+    try:
+        _wait(f"http://127.0.0.1:{port}/")
+        shield = subprocess.Popen([*serve, "--application", f"http://127.0.0.1:{port}", "--port", str(at)], cwd=ROOT, stdout=subprocess.DEVNULL)
+        _wait(f"http://127.0.0.1:{at}/")
+        with httpx.Client(base_url=f"http://127.0.0.1:{at}", trust_env=False, timeout=20) as c, httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False) as bare:
+            assert "Real secret words" in bare.get("/api/posts?audience=SECRET").text
+            assert "Real" not in c.get("/api/posts?audience=SECRET").text and "Real public words written by bela" in c.get("/api/posts").text
+            key = c.post("/api/enter", json={"handle": BELA["handle"], "pass": BELA["password"]}).json()["sessionKey"]
+            me = c.get("/api/me", headers={"Authorization": f"Bearer {key}"}).json()
+            assert (me["handle"], me["mail"]) == (BELA["handle"], BELA["mail"])
+            assert CHAND["mail"] not in c.get("/api/accounts/3").text
+    finally:
+        for p in (shield, real):
+            if p is not None:
+                p.terminate()
+                p.wait(20)
+
+
+# -- its parts --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("script, form, method", [
+    ('x.get("/api/a/b")', "/api/a/b", "GET"), ("x.post(`/api/a/${e}/b`,{c:1})", "/api/a/{id}/b", "POST"),
+    ('this.host=o.server+"/rest/user";log(e){return this.http.post(this.host+"/login",e)}', "/rest/user/login", "POST"),
+    ('this.host=o.server+"/api/Cards";del(e){return this.http.delete(this.host+"/"+e)}', "/api/Cards/{id}", "DELETE"),
+    ("let host=s+'/rest/track';go(){return http.get(`${this.host}/${id}`)}", "/rest/track/{id}", "GET"),
+])
+def test_addresses_are_read_out_of_scripts(script, form, method):
+    out = Pages()
+    _script(script, out)
+    assert form in out and method in out[form].methods
+
+
+def test_numbers_in_an_address_are_one_form():
+    assert concrete("/people/17/edit") == "/people/{id}/edit" and concrete("/v2/people") == "/v2/people"
+    assert concrete("/x/3f2b8c1e-1111-2222-3333-444455556666") == "/x/{id}"
+
+
+#: Names, paths and fields of the three applications it was tried on. In adf/ they may stand in a remark, never in the code.
+OF_THE_THREE = re.compile(r"juice|vampi|\bmemos?\b|owasp|/rest/(?!of\b)|/users/v1|/books/v1|/api/memo|openid|open_id|creatorId|auth_token|securityquestion|feedbacks|deluxe|book_title", re.I)
+
+
+def test_the_general_code_knows_none_of_the_three_applications():
+    found = []
+    for path in sorted((ROOT / "adf").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        remarks = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                   and n.body and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
+        for node in ast.walk(tree):
+            text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in remarks else getattr(node, "id", getattr(node, "attr", ""))
+            if isinstance(text, str) and OF_THE_THREE.search(text):
+                found.append(f"{path.relative_to(ROOT)}:{node.lineno}: {text[:60]}")
+    assert not found
+
+
+def test_the_settings_are_empty_until_somebody_declares_them():
+    import yaml
+    said = yaml.safe_load((ROOT / "config" / "system.yaml").read_text(encoding="utf-8"))
+    assert not any(said["decoy"].get(k) for k in ("live_database", "shared_rows", "key_fields", "reading_posts", "closed_pages")) and not said["session"]["app_token_fields"]
+    assert json.dumps(said)

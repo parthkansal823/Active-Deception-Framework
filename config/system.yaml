@@ -68,6 +68,8 @@ session:
   fingerprint_fallback: false
   # The protected application's own session cookie, used by containment.link_sessions.
   app_cookie_name: "portal_sid"
+  # Fields of a JSON answer that hold the application's token, where it is neither a cookie nor a signed token (eyJ...).
+  app_token_fields: ""
   idle_timeout_seconds: 1800
 
 # -----------------------------------------------------------------------------
@@ -184,6 +186,10 @@ decoy:
   view_upstream: ""
   public_pages: ""
   public_seconds: 300            # how often they are read again
+  live_database: ""              # the file the application writes, read for shared_rows only
+  shared_rows: ""                # memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members, user.nickname
+  key_fields: ""                 # names under which an API key is sent instead of signing in
+  reading_posts: ""              # addresses where a POST only asks something, such as /graphql
   paired_pages: ""               # * stands for anything
   drawn_fields: ""
   changing_gets: ""

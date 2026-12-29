@@ -72,10 +72,22 @@ def typed_text(request, body: bytes) -> str:
     return body.decode("utf-8", "surrogateescape") if body and is_text(request) else ""
 
 
-def rewritten(body: bytes, content_type: str, change) -> bytes:
-    """The same form with every ordinary field put through `change(name, value)`. Files stay."""
+def files(body: bytes, content_type: str) -> list[tuple[str, bytes]]:
+    """(name, content) of every file in a form."""
+    return [(p.filename, body[p.start:p.end]) for p in parts(body, content_type) if p.filename]
+
+
+def rewritten(body: bytes, content_type: str, change, file=None) -> bytes:
+    """The same form with every ordinary field put through `change(name, value)`, and every file through `file(name, content)`,
+    which returns both."""
     for p in reversed(parts(body, content_type)):
         if p.filename is None:
             value = body[p.start:p.end].decode("utf-8", "replace")      # as in as_form, or a stray byte hides a value
             body = body[:p.start] + change(p.name, value).encode("utf-8", "replace") + body[p.end:]
+        elif file is not None:
+            name, content = file(p.filename, body[p.start:p.end])
+            at = body.rfind(b"\r\n\r\n", 0, p.start)
+            head = max(body.rfind(b"\r\n--", 0, at), 0)
+            lines = re.sub(rb"""(?<!\w)filename\*?=("(?:\\.|[^"\\])*"|[^;\r\n]*)""", lambda m: b'filename="' + name.encode("utf-8", "replace") + b'"', body[head:at])
+            body = body[:head] + lines + body[at:p.start] + content + body[p.end:]
     return body

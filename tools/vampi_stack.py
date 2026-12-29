@@ -30,6 +30,7 @@ import httpx
 from adf.config import system
 from adf.decoy.twin import Plan, load_script, prepare, surviving_values
 from adf.proxy.containment import ALL_ON
+from tools import learnt_settings
 from tools.twin_stack import wait
 
 DATABASE = "database/database.db"
@@ -131,7 +132,7 @@ def copies(folder: Path, port: int):
         real, decoy, untouched, view = started
         real.fill()
         real.save_database(folder / "source.sqlite")
-        plan = prepare(folder / "source.sqlite", folder, seed=system().seed)
+        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=learnt_settings.overrides({}))
         left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")

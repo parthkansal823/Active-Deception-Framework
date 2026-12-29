@@ -60,16 +60,18 @@ class Since:
 
     # -- writing --
 
-    def note(self, typed_by, account, new, *, by_twin: bool, drawn: dict[str, str]) -> None:
+    def note(self, typed_by, account, new, *, by_twin: bool, drawn: dict[str, str], keys: tuple[str, ...] = (), files: dict | None = None) -> None:
         """A change the application accepted. `typed_by`: whose values they are; `account`: whose name or password
-        is changed, None for nobody's or for somebody joining. May be slow: call it in a thread."""
+        is changed, None for nobody's or for somebody joining. `keys`: those of `drawn` the account can be entered with.
+        `files`: uploaded, digest of the invented one -> of the real one. May be slow: call it in a thread."""
         slow = {h: self._slowly(password) for h, password in new.fresh.items()}
         new.fresh.clear()
         what = {"by": self._ref(typed_by), "for": account.ref if account is not None else "",
                 "pairs": [(k[1], self._twin.typed[k]) for k in new.values if isinstance(k, tuple)] + [(real, fake) for fake, real in drawn.items()],
                 "names": new.names, "passwords": {slow.get(h, h): fake for h, fake in new.passwords.items()},
                 "slow": next(iter(slow.values()), ""), "usernames": sorted(new.names.keys() & self._twin.usernames), "by_twin": by_twin}
-        if not (what["pairs"] or what["names"] or what["passwords"]):
+        what |= ({"keys": list(keys)} if keys else {}) | ({"files": files} if files else {})
+        if not (what["pairs"] or what["names"] or what["passwords"] or files):
             return
         with self._lock:
             n = self._db.execute("INSERT INTO changes (what) VALUES (?)", (json.dumps(what, ensure_ascii=False),)).lastrowid
@@ -116,6 +118,11 @@ class Since:
             self._people[new.ref] = new
         if what["slow"]:
             (account or new).salted = what["slow"]
+        whose = account or (new if self._joins(what) else by)
+        for key in what.get("keys", ()):
+            self._twin.can_enter(whose, key)
+        for invented, real in what.get("files", {}).items():
+            self._twin.files[invented] = whose.key, real
 
     def whose(self, token: str):
         """(account, copy -> that copy's token) of somebody who signed in before the restart, or None."""

@@ -33,17 +33,20 @@ import httpx
 from adf.config import system
 from adf.decoy.twin import Plan, load_script, prepare, surviving_values
 from adf.proxy.containment import ALL_ON
+from tools import learnt_settings
 from tools.twin_stack import wait
 
 #: All that is said about memos, from its routes and its tables (docs/SEM8_PLAN.md, "a real application").
 DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/api/auth/signin", "ADF_APPLICATION__USERNAME_FIELD": "username",
            "ADF_APPLICATION__OBJECT_PATH": r"^/api/(memo|resource|user)/\d+"}
+#: As corrected after the first run, which had a list of numbered pages instead of the rows, and no word about the key.
 OWN_VIEW = {
-    # public notes, and who wrote them. Not the address, which this version shows too
-    "ADF_DECOY__PUBLIC_PAGES": "/api/memo/all, =/api/memo, =/api/memo/{1-400}, =/u/{1-80}/rss.xml, "
-                               "/api/user/{1-60}:username, /api/user/{1-60}:nickname, /api/status:username, /api/status:nickname",
+    "ADF_DECOY__PUBLIC_PAGES": "=/api/memo/all, =/api/memo, =/api/memo/{id}, =/u/{id}/rss.xml, =/api/user/{id}, =/api/user, =/api/status",
+    # who wrote a note may be seen. Not the address, which this version shows too
+    "ADF_DECOY__SHARED_ROWS": "memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members, user.username, user.nickname",
     "ADF_DECOY__NAME_PAGES": "/api/auth/signin, /api/auth/signup",      # both say whether there is such a name
     "ADF_DECOY__DRAWN_FIELDS": "openId",                                # the API key, which each copy draws for itself
+    "ADF_DECOY__KEY_FIELDS": "openId",
 }
 #: What a person must correct in the plan, or no copy can be made: the table allows three roles.
 OVERRIDES = {"user.role": "keep"}
@@ -173,7 +176,7 @@ def copies(folder: Path, port: int, overrides: dict[str, str] | None = None):
         first.save_database(folder / "source.sqlite")
         started.pop().stop()
         real, decoy, untouched, view = started
-        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=OVERRIDES if overrides is None else overrides)
+        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=learnt_settings.overrides(OVERRIDES if overrides is None else overrides))
         left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")

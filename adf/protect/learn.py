@@ -1,0 +1,634 @@
+"""
+What an application does, found out by using it (semester 8). See adf/protect/__init__.py.
+
+Two copies run side by side with the same invented people in them. Whoever signs in here is one of them. What both copies say alike is the application;
+what differs was drawn by a copy for itself. What a visitor without an account is shown on a page the application itself links to is a candidate for "public",
+and never more than a candidate if it is an address, a number of a card or phone, a key or a password.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import re
+import sqlite3
+import tempfile
+import time
+import urllib.parse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import httpx
+
+from adf.decoy import twin
+from adf.decoy.credential import honey_password
+from adf.decoy.twin import Plan, _any_of, _enumerated, _fields, _in_json, _plain, _q
+from adf.protect.pages import Page, Pages, discover
+from adf.protect.site import Copy, Site, free_ports
+
+_LOGIN = re.compile(r"log[-_]?in|sign[-_]?in|session|authenticate|/auth\b|token", re.I)
+_JOIN = re.compile(r"sign[-_]?up|register|registration|join|/users?$|/accounts?$", re.I)
+_DANGEROUS = re.compile(r"log[-_]?out|sign[-_]?out|delete|remove|destroy|reset|createdb|drop|purge|vacuum|shutdown", re.I)
+#: A column with this name, or a word in it with this meaning, says that a row is open.
+_OPEN = re.compile(r"^(public|published|everyone|everybody|anyone|open|world)$", re.I)
+_OPEN_COLUMN = re.compile(r"^(is_?)?(public|published|visible)$", re.I)
+_MEMBERS = re.compile(r"^(protected|members?|internal|team|workspace|organi[sz]ation|company|shared|logged_?in|users)$", re.I)
+_NEVER = ("password", "token", "card")
+_ASK = ("email", "phone", "ip", "street")
+_JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
+_LATE = re.compile(r"\b1[789]\d{8}(\d{3})?\b|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\dZ+:]*|\w{3}, \d\d \w{3} \d{4} [\d:]+ [+\w]+")
+
+
+@dataclass
+class Question:
+    rule: str           # what is declared if the answer is yes, one rule or several with commas
+    ask: str
+    pages: list[str]
+    yes: bool = False
+
+
+@dataclass
+class Learnt:
+    settings: dict[str, str] = field(default_factory=dict)
+    overrides: dict[str, str] = field(default_factory=dict)
+    questions: list[Question] = field(default_factory=list)
+    said: list[str] = field(default_factory=list)               # what was understood, for a person to read
+    missing: list[str] = field(default_factory=list)            # what was not
+    pages: dict[str, dict] = field(default_factory=dict)
+    login: dict = field(default_factory=dict)
+    outside: dict[str, list[str]] = field(default_factory=dict)     # page -> what it shows that is not in the database
+    home: list[str] = field(default_factory=list)                   # addresses that answer with one and the same page, as any unknown one does
+
+    def finish(self) -> dict[str, str]:
+        """The settings, with the answers a person has given."""
+        rules = [r for r in self.settings.get("ADF_DECOY__SHARED_ROWS", "").split(", ") if r] + [r for q in self.questions if q.yes for r in q.rule.split(", ")]
+        # to look for real values in an answer lets somebody confirm a guess: only where something is to be hidden
+        search = [page for page, places in self.outside.items() if not all(place in rules or f"{place}@{page}" in rules for place in places)]
+        search += self.home if "/" in search else []
+        return {**self.settings, "ADF_DECOY__SHARED_ROWS": ", ".join(dict.fromkeys(rules)), "ADF_DECOY__OUTSIDE_PAGES": ", ".join(p.replace("{id}", "*") for p in search)}
+
+    def save(self, path: Path) -> None:
+        path.write_text(json.dumps({**vars(self), "questions": [vars(q) for q in self.questions]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: Path) -> Learnt:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return cls(**{**d, "questions": [Question(**q) for q in d["questions"]]})
+
+
+class Browser:
+    """Keeps cookies itself: an application may mark its own as only for https."""
+
+    def __init__(self, base: str) -> None:
+        self.http, self.cookies, self.token = httpx.Client(base_url=base, timeout=20, trust_env=False), {}, ""
+
+    def __call__(self, method: str, path: str, **kw) -> httpx.Response:
+        self.http.cookies.clear()
+        head = ({"Cookie": "; ".join(f"{k}={v}" for k, v in self.cookies.items())} if self.cookies else {}) | ({"Authorization": f"Bearer {self.token}"} if self.token else {})
+        r = self.http.request(method, path, headers=head | kw.pop("headers", {}), **kw)
+        for line in r.headers.get_list("set-cookie"):
+            name, value = line.partition(";")[0].partition("=")[::2]
+            self.cookies[name.strip()] = value
+        return r
+
+    def close(self) -> None:
+        self.http.close()
+
+
+def make_twin(source: Path, folder: Path, seed: int, overrides: dict[str, str]) -> tuple[Plan, dict[str, str]]:
+    """The twin, and what had to be corrected so that the database accepts it."""
+    overrides = dict(overrides)
+    for _ in range(20):
+        try:
+            return twin.prepare(source, folder, seed=seed, overrides=overrides), overrides
+        except sqlite3.IntegrityError as e:
+            m = re.search(r"CHECK constraint failed: (\w+)", str(e))            # a rule of the table about one of its columns
+            with contextlib.closing(sqlite3.connect(source)) as conn:
+                plan = twin.read_plan(conn, overrides=overrides)
+            hit = [f"{t.name}.{c}" for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k in ("text", "number") and m and c in str(e)]
+            if not hit:
+                raise
+            overrides |= dict.fromkeys(hit, "keep")
+    raise RuntimeError("no copy of this database could be made")
+
+
+class People:
+    """Who is in a twin, and what it holds of them: the invented values, and where each stands."""
+
+    def __init__(self, database: Path, plan: Plan, seed: int) -> None:
+        self.plan, self.of_value = plan, {}
+        self.rows: dict[str, set] = {}                      # "table.column" -> rows with something in it
+        self.flags: dict[str, dict] = {}                    # table -> {(column, value): rows}, for columns with few values
+        self.words: dict[str, list[str]] = {}               # a column with few values -> them, the most common first
+        self.files: dict[bytes, tuple] = {}                 # what somebody has uploaded -> where it is
+        conn = sqlite3.connect(database)
+        try:
+            owners = twin._owners(conn, plan)
+            self.owner = {t: {r: p for r, p in rows.items()} for t, rows in owners.items()}
+            for t in plan.tables.values():
+                self._table(conn, t)
+            who = plan.tables[plan.identity]
+            names = [c for c, k in who.kinds.items() if k in ("username", "email")]
+            ranks = [c for c in _enumerated(conn, who.name) | {c for c in who.columns if c.lower() in ("role", "admin", "is_admin", "status")}]
+            select = f"SELECT rowid, {_q(who.key)}, {', '.join(map(_q, names))} FROM {_q(who.name)}"
+            usual = Counter(conn.execute(f"SELECT {', '.join(map(_q, ranks))} FROM {_q(who.name)}").fetchall()).most_common(1)[0][0] if ranks else ()
+            where = " WHERE " + " AND ".join(f"{_q(c)} IS ?" for c in ranks) if ranks else ""
+            self.everybody = [SimpleRow(rowid, key, dict(zip(names, map(str, rest), strict=True)), honey_password(seed, key))
+                              for rowid, key, *rest in conn.execute(select + where, usual) if any(rest)]
+            #: Keys for other programs: columns of tokens, by person.
+            self.keys = {c: dict(conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)} WHERE {_q(c)} IS NOT NULL")) for c, k in who.kinds.items() if k == "token"}
+        finally:
+            conn.close()
+        self.pattern = _any_of(self.of_value)
+
+    def _table(self, conn: sqlite3.Connection, t) -> None:
+        kept = [c for c in t.columns if not t.personal or t.kinds[c] == "keep"]
+        for c in kept:
+            values = Counter(v for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}") if v is not None)
+            if 0 < len(values) <= 8 and all(isinstance(v, str) or v in (0, 1) for v in values) and c != t.key and c not in t.refs:
+                listed = re.search(rf"""CHECK\s*\(\s*["`\[]?{c}["`\]]?\s+IN\s*\(([^)]*)""", (conn.execute("SELECT sql FROM sqlite_master WHERE name = ?", (t.name,)).fetchone()[0] or ""), re.I)
+                more = re.findall(r"'([^']*)'", listed[1]) if listed else []
+                self.words[c] = list(dict.fromkeys([*self.words.get(c, []), *(str(v) for v, _ in values.most_common()), *more]))
+                if t.personal:
+                    for v in values:
+                        self.flags.setdefault(t.name, {})[c, str(v)] = {r for (r,) in conn.execute(f"SELECT rowid FROM {_q(t.name)} WHERE {_q(c)} = ?", (v,))}
+        for c, kind in t.kinds.items() if t.personal else ():
+            if kind in ("keep", "number"):
+                continue
+            found = [(r, str(v)) for r, v in conn.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)}") if v not in (None, "") and not isinstance(v, bytes)]
+            for r, v in conn.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)} WHERE typeof({_q(c)}) = 'blob' AND length({_q(c)}) > 0"):
+                self.files[v] = t.name, c, r
+            often = Counter(v for _, v in found)
+            for r, v in found:
+                if len(v) >= 5 and (often[v] == 1 or kind not in ("text", "path")):
+                    self.of_value.setdefault(_in_json(v), []).append((t.name, c, r))
+                    self.rows.setdefault(f"{t.name}.{c}", set()).add(r)
+
+    def seen_in(self, r: httpx.Response) -> dict[str, set]:
+        """"table.column" -> the rows whose value is in this answer."""
+        out: dict[str, set] = {}
+        if r.status_code < 400 and (file := self.files.get(r.content)):
+            out[f"{file[0]}.{file[1]}"] = {file[2]}
+        for v in set(self.pattern.findall(twin.words_of(r))) if self.of_value and r.status_code < 400 else ():
+            for table, column, row in self.of_value[v]:
+                out.setdefault(f"{table}.{column}", set()).add(row)
+        return out
+
+    def whose(self, place: str, row) -> object:
+        return self.owner.get(place.partition(".")[0], {}).get(row)
+
+    def kind(self, place: str) -> str:
+        table, _, column = place.partition(".")
+        return self.plan.tables[table].kinds[column]
+
+
+@dataclass
+class SimpleRow:
+    row: int
+    key: object
+    names: dict[str, str]
+    password: str
+
+
+def _listed(r: httpx.Response, most: int = 40) -> list[str]:
+    """What the entries of a list are called: every short value in the first of them, and of the fields that may be a name in the others."""
+    try:
+        said = r.json() if r.status_code < 400 else None
+    except ValueError:
+        return []
+    while isinstance(said, dict) and (inner := [v for v in said.values() if isinstance(v, (dict, list))]):
+        said = inner[0]
+    rows = [x for x in said if isinstance(x, dict)] if isinstance(said, list) else []
+    return [str(v) for x in rows[:12] for v in x.values() if isinstance(v, (str, int)) and not isinstance(v, bool) and 0 < len(str(v)) <= 60 and "/" not in str(v)][:most]
+
+
+class Learner:
+    def __init__(self, site: Site, *, seed: int, overrides: dict[str, str] | None = None, access_log: str = "", say=print) -> None:
+        self.site, self.seed, self.log, self.say, self.out = site, seed, access_log, say, Learnt(overrides=dict(overrides or {}))
+
+    def learn(self) -> Learnt:
+        started = time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="adf-learn-") as d:
+            folder = Path(d)
+            self.site.snapshot(folder / "now.sqlite")
+            self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
+            self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
+            self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value
+                         and any(self.people.kind(f"{t}.{c}") not in ("text", "path") or len(v) >= 12 for t, c, _ in places)}
+            self.real_pattern = _any_of(self.real)
+            if len(self.people.everybody) < 2:
+                raise RuntimeError("the database has fewer than two ordinary accounts: nothing can be learnt about who sees whose data")
+            self._about_the_tables()
+            copies: list[Copy] = []
+            try:
+                with ThreadPoolExecutor(2) as pool:
+                    for job in [pool.submit(Copy, self.site, folder / "t" / "twin.sqlite", self.plan, port) for port in free_ports(2)]:
+                        copies.append(job.result())
+                self.a, self.b = copies
+                self._run()
+            finally:
+                for c in copies:
+                    c.stop()
+        self.out.said.append(f"This took {time.monotonic() - started:.0f} seconds.")
+        return self.out
+
+    def _about_the_tables(self) -> None:
+        self.out.said += [f"People are in the table `{self.plan.identity}`, {len(self.people.everybody)} ordinary ones.",
+                          "Somebody's own data: " + ", ".join(sorted(t.name for t in self.plan.tables.values() if t.personal)) + ".",
+                          "The same for everybody: " + (", ".join(sorted(t.name for t in self.plan.tables.values() if not t.personal)) or "nothing") + "."]
+
+    def _run(self) -> None:
+        self.pages: Pages = discover(Browser(self.a.url).http, self.log)
+        self.out.said.append(f"{len(self.pages)} addresses found in its pages, scripts and descriptions.")
+        # a second ordinary person: what two of them see, and only that, may be meant for all members
+        self.one, self.two = self.people.everybody[-1], self.people.everybody[len(self.people.everybody) // 2]
+        if not self._sign_in():
+            self.out.missing.append("How to sign in. Without it nobody would see their own data: give it by hand (ADF_APPLICATION__LOGIN_PATH and USERNAME_FIELD).")
+            return
+        self._visit()
+        self._what_is_public()
+        self._outside()
+        self._names_asked()
+        self._keys()
+        self._joining()
+        self._questions_by_post()
+
+    # -- signing in --------------------------------------------------------------
+
+    def _bodies(self, page: Page, person: SimpleRow, password: str):
+        """(field of the name, the whole body), the likeliest first."""
+        named = {f: k for f in page.fields if (k := self._name_kind(f))}
+        secret = [f for f in page.fields if re.search(r"pass|pwd|secret", f, re.I)] or ["password", *(c for c, k in self.plan.tables[self.plan.identity].kinds.items() if k == "password" and c != "password")]
+        by_kind = {self.plan.tables[self.plan.identity].kinds[c]: v for c, v in person.names.items()}
+        names = [(f, by_kind[k]) for f, k in named.items() if k in by_kind] or [
+            (f, by_kind[k]) for f, k in [*((c, self.plan.tables[self.plan.identity].kinds[c]) for c in person.names), ("username", "username"), ("email", "email"), ("login", "username"),
+                                        ("user", "username"), ("identifier", "email"), ("username", "email"), ("name", "username")] if k in by_kind]
+        for f, name in dict.fromkeys(names):
+            for s in secret[:3]:
+                yield f, {f: name, s: password}
+
+    def _name_kind(self, field_: str) -> str:
+        return "email" if re.search(r"mail", field_, re.I) else "username" if re.search(r"^(user(_?name)?|login|handle|name|identifier|account)$", field_, re.I) else ""
+
+    def _token(self, before: dict, browser: Browser, r: httpx.Response) -> tuple[str, str]:
+        """What the application gives to whoever is signed in: ("cookie", its name), ("jwt", ""), ("field", its name)."""
+        fresh = {k: v for k, v in browser.cookies.items() if v and before.get(k) != v}
+        if r.status_code < 400 and (m := _JWT.search(r.text)):
+            return "jwt", m[0]
+        if r.status_code < 400 and fresh:
+            return "cookie", max(fresh, key=lambda k: (bool(re.search(r"sess|auth|token|sid|jwt", k, re.I)), len(fresh[k])))
+        if r.status_code < 400 and "json" in r.headers.get("content-type", ""):
+            for name, v in _fields(r.text):
+                if isinstance(v, str) and re.search(r"token|session|key|jwt", name, re.I) and re.fullmatch(r"[\w.~+/=-]{16,}", v):
+                    return "field", name
+        return "", ""
+
+    def _sign_in(self) -> bool:
+        likely = sorted((p for p in self.pages.values() if (not p.methods or p.methods & {"POST"}) and "{id}" not in p.form and not _JOIN.search(p.form)
+                         and (_LOGIN.search(p.form) or any(re.search("pass|pwd", f, re.I) for f in p.fields))),
+                        key=lambda p: (not re.search(r"log[-_]?in|sign[-_]?in", p.form, re.I), "POST" not in p.methods, len(p.form)))
+        for page in likely[:25]:
+            for kind in ("json", "data"):
+                for name, body in self._bodies(page, self.one, self.one.password):
+                    good, bad = Browser(self.a.url), Browser(self.a.url)
+                    with contextlib.suppress(httpx.HTTPError):
+                        for b in (good, bad):
+                            b("GET", "/")
+                        before = dict(good.cookies), dict(bad.cookies)
+                        yes = good("POST", page.form, **{kind: body})
+                        if yes.status_code >= 400:
+                            continue
+                        no = bad("POST", page.form, **{kind: {**body, next(k for k in body if k != name): self.one.password + "x"}})
+                        how, what = self._token(before[0], good, yes)
+                        if how and self._token(before[1], bad, no) == ("", ""):
+                            secret = next(k for k in body if k != name)
+                            self.out.login = {"path": page.form, "name": name, "password": secret, "as": kind, "gives": how, "called": what if how != "jwt" else "",
+                                              "column": next((c for c, v in self.one.names.items() if v == body[name]), "")}
+                            self.out.settings |= {"ADF_APPLICATION__LOGIN_PATH": page.form, "ADF_APPLICATION__USERNAME_FIELD": name,
+                                                  "ADF_SESSION__APP_COOKIE_NAME": what if how == "cookie" else "token"}
+                            if how == "field":
+                                self.out.settings["ADF_SESSION__APP_TOKEN_FIELDS"] = what
+                            self.out.said.append(f"One signs in at {page.form} with `{name}` and `{secret}`, and gets " +
+                                                 {"cookie": f"the cookie `{what}`.", "jwt": "a signed token.", "field": f"a token called `{what}`."}[how])
+                            self._names_told(page, kind, name, body, bad, no)
+                            return True
+        return False
+
+    def _names_told(self, page: Page, kind: str, name: str, body: dict, bad: Browser, wrong: httpx.Response) -> None:
+        unknown = bad("POST", page.form, **{kind: {**body, name: "nobody.at.all@example.test" if "@" in body[name] else "nobodyatall"}})
+        clean = lambda r: _LATE.sub("T", r.text.replace(body[name], "N").replace("nobody.at.all@example.test", "N").replace("nobodyatall", "N"))
+        if (unknown.status_code, clean(unknown)) != (wrong.status_code, clean(wrong)):
+            self.out.settings["ADF_DECOY__NAME_PAGES"] = page.form
+            self.out.said.append("Whoever signs in with a wrong password learns whether the name exists. That is so without us, and stays so.")
+
+    def signed_in(self, copy: Copy, person: SimpleRow) -> Browser:
+        b, how = Browser(copy.url), self.out.login
+        r = b("POST", how["path"], **{how["as"]: {how["name"]: person.names[how["column"]], how["password"]: person.password}})
+        if how["gives"] != "cookie":
+            b.token = (_JWT.search(r.text) or [""])[0] if how["gives"] == "jwt" else next((str(v) for n, v in _fields(r.text) if n == how["called"]), "")
+        return b
+
+    # -- looking at everything ---------------------------------------------------
+
+    def concrete(self, form: str, browser: Browser) -> list[str]:
+        """Addresses to try for a form: names of people, numbers of rows, and what the page above it lists."""
+        if "{id}" not in form:
+            return [form]
+        above = form.partition("/{id}")[0]
+        listed = _listed(browser("GET", above)) if above in self.pages and not _DANGEROUS.search(above) and form.count("{id}") == 1 else []
+        most = min(max((max((r for r in rows if isinstance(r, int)), default=0) for rows in self.people.rows.values()), default=10), 120)
+        names = [v for p in (self.one, self.two) for v in p.names.values()]
+        return list(dict.fromkeys(form.replace("{id}", urllib.parse.quote(str(x), safe="@")) for x in [*names, *listed, *range(1, most + 1)]))
+
+    def _visit(self) -> None:
+        nobody, one, two = Browser(self.a.url), self.signed_in(self.a, self.one), self.signed_in(self.a, self.two)
+        other, other_one = Browser(self.b.url), self.signed_in(self.b, self.one)
+        self.shown: dict[str, dict[str, dict[str, set]]] = {}           # form -> who asks -> place -> rows
+        self.members_only, self.by_name, self.by_number, self.elsewhere, drawn, changing = [], [], [], {}, set(), []
+        own_words, unknown = sorted(self.pages.words), nobody("GET", "/no-such-page-7731")
+        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as watch, contextlib.closing(sqlite3.connect(self.b.database, timeout=10)) as watch_b:
+            def state(conn=watch):
+                return [conn.execute(f"SELECT {', '.join(map(_q, t.columns))} FROM {_q(t.name)}").fetchall() for t in self.plan.tables.values() if t.personal]
+            quiet = state()
+            for form in sorted(self.pages):
+                page = self.pages[form]
+                if (page.methods and "GET" not in page.methods) or _DANGEROUS.search(form):
+                    if not page.methods or "GET" in page.methods:       # by its name. If it does nothing, it is sent to every copy for nothing
+                        changing.append(form)
+                    continue
+                if re.search(r"/(change|save|update|set|apply|add|edit)(?![a-z])|(change|save|update)[-_A-Z]", form):
+                    changing.append(form)
+                found: dict[str, dict[str, set]] = {}
+                fullest = 0, self.concrete(form, one)[0]
+                works, misses, names = False, 0, {v for p in (self.one, self.two) for v in p.names.values()}
+                for path in self.concrete(form, one):
+                    first = nobody("GET", path)
+                    if form != "/" and first.status_code < 400 and "html" in first.headers.get("content-type", "") and self._plain_text(first) == self._plain_text(unknown):
+                        self.out.home.append(form)          # drawn by a script in the browser: the address means nothing to the server
+                        break
+                    # refused without a parameter: the ones its own pages use, with the number of a person
+                    queries = [f"?{w}={self.two.key}" for w in own_words] if first.status_code in (400, 422) else [f"?{w}={self.two.key}" for w in page.asks]
+                    ways = [path] if first.status_code < 400 or not queries else []
+                    ways += [path + q for q in queries]
+                    good = False
+                    for way in ways or [path]:
+                        for who, b in (("nobody", nobody), ("one", one), ("two", two)):
+                            r = b("GET", way)
+                            good |= r.status_code < 400
+                            if r.status_code < 400:
+                                fullest = max(fullest, (len(r.content), way))
+                            if who == "nobody" and r.status_code in (401, 403):
+                                self.members_only.append(way)
+                            for place, rows in self.people.seen_in(r).items():
+                                found.setdefault(who, {}).setdefault(place, set()).update(rows)
+                            for v in set(self.real_pattern.findall(twin.words_of(r))) if self.real and r.status_code < 400 else ():
+                                for t, c, _ in self.real[v]:
+                                    self.elsewhere.setdefault(form, {}).setdefault(f"{t}.{c}", set()).add(who)
+                    if good and "{id}" in form:
+                        said = urllib.parse.unquote(path[len(form.partition("{id}")[0]):].partition("/")[0])
+                        (self.by_name if said in names else self.by_number if said.isdigit() else []).append(form)
+                    works |= good
+                    misses = 0 if good else misses + 1
+                    if misses >= 25:
+                        break
+                now = state()
+                if now != quiet:
+                    # by this page, or by something that has only just been written down? The other copy has not been asked yet
+                    before = state(watch_b)
+                    for who in (other, other_one):
+                        who("GET", fullest[1])
+                    time.sleep(0.2)
+                    if state(watch_b) != before:
+                        changing.append(form)
+                    quiet = state()
+                if works:
+                    self.shown[form] = found
+                    drawn |= self._drawn(form, fullest[1], one, other_one, nobody, other)
+        self.members_only = [w for w in dict.fromkeys(self.members_only) if one("GET", w).status_code < 400]
+        if drawn:
+            self.out.settings["ADF_DECOY__PAIRED_PAGES"] = ", ".join(sorted(d.replace("{id}", "*") for d in drawn))
+            self.out.said.append("Each copy draws something of its own on " + ", ".join(sorted(drawn)) + ".")
+        changing = [c for c in dict.fromkeys(changing) if c not in drawn]
+        if changing:
+            exact = [c for c in changing if "{id}" not in c]
+            self.out.settings["ADF_DECOY__CHANGING_GETS"] = ", ".join(exact)
+            self.out.said.append("Merely opening these changes something: " + ", ".join(changing) + ".")
+        self.out.pages = {f: {"nobody": sorted(w.get("nobody", {})), "members": sorted(w.get("one", {})), "asks": sorted(self.pages[f].asks)} for f, w in self.shown.items()}
+        numbered = sorted({f.partition("/{id}")[0] for f in self.by_number} - {""})
+        if numbered:
+            self.out.settings["ADF_APPLICATION__OBJECT_PATH"] = "^(?:" + "|".join(map(re.escape, numbered)) + r")/\d+"
+
+    @staticmethod
+    def _plain_text(r: httpx.Response) -> str:
+        return _LATE.sub("T", re.sub(r"[0-9a-f]{16,}|nonce=\S+", "", r.text))
+
+    def _drawn(self, form: str, path: str, one: Browser, other_one: Browser, nobody: Browser, other: Browser) -> set[str]:
+        """Pages on which two copies with the same data write something else in the same place: a number drawn for a row, or a puzzle, which is another one every time."""
+        from adf.proxy.ownview import _differing, _json, _same_form
+        drawn = lambda v, w: _same_form(v, w) or len(v) == len(w) >= 8 and re.fullmatch(r"[\w-]+", v + w) is not None
+        for a, b in ((nobody, other), (one, other_one)):
+            x, y = a("GET", path), b("GET", path)
+            differ = [(v, w) for _, v, w in _differing(_json(x), _json(y)) if isinstance(v, str) and not _LATE.search(v) and "/tmp/" not in v] if x.status_code < 400 else []
+            if any(drawn(v, w) for v, w in differ) or differ and any(isinstance(v, str) and len(v) > 3 for _, v, _ in _differing(_json(x), _json(a("GET", path)))):
+                return {form}
+        return set()
+
+    # -- what is meant to be seen --------------------------------------------------
+
+    def _what_is_public(self) -> None:
+        rules: dict[str, list[str]] = {}
+        own = {"nobody": None, "one": self.one.key, "two": self.two.key}
+        self.leaky = {form for form, by in self.shown.items() for who, places in by.items() for place, rows in places.items()
+                      if self.people.kind(place) in _NEVER and any(self.people.whose(place, r) != own[who] for r in rows)}
+        everybody: dict[str, set] = {}
+        for form, by in self.shown.items():
+            for place, rows in by.get("nobody", {}).items():
+                everybody.setdefault(place, set()).update(rows)
+        members: dict[str, set] = {}
+        for form, by in self.shown.items():
+            for place in by.get("one", {}).keys() & by.get("two", {}).keys():
+                # what both of them see, and is neither's own
+                rows = {r for r in by["one"][place] & by["two"][place] if self.people.whose(place, r) not in (self.one.key, self.two.key)}
+                rows -= everybody.get(place, set())
+                if rows:
+                    members.setdefault(place, set()).update(rows)
+        for shown, suffix in ((everybody, ""), (members, ":members")):
+            for place in sorted(shown):
+                self._judge(place, shown[place], suffix, rules)
+        self.out.settings["ADF_DECOY__SHARED_ROWS"] = ", ".join(rules)
+        for rule, why in rules.items():
+            self.out.said.append(f"Meant to be seen: {rule} ({', '.join(sorted(why))}).")
+        # a page may show them only if it does so by itself
+        allowed = [*rules, *(q.rule for q in self.out.questions)]
+        tables = {re.match(r"\w+", r)[0] for r in allowed}
+        open_pages = sorted(form for form, by in self.shown.items() if form not in self.leaky and any(p.partition(".")[0] in tables for who in by.values() for p in who))
+        # a page that takes the name of a person, and no number, is about that person
+        about = {f for f in self.by_name if f not in self.by_number and f.count("{id}") == 1}
+        self.out.settings["ADF_DECOY__PUBLIC_PAGES"] = ", ".join(form.replace("{id}", "{name}") if form in about else "=" + form for form in open_pages)
+        ways = [re.compile("[^/]+".join(map(re.escape, f.split("{id}")))) for f in self.pages if "{id}" in f]
+        self.out.settings["ADF_DECOY__CLOSED_PAGES"] = ", ".join(sorted(f for f in self.pages if "{id}" not in f and f not in open_pages and any(w.fullmatch(f) for w in ways)))
+
+    def _judge(self, place: str, rows: set, suffix: str, rules: dict[str, list[str]]) -> None:
+        table, _, column = place.partition(".")
+        if place not in self.people.rows:               # a file: nothing says that it was meant for others
+            pages = sorted(f for f, by in self.shown.items() if place in by.get("nobody" if not suffix else "one", {}))
+            self.out.said.append(f"A hole: {', '.join(pages)} gives everybody{' who is signed in' if suffix else ''} the files of others ({place}). They are kept back from now on.")
+            return
+        every, kind = self.people.rows[place], self.people.kind(place)
+        pages = sorted(f for f, by in self.shown.items() if any(place in by.get(w, {}) for w in (("nobody",) if not suffix else ("one", "two"))))
+        who = "everybody, without signing in" if not suffix else "everybody who is signed in"
+        if kind in _NEVER:
+            self.out.said.append(f"A hole: {', '.join(pages)} shows {place} to {who}. It is hidden from now on.")
+            return
+        # beside somebody's password or key even a public name is not shown for nothing: it would tell whose the row is
+        apart, pages = [p for p in pages if p in self.leaky], [p for p in pages if p not in self.leaky]
+        for page in apart:
+            self._ask(f"{place}{suffix}@{page}", f"{page}, which gives away secrets as well, shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. "
+                      "Is that meant to be so? The secrets stay hidden.", [page])
+        if not pages:
+            return
+        if any(r.partition("[")[0] == table and "[" in r and (suffix == "" or r.endswith(suffix)) and rows <= self._rows_of(r) for r in rules):
+            return
+        flags = [((c, v), have) for (c, v), have in self.people.flags.get(table, {}).items() if rows <= have and not every <= have and not _LATE.search(v)]
+        flags.sort(key=lambda x: (not self._says(x[0], suffix), len(x[1])))
+        if flags and kind not in _ASK:
+            (c, v), have = flags[0]
+            rule = f"{table}[{c}={v}]{suffix}"
+            if self._says((c, v), suffix):
+                rules.setdefault(rule, []).extend(pages)
+                return
+            ask = f"{', '.join(pages)} shows {who} the {column} of a {table} where {c} is {v}. Is that meant to be so?"
+        elif kind in _ASK:                              # a site may mean it on one page, and have forgotten it on another
+            for page in pages:
+                self._ask(f"{place}{suffix}@{page}", f"{page} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?", [page])
+            return
+        else:
+            rule = f"{place}{suffix}"
+            ask = f"{', '.join(pages)} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?"
+        self._ask(rule, ask, pages)
+
+    def _ask(self, rule: str, ask: str, pages: list[str]) -> None:
+        if not any(rule in (q.rule, q.rule + ":members") or rule.replace(":members", "") in q.rule.split(", ") for q in self.out.questions):
+            self.out.questions.append(Question(rule, ask, pages))
+
+    def _outside(self) -> None:
+        """This copy has only invented people in its database. A real address on one of its pages is kept somewhere else: in a file, a second store, the program."""
+        for form, places in sorted(self.elsewhere.items()):
+            self.out.outside[form] = sorted(places)
+            self.out.said.append(f"{form} shows {', '.join(sorted(places))} of real people, and not out of the database. It is searched for them.")
+            by_kind: dict[tuple, list[str]] = {}            # one name may stand in several tables: that is one question
+            for place, who in sorted(places.items()):
+                if (kind := self.people.kind(place)) not in _NEVER:
+                    by_kind.setdefault((kind, "" if "nobody" in who else ":members"), []).append(place)
+            for (_, suffix), same in by_kind.items():
+                self._ask(", ".join(f"{place}{suffix}@{form}" for place in same), f"{form} shows {'everybody' if not suffix else 'everybody who is signed in'} "
+                          f"the {' or '.join(same)} of some people, from outside the database. Is that meant to be so?", [form])
+
+    def _names_asked(self) -> None:
+        """Pages on which somebody without an account gives a name, and which answer differently if there is one."""
+        found = []
+        ways = [("GET", p.form, w) for p in self.pages.values() if "{id}" not in p.form and not _DANGEROUS.search(p.form.replace("reset", "")) for w in p.asks if self._name_kind(w)]
+        ways += [("POST", p.form, "") for p in self.pages.values() if "{id}" not in p.form and re.search(r"reset|forgot|recover|lost", p.form, re.I) and (not p.methods or "POST" in p.methods)]
+        kinds = self.plan.tables[self.plan.identity].kinds
+        # not everybody has answered a security question: several people
+        some = [{kinds[c]: v for c, v in p.names.items()} for p in [self.one, self.two, *self.people.everybody][:12]]
+        for method, form, field_ in ways:
+            kind = self._name_kind(field_) if field_ else ""
+
+            def said(v: dict) -> tuple:
+                body = {field_: v.get(kind, "")} if field_ else {f: v[f] for f in ("email", "username") if f in v} | {"password": "x", "answer": "x", "new": "x", "repeat": "x"}
+                r = Browser(self.a.url)(method, form, **({"params": body} if method == "GET" else {"json": body}))
+                return r.status_code, _LATE.sub("T", re.sub("|".join(map(re.escape, filter(None, v.values()))) or "$^", "N", r.text))
+            nobody = said({k: "nobody.at.all@example.test" if "@" in v else "nobodyatall" for k, v in some[0].items()})
+            # whoever has forgotten their password is not signed in, and names themselves: the copy must know who is meant, also if the page gives nothing away
+            if any(said(v) != nobody for v in some) or method == "POST" and nobody[0] not in (404, 405, 501):
+                found.append(form)
+        if found:
+            self._tells_names(found)
+
+    def _tells_names(self, pages: list[str]) -> None:
+        told = [p for p in self.out.settings.get("ADF_DECOY__NAME_PAGES", "").split(", ") if p]
+        self.out.settings["ADF_DECOY__NAME_PAGES"] = ", ".join(dict.fromkeys([*told, *pages]))
+
+    def _says(self, flag: tuple[str, str], suffix: str) -> bool:
+        """Does this column, with this word in it, say in plain English that such a row is open?"""
+        c, v = flag
+        if suffix:
+            return bool(_MEMBERS.match(v))
+        return bool(_OPEN.match(v) or (_OPEN_COLUMN.match(c) and v in ("1", "true", "True")))
+
+    def _rows_of(self, rule: str) -> set:
+        table, c, v = re.match(r"(\w+)\[(\w+)=([^\]]*)\]", rule).groups()
+        return self.people.flags[table][c, v]
+
+    # -- other ways in -------------------------------------------------------------
+
+    def _keys(self) -> None:
+        """Is a column of tokens a key for other programs? Then a page for members opens with it and nothing else."""
+        for column, by in self.people.keys.items():
+            key, camel = by.get(self.one.key), re.sub(r"_(\w)", lambda m: m[1].upper(), column)
+            tries = dict.fromkeys([camel, column, *(w for w in self.pages.words if _plain(w) == _plain(column)), "key", "api_key", "apiKey", "token", "access_token"])
+            for page in self.members_only[:6] if key else ():
+                own = self.people.seen_in(self.signed_in(self.a, self.one)("GET", page))
+                for name in tries:
+                    r = Browser(self.a.url)("GET", page + ("&" if "?" in page else "?") + f"{name}={key}")
+                    if r.status_code < 400 and own and self.people.seen_in(r) == own:
+                        return self._key_found(column, name, "in the address")
+                for name, value in (("Authorization", f"Bearer {key}"), ("X-API-Key", key), (camel, key)):
+                    r = Browser(self.a.url)("GET", page, headers={name: value})
+                    if r.status_code < 400 and own and self.people.seen_in(r) == own:
+                        return self._key_found(column, name, "in a header")
+
+    def _key_found(self, column: str, name: str, where: str) -> None:
+        self.out.settings["ADF_DECOY__KEY_FIELDS"] = name
+        self.out.said.append(f"Other programs come in with the key `{column}`, sent as `{name}` {where}.")
+
+    def _joining(self) -> None:
+        """Somebody new joins, on both copies. What the copies then say differently, each has drawn for itself."""
+        likely = sorted((p for p in self.pages.values() if "POST" in p.methods and "{id}" not in p.form and _JOIN.search(p.form)),
+                        key=lambda p: (not re.search(r"sign[-_]?up|regist|join", p.form, re.I), not p.fields, len(p.form)))
+        kinds, who = self.plan.tables[self.plan.identity].kinds, self.plan.identity
+        for page in likely[:6]:
+            for kind in ("json", "data"):
+                told = {"username": "newcomer7731", "email": "newcomer7731@example.test", "password": "Quilt-7731!x"}
+                body = {}
+                for f in page.fields or {self.out.login["name"], self.out.login["password"], *(c for c, k in kinds.items() if k in ("email", "username"))}:
+                    k = "password" if re.search("pass|pwd|repeat|confirm", f, re.I) else self._name_kind(f)
+                    body[f] = told.get(k) or (self.people.words.get(f) or ["newcomer"])[0]
+                count = lambda c: sqlite3.connect(c.database, timeout=10).execute(f"SELECT count(*) FROM {_q(who)}").fetchone()[0]
+                before = count(self.a)
+                a, b = Browser(self.a.url), Browser(self.b.url)
+                with contextlib.suppress(httpx.HTTPError):
+                    x, y = a("POST", page.form, **{kind: body}), b("POST", page.form, **{kind: body})
+                    if x.status_code >= 400 or count(self.a) != before + 1:
+                        continue
+                    self.out.said.append(f"One joins at {page.form}.")
+                    self._after_joining(page, kind, body, x, y, a, b)
+                    return
+        self.out.missing.append("How one joins. If the copies draw a key or a number for a new account, it would look different after a change.")
+
+    def _after_joining(self, page: Page, kind: str, body: dict, x: httpx.Response, y: httpx.Response, a: Browser, b: Browser) -> None:
+        from adf.proxy.ownview import _differing, _json, _same_form
+        drawn = {n for one, two in ((x, y), *((a("GET", w), b("GET", w)) for w in self.members_only[:10])) if one.status_code < 400 for n, v, w in _differing(_json(one), _json(two))
+                 if n and isinstance(v, str) and _same_form(v, w) and not _JWT.search(v) and not _LATE.search(v)}
+        if drawn:
+            self.out.settings["ADF_DECOY__DRAWN_FIELDS"] = ", ".join(sorted(drawn))
+            self.out.said.append("Every copy draws its own " + ", ".join(sorted(drawn)) + " for a new account.")
+        taken = Browser(self.a.url)("POST", page.form, **{kind: {**body, **{f: v for f in body for c, v in self.one.names.items() if self._name_kind(f) == self.plan.tables[self.plan.identity].kinds[c]}}})
+        bare = lambda r: _LATE.sub("T", re.sub("|".join(map(re.escape, [*map(str, body.values()), *self.one.names.values()])), "N", r.text))
+        if taken.status_code != x.status_code or (taken.status_code, bare(taken)) != (x.status_code, bare(x)):
+            self._tells_names([page.form])
+
+    def _questions_by_post(self) -> None:
+        asked = [f for f in {*self.pages, "/graphql", "/api/graphql"} if re.search(r"graphql|/gql\b", f, re.I)]
+        found = [f for f in asked if "data" in str(self._try_json(f, {"query": "{ __typename }"}))]
+        if found:
+            self.out.settings["ADF_DECOY__READING_POSTS"] = ", ".join(sorted(found))
+            self.out.said.append(f"{', '.join(sorted(found))} answers questions sent by POST (GraphQL).")
+
+    def _try_json(self, path: str, body: dict):
+        with contextlib.suppress(httpx.HTTPError, ValueError):
+            return Browser(self.a.url)("POST", path, json=body).json()
+        return None
