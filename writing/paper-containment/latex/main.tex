@@ -205,6 +205,13 @@ a danger: an administrator token won in the decoy would open the original. The p
 such tokens by their invented contents, keeps their bearer in the decoy, and strips them if the
 decoy is down and it has to fall back to the original.
 
+Three details gave the decoy away until we tested for them. A page the visitor had read before was
+answered from the proxy's memory, faster than any page of the site; the decoy is now asked as well,
+and only the content is replaced. The proxy skipped a check for caught visitors; it no longer does. And
+where the application sends a hash of the page as its ETag, a page that the proxy has changed needs a
+new one. Two one-sided tests on pairs of sessions place the time of every page within
+0.80 to 1.25 of the original \R{largest interval, guess from one request}.
+
 \section{Evaluation}
 \subsection{Design}
 \textbf{Applications.} The staff portal of~\cite{kansal2026pricing}, for which the detector was

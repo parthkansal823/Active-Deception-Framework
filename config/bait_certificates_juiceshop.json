@@ -1,16 +1,16 @@
 {
-  "generated": "2026-12-29T01:17:19+00:00",
+  "generated": "2026-12-29T06:36:48+00:00",
   "gate_version": 1,
   "application": "bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d",
   "certificates": {
-    "B-IDOR-1": {
-      "bait_id": "B-IDOR-1",
+    "B-IDOR-2": {
+      "bait_id": "B-IDOR-2",
       "passed": true,
       "tested_responses": 68,
-      "injected_responses": 51,
-      "median_overhead_ms": 0.0416,
-      "p95_overhead_ms": 0.5473,
-      "ts": "2026-12-29T01:17:24+00:00",
+      "injected_responses": 62,
+      "median_overhead_ms": 0.0138,
+      "p95_overhead_ms": 0.2982,
+      "ts": "2026-12-29T06:38:02+00:00",
       "browser": {
         "browser": "Chromium 159.0.8154.112",
         "pages": {
@@ -20,7 +20,7 @@
           },
           "/#/search?q=apple": {
             "answers_baited": 13,
-            "drawings_without_bait": 1
+            "drawings_without_bait": 2
           },
           "/#/basket": {
             "answers_baited": 13,
@@ -60,7 +60,7 @@
           },
           "/#/about": {
             "answers_baited": 13,
-            "drawings_without_bait": 1
+            "drawings_without_bait": 2
           },
           "/#/complain": {
             "answers_baited": 12,
@@ -68,7 +68,7 @@
           },
           "/#/contact": {
             "answers_baited": 13,
-            "drawings_without_bait": 1
+            "drawings_without_bait": 3
           },
           "/#/privacy-security/change-password": {
             "answers_baited": 11,

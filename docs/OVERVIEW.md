@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **520 tests pass** (`pytest`).
+are the authoritative record. All **561 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -914,6 +914,9 @@ over in the same moment; only the *next* request went to the fake room. Semester
 2. **The fake room works.** An injection there really runs, on an invented database.
 3. **It was tried on a second application**, OWASP Juice Shop, with a decoy generated from its schema.
 4. **The attackers are also AI agents**, and the decoy is compared with a plain "403 Forbidden".
+
+The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
+which are repaired.
 
 Who gets caught does not change, only what they receive. In development runs with scripts nothing private left at
 or after the decision, on both applications. What an attacker takes *before* being caught is unchanged, and
@@ -974,7 +977,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 520 tests
+pytest                                          # 561 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

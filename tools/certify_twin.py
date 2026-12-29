@@ -38,7 +38,7 @@ from adf.bait.baits import BAIT_SPECS, Bait, build_bait
 from adf.bait.channels import BaitedResponse
 from adf.bait.gate import InvisibilityGate
 from tools.twin_eval import BENIGN, HONEST, Visitor
-from tools.twin_stack import BAITS, CERTIFICATES, IMAGE, one_copy
+from tools.twin_stack import BAITS, CERTIFICATES, IMAGE, JSON_NOTES, one_copy
 
 ANSWERS = re.compile(r"/(?:rest|api)/")
 VIEWS = ("/#/search", "/#/search?q=apple", "/#/basket", "/#/login", "/#/register", "/#/order-history",
@@ -251,7 +251,7 @@ def main() -> None:
         corpus = honest_answers(base)
         for bait_id in BAITS:
             assert bait_id in BAIT_SPECS
-            bait = build_bait(bait_id, session_id="gate-certification")
+            bait = build_bait(bait_id, session_id="gate-certification", in_json=bait_id in JSON_NOTES)
             gate = InvisibilityGate().test(bait, corpus)
             pages = check_pages(base, bait)
             print(f"{bait_id}: {gate.injected_responses} of {gate.tested_responses} answers baited, "

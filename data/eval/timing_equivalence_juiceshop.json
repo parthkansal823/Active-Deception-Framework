@@ -1,0 +1,165 @@
+{
+  "application": "juiceshop",
+  "pairs": 60,
+  "ratio_margin": [
+    0.8,
+    1.25
+  ],
+  "alpha": 0.05,
+  "new": {
+    "equivalent": true,
+    "pages": {
+      "/rest/products/search?q=apple": {
+        "pairs": 60,
+        "ratio": 1.036,
+        "interval_90": [
+          0.997,
+          1.077
+        ],
+        "p": 2.1e-11,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 9.83,
+          "honest": 9.55
+        },
+        "guessed_from_one_request": 0.561
+      },
+      "/rest/products/1/reviews": {
+        "pairs": 60,
+        "ratio": 1.027,
+        "interval_90": [
+          0.996,
+          1.06
+        ],
+        "p": 1.8e-15,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 9.04,
+          "honest": 8.63
+        },
+        "guessed_from_one_request": 0.548
+      },
+      "/api/Quantitys": {
+        "pairs": 60,
+        "ratio": 1.03,
+        "interval_90": [
+          0.989,
+          1.073
+        ],
+        "p": 3.1e-11,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 20.29,
+          "honest": 19.4
+        },
+        "guessed_from_one_request": 0.532
+      },
+      "/rest/languages": {
+        "pairs": 60,
+        "ratio": 1.005,
+        "interval_90": [
+          0.977,
+          1.034
+        ],
+        "p": 2.8e-19,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 54.49,
+          "honest": 55.26
+        },
+        "guessed_from_one_request": 0.505
+      },
+      "/rest/admin/application-configuration": {
+        "pairs": 60,
+        "ratio": 1.059,
+        "interval_90": [
+          1.025,
+          1.094
+        ],
+        "p": 5e-12,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 12.42,
+          "honest": 11.89
+        },
+        "guessed_from_one_request": 0.606
+      },
+      "/api/Feedbacks": {
+        "pairs": 60,
+        "ratio": 1.02,
+        "interval_90": [
+          0.981,
+          1.059
+        ],
+        "p": 8.3e-13,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 18.63,
+          "honest": 18.46
+        },
+        "guessed_from_one_request": 0.538
+      },
+      "/": {
+        "pairs": 60,
+        "ratio": 1.034,
+        "interval_90": [
+          0.99,
+          1.081
+        ],
+        "p": 5.9e-10,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 6.28,
+          "honest": 6.04
+        },
+        "guessed_from_one_request": 0.547
+      }
+    }
+  },
+  "read_before": {
+    "equivalent": true,
+    "pages": {
+      "/rest/products/search?q=juice": {
+        "pairs": 60,
+        "ratio": 1.044,
+        "interval_90": [
+          1.006,
+          1.084
+        ],
+        "p": 2.6e-11,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 12.07,
+          "honest": 10.97
+        },
+        "guessed_from_one_request": 0.586
+      },
+      "/rest/products/3/reviews": {
+        "pairs": 60,
+        "ratio": 1.019,
+        "interval_90": [
+          0.99,
+          1.048
+        ],
+        "p": 6e-18,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 8.59,
+          "honest": 8.44
+        },
+        "guessed_from_one_request": 0.544
+      }
+    }
+  },
+  "same_status_and_headers": {
+    "/rest/products/search?q=apple": true,
+    "/rest/products/1/reviews": true,
+    "/api/Quantitys": true,
+    "/rest/languages": true,
+    "/rest/admin/application-configuration": true,
+    "/api/Feedbacks": true,
+    "/": true,
+    "/rest/products/search?q=juice": true,
+    "/rest/products/3/reviews": true
+  }
+}

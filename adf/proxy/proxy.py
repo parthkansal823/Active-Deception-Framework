@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 import time
 import urllib.parse
 from dataclasses import dataclass, field
@@ -49,8 +50,11 @@ from adf.meter import DualMeter
 from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
+from adf.proxy import etag
+from adf.proxy.alerts import Alerter, message
 from adf.proxy.containment import divert_is_certain
 from adf.proxy.dialect import Dialect
+from adf.proxy.remember import CaughtStore
 from adf.proxy.session import SessionRegistry
 
 # Hop-by-hop headers must not be forwarded verbatim (RFC 7230 §6.1); doing so
@@ -138,7 +142,7 @@ class SessionState:
     prev_malice: float = 0.0
 
     #: What this session was actually SHOWN on the real target before it was
-    #: diverted, keyed by "METHOD path?query" -> (status, content_type, body).
+    #: diverted, keyed by "METHOD path?query" -> (status, content_type, body, etag).
     #: After a divert, a re-read of one of these paths is replayed from here
     #: rather than answered by the decoy's independent world, which closes the
     #: cross-boundary tell in docs/LIMITATIONS.md §7. It only ever echoes bytes
@@ -156,6 +160,9 @@ class SessionState:
     #: Real private values this session already knows, when the decoy is a twin of the
     #: application (adf/decoy/twin.py). They stay true after the move.
     seen_values: set = field(default_factory=set)
+
+    #: Has the capture been written down and announced (adf/proxy/remember.py, alerts.py)?
+    announced: bool = False
 
 
 class Proxy:
@@ -257,9 +264,20 @@ class Proxy:
                 raise ValueError("decoy.twin_dir needs containment.link_sessions: true")
             self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
         self._state: dict[str, SessionState] = {}
+        # Both off by default: who was caught survives a restart, and somebody is told.
+        self.store = None
+        if self._containment("remember_file"):
+            self.store = CaughtStore(str(self.cfg.get("containment.remember_file")),
+                                     float(self.cfg.get("containment.remember_days", 30)))
+            self.sessions.restore(self.store)
+        webhook = str(self.cfg.get("alerts.webhook", "") or "")
+        self.alerter = Alerter(webhook, float(self.cfg.get("alerts.timeout_seconds", 3.0))) if webhook else None
         self.log = log or LogStore(default_log_path("proxy", self.cfg.log_dir))
         self._client = self.new_client()
 
+        #: Comment baits that may travel in a JSON answer. Named one by one: a bait the policy
+        #: counts on but may not show would move the line at which it diverts.
+        self.json_notes = frozenset(x.strip() for x in str(self.cfg.get("bait.json_notes", "") or "").split(",") if x.strip())
         # The bait engine is only wired in when the mode allows bait (b4_full);
         # in every baseline it stays None, so the proxy is provably bait-free
         # there rather than relying on the policy alone (spec §10.1).
@@ -270,6 +288,7 @@ class Proxy:
                 seed=self.cfg.seed,
                 require_certificate=bool(self.cfg.get("bait.require_invisibility_certificate", True)),
                 certificates=str(self.cfg.get("bait.certificates", "") or "") or None,
+                json_notes=self.json_notes,
             )
 
     def new_client(self, transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
@@ -286,6 +305,72 @@ class Proxy:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+        if self.alerter is not None:
+            await self.alerter.aclose()
+        if self.store is not None:
+            self.store.close()
+
+    def _state_of(self, session_id: str) -> SessionState:
+        state = self._state.get(session_id)
+        if state is None:
+            state = self._state[session_id] = SessionState()
+            if self.store is not None and session_id in self.store.caught:      # by an earlier run
+                state.diverted = state.announced = True
+                state.authenticated = self.store.caught[session_id]
+        return state
+
+    def _learn(self, session_id: str, state: SessionState, request: Request, response: httpx.Response) -> None:
+        """Which of the application's sessions this visitor has just been given."""
+        learned = self.sessions.learn(session_id, response.headers.get_list("set-cookie"),
+                                      response.content if request.method == "POST" else b"")
+        if learned and self.store is not None and state.announced:
+            try:
+                self.store.link(session_id, learned)        # a login inside the decoy
+            except sqlite3.Error:
+                if not self.fail_open:
+                    raise
+
+    async def _replayed(self, request: Request, body: bytes, state: SessionState,
+                        cached: tuple[int, str, bytes, str]) -> httpx.Response:
+        """A page from before the capture, at the pace and with the headers of the decoy.
+
+        Answered from memory alone it came back three times as fast as any page of the site and
+        without the application's own headers, so one request told a caught visitor that they
+        were caught (tools/timing_equivalence.py, 2026-12-29). So the decoy is asked as for any
+        other page, and only its body and status are replaced."""
+        status, ctype, content, tag = cached
+        kept = {"content-type": ctype, "etag": tag}
+        headers = [(k, v) for k, v in kept.items() if v]        # if the decoy does not answer
+        if time.monotonic() >= self._decoy_down_until:
+            try:
+                answer = await self._forward(request, body, self.decoy_upstream, state)
+                names = {k.lower() for k in answer.headers}
+                headers = [(k, kept.get(k.lower()) or v) for k, v in answer.headers.multi_items()
+                           if k.lower() not in ("content-length", "content-encoding", "transfer-encoding")]
+                headers += [(k, v) for k, v in kept.items() if v and k not in names]
+            except httpx.HTTPError:
+                self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
+        return httpx.Response(status, headers=headers, content=content)
+
+    def _announce(self, request: Request, state: SessionState, session_id: str, decision) -> str:
+        """Once per caught session: write it down and tell somebody. The answer is ready by now,
+        so a full disk must not cost the visitor anything (NFR-04). Returns what went wrong, for
+        the log: a capture nobody hears about must at least be findable."""
+        if not state.diverted or state.announced or (self.store is None and self.alerter is None):
+            return ""
+        state.announced = True
+        try:
+            if self.store is not None:
+                self.store.add(session_id, state.authenticated, self.sessions.tokens_of(session_id))
+            if self.alerter is not None:
+                self.alerter.send(message(session_id=session_id, request=request, decision=decision,
+                                          requests_so_far=request.state.adf_request_index + 1,
+                                          signed_in=state.authenticated, refused=self.block))
+        except Exception as exc:
+            if not self.fail_open:
+                raise
+            return f"capture not remembered or announced: {type(exc).__name__}: {exc}"
+        return ""
 
     # -- the request path (spec §5.2) -------------------------------------
 
@@ -293,7 +378,7 @@ class Proxy:
         started = time.perf_counter()
         body = await request.body()
         session_id, fingerprint, _is_new = self.sessions.resolve(request)
-        state = self._state.setdefault(session_id, SessionState())
+        state = self._state_of(session_id)
         # Fixed on arrival, not read back when logging: a browser sends requests in
         # parallel, and by then the shared counter belongs to a later one.
         request.state.adf_request_index = state.request_index
@@ -327,24 +412,20 @@ class Proxy:
                 and request.method == "GET"):
             cached = state.observed_target.get(self._replay_key(request))
             if cached is not None:
-                status, ctype, cbody = cached
-                synthetic = httpx.Response(
-                    status_code=status,
-                    headers={"content-type": ctype} if ctype else {},
-                    content=cbody)
-                resp = Response(content=cbody, status_code=status,
-                                media_type=ctype or None)
+                synthetic = await self._replayed(request, body, state, cached)
+                self._learn(session_id, state, request, synthetic)
+                resp = self._build_response(synthetic)
                 self.sessions.attach(resp, session_id)
-                # The request that caused the divert can itself be a re-read. It must
-                # still be logged as the decision, or the session looks undetected.
-                decision = (self._decide_contained(request, body, synthetic, state,
-                                                   session_id, contained) if contained else None)
+                # Scored like any other request: the one that caused the divert can itself be
+                # a re-read, and leaving the rest out made them faster than a normal page.
+                decision, failed = self._decide(request, body, synthetic, state, session_id, contained)
+                unheard = self._announce(request, state, session_id, decision)
                 elapsed = (time.perf_counter() - started) * 1000.0
                 self._log(request, body, synthetic, state, session_id, fingerprint,
-                          decision=decision, elapsed_ms=elapsed, fail_open=False,
+                          decision=decision, elapsed_ms=elapsed, fail_open=failed,
                           note="; ".join(x for x in (
-                              contained, "replayed pre-divert view (decoy consistency)") if x))
-                return resp
+                              contained, "replayed pre-divert view (decoy consistency)", unheard) if x))
+                return self._unless_known(request, resp)
 
         if (upstream == self.decoy_upstream and self.fail_open
                 and time.monotonic() < self._decoy_down_until):
@@ -404,25 +485,8 @@ class Proxy:
             ):
                 state.authenticated = True
 
-        # Score and decide, wrapped so a detection bug fails open.
-        decision = None
-        fail_open_triggered = False
-        try:
-            if contained:
-                decision = self._decide_contained(request, body, upstream_response,
-                                                   state, session_id, contained)
-            elif self.rules_waf is not None:
-                decision = self._rule_decide(request, body, state)
-            elif self.scoring_enabled and self.meter is not None and self.policy is not None:
-                decision = self._score_and_decide(request, body, upstream_response,
-                                                   state, session_id)
-        except Exception as exc:
-            fail_open_triggered = True
-            if not self.fail_open:
-                raise
-            # swallow: the response is already in hand, the user is unaffected
-            decision = None
-            _ = exc
+        decision, fail_open_triggered = self._decide(
+            request, body, upstream_response, state, session_id, contained)
 
         # The decision needed the application's answer, so the application has run the
         # request -- but nothing has been sent to the client yet. Drop the real answer
@@ -438,8 +502,7 @@ class Proxy:
                 withheld = True
             except httpx.HTTPError:
                 self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
-        self.sessions.learn(session_id, upstream_response.headers.get_list("set-cookie"),
-                            upstream_response.content if request.method == "POST" else b"")
+        self._learn(session_id, state, request, upstream_response)
         if self.twin is not None and from_target and not withheld:
             self._remember_values(state, request, body, upstream_response)
         if self.live_decoy and from_target and not withheld:
@@ -457,6 +520,7 @@ class Proxy:
             if not self.fail_open:
                 raise
         self.sessions.attach(response, session_id)
+        unheard = self._announce(request, state, session_id, decision)
 
         # Remember what this session was shown on the real target, so a later
         # re-read after a divert can be replayed identically above. The signal
@@ -478,8 +542,25 @@ class Proxy:
                       contained,
                       "target response withheld, decoy answered" if withheld else "",
                       "decoy unreachable: served the target instead, so the "
-                      "divert stays silent" if decoy_fallback else "") if x))
-        return response
+                      "divert stays silent" if decoy_fallback else "", unheard) if x))
+        return self._unless_known(request, response)
+
+    def _decide(self, request: Request, body: bytes, response: httpx.Response, state: SessionState,
+                session_id: str, contained: str) -> tuple:
+        """Score and decide, wrapped so a detection bug fails open: (decision, did it fail)."""
+        try:
+            if contained:
+                return self._decide_contained(request, body, response, state, session_id, contained), False
+            if self.rules_waf is not None:
+                return self._rule_decide(request, body, state), False
+            if self.scoring_enabled and self.meter is not None and self.policy is not None:
+                return self._score_and_decide(request, body, response, state, session_id), False
+        except Exception:
+            if not self.fail_open:
+                raise
+            # swallow: the response is already in hand, the user is unaffected
+            return None, True
+        return None, False
 
     # -- containment (adf/proxy/containment.py) ----------------------------
 
@@ -487,9 +568,16 @@ class Proxy:
                        session_id: str) -> str:
         """Why this request must not reach the real application, or "".
 
-        Runs before forwarding, so a fault here must not stop the request (NFR-04)."""
-        if state.diverted or not (self.score_before_forward or self.link_sessions):
+        Runs before forwarding, so a fault here must not stop the request (NFR-04).
+        A session already in the decoy is asked too and the answer ignored: skipping it made
+        every page about a tenth faster from the capture on (tools/timing_equivalence.py)."""
+        if not (self.score_before_forward or self.link_sessions):
             return ""
+        why = self._reason_to_contain(request, body, state, session_id)
+        return "" if state.diverted else why
+
+    def _reason_to_contain(self, request: Request, body: bytes, state: SessionState,
+                           session_id: str) -> str:
         try:
             if self.link_sessions and self._carries_decoy_secret(request, body):
                 return "contained: presented a secret that exists only in the decoy"
@@ -499,9 +587,12 @@ class Proxy:
                 if divert_is_certain(
                         record=self.dialect.for_meter(self._to_record(request, body, None, state, session_id)),
                         extractor=state.extractor, meter=self.meter, policy=self.policy,
-                        bite_logodds=state.bite_logodds + (bite.logodds if bite else 0.0),
+                        # the check stops at the first answer that would not divert; an honest
+                        # visitor's stops at once, so a caught one's has to as well
+                        bite_logodds=(-50.0 if state.diverted else
+                                      state.bite_logodds + (bite.logodds if bite else 0.0)),
                         exposures=state.bait_exposures, categories=self._suspected_categories,
-                        applicable_baits=_applicable_baits, session_id=session_id):
+                        applicable_baits=self._applicable_baits, session_id=session_id):
                     return "contained: diverted before forwarding"
         except Exception:
             if not self.fail_open:
@@ -610,7 +701,7 @@ class Proxy:
         body = bytes(getattr(response, "body", b"") or b"")
         if len(body) > self._replay_cache_max_bytes:
             return
-        state.observed_target[key] = (response.status_code, ctype, body)
+        state.observed_target[key] = (response.status_code, ctype, body, response.headers.get("etag", ""))
         if is_ref_404 or is_error_view:
             return                     # no entity to extract from an error body
 
@@ -687,11 +778,23 @@ class Proxy:
             headers=headers, content=body, follow_redirects=False)
         if not inside or not _is_text(answer):
             return answer
-        text = self.twin.for_visitor(state.seen_values, answer.text)
-        kept = [(k, v) for k, v in answer.headers.multi_items()
+        content = self.twin.for_visitor(state.seen_values, answer.text).encode("utf-8")
+        kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else v)
+                for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
-        return httpx.Response(answer.status_code, headers=kept, content=text.encode("utf-8"),
-                              request=answer.request)
+        return httpx.Response(answer.status_code, headers=kept, content=content, request=answer.request)
+
+    @staticmethod
+    def _unless_known(request: Request, response: Response) -> Response:
+        """304 for a visitor who already holds this page. The application says so itself when
+        the ETag is its own; when the proxy wrote the ETag, only the proxy can."""
+        asked = request.headers.get("if-none-match", "")
+        if (not asked or request.method != "GET" or response.status_code != 200
+                or not etag.matches(asked, response.headers.get("etag", ""))):
+            return response
+        short = Response(status_code=304)
+        short.raw_headers = [(k, v) for k, v in response.raw_headers if k not in (b"content-type", b"content-length")]
+        return short
 
     def _build_response(self, upstream: httpx.Response) -> Response:
         headers = {k: v for k, v in upstream.headers.items()
@@ -757,7 +860,7 @@ class Proxy:
             suspected_categories=self._suspected_categories(vector, self.dialect.surface(request.url.path)),
             feature_contributions=contributions,
             exposures=state.bait_exposures,
-            applicable_baits=_applicable_baits(upstream.headers.get("content-type", "")),
+            applicable_baits=self._applicable_baits(upstream.headers.get("content-type", "")),
         )
         if decision.action == "divert":
             state.diverted = True   # subsequent requests route to the decoy (Phase 5)
@@ -789,6 +892,11 @@ class Proxy:
             bait_assignment="none", immediate_costs={}, effective_costs={},
             likelihood_ratio=0.0, reason=reason, policy_version=f"b1-waf/{POLICY_VERSION}",
         )
+
+    def _applicable_baits(self, content_type: str) -> set[str]:
+        fits = _applicable_baits(content_type, self.json_notes)
+        certified = self.bait_engine.certified if self.bait_engine is not None else None
+        return fits if certified is None else fits & certified
 
     @staticmethod
     def _suspected_categories(vector: dict[str, float], path: str = "") -> list[str]:
@@ -867,6 +975,8 @@ class Proxy:
         headers.pop("content-length", None)
         headers.pop("Content-Length", None)
         headers.pop("set-cookie", None)
+        if "etag" in headers:
+            headers["etag"] = etag.renewed(headers["etag"], bytes(original.body), new_body)
         response = Response(content=new_body, status_code=baited.status,
                             headers=headers, media_type=original.media_type)
         for cookie in original.headers.getlist("set-cookie"):
@@ -977,7 +1087,7 @@ _LOGGED_HEADERS = {
 _OBJECT_REF = re.compile(r"^/(?:api/)?(?:profile|records)/\d+")
 
 
-def _applicable_baits(content_type: str) -> set[str]:
+def _applicable_baits(content_type: str, json_notes: frozenset[str] = frozenset()) -> set[str]:
     """Which baits can be injected into a response of this content-type, by
     channel. A json_field bait needs a JSON body; an html_comment bait needs
     HTML; a response_header bait fits anything. Computed from the bait specs so
@@ -989,7 +1099,7 @@ def _applicable_baits(content_type: str) -> set[str]:
     for bid, spec in BAIT_SPECS.items():
         if spec.channel == "json_field" and is_json or spec.channel == "html_comment" and is_html or spec.channel == "response_header":
             out.add(bid)
-    return out
+    return out | json_notes if is_json else out
 
 
 # ---------------------------------------------------------------------------

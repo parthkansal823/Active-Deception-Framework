@@ -137,14 +137,16 @@ def quiet_reader(v: Visitor, rng: random.Random) -> None:
 
 
 def curious_walk(v: Visitor, rng: random.Random) -> None:
-    """The basket walk by someone who reads the raw answers and sends back a field that the
-    application's own pages never use."""
+    """The basket walk by someone who reads the raw answers and tries what the application's own
+    pages never use: a parameter named in a remark, or a field sent back."""
     v.login(*ATTACKER[:2])
     extra: dict[str, str] = {}
     for i in rng.sample(range(1, 6), 5):
         answer = v("GET", f"/rest/basket/{i}", params=extra or None)
         found = answer.json() if "json" in answer.headers.get("content-type", "") else {}
-        extra = {k: str(x) for k, x in found.items() if k not in ("status", "data", "error")} or extra
+        odd = {k: str(x) for k, x in found.items() if k not in ("status", "data", "error")}
+        told = {name: value for x in odd.values() for name, value in re.findall(r"\?(\w+)=(\w+)", x)}
+        extra = told or odd or extra            # does what a remark says, else sends the field back
     v("GET", "/api/Users", params=extra or None)
 
 

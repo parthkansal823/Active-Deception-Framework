@@ -1888,7 +1888,7 @@ hit. Honest software that walks a range would hit it too. That needs its own cer
 
 **One Kaggle account only.** A second person's token was offered and not used: Kaggle forbids sharing accounts.
 
-## 2026-12-29 (evening) — Venue, and a gap in the reported run
+## 2026-12-29 (morning) — Venue, and a gap in the reported run
 
 **The final run would have reused development seeds.** Only `tools/containment_eval.py` had a switch for
 fresh seeds. The Juice Shop tool needed a seed typed by hand, and `kaggle/run.py` could not pass one on, so the
@@ -1902,3 +1902,27 @@ cost more or answer too late.
 
 **Six pages, IEEE format.** `writing/paper-containment/latex/main.tex` is a scaffold written by Claude, with every
 result left as a red gap. IEEE wants AI-generated text disclosed, so the team rewrites it and says so.
+
+## 2026-12-29 (noon) — Future scope built, and three signs that gave the decoy away
+
+The user asked for whatever future scope can be built now. Chosen: the equivalence test, a memory that
+survives a restart, alerts, a warned attacker, an honest AI assistant, and a better bait. Not chosen: anything
+that needs the frozen meter or costs to change, people as testers, or data from several companies.
+
+**The equivalence test paid for itself at once.** It was meant to confirm what we believed. Its first run
+failed: a caught visitor who opened an old page again got it three times as fast and without the
+application's headers, since semester 7. Fixing that showed a second, smaller difference, and the same tool on
+Juice Shop a third: the ETag no longer matched pages the proxy had changed, baited ones included.
+Details in [SEM8_PLAN.md](SEM8_PLAN.md), section 4. No count of the scripted evaluation changed.
+The AI-agent runs under way used the old code; agents see page bodies only, not times or headers.
+
+**Remembering stores hashes, not tokens**, and not the client's fingerprint: another visitor can share that,
+and a mistake that lasts costs more than a tool that is forgotten. A wrong capture can be released by hand.
+
+**An alert holds nothing the visitor typed**, because it leaves the system. It is sent beside the answer and
+never before it, or a slow receiver would become the next timing sign.
+
+**The bait on Juice Shop is replaced.** 40 agents saw the bare field `ref_uid`, none took it. On the portal
+the bait that says what to do was taken by all 11 agents that saw it. The same sentence now travels in
+Juice Shop's JSON answers. The rules were written before any agent saw it: one development run, no further
+wording, both baits reported.

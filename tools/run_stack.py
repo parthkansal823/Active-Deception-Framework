@@ -46,6 +46,9 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="verify the frozen model and exit")
     ap.add_argument("--contain", action="store_true",
                     help="turn on every containment feature (docs/SEM8_PLAN.md)")
+    ap.add_argument("--remember", metavar="FILE", default="",
+                    help="keep caught sessions caught after a restart, e.g. data/caught.sqlite3")
+    ap.add_argument("--alert", metavar="URL", default="", help="send one JSON message per caught session")
     args = ap.parse_args()
 
     if args.check:
@@ -70,6 +73,10 @@ def main() -> None:
     if args.contain:
         from adf.proxy.containment import ALL_ON
         env.update(ALL_ON)
+    if args.remember:
+        env["ADF_CONTAINMENT__REMEMBER_FILE"] = args.remember
+    if args.alert:
+        env["ADF_ALERTS__WEBHOOK"] = args.alert
 
     def uvicorn(app_path: str, port: int):
         return subprocess.Popen(

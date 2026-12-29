@@ -49,6 +49,10 @@ _SQL_TRIGGER = re.compile(r"['\"#;]|--|/\*")
 _FAKE_COLUMNS = ["acct_no", "sort_code", "iban", "balance_minor", "status_flag"]
 
 
+#: JSON has no comments; a field of this name is what people use instead.
+NOTE_FIELD = "_comment"
+
+
 @dataclass
 class BaitSpec:
     """Everything about one bait that is not a research parameter."""
@@ -84,8 +88,11 @@ def make_token(spec: BaitSpec, rng: random.Random) -> str:
 class Bait:
     """A bait bound to a session token, ready to inject and to watch for."""
 
-    def __init__(self, spec: BaitSpec, token: str, value_seed: str = "") -> None:
+    def __init__(self, spec: BaitSpec, token: str, value_seed: str = "", in_json: bool = False) -> None:
         self.spec = spec
+        #: May a bait written as an HTML comment travel as a remark in a JSON answer? For
+        #: applications that send no HTML to put a comment in (`bait.json_notes`).
+        self.in_json = in_json
         self.token = token
         self._value_seed = value_seed or token
 
@@ -122,7 +129,9 @@ class Bait:
         if self.spec.channel == "json_field":
             return is_json and response.body.lstrip()[:1] == "{"     # a list has nowhere to put a field
         if self.spec.channel == "html_comment":
-            return not is_json and "<" in response.body
+            if is_json:
+                return self.in_json and response.body.lstrip()[:1] == "{"
+            return "<" in response.body
         return True  # response_header applies to anything
 
     # -- injection ---------------------------------------------------------
@@ -130,6 +139,8 @@ class Bait:
     def inject(self, response: BaitedResponse) -> BaitedResponse:
         payload = self._payload()
         if self.spec.channel == "html_comment":
+            if self.in_json and response.body.lstrip()[:1] == "{":
+                return inject_json_field(response, NOTE_FIELD, payload)
             return inject_html_comment(response, payload)
         if self.spec.channel == "json_field":
             return inject_json_field(response, self.token, self._json_value(response.body))
@@ -202,8 +213,8 @@ def _param_names(qs: str) -> set[str]:
         return set()
 
 
-def build_bait(bait_id: str, session_id: str, seed: int = 0) -> Bait:
+def build_bait(bait_id: str, session_id: str, seed: int = 0, in_json: bool = False) -> Bait:
     """Construct the session-bound bait the policy selected."""
     spec = BAIT_SPECS[bait_id]
     rng = random.Random(f"{seed}:{session_id}:{bait_id}")
-    return Bait(spec, make_token(spec, rng), value_seed=f"value:{seed}:{session_id}:{bait_id}")
+    return Bait(spec, make_token(spec, rng), value_seed=f"value:{seed}:{session_id}:{bait_id}", in_json=in_json)

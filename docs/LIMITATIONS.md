@@ -483,6 +483,11 @@ metric does not *certify* consistency across the divert boundary, so the next
 surface added could carry a fourth tell that only another adversary-with-memory
 would find. The boundary measurement is the standing guard against that.
 
+*Semester 8 update.* The next ones were found, by measuring time and headers instead of content: a page
+re-read after the capture came back three times too fast and without the application's own headers, and on Juice Shop
+the ETag did not match a page the proxy had changed. All are closed (`tools/timing_equivalence.py`,
+[SEM8_PLAN.md](SEM8_PLAN.md), section 4). The general point stands.
+
 ### 8. The cost table's *magnitudes* remain an estimate — its *conclusions* do not
 The costs are argued rather than taken from a real organisation's incident data,
 and that has not changed. What has changed is that nothing load-bearing rests on

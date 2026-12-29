@@ -98,7 +98,7 @@ def test_the_gpu_runner_passes_the_switch_on(monkeypatch, tmp_path, fresh):
     monkeypatch.setattr(runner.subprocess, "Popen", Done)
     monkeypatch.setattr(runner, "tags", lambda endpoint: [])
     monkeypatch.setattr(runner, "running", lambda endpoint, model: {})
-    args = Namespace(out=str(tmp_path), python="python", port_base=1, scratch=str(tmp_path), arms=None, n=1,
+    args = Namespace(out=str(tmp_path), python="python", port_base=1, role="attacker", scratch=str(tmp_path), arms=None, n=1,
                      application="portal", fresh_seeds=fresh)
     runner.evaluate("m", "http://127.0.0.1:1", 0, args, time.time() + 60, {})
     assert len(commands) == 2 and all(("--fresh-seeds" in c) is fresh for c in commands)

@@ -14,6 +14,9 @@ from outside, and the only downloads are Ollama, the models and the Python packa
 downloads the shop itself and needs no Docker. The two runs may use the GPU at the same time, in two
 notebooks. On 2026-12-29 both were accepted together on one account.
 
+**Two more kinds of agent** (`--role warned`, `--role assistant`, portal only): `adf_agent_roles.ipynb`
+runs both, after a short run with the new bait on Juice Shop. At most five and a half GPU hours with one model.
+
 **For the reported run** (docs/SEM8_PLAN.md, section 5) add `--fresh-seeds` to the last command of the
 notebook, with a zip rebuilt from the tagged code. Not before: those seeds can be used only once.
 

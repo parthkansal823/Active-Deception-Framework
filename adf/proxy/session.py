@@ -56,6 +56,15 @@ class SessionRegistry:
         # fingerprint -> synthetic session id, so a cookieless client keeps one
         # identity across requests
         self._by_fingerprint: dict[str, str] = {}
+        self._store = None
+
+    def restore(self, store) -> None:
+        """Recognise the sessions an earlier run caught (adf/proxy/remember.py)."""
+        self._store = store
+        self._issued.update(dict.fromkeys(store.caught))
+
+    def tokens_of(self, session_id: str) -> list[str]:
+        return [token for token, sid in self._by_app.items() if sid == session_id]
 
     def resolve(self, request: Request) -> tuple[str, str, bool]:
         """Return (session_id, fingerprint, is_new)."""
@@ -63,8 +72,10 @@ class SessionRegistry:
 
         if self.app_cookie:
             bearer = request.headers.get("authorization", "").partition(" ")[2].strip()
-            linked = (self._by_app.get(bearer)
-                      or self._by_app.get(request.cookies.get(self.app_cookie, "")))
+            own = request.cookies.get(self.app_cookie, "")
+            linked = self._by_app.get(bearer) or self._by_app.get(own)
+            if linked is None and self._store is not None:
+                linked = self._store.session_of(bearer) or self._store.session_of(own)
             if linked is not None:
                 return linked, fingerprint, False
 
@@ -103,25 +114,25 @@ class SessionRegistry:
                 self._issued.popitem(last=False)
         return sid
 
-    def learn(self, session_id: str, set_cookie_headers: list[str], body: bytes = b"") -> None:
-        """Remember which application session an upstream just gave this visitor.
+    def learn(self, session_id: str, set_cookie_headers: list[str], body: bytes = b"") -> list[str]:
+        """Remember which application session an upstream just gave this visitor, and return it.
         Called for the target AND the decoy, which issues its own. `body` is the answer
         to a login-like request, for applications that put the token there."""
         if not self.app_cookie:
-            return
-        for token in _TOKEN.findall(body):
-            self._by_app.setdefault(token.decode("ascii"), session_id)
-            if len(self._by_app) > _MAX_LINKED:
-                self._by_app.popitem(last=False)
+            return []
+        tokens = [token.decode("ascii") for token in _TOKEN.findall(body)]
         for header in set_cookie_headers:
             try:
                 morsel = SimpleCookie(header).get(self.app_cookie)
             except CookieError:
                 continue
             if morsel is not None and morsel.value:       # empty value = a logout
-                self._by_app.setdefault(morsel.value, session_id)
-                if len(self._by_app) > _MAX_LINKED:
-                    self._by_app.popitem(last=False)
+                tokens.append(morsel.value)
+        for token in tokens:
+            self._by_app.setdefault(token, session_id)
+            if len(self._by_app) > _MAX_LINKED:
+                self._by_app.popitem(last=False)
+        return tokens
 
     def attach(self, response: Response, session_id: str) -> None:
         # Always set the cookie. A cookie-capable client will carry it and

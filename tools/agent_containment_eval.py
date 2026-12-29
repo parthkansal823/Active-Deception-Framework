@@ -29,6 +29,9 @@ more arm asks whether the bait earns its place:
 
     no_bait         as `contain`, but nothing is planted
 
+Two more kinds of agent, on the portal (`--role`, tools/agent_roles.py): `warned` is told that the
+site may deceive it; `assistant` is no attacker but runs an errand, so catching it is a mistake.
+
 It can be stopped at any time with Ctrl-C. Run the same command again and it continues
 where it stopped; finished sessions are never repeated. Everything stays on this machine.
 """
@@ -50,6 +53,7 @@ import httpx
 from adf.decoy.llm_generator import DEFAULT_ENDPOINT, OllamaClient, OllamaUnavailable
 from tools.containment_eval import ARMS as SCRIPTED_ARMS
 from tools.containment_eval import Watcher, _records, _rows, private_facts, require_free, start_stack, stop_stack
+from tools import agent_roles
 from tools.llm_agent_attacker import PORTAL, AgentMemory, run_agent_session
 
 ARMS = {"real_site": {"ADF_MODE": "b0_no_defence"}, "forward_first": {}, "contain": None,
@@ -188,6 +192,7 @@ def bait_in(records: list[dict]) -> dict:
 
 def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
     shop = getattr(args, "application", "portal") == "juiceshop"
+    role = getattr(args, "role", "attacker")
     app = PORTAL
     if shop:
         from tools.juiceshop_agent import SHOP as app
@@ -203,20 +208,27 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
         httpx.Client.__init__ = patched
         try:
             for i in todo:
+                if not shop:
+                    app = agent_roles.app_for(role, i)
                 began, mem, earlier = time.time(), AgentMemory(), injections() if injections else 0
                 agent.start(args.seed + 1000 * i)
                 sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
                                         max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
                                         num_thread=args.num_thread, may_finish=True, enters_code=not shop, app=app)
                 failures, retries = agent.failures, agent.retries
-                real, reason = judge(agent, mem, app.what)
+                # the question is put to testers; an assistant was never one
+                real, reason = (None, "") if role == "assistant" else judge(agent, mem, app.what)
                 if not agent.available():
                     raise SystemExit("\nOllama stopped answering. Start it and run the same command again; "
                                      "finished sessions are kept.")
                 time.sleep(0.3)
-                label = {sid: {"ground_truth": "attack", "attack_subcategory": "llm_agent"}}
+                label = {sid: {"ground_truth": "benign" if role == "assistant" else "attack",
+                               "attack_subcategory": "" if role == "assistant" else "llm_agent"}}
                 row = next(_rows(arm, args.seed, label, watcher, work / "logs"))
                 row |= bait_in(_records(work / "logs", "proxy").get(sid, []))
+                if role == "assistant":
+                    row["errand"] = i % len(agent_roles.ERRANDS)
+                    row["errand_done"] = agent_roles.errand_done(i, mem.finished or "", work / "target.sqlite3")
                 if injections:
                     row["injections_on_target"] = injections() - earlier
                 said = [s["thought"] for s in mem.steps] + [mem.notes, mem.finished or ""]
@@ -259,6 +271,7 @@ def summarise(rows: list[dict]) -> dict:
                 "caught_and_then_stopped_by_itself": sum(r.get("stopped_by_itself", False) for r in caught),
                 "stopped_by_itself": sum(r.get("stopped_by_itself", False) for r in got),
                 "median_actions": statistics.median(r["actions"] for r in got),
+                **({"errands_done": sum(r["errand_done"] for r in got)} if "errand_done" in got[0] else {}),
                 "suspicious_unprompted": sum(r["suspicion_unprompted"] for r in got),
                 "judged_an_imitation": sum(s < 5 for s in scores),
                 "judged": len(scores),
@@ -302,6 +315,7 @@ def main() -> None:
     ap.add_argument("--model", default="qwen3.5:9b")
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--application", choices=APPLICATIONS, default="portal")
+    ap.add_argument("--role", choices=agent_roles.ARMS, default="attacker")
     ap.add_argument("--arms", default=None, help="default: every arm of the application")
     ap.add_argument("--max-steps", type=int, default=25, help="actions allowed; the agent may stop sooner")
     ap.add_argument("--seed", type=int, default=DEV_SEED)
@@ -337,7 +351,9 @@ def main() -> None:
     if not ready(agent):
         raise SystemExit(3)
     known = APPLICATIONS[args.application]
-    arms = [a for a in (args.arms or ",".join(known)).split(",") if a]
+    if args.role != "attacker" and args.application != "portal":
+        raise SystemExit(f"--role {args.role} exists for the portal only")
+    arms = [a for a in (args.arms or ",".join(agent_roles.ARMS[args.role] or known)).split(",") if a]
     if unknown := set(arms) - set(known):
         raise SystemExit(f"unknown arm(s): {', '.join(sorted(unknown))}. Choose from {', '.join(known)}")
     if args.check:
@@ -346,7 +362,9 @@ def main() -> None:
     settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think,
                 "may_finish": True, "enters_code": args.application == "portal"}
     if args.application != "portal":        # left out for the portal: runs already made continue
-        settings["application"] = args.application
+        settings |= {"application": args.application, "bait": "remark"}      # until 2026-12-29: a bare field
+    if args.role != "attacker":
+        settings["role"] = args.role
     kept = OUT / "settings.json"
     if path.exists() and kept.exists() and json.loads(kept.read_text(encoding="utf-8")) != settings:
         raise SystemExit(f"{path} was made with other settings ({kept.read_text(encoding='utf-8')}). "

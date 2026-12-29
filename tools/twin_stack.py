@@ -43,7 +43,11 @@ DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__
            "ADF_APPLICATION__OBJECT_PATH": r"^/(?:rest/basket|api/(?:Users|Cards|Addresss|BasketItems|Complaints))/\d+"}
 #: Baits that fit an application whose pages are drawn from JSON, and the proof that they
 #: are invisible in it (tools/certify_twin.py). Without that file no bait is shown.
-BAITS = ("B-IDOR-1",)
+BAITS = ("B-IDOR-2",)
+#: Of these, the ones written as a remark in the answer. Until 2026-12-29 the bait here was
+#: B-IDOR-1, a bare field that says nothing about its use: 40 agents saw it and none took it
+#: (docs/SEM8_PLAN.md, section 6).
+JSON_NOTES = ("B-IDOR-2",)
 CERTIFICATES = "config/bait_certificates_juiceshop.json"
 
 #: The image has no shell and no sqlite3 program, but it does have node and the driver.
@@ -188,6 +192,7 @@ def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:
     return dict(os.environ, **{
         **ALL_ON, **DIALECT, "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false",
         "ADF_BAIT__ENABLED": str(Path(CERTIFICATES).exists()).lower(), "ADF_BAIT__CERTIFICATES": CERTIFICATES,
+        "ADF_BAIT__JSON_NOTES": ",".join(JSON_NOTES),
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_SESSION__APP_COOKIE_NAME": APP_COOKIE,
         "ADF_NETWORK__PROXY_PORT": str(port),
         "ADF_NETWORK__TARGET_UPSTREAM": f"http://127.0.0.1:{app_port}",

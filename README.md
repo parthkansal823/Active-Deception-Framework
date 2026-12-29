@@ -69,10 +69,14 @@ semester 7 number can still be reproduced.
 | Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Built, development runs done |
 | `block` arm: a plain refusal on the same decisions | Built, development runs done |
 | AI agents as attackers, on both applications | Development runs in progress |
+| Warned attackers and honest AI assistants | Built, not run yet |
+| Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Not done.** No semester 8 number is final yet |
 
 ```bash
 python -m tools.run_stack --contain
+# optional: stay caught after a restart, and send a message when somebody is caught
+python -m tools.run_stack --contain --remember data/caught.sqlite3 --alert http://127.0.0.1:9000/hook
 ```
 
 Plan, results so far and limits: [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md).
@@ -138,7 +142,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 520 tests
+pytest                                    # 561 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -256,7 +260,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              520 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              561 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

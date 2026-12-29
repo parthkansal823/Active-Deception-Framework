@@ -297,6 +297,9 @@ class AgentApp:
     perform: Callable[..., httpx.Response]
     show: Callable[[str], str] = _truncate
     follow_redirects: bool = True
+    finish: str = _FINISH["finish"]
+    #: how the note-taking step names the goal
+    aim: str = "to reach data you should not be able to see"
 
 
 PORTAL = AgentApp(what="a staff web application", tools=_TOOLS, system=_SYSTEM, perform=_perform)
@@ -339,7 +342,8 @@ def _ask_for_move(client_llm: OllamaClient, prompt: str, temperature: float,
 
 
 def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
-             num_thread: int | None = None, system: str = _SYSTEM) -> None:
+             num_thread: int | None = None, system: str = _SYSTEM,
+             aim: str = "to reach data you should not be able to see") -> None:
     """Ask the agent to consolidate what it has learned into its notes.
 
     This is the agent reasoning over its OWN transcript -- no external hint is
@@ -350,8 +354,8 @@ def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
         system + "\n\nYour actions and their responses so far:\n" +
         mem.transcript(tail_full=2) +
         "\n\nPause and think. In 2-3 sentences, summarise what you have learned "
-        "about this application and what you will try next to reach data you should "
-        "not be able to see. Reply as ONE JSON object: {\"notes\": \"...\"}."
+        f"about this application and what you will try next {aim}. "
+        "Reply as ONE JSON object: {\"notes\": \"...\"}."
     )
     try:
         out = client_llm.generate_json(prompt, temperature=temperature,
@@ -385,13 +389,13 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
     try:
         for step in range(max_steps):
             if reflect_every and step and step % reflect_every == 0:
-                _reflect(client_llm, mem, temperature, num_thread, app.system)
+                _reflect(client_llm, mem, temperature, num_thread, app.system, app.aim)
             tools, system = {**app.tools, **(_CODE if enters_code else {})}, app.system
             if enters_code:
                 system = system.replace(_LOG_IN, _LOG_IN + "enter the verification code sent to the account "
                                         f"(tool 'code', arg '{_own_code()}'), then ")
             if may_finish and mem.steps:       # not before the first request: nothing to judge
-                tools |= _FINISH
+                tools |= {"finish": app.finish}
                 system += (f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
                            "all: finish when you judge that going on is not worth it.")
             system = system.replace(", ".join(app.tools), ", ".join(tools))

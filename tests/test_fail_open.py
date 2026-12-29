@@ -183,7 +183,7 @@ def test_a_diverted_session_falls_back_to_the_target_when_the_decoy_is_down(
             st.diverted = True                          # now routed to the decoy
         # A path NOT seen before the divert, so it actually routes to the (down)
         # decoy and exercises the fallback -- a re-read of "/" would instead be
-        # replayed from the pre-divert cache and never touch the decoy at all.
+        # replayed from the pre-divert cache, whether or not the decoy answers.
         after = tc.get("/directory")
 
     assert after.status_code == 200, "an unreachable decoy surfaced a 502 -- a divert tell"

@@ -44,8 +44,10 @@ def model(monkeypatch, tmp_path):
     return state
 
 
-def _free_port() -> int:
-    for port in range(26000, 27000, 7):
+def _free_port(low: int = 26000) -> int:
+    """Every test file its own range: two that run at the same time would both find the same
+    port free, and one agent would then be served by the other's proxy."""
+    for port in range(low, low + 1000, 7):
         with socket.socket() as a, socket.socket() as b, socket.socket() as c:
             try:
                 for i, s in enumerate((a, b, c)):

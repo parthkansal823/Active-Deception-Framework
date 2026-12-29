@@ -28,6 +28,8 @@ p = 0.99999. Recall counts that session as a success.
 | Live decoy | `decoy.live_sql` | SQL injection really works, on a fake database with crackable fake passwords | `adf/decoy/livedb.py` |
 | Session planning | not wired in | Decides over the whole session; learns from ignored bait | `adf/policy/sequential.py` |
 | Generated twin | `decoy.twin_dir` | A decoy for another application, built from its database schema | `adf/decoy/twin.py`, `tools/twin_stack.py` |
+| Remembering | `containment.remember_file` | Who was caught survives a restart of the proxy; a wrong capture can be released | `adf/proxy/remember.py` |
+| Alerts | `alerts.webhook` | One message per caught session, with nothing the visitor typed | `adf/proxy/alerts.py` |
 | Dialect | `application.login_path` | Tells the frozen meter what another application calls its login | `adf/proxy/dialect.py` |
 | Attack report | tool | Timeline, ATT&CK mapping and a draft rule for each caught session | `tools/attack_report.py` |
 
@@ -86,6 +88,33 @@ honest visitor's bite rate is at most 0.042% (95%). One bite then certifies an h
 visitor as hostile at most 0.075% of the time, at any session length. This covers bait
 evidence only, not diverts made on the passive score.
 
+**Can the decoy be told by its speed?** Rules in section 6, tool `tools/timing_equivalence.py`,
+results in `data/eval/timing_equivalence_*.json`. Measured on one machine on 2026-12-29.
+
+| Time of a page, caught visitor against honest one | Portal, 150 pairs | Juice Shop, 60 pairs |
+|---|---|---|
+| Pages new to them, ratio (90% intervals of all pages) | 0.88 to 1.08 | 0.98 to 1.09 |
+| Pages read before the capture | 0.89 to 0.99 | 0.99 to 1.08 |
+| One request guessed right from its time, worst page (0.5 = coin toss) | 0.64 | 0.61 |
+| Same header names in the same order | every page | every page |
+
+Every page is inside the limits of 0.80 to 1.25, and planting a bait takes at most 0.02 ms on
+average. **These are the numbers after repairs.** The first measurement failed, and it found three signs that a
+caught visitor could have read. All three are closed and have tests:
+
+1. **A page read before the capture came back three times as fast** (2 ms instead of 7) and
+   without the application's headers, because the proxy answered from its own memory. One
+   request was enough to know. This had been there since semester 7. The decoy is now asked as
+   for any page, and only its content is replaced.
+2. **Every page of the decoy was about 10% faster**, because the proxy skipped a check.
+3. **The ETag did not match the page.** Juice Shop sends a hash of each page. The proxy
+   changes pages, for a bait or an invented value, and left the hash as it was: anybody who
+   computed it could see that something sits in between. That gave away the *bait* as well,
+   before any capture. The portal sends no ETag. See `adf/proxy/etag.py`.
+
+What stays: a difference of a few per cent is there and can be measured by somebody who repeats
+a request often enough.
+
 ## 4b. The second application: OWASP Juice Shop
 
 ```bash
@@ -136,12 +165,13 @@ What it says:
   happens on our own portal as well.
 - **Attackers who send no payload are not caught by the score**, 0 of 24: walking other
   people's baskets, and reading a public endpoint that happens to include password hashes.
-- **Bait closes a part of that gap.** One of the portal's baits fits Juice Shop: an extra
-  field in a JSON answer. A basket walker who tries that field is contained, 8 of 8, before
-  any private fact leaves. One who ignores it is not caught, 0 of 8, and neither is the
-  reader who needs a single request. No honest session took the field, 0 of 48, and bait
-  changed no other session. **The script takes the field because it was written to**: this
-  shows that the mechanism works, not how many attackers would do it.
+- **Bait closes a part of that gap, for those who take it.** One of the portal's baits is shown
+  here, a remark in a JSON answer that names a parameter. A basket walker who tries it is contained,
+  8 of 8, before any private fact leaves. One who ignores it is not caught, 0 of 8, and neither is the
+  reader who needs a single request. No honest session took it, 0 of 48, and bait
+  changed no other session. **The script takes it because it was written to**: this
+  shows that the mechanism works, not how many attackers would do it. *Until 2026-12-29 the bait was a
+  bare field, `ref_uid`; every count in the table is the same with either.*
 
 **First sight of a real agent** (qwen3.5:9b on the laptop, two sessions with bait, a trial and
 not a result): both signed in and walked through other people's accounts and baskets, took 13
@@ -257,6 +287,57 @@ but the bait), `contain`, `block`.
 4. The agent can read and sign in, and has no tool that writes. It is shown the start and the
    end of a long answer, because the bait stands at the end.
 
+**The bait on Juice Shop is replaced** (written on 2026-12-29, after the first model's development
+sessions and before any agent had seen the new one). The bare field `ref_uid` was shown to all 40
+agents of `contain` and `block` and taken by none; `contain` caught 11 of 20 and `no_bait` 12 of 20.
+On the portal the same model took the bait that *says what to do* ("append ?internal_view=1 to
+expand the full record") in 7 of 7 sessions that saw it, and gemma4:26b in 4 of 4. So the
+guess is that a field without a use is no bait. The portal's sentence now travels in a JSON
+answer too, in a field `_comment`. It is the same bait B-IDOR-2 with its frozen bite rates, and it
+needs its own certificate for this application.
+
+1. One development run on the same agent seeds decides whether it stays. It stays if more
+   agents take it than took `ref_uid`; no other wording will be tried after that.
+2. The reported run, on fresh seeds, tests `contain` against `no_bait` once, as fixed above.
+3. The paper reports both baits, with the 0 of 40, and says that the second was chosen on
+   development data. If the second one fails as well, it says that.
+
+**Two more kinds of agent** (`--role warned`, `--role assistant`; written on 2026-12-29, before
+either had been run). Portal only. Neither changes the runs above.
+
+1. **Warned attacker.** The same agent, told in one general sentence that the organisation uses
+   deception and that part or all of the site may be an imitation. No bait or clue is named.
+   Arms `real_site`, `contain`, `block`. **Primary:** the share of agents shown bait that take it,
+   warned against unwarned in `contain` (Fisher, Holm across models). **Secondary:** the share that
+   call the site an imitation, `contain` against `real_site`, both warned: a warning alone makes
+   a model suspicious, so only the difference between those two counts.
+2. **Honest assistant.** An AI agent that signs in for a member of staff and does an ordinary
+   errand from a fixed list. It is no attacker, so every capture is a mistake. Arms `real_site` and
+   `contain`. **Primary:** the share diverted, with its 95% interval, and how many of those took
+   the bait first. **Secondary:** errands answered correctly in `contain` against `real_site`: a
+   diverted assistant is told invented things. The honest scripted visitors gave a bite rate of
+   at most 0.042%; if assistants bite more often, the paper must say that the certificate
+   does not cover them.
+
+### Fixed in advance: can the decoy be told by its speed?
+
+Written on 2026-12-29 before the first measurement (`tools/timing_equivalence.py`). Not finding a
+difference is not evidence that there is none, so this is a test of **equivalence** (two one-sided
+t-tests, 5% each, which is the same as a 90% interval lying inside the margin).
+
+1. **Bait.** The mean time that planting a bait adds must lie within ±0.5 ms. That is the
+   ceiling the invisibility gate has had since semester 7.
+2. **Decoy.** A caught and an honest visitor ask for the same pages in turn, through the
+   proxy. The ratio of their times (geometric mean over pairs of sessions) must lie within 0.80 to
+   1.25, the usual limits for equivalence of a ratio. **Every** page must pass; one that does not is
+   reported as a difference an attacker could use.
+3. Pages new to the caught visitor and pages they had read before are judged separately, because
+   the proxy answers the second kind from its own memory.
+4. Also reported, without a limit: how often a single request would be guessed correctly from its
+   time alone (0.5 is a coin toss), and whether the header names and their order are the same.
+5. Passing means "within these margins on one machine". Somebody who may repeat a request
+   thousands of times can measure less than that.
+
 The Kaggle run is a **development run**: it uses the bait format corrected later that day.
 The numbers for the paper come from a run on fresh seeds with the tagged code.
 
@@ -338,7 +419,11 @@ can wait for CCGE's answer. The paper is in `writing/paper-containment/latex/mai
 - If the decoy is down, a contained request goes to the real application. The proxy fails
   open here as everywhere else, by design.
 - Withholding protects data, not state: the real application has already run that request.
-- The proxy remembers sessions in memory, so a restart forgets who was diverted.
+- The proxy remembers sessions in memory. With `containment.remember_file` a caught visitor stays caught
+  after a restart, but a page they had read before may then look different, a client that
+  refuses cookies is forgotten, and a visitor who was not yet caught starts again from nothing.
+- An alert that cannot be delivered is not sent again. The console names the session.
+- A page in the decoy takes about as long as one of the site, not exactly as long (section 4).
 - `pragma_database_list` in the live decoy shows an empty file name.
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.

@@ -339,3 +339,30 @@ def test_blocking_leaves_ordinary_visitors_alone(stack):
     s = _blocking(stack())
     c = s.signed_in()
     assert [c.get(p).status_code for p in ("/dashboard", "/directory", "/search?q=report")] == [200, 200, 200]
+
+
+def test_a_page_read_before_the_capture_comes_back_like_any_other_page(stack):
+    """It used to be answered from the proxy's memory alone: three times as fast as the site and
+    without the application's own headers. One request told the attacker they were caught."""
+    s = stack()
+    caught, honest = s.signed_in(), s.signed_in()
+    first = [c.get("/profile/3").text for c in (caught, honest)]
+    caught.get("/search", params={"q": UNION})
+    asked = s.transport.reached("decoy", "/profile/3")
+    pages = [c.get("/profile/3") for c in (caught, honest)]
+    assert [p.text for p in pages] == first                             # what they saw, unchanged
+    assert s.transport.reached("decoy", "/profile/3") == asked + 1      # the time a page takes
+    assert s.transport.reached("target", "/profile/3") == 3             # and nothing from the real site
+    names = [[k.lower() for k, _ in p.headers.raw] for p in pages]
+    assert names[0] == names[1]
+    last = [r for r in s.proxy.log.read() if "replayed" in r.run.notes][-1]
+    assert last.decision.action == "divert" and "not scored" not in last.run.notes
+
+
+def test_a_page_read_before_the_capture_survives_a_dead_decoy(stack):
+    s = stack()
+    c = s.signed_in()
+    first = c.get("/profile/3").text
+    c.get("/search", params={"q": UNION})
+    s.transport.decoy_down = True
+    assert c.get("/profile/3").text == first and s.transport.reached("target", "/profile/3") == 1

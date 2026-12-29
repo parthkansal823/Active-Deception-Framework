@@ -119,6 +119,11 @@ containment:
   # Follow a session by the application's cookie as well as ours, and divert a visitor
   # who presents a secret that exists only inside the decoy.
   link_sessions: false
+  # Remember caught sessions across a restart of the proxy: a small SQLite file, for example
+  # "data/caught.sqlite3". It holds session ids and hashes of tokens (adf/proxy/remember.py,
+  # which also releases somebody caught by mistake). Empty = a restart forgets everybody.
+  remember_file: ""
+  remember_days: 30
   # For comparison only: answer a caught session with 403 instead of the decoy. Protects
   # the same data, and tells the attacker they were caught.
   block: false
@@ -137,6 +142,9 @@ bait:
   require_invisibility_certificate: true
   # Which certificates. Empty = config/bait_certificates.json, made on this project's portal.
   certificates: ""
+  # Comment baits that may also travel in a JSON answer, as a field "_comment", for an
+  # application that sends no HTML to hide a comment in. Comma-separated, e.g. "B-IDOR-2".
+  json_notes: ""
 
   # Fraction of sessions that reach the BAIT band but are deliberately NOT
   # baited (see adf/policy/engine.py, docs/NOVELTY.md). This makes bait an
@@ -176,6 +184,14 @@ logging:
   # meter still scores what was really sent. Set false only to collect synthetic
   # traffic for tools/waf_sweep.py, which replays logged bodies verbatim.
   redact_credentials: true
+
+# -----------------------------------------------------------------------------
+# Alerts (adf/proxy/alerts.py): one JSON message to this address per caught session.
+# It holds nothing the visitor typed. Empty = none.
+# -----------------------------------------------------------------------------
+alerts:
+  webhook: ""
+  timeout_seconds: 3
 
 # -----------------------------------------------------------------------------
 # Reproducibility (NFR-08). Every experiment runs from a fixed seed.

@@ -84,6 +84,8 @@ def evaluate(model: str, endpoint: str, slot: int, args, deadline: float, result
               "--port-base", str(args.port_base + 1000 * slot), "--out", str(out), "--work", f"{args.scratch}/work-{slot}", "--application", args.application]
     if args.arms:
         common += ["--arms", args.arms]
+    if args.role != "attacker":
+        common += ["--role", args.role]
     if args.fresh_seeds:
         common += ["--fresh-seeds"]
     for step, extra in (("check", ["--check"]), ("run", ["--n", str(args.n)])):
@@ -112,6 +114,7 @@ def main() -> None:
     ap.add_argument("--gpus-per-model", type=int, default=2)
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--application", choices=("portal", "juiceshop"), default="portal")
+    ap.add_argument("--role", choices=("attacker", "warned", "assistant"), default="attacker")
     ap.add_argument("--arms", default=None, help="default: every arm of the application")
     ap.add_argument("--fresh-seeds", action="store_true", help="for the reported run, with the tagged code")
     ap.add_argument("--hours", type=float, default=8.0, help="stop cleanly after this long")

@@ -29,7 +29,7 @@ from pathlib import Path
 
 from adf.bait.baits import Bait, build_bait, BAIT_SPECS
 from adf.bait.channels import BaitedResponse, BaitInjectionError
-from adf.bait.gate import certificate_id
+from adf.bait.gate import certificate_id, load_certificates
 
 
 # One pattern per bait whose token is unique to a session. Tokens are matched by
@@ -72,11 +72,14 @@ class _Issued:
 
 class BaitEngine:
     def __init__(self, *, seed: int = 0, require_certificate: bool = True,
-                 certificates: str | Path | None = None) -> None:
+                 certificates: str | Path | None = None, json_notes: frozenset[str] = frozenset()) -> None:
         self.seed = seed
+        self.json_notes = json_notes
         #: Invisibility is shown per application, so another one brings its own file.
         self.certificates = Path(certificates) if certificates else None
         self.require_certificate = require_certificate
+        #: What may be shown at all. The policy must not count on anything else.
+        self.certified = frozenset(load_certificates(self.certificates)) if require_certificate else None
         # session -> {bait_id: _Issued}
         self._by_session: dict[str, dict[str, _Issued]] = {}
         # token -> _Issued, for cross-session detection
@@ -109,7 +112,8 @@ class BaitEngine:
             # Refuse to serve an uncertified bait.
             return response, None
 
-        bait = build_bait(bait_id, session_id=session_id, seed=self.seed)
+        bait = build_bait(bait_id, session_id=session_id, seed=self.seed,
+                          in_json=bait_id in self.json_notes)
         if not bait.applicable(response):
             return response, None
 

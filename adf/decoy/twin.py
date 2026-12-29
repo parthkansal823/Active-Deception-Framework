@@ -485,9 +485,28 @@ def _in_json(value) -> str:
 
 
 def _any_of(values) -> re.Pattern:
-    words = sorted(set(values), key=len, reverse=True)
-    # an empty alternation would match everywhere; this matches nowhere
-    return re.compile(r"(?<![^\W_])(?:" + "|".join(map(re.escape, words)) + r")(?![^\W_])" if words else r"(?!)")
+    """One pattern for all of them, the longest first. Written as a tree of shared beginnings:
+    listed one after the other, every value was tried at every character, and a long page took
+    a caught visitor noticeably longer (tools/timing_equivalence.py)."""
+    root: dict = {}
+    for word in set(values) - {""}:
+        node = root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node[""] = {}
+
+    def tree(node: dict) -> str:
+        start = ""
+        while len(node) == 1 and "" not in node:        # one way on: no recursion for long values
+            (ch, node), = node.items()
+            start += re.escape(ch)
+        ways = [re.escape(ch) + tree(after) for ch, after in sorted(node.items()) if ch]
+        if not ways:
+            return start
+        return f"{start}(?:{'|'.join(ways)})" + ("?" if "" in node else "")
+
+    # an empty pattern would match everywhere; this matches nowhere
+    return re.compile(r"(?<![^\W_])(?:" + tree(root) + r")(?![^\W_])" if root else r"(?!)")
 
 
 def _strings(body: str) -> list[str]:
