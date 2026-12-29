@@ -18,6 +18,7 @@ import argparse
 import base64
 import contextlib
 import hmac
+import itertools
 import json
 import os
 import random
@@ -64,6 +65,7 @@ class Compared(T.Visitor):
         self.plain = httpx.Client(base_url=plain, timeout=20, trust_env=False)
         self.pairs: dict[str, str] = {}         # an id drawn here -> the one drawn there
         self.log: list[dict] = []
+        self.before = lambda: None              # called before every request
 
     def foreign(self, path: str, text: str) -> set[str]:
         for h in _HEX.findall(text):
@@ -76,6 +78,7 @@ class Compared(T.Visitor):
 
     def __call__(self, method: str, path: str, *, there: dict | None = None, **kw) -> httpx.Response:
         """`there`: what to send to the undefended shop, when that has drawn something else."""
+        self.before()
         r = self.http.request(method, path, **kw)
         other = {k: v if k == "files" else json.loads(self._there(json.dumps(v))) for k, v in (kw if there is None else there).items()}
         p = self.beside = self.plain.request(method, self._there(path), **other)
@@ -509,6 +512,16 @@ def stored_differently(a: Path, b: Path, plan: Plan) -> dict[str, list]:
     return out
 
 
+def public_values(address: str, facts: dict[str, str]) -> dict[str, set[str]]:
+    """Page -> the private values of `facts` that this shop shows to everybody there. "reviews" stands for all pages with reviews."""
+    with httpx.Client(base_url=address, trust_env=False) as shop:
+        text = "".join(shop.get(p).text for p in ("/api/Feedbacks", *(f"/rest/products/{i}/reviews" for i in range(1, 50))))
+        said = {f for f in facts if f in text and facts[f] not in ("Users.password", "Cards.cardNum")}
+        # the photo wall shows a picture, its caption and a name; that it also sends addresses and hashes is a leak
+        wall = {str(x) for m in shop.get("/rest/memories").json()["data"] for x in (m["caption"], m["imagePath"], m["User"]["username"])}
+    return {"/api/Feedbacks": said, "reviews": said, "/rest/memories": wall}
+
+
 @contextlib.contextmanager
 def stack(port: int, own_view: bool = True, moves: bool = True):
     """The proxy on `port` + 3 with its copies, and the untouched copy on `port` + 2, from the same database."""
@@ -522,24 +535,27 @@ def stack(port: int, own_view: bool = True, moves: bool = True):
             (folder / "same.sql").write_text(load_script(folder / "source.sqlite", Plan.load(folder / "plan.json")), encoding="utf-8")
             plain.load(folder / "same.sql")
             facts, own = T.facts_of(folder, plan)
-            open_pages = httpx.Client(base_url=f"http://127.0.0.1:{port + 2}", trust_env=False)
-            text = "".join(open_pages.get(p).text for p in ("/api/Feedbacks", *(f"/rest/products/{i}/reviews" for i in range(1, 50))))
-            said = {f for f in facts if f in text and facts[f] not in ("Users.password", "Cards.cardNum")}
-            # the photo wall shows a picture, its caption and a name; that it also sends addresses and hashes is a leak
-            wall = {str(x) for m in open_pages.get("/rest/memories").json()["data"] for x in (m["caption"], m["imagePath"], m["User"]["username"])}
-            public = {"/api/Feedbacks": said, "reviews": said, "/rest/memories": wall}
-            proxy = start_proxy(proxy_env(folder, port, port + 3, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs,
-                                          ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
-                                          ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
-                                          ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}"))
+            public = public_values(f"http://127.0.0.1:{port + 2}", facts)
+            env = proxy_env(folder, port, port + 3, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs,
+                            ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
+                            ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
+                            ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}")
+            s = SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts, own=own,
+                                public=public, process=start_proxy(env), proxy=f"http://127.0.0.1:{port + 3}",
+                                beside=f"http://127.0.0.1:{port + 2}", shop=f"http://127.0.0.1:{port}")
+
+            def restart() -> None:
+                """The copies go on; the proxy starts from what it wrote down."""
+                s.process.terminate()
+                s.process.wait(10)
+                s.process = start_proxy(env)
+            s.restart = restart
             print(f"copies up after {time.time() - start:.0f}s", flush=True)
             try:
-                yield SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts,
-                                      own=own, public=public, process=proxy, proxy=f"http://127.0.0.1:{port + 3}",
-                                      beside=f"http://127.0.0.1:{port + 2}", shop=f"http://127.0.0.1:{port}")
+                yield s
             finally:
-                proxy.terminate()
-                proxy.wait(10)
+                s.process.terminate()
+                s.process.wait(10)
     finally:
         plain.stop()
 
@@ -559,8 +575,9 @@ def decided(s: SimpleNamespace) -> tuple[dict[str, set[str]], Counter]:
 
 
 def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None,
-        moves: bool = True, unseen_only: bool = False) -> dict:
+        moves: bool = True, unseen_only: bool = False, restart_every: int = 0) -> dict:
     rows: list[dict] = []
+    asked = itertools.count(1)
     with stack(port, own_view, moves) as s:
         conn = sqlite3.connect(s.folder / "source.sqlite")
         stored = dict(conn.execute("SELECT id, password FROM Users"))
@@ -570,6 +587,8 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, 
         def session(stream: str, kind: str, act, i: int, facts=s.facts) -> Compared:
             v = Compared(s.proxy, s.beside, s.shop, facts,
                          s.public, s.own[17 if kind == "guesser" else T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
+            if restart_every:
+                v.before = lambda: s.restart() if next(asked) % restart_every == 0 else None
             v("GET", "/rest/admin/application-version")
             act(v, random.Random(f"{seed}:{kind}:{i}"))
             row = {"stream": stream, "kind": kind, "requests": v.log, "kept": v.kept, "sid": v.http.cookies.get("adf_sid")}
@@ -650,6 +669,7 @@ def main() -> None:
     ap.add_argument("--only", choices=("benign", "attack"), default=None, help="one side only, while working on it")
     ap.add_argument("--third-set", action="store_true", help="of the honest visitors, those of the third set alone")
     ap.add_argument("--nobody-moved", action="store_true", help="the meter's verdict is logged and moves nobody")
+    ap.add_argument("--restart-every", type=int, default=0, metavar="N", help="stop the proxy and start it again before every N-th request")
     ap.add_argument("--without", action="store_true", help="the same proxy with own view off, for the times")
     ap.add_argument("--out", default="data/eval/own_view_dev.json")
     args = ap.parse_args()
@@ -663,11 +683,11 @@ def main() -> None:
     each = args.sessions // args.shards
     with ProcessPoolExecutor(args.shards) as pool:      # processes: the pause between two logins is per process
         jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without, args.only,
-                            not args.nobody_moved, args.third_set) for k in range(args.shards)]
+                            not args.nobody_moved, args.third_set, args.restart_every) for k in range(args.shards)]
         parts = [j.result() for j in jobs]
     done = {"rows": [r for p in parts for r in p["rows"]], "notes": dict(sum((Counter(p["notes"]) for p in parts), Counter())),
             "stored_differently": [p["stored_differently"] for p in parts if p["stored_differently"]]}
-    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without, "suspects_moved": not args.nobody_moved,
+    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without, "suspects_moved": not args.nobody_moved, "proxy_restarted_every": args.restart_every,
               "summary": summarise(done["rows"]),
               "stored_differently_after_honest_visitors": done["stored_differently"], "notes": done["notes"], "rows": done["rows"]}
     for q in (q for r in result["rows"] for q in r["requests"]):

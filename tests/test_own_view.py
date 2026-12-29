@@ -366,6 +366,17 @@ def test_a_forgotten_password_can_be_replaced(shop):
     assert all(state.twin_tokens.get(shop.decoy_upstream) for state in shop._state.values()), "signed in on the twin too"
 
 
+def test_a_private_field_with_a_name_nobody_could_guess_can_be_declared(shop):
+    sent = {"email": ANA[1], "word": "blue", "new": "asked-only-once"}
+    shop.own_view = OwnView(shop, {"name_pages": "/forgotten", "private_fields": "new:password, word"}.get)
+    c = shop.visitor()
+    assert c.post("/forgotten", json=sent).status_code == 200
+    assert _login(c, ANA[1], "asked-only-once") == 200 and c.get("/me").json()["email"] == ANA[1]
+    assert not any("asked-only-once" in told or "blue" in told for told in shop.transport.told)
+    with pytest.raises(ValueError, match="not a kind"):
+        OwnView(shop, {"private_fields": "new:pasword"}.get)
+
+
 def test_the_number_of_an_order_is_the_shops_own(shop):
     c = shop.visitor()
     _login(c, ANA[1], ANA[2])

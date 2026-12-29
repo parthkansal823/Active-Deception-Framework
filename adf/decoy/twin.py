@@ -48,7 +48,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from adf.decoy import stored_password
+from adf.decoy import since, stored_password, xml_body
 from adf.decoy.credential import honey_password
 from adf.decoy.world import _FIRST, _LAST
 
@@ -416,6 +416,8 @@ class Own:
         self.salted = ""                            # the real one, where a password cannot be looked up
         self.refused: set[str] = set()              # tried and wrong, or every look would cost the slow function again
         self.said: dict[str, str] = {}              # passwords in the request being answered -> what the twin was told
+        self.fresh: dict[str, str] = {}             # salted ones just typed, until adf/decoy/since.py has kept them
+        self.ref = ""                               # whose this is, for that file
 
     def take(self, other: Own) -> None:
         self.values |= other.values
@@ -437,6 +439,9 @@ class Overlay:
     The proxy needs the real private values in memory to do this. It already carries
     every one of them in the traffic it forwards, but `decoy.twin_dir` is as sensitive as
     the application's own database and must be protected like it."""
+
+    folder: Path                                    # set by load_overlay
+    shape = staticmethod(_Faker.shape)
 
     def __init__(self, source: Path, twin: Path, plan: Plan, *, seed: int) -> None:
         real, fake = sqlite3.connect(source), sqlite3.connect(twin)
@@ -503,7 +508,7 @@ class Overlay:
         #: Stored in a form this proxy cannot compute: nobody with one could be recognised.
         self.unreadable = sorted({h[:12] for h in salted if not stored_password.is_known(h)}
                                  | {h[:12] for h in self._password if _DIGEST.fullmatch(h) and len(h) not in _HASHES})
-        self._any_salted, self._key = next(iter(salted), ""), secrets.token_bytes(16)
+        self.any_salted, self._key = next(iter(salted), ""), secrets.token_bytes(16)
         #: How this application stores a password: names of digests, "" for as it is, and "salted" for one that was
         #: tried once and is remembered here under a digest of our own.
         self._algorithms = sorted({_HASHES[len(h)] if _DIGEST.fullmatch(h) else "" for h in self._password
@@ -511,12 +516,13 @@ class Overlay:
                                   | ({"salted"} if salted else set()))
         #: Private values that are also the name of a column, and so of a field in many answers.
         self._words = {c for t in plan.tables.values() for c in t.columns} & pairs.keys()
-        self._usernames = {a for a, k in self._kinds.items() if k == "username"}
+        self.usernames = {a for a, k in self._kinds.items() if k == "username"}
         #: Columns that hold each value once only: the application tells everybody whether one is taken.
         self._once = {c.lower() for c in _unique_columns(source, plan)}
         self._stored: dict[str, tuple[int, str]] = {}           # typed in since, and accepted -> its key in `typed`
         self._accounts: dict[str, list[Own]] = {}
-        for own in people.values():
+        for person, own in people.items():
+            own.ref = f"p{person}"
             for name in own.names:
                 self._accounts.setdefault(name, []).append(own)
         #: Private values typed in since the copy was made: (who typed it, real) -> invented.
@@ -533,7 +539,7 @@ class Overlay:
 
     def notice_password(self, seen: set[str], body: str) -> None:
         """A login the real application accepted: this visitor knows that password."""
-        for own, _, _, _, password in self.proof(body) if self._any_salted else ():
+        for own, _, _, _, password in self.proof(body) if self.any_salted else ():
             self._password[self._quick(password)] = own.twin_password
         seen.update(h for v in _strings(body) for h in self._hashes(v) if h in self._password)
 
@@ -581,8 +587,8 @@ class Overlay:
     def recognise(self, body: str) -> None:
         """`proof`, for a thread of its own: everything slow in it is remembered. An unknown name takes as
         long as a wrong password, or the time would tell which names exist."""
-        if self._any_salted and next(self.proof(body), None) is None and not any(s in self._accounts for s in _strings(body)):
-            stored_password.opens(self._any_salted, "nobody")
+        if self.any_salted and next(self.proof(body), None) is None and not any(s in self._accounts for s in _strings(body)):
+            stored_password.opens(self.any_salted, "nobody")
 
     def named(self, *texts: str) -> Own:
         """The accounts whose name or address was typed here in full."""
@@ -641,6 +647,8 @@ class Overlay:
                     new.passwords[h] = invented
                     if h != self._quick(v):         # that one exists only here
                         self._pair(new, h, theirs)
+                    else:
+                        new.fresh[h] = v
             elif (own.key, v) not in self.typed:
                 fake = self._unused(own.values | new.values, own.key, kind, value)
                 if kind == "email" and _ORDINARY["email"].fullmatch(v):         # must not be somebody's already
@@ -650,7 +658,7 @@ class Overlay:
                 if kind in ("email", "username"):
                     new.names[v] = fake
                 if kind == "username":
-                    self._usernames.add(v)
+                    self.usernames.add(v)
         own.take(new)
         return new
 
@@ -724,13 +732,41 @@ class Overlay:
             own.passwords[h] = invented if by_twin else own.twin_password
             own.twin_password = own.passwords[h]
 
+    def declare(self, field_: str, kind: str) -> None:
+        """What is typed into a field of this name is private, and of this kind."""
+        if kind not in {k for k, _ in _BY_NAME} - {"keep"} | {"text"}:
+            raise ValueError(f"decoy.private_fields: {field_}:{kind} is not a kind of value")
+        self._typed_kinds[field_.lower()] = kind
+
+    # -- for adf/decoy/since.py --
+
+    def people(self) -> list[Own]:
+        return [own for same in self._accounts.values() for own in same]
+
+    @staticmethod
+    def somebody(ref: str) -> Own:
+        own = Own()
+        own.ref = ref
+        return own
+
+    def typed_before(self, by: Own, pairs: list, names: dict, passwords: dict, usernames: set[str]) -> Own:
+        """What `learn` returned for a request before the restart."""
+        new = Own(by.key)
+        for real, invented in pairs:
+            self._pair(new, real, invented)
+        new.names, new.passwords = dict(names), dict(passwords)
+        self.usernames |= usernames
+        self.honey.update(p for p in passwords.values() if len(p) >= 8 and not p.isdigit())
+        by.take(new)
+        return new
+
     def account(self, name: str) -> Own | None:
         return next(iter(self._accounts.get(name, ())), None)
 
     def names_in_address(self, path: str) -> frozenset[str]:
         """Parts of an address that somebody is also called. `/admin/` is a page of most applications and `admin` an
         account of many: only a page declared to be about the person named in it is translated there."""
-        return frozenset(p for p in path.split("/") if p in self._usernames)
+        return frozenset(p for p in path.split("/") if p in self.usernames)
 
     def shown_of(self, name: str, public: Own) -> Own:
         """What the site shows to anybody of the person called `name`."""
@@ -764,7 +800,7 @@ class Overlay:
         for piece in fields.split("&"):
             name, named, raw = piece.partition("=") if "=" in piece else ("", "", piece)
             value = urllib.parse.unquote_plus(raw)
-            fake = value if not named and value in self._usernames else self.into_twin(known, value, urllib.parse.unquote_plus(name))
+            fake = value if not named and value in self.usernames else self.into_twin(known, value, urllib.parse.unquote_plus(name))
             out.append(piece if fake == value else name + named + _quoted_like(raw, fake))
         return "&".join(out)
 
@@ -774,7 +810,9 @@ class Overlay:
         try:
             sent = json.loads(body)
         except ValueError:
-            return self.fields_into_twin(known, body) if "=" in body and body.lstrip()[:1] != "<" else self.into_twin(known, body)
+            if xml_body.is_xml(body):
+                return xml_body.rewritten(body, lambda name, value: self.into_twin(known, value, name))
+            return self.fields_into_twin(known, body) if "=" in body else self.into_twin(known, body)
 
         def one(x, field=""):
             if isinstance(x, dict):
@@ -800,7 +838,8 @@ class Overlay:
         write = _writer(kind)
         text = self.for_visitor(known.values, text, write)
         pairs = [*known.said.items(), *self._pairs(known)]      # an error page repeats the address, password and all
-        back = [(write(invented), write(real)) for real, invented in pairs if self.real_of.get(_in_json(invented)) != _in_json(real)]
+        back = [(write(invented), write(real)) for real, invented in pairs
+                if self.real_of.get(_in_json(invented)) != _in_json(real) or _in_json(real) not in known.values]
         if "%" in text or "+" in text:
             back += [(write(quoted), write(as_in(real))) for real, invented in pairs for as_in in _IN_ADDRESSES
                      if (quoted := as_in(invented)) != invented]
@@ -915,11 +954,11 @@ def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
 
 
 def _fields(body: str) -> list[tuple[str, object]]:
-    """Every (name, value) in a JSON or form body."""
+    """Every (name, value) in a body: JSON, XML or a form."""
     try:
         todo, out = [("", json.loads(body))], []
     except ValueError:
-        return list(urllib.parse.parse_qsl(body))
+        return xml_body.fields(body) if xml_body.is_xml(body) else list(urllib.parse.parse_qsl(body))
     while todo:
         name, x = todo.pop()
         if isinstance(x, dict):
@@ -1037,11 +1076,11 @@ def _any_of(values) -> re.Pattern:
 
 
 def _strings(body: str) -> list[str]:
-    """Every string value in a JSON or form body."""
+    """Every string value in a body: JSON, XML or a form."""
     try:
         todo, out = [json.loads(body)], []
     except ValueError:
-        return [v for _, v in urllib.parse.parse_qsl(body)]
+        return [v for _, v in (xml_body.fields(body) if xml_body.is_xml(body) else urllib.parse.parse_qsl(body))]
     while todo:
         x = todo.pop()
         if isinstance(x, dict):
@@ -1056,14 +1095,29 @@ def _strings(body: str) -> list[str]:
 def prepare(source: Path, folder: Path, *, seed: int, overrides: dict[str, str] | None = None) -> Plan:
     """Fill `folder` with everything the proxy and a second copy of the app need."""
     folder.mkdir(parents=True, exist_ok=True)
+    since.forget(folder)
     folder.chmod(0o700)                 # it will hold the real private data
     if source.resolve() != (folder / "source.sqlite").resolve():
         shutil.copyfile(source, folder / "source.sqlite")
     plan = build_twin(folder / "source.sqlite", folder / "twin.sqlite", seed=seed, overrides=overrides)
     plan.save(folder / "plan.json")
     (folder / "load.sql").write_text(load_script(folder / "twin.sqlite", plan), encoding="utf-8")
+    (folder / _MADE).write_text(_state_of(folder), encoding="utf-8")
     return plan
 
 
+#: What both files were when the twin was made.
+_MADE = "made.txt"
+
+
+def _state_of(folder: Path) -> str:
+    return "".join(f"{hashlib.sha256((folder / name).read_bytes()).hexdigest()}  {name}\n" for name in ("source.sqlite", "twin.sqlite"))
+
+
 def load_overlay(folder: Path, *, seed: int) -> Overlay:
-    return Overlay(folder / "source.sqlite", folder / "twin.sqlite", Plan.load(folder / "plan.json"), seed=seed)
+    if (folder / _MADE).exists() and (folder / _MADE).read_text(encoding="utf-8") != _state_of(folder):
+        raise ValueError(f"{folder}: source.sqlite or twin.sqlite has changed since the twin was made. The proxy pairs real and invented "
+                         "values from them, so no application may run on these files: give the second copy load.sql, or a copy of twin.sqlite")
+    out = Overlay(folder / "source.sqlite", folder / "twin.sqlite", Plan.load(folder / "plan.json"), seed=seed)
+    out.folder = folder
+    return out

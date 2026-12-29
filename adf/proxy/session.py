@@ -66,16 +66,20 @@ class SessionRegistry:
     def tokens_of(self, session_id: str) -> list[str]:
         return [token for token, sid in self._by_app.items() if sid == session_id]
 
+    def carried(self, request: Request) -> list[str]:
+        """The application's session tokens in a request."""
+        return [t for t in (request.headers.get("authorization", "").partition(" ")[2].strip(),
+                            request.cookies.get(self.app_cookie, "")) if t] if self.app_cookie else []
+
     def resolve(self, request: Request) -> tuple[str, str, bool]:
         """Return (session_id, fingerprint, is_new)."""
         fingerprint = self._fingerprint(request)
 
-        if self.app_cookie:
-            bearer = request.headers.get("authorization", "").partition(" ")[2].strip()
-            own = request.cookies.get(self.app_cookie, "")
-            linked = self._by_app.get(bearer) or self._by_app.get(own)
+        tokens = self.carried(request)
+        if tokens:
+            linked = next(filter(None, map(self._by_app.get, tokens)), None)
             if linked is None and self._store is not None:
-                linked = self._store.session_of(bearer) or self._store.session_of(own)
+                linked = next(filter(None, map(self._store.session_of, tokens)), None)
             if linked is not None:
                 return linked, fingerprint, False
 

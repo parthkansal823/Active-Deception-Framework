@@ -188,6 +188,7 @@ decoy:
   drawn_fields: ""
   changing_gets: ""
   name_pages: ""
+  private_fields: ""             # form fields with a private value under an unusual name: "new:password"
 
 # -----------------------------------------------------------------------------
 # Logging (spec §6.11, NFR-13).

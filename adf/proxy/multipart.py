@@ -60,10 +60,15 @@ def is_text(message) -> bool:
 
 
 def typed_text(request, body: bytes) -> str:
-    """What the visitor filled in, as text: JSON or a form. "" for anything else, such as a picture."""
+    """What the visitor filled in, as text: JSON, XML or a form. "" for anything else, such as a picture."""
     kind = request.headers.get("content-type", "")
     if "multipart/form-data" in kind.lower():
         return as_form(body, kind)
+    if not kind:                                # an application need not insist on it
+        try:
+            return body.decode("utf-8")
+        except ValueError:
+            return ""
     return body.decode("utf-8", "surrogateescape") if body and is_text(request) else ""
 
 

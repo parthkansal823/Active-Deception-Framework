@@ -33,6 +33,10 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
   name_pages       addresses where somebody not signed in types a name or address in full. The login
                    too, if it tells a wrong password from an unknown name
 
+  private_fields   fields of a form that hold something private under a name nobody could guess, with its kind:
+                   `new:password, word:text`. Known without: names like `password` or `email`, those of the
+                   database's own private columns, and anything typed twice in one form
+
 WHAT IT DOES NOT COVER.
   * A request that changes something has to reach the real application, and whether that accepted
     it is one bit. If the two copies disagree, the visitor gets the real status without its text.
@@ -42,6 +46,8 @@ WHAT IT DOES NOT COVER.
     bring. (Typed in one piece it comes back as typed, Overlay.as_typed.)
   * On a name page the visitor learns whether that account exists, as they do without us.
   * A number computed for one person, such as a balance, is the invented one unless many share it.
+  * Who joined, and every new password, survives a restart of the proxy (adf/decoy/since.py). The numbers
+    of new rows that the copies count differently (`paired_paths`) and answers to a puzzle do not.
   * A file somebody uploads is given to every copy as it is, and what is in it is not looked at.
   * A file the application makes for somebody (a PDF) holds the invented data.
   * While the twin is down the real application answers, as in every other mode (NFR-04).
@@ -58,6 +64,7 @@ from fnmatch import fnmatchcase
 import httpx
 from fastapi import Request
 
+from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _swap, words_of
 from adf.proxy import multipart
 
@@ -114,7 +121,11 @@ class OwnView:
         if proxy.twin.unreadable:
             raise ValueError("containment.own_view must recognise people by their password, and cannot with those stored as "
                              f"{', '.join(proxy.twin.unreadable)}... (adf/decoy/stored_password.py)")
+        if proxy.sessions.fingerprint_fallback:
+            raise ValueError("containment.own_view excludes session.fingerprint_fallback: two people with the same address "
+                             "and browser would be one visitor, and see each other's data")
         self.upstream = str(get("view_upstream", "") or "") or proxy.decoy_upstream
+        self._copies = {"view": self.upstream, "decoy": proxy.decoy_upstream}       # as adf/decoy/since.py calls them
         self.seconds = float(get("public_seconds", 300))
         self._shows: dict[str, set[str]] = {}               # page -> the fields that are public, none named: all
         for page in expand(str(get("public_pages", "") or "")):
@@ -129,10 +140,22 @@ class OwnView:
         self.paired, self.changing = _list(str(get("paired_pages", "") or "")), _list(str(get("changing_gets", "") or ""))
         self.names = _list(str(get("name_pages", "") or ""))
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
+        self.since = Since(proxy.twin.folder, proxy.twin)
+        for field, _, kind in (x.partition(":") for x in _list(str(get("private_fields", "") or ""))):
+            proxy.twin.declare(field, kind or "text")
         self._due, self._first, self._later = 0.0, asyncio.Lock(), None
 
-    async def recognise(self, request: Request, body: bytes) -> None:
-        """Checking a salted password takes a tenth of a second or more. Not while everybody waits."""
+    async def recognise(self, request: Request, body: bytes, state) -> None:
+        """Whose token is this, if they signed in before the proxy was started? And checking a salted password
+        takes a tenth of a second or more: not while everybody waits."""
+        for token in self.proxy.sessions.carried(request):
+            found = None if any(token in t for t in state.twin_tokens.values()) else self.since.whose(token)
+            if found is not None:
+                own, theirs = found
+                if not any(own is a for a in state.accounts):
+                    state.accounts.append(own)
+                for copy, other in theirs.items():
+                    state.twin_tokens.setdefault(self._copies[copy], {})[token] = other
         if request.url.path == self.proxy.dialect.login_path:
             await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
 
@@ -164,26 +187,42 @@ class OwnView:
             out.take(own)
         return out
 
-    async def confirm(self, request: Request, body: bytes, state) -> None:
+    def _let_in(self, state, own: Own, true: list[str], answers: list) -> None:
+        """`own` holds the application's tokens from now on. Every copy gave its own, which stay here."""
+        fresh = {"": dict.fromkeys(true, "")}
+        for copy, upstream in self._copies.items():
+            theirs = next((r for u, r in answers if u == upstream), None)
+            if isinstance(theirs, httpx.Response) and theirs.status_code < 400:
+                fresh[copy] = dict(zip(true, self.proxy.sessions.issued(theirs.headers.get_list("set-cookie"), theirs.content), strict=False))
+                state.twin_tokens.setdefault(upstream, {}).update(fresh[copy])
+        self.since.note_tokens(own, fresh)
+
+    def let_in_decoy(self, own: Own, answer: httpx.Response) -> None:
+        """The same for somebody caught, who gets the decoy's own token."""
+        self.since.note_tokens(own, {"": dict.fromkeys(self.proxy.sessions.issued(answer.headers.get_list("set-cookie"), answer.content), "")})
+
+    async def confirm(self, request: Request, body: bytes, state) -> Own | None:
         """Somebody caught signs in with the right name and password. Their account is opened only if the
         application itself would do so: the password may have been changed since, or not be enough. It is
-        asked in our words, two fields and nothing else the visitor sent."""
+        asked in our words, two fields and nothing else the visitor sent. Returns the account, if it is open."""
         p, text = self.proxy, multipart.typed_text(request, body)
         if not p.dialect.login_path or request.url.path != p.dialect.login_path:
-            return
+            return None
         found = next(((own, name, field, password) for own, at, name, field, password in p.twin.proof(text)
                       if at == p.dialect.username_field and re.fullmatch(r"\w+", field)), None)
         if found is None or any(found[0] is a for a in state.accounts):
-            return
+            return found and found[0]
         own, name, field, password = found
         as_json = "json" in request.headers.get("content-type", "")
         try:
             real = await p._client.post(p.target_upstream.rstrip("/") + p.dialect.login_path, follow_redirects=False,
                                         **{"json" if as_json else "data": {p.dialect.username_field: name, field: password}})
         except httpx.HTTPError:
-            return
-        if self._signed_in(real):
-            state.accounts.append(own)
+            return None
+        if not self._signed_in(real):
+            return None
+        state.accounts.append(own)
+        return own
 
     def _signed_in(self, answer: httpx.Response) -> bool:
         """Did the application let them in? Some say no with 200, so a session must come with it, or
@@ -217,12 +256,18 @@ class OwnView:
         real, twin = await self._everywhere(request, body, state, answers)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
-        by_twin = isinstance(twin, httpx.Response) and twin.status_code < 400
+        by_twin, agreed = isinstance(twin, httpx.Response) and twin.status_code < 400, {}
         if real.status_code < 400 and state.half_in is not None:
             self._second_step(state, answers)
         if real.status_code < 400:
             named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
             p.twin.accepted(account or named, new, by_twin=by_twin)
+            for name, invented, true in _differing(_json(twin), _json(real)) if by_twin else ():
+                if (isinstance(true, str) and _same_form(invented, true)
+                        and any(name == field and fnmatchcase(at, where) for where, field in self.drawn)):
+                    p.twin._pair(account or state.own, true, invented)
+                    agreed[invented] = true
+            await asyncio.to_thread(self.since.note, account or state.own, account or named, new, by_twin=by_twin, drawn=agreed)
             # a new review, or a change to one: public from this moment on. A change to /people/7 changes the list /people
             above = {at[:i] for i, c in enumerate(at) if c == "/" and i}
             touched = {request.url.path, *above, *(page for value, (page, _) in state.paired_on.items() if value in text)}
@@ -231,7 +276,7 @@ class OwnView:
         if isinstance(twin, httpx.HTTPError):
             return real, "decoy unreachable: the application's own answer"
         if real.status_code < 400 and by_twin:
-            remark, agreed = "", {}
+            remark = ""
             for upstream, other in answers:
                 paths = state.paired_paths.setdefault(upstream, {})
                 for name, invented, true in _differing(_json(twin), _json(other)):
@@ -239,11 +284,6 @@ class OwnView:
                         paths[f"{at}/{invented}"] = f"{at}/{true}"
                         if name == "id" and upstream == p.target_upstream:
                             remark = "the copies number a new row differently"
-            for name, invented, true in _differing(_json(twin), _json(real)):
-                if (isinstance(true, str) and _same_form(invented, true)
-                        and any(name == field and fnmatchcase(at, where) for where, field in self.drawn)):
-                    p.twin._pair(account or state.own, true, invented)
-                    agreed[invented] = true
             return self._final(request, state, real, twin, agreed), remark
         if real.status_code >= 400 and not by_twin:
             return twin, ""
@@ -257,7 +297,9 @@ class OwnView:
         p, known = self.proxy, self.known(request, state)
         ours, theirs = (p.sessions.issued(r.headers.get_list("set-cookie"), r.content) for r in (twin, real))
         swap = {a: b for a, b in zip(ours, theirs, strict=False) if state.accounts and p.twin.speaks_only_of(known, b)}
-        state.twin_tokens.setdefault(self.upstream, {}).update({b: a for a, b in swap.items()})
+        if swap:
+            state.twin_tokens.setdefault(self.upstream, {}).update(renewed := {b: a for a, b in swap.items()})
+            self.since.note_tokens(state.accounts[-1], {"": dict.fromkeys(renewed, ""), next(c for c, u in self._copies.items() if u == self.upstream): renewed})
 
         def put(text: str) -> str:
             for a, b in swap.items():
@@ -319,11 +361,7 @@ class OwnView:
             return real, "the application wants more than the right password"
         if not any(own is a for a in state.accounts):
             state.accounts.append(own)
-        true = p.sessions.issued(real.headers.get_list("set-cookie"), real.content)
-        for upstream, r in upstreams[1:]:       # the first is the application itself
-            if isinstance(r, httpx.Response) and r.status_code < 400:
-                state.twin_tokens.setdefault(upstream, {}).update(
-                    zip(true, p.sessions.issued(r.headers.get_list("set-cookie"), r.content), strict=False))
+        self._let_in(state, own, p.sessions.issued(real.headers.get_list("set-cookie"), real.content), upstreams[1:])
         if isinstance(twin, httpx.HTTPError) or twin.status_code >= 400:
             return real, ("signed in on the application but not on the twin: "
                           + (f"{type(twin).__name__} {twin}" if isinstance(twin, httpx.HTTPError) else str(twin.status_code)))
@@ -333,15 +371,11 @@ class OwnView:
         """Somebody whose password was right, and whom the application asked for more, has now given it.
         That is the application's word, so it opens only the account whose password was proven here."""
         p, own = self.proxy, state.half_in
-        tokens = {upstream: p.sessions.issued(r.headers.get_list("set-cookie"), r.content)
-                  for upstream, r in answers if isinstance(r, httpx.Response) and r.status_code < 400}
-        true = tokens.get(p.target_upstream, [])
+        true = p.sessions.issued(answers[0][1].headers.get_list("set-cookie"), answers[0][1].content)      # the application's
         if true and all(p.twin.speaks_only_of(own, t) and p.twin.is_about(own, t) for t in true):
             state.half_in = None
             state.accounts.append(own)
-            for upstream, theirs in tokens.items():
-                if upstream != p.target_upstream:
-                    state.twin_tokens.setdefault(upstream, {}).update(zip(true, theirs, strict=False))
+            self._let_in(state, own, true, answers[1:])
 
     async def _everywhere(self, request, body, state, answers: list | None = None):
         """The same request to the application, the twin, and the decoy if that is a third copy.

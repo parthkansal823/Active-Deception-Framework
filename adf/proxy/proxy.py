@@ -423,7 +423,7 @@ class Proxy:
         state._last_vector = None    # type: ignore[attr-defined]
 
         if self.own_view is not None:
-            await self.own_view.recognise(request, body)
+            await self.own_view.recognise(request, body, state)
         contained = self._contain_early(request, body, state, session_id)
         if contained:
             state.diverted = True
@@ -475,9 +475,10 @@ class Proxy:
             if own_view is not None and not decoy_fallback:
                 upstream_response, aside = await own_view.answer(request, body, state)
             else:
-                if self.own_view is not None and state.diverted:
-                    await self.own_view.confirm(request, body, state)
+                own = await self.own_view.confirm(request, body, state) if self.own_view is not None and state.diverted else None
                 upstream_response = await self._forward(request, body, upstream, state)
+                if own is not None:
+                    self.own_view.let_in_decoy(own, upstream_response)
         except httpx.HTTPError as exc:
             # A DIVERTED session whose decoy is unreachable must never be served
             # an error. The site failing at the exact request the attacker was
