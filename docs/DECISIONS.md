@@ -2029,6 +2029,7 @@ has a test that fails without the repair.
 - For an account whose name is also its password, the name alone was enough. The two must now stand in two fields.
 - The proxy answered `/openapi.json` itself, with the title "ADF reverse proxy". Anybody could see that something stood in front.
   It was so from the first commit on (August 2026), in semester 7 too. Requests for that page were not logged either.
+  No agent transcript or evaluation file in this repository contains the title, so no published number depends on it.
 
 **What this says about our method.** Our own attacks on Juice Shop gave 0 before and after these faults were repaired. An
 evaluation with 0 leaks shows that these attacks fail, not that none can work. The paper has to say it that way.
