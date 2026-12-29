@@ -23,8 +23,8 @@
       "injections_run_on_real_database": 94,
       "stopped_before_forwarding": 0,
       "answer_withheld": 0,
-      "median_ms_deciding_request": 9.73,
-      "median_ms_any_request": 9.97
+      "median_ms_deciding_request": 11.04,
+      "median_ms_any_request": 11.44
     },
     "withhold": {
       "attack_sessions": 180,
@@ -44,8 +44,8 @@
       "injections_run_on_real_database": 94,
       "stopped_before_forwarding": 0,
       "answer_withheld": 168,
-      "median_ms_deciding_request": 16.27,
-      "median_ms_any_request": 10.32
+      "median_ms_deciding_request": 18.08,
+      "median_ms_any_request": 12.18
     },
     "score_first": {
       "attack_sessions": 180,
@@ -65,8 +65,8 @@
       "injections_run_on_real_database": 17,
       "stopped_before_forwarding": 129,
       "answer_withheld": 0,
-      "median_ms_deciding_request": 11.46,
-      "median_ms_any_request": 10.34
+      "median_ms_deciding_request": 12.76,
+      "median_ms_any_request": 11.21
     },
     "contain": {
       "attack_sessions": 180,
@@ -86,8 +86,29 @@
       "injections_run_on_real_database": 17,
       "stopped_before_forwarding": 129,
       "answer_withheld": 39,
-      "median_ms_deciding_request": 12.86,
-      "median_ms_any_request": 10.28
+      "median_ms_deciding_request": 14.02,
+      "median_ms_any_request": 11.28
+    },
+    "block": {
+      "attack_sessions": 180,
+      "caught": 168,
+      "benign_sessions": 120,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 0,
+      "leak_rate_after_decision": [
+        0.0,
+        0.0,
+        0.0224
+      ],
+      "private_facts_after_decision": 0,
+      "password_hashes_after_decision": 0,
+      "private_facts_before_decision": 89,
+      "private_facts_never_caught": 21,
+      "injections_run_on_real_database": 17,
+      "stopped_before_forwarding": 129,
+      "answer_withheld": 39,
+      "median_ms_deciding_request": 6.09,
+      "median_ms_any_request": 5.55
     }
   },
   "versus_forward_first": {
@@ -102,6 +123,11 @@
       "decided_at_changed": 0
     },
     "contain": {
+      "compared": 300,
+      "caught_changed": 0,
+      "decided_at_changed": 0
+    },
+    "block": {
       "compared": 300,
       "caught_changed": 0,
       "decided_at_changed": 0
