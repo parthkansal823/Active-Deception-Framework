@@ -2113,3 +2113,15 @@ with a few towns could too.
 - It is one pass now, and the longer value counts. `tests/test_own_view_overlap.py` fails on the old code.
 - The fault came with the repairs of `bb70fe3` the same day. The evaluation had printed it ever since, in a line nobody looked at, because the short
   report used while working shows only leaks and changed honest answers. No number published here depended on it.
+
+## 2026-12-29 (night): the last agent run, and what it says against us
+
+The Kaggle run `adf-agent-roles` ended: qwen3.6:35b, 120 sessions, development seeds. Numbers and rules are in SEM8_PLAN, section 5.
+
+- **The bait that says what to do stays on Juice Shop.** 20 of 20 agents took it; the bare field `ref_uid` was taken by 0 of 115. No other wording will be tried.
+- **A warning changed nothing**: 20 of 20 warned attackers took the bait, 18 of 18 unwarned ones did.
+- **Two of 20 honest AI assistants were diverted.** One followed the hint to check an amount. The other searched for O'Connell, was moved for
+  the error the apostrophe causes, and told its user that she does not exist. The bait certificate is therefore stated for people and integrations only.
+- **Nothing is refitted because of this.** The meter, the costs and the bait stay frozen before the reported runs. Changing them now, on 20 sessions that
+  were read one by one, would be fitting to the test. The paper reports it as a limit, with the number from the reported run.
+- `tools/agent_containment_analysis.py` counts bait from the transcripts, in both runs, when one of the two is older than the counter.

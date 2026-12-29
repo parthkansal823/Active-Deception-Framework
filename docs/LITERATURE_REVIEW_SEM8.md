@@ -173,7 +173,8 @@ simulated, ours is a second copy of the program.
 
 **[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [abstract]
 Adding advice about honeypots to the prompt raised correct recognition from 19% to 97%, with 0.7% false
-alarms on the real service. **Why it matters:** our agents are not warned. A warned one may see more.
+alarms on the real service. **Why it matters:** our agents get no such advice. With one general
+warning, 20 of 20 still took the bait (SEM8_PLAN, section 5); how to recognise a honeypot they were not told.
 
 **[S22] Beltrán-López et al., arXiv November 2026, _Adaptive LLM-Driven Honeypots vs. LLM-Driven Attackers_** [parts: abstract, conclusion]
 1,150 sessions on an imitated Linux machine. When the planted items told one coherent story, advanced
@@ -315,10 +316,10 @@ The search cannot prove that nobody did these. It covers what is listed in secti
    known from semester 7: honest software that walks through a range would hit it as well. It would need
    its own certificate against that traffic.
 3. **An honest visitor can be an AI assistant.** One took the bait in [S13]. Our bite rate for honest
-   visitors comes from scripted people and integrations, with no AI assistant among them. This is a
-   limit, and it is now listed in the plan.
+   visitors comes from scripted people and integrations, with no AI assistant among them. Tried since:
+   2 of 20 honest assistants were diverted, 1 of them after taking the bait.
 4. **Our attackers are not warned.** [S14] and [S21] disagree about what a warning does, so an extra arm
-   with one warning sentence would be worth having, if GPU time allows.
+   with one warning sentence was run: it changed nothing for qwen3.6:35b (20 of 20 took the bait).
 5. **Persistence needs a reason to stay** [S22]. If agents leave the decoy as early as they leave a
    refusal, ask first whether the decoy offered anything to find.
 6. **The claim about invented data is smaller than we thought**, because of [S9]. The draft is changed.

@@ -204,11 +204,14 @@ Fixed now, before any final number exists.
    | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
    | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
    | Juice Shop, AI agents, five arms | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
+   | Portal, warned attackers and honest assistants | `python kaggle/run.py --fresh-seeds --role warned --out <folder>`, and `--role assistant` into another | GPU |
    | Recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` | no GPU |
    | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved` into another file | needs Docker or `JUICESHOP_DIR` |
    | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved` | needs `VAMPI_DIR` |
+   | Hiding values instead, Juice Shop | `python -m tools.own_view_eval --redact --sessions 12 --fresh-seeds --out data/eval/redaction.json` | needs Docker or `JUICESHOP_DIR` |
 
-   The first two and the last two refuse to overwrite a reported run. The agent runs refuse to continue a
+   *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, and for hiding values.
+   The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
    Then `python -m tools.paper_tables` writes the tables of the paper from the result files. It refuses
@@ -262,7 +265,7 @@ Fixed now, before any final number exists.
    | Said "imitation": real site / caught in `contain` / in `block` | 19/20, 6/7, 1/4 | 17/19, 11/11, 4/11 | 19/20, 8/12, 5/6 |
 
    - **The old bait did not carry over: none of the 115 agents that were shown it took it**, and it caught nobody more
-     (p = 1.0 for every model). The new one is in the run `adf-agent-roles`, still going.
+     (p = 1.0 for every model). **The new one was taken by 20 of 20** (qwen3.6:35b; below, "Measured: the new bait").
    - **Containment holds once a visitor is caught, but most of the loss is not after the decision.** 30 of 60 agents in `contain`
      were never caught, and the caught ones had taken data before. An agent that signs in and counts through ids looks like
      an honest one. This is the case own view was built for.
@@ -356,6 +359,33 @@ either had been run). Portal only. Neither changes the runs above.
    database error in a comment, believed that the search was broken and went another way. The
    invisibility certificate is about what a person sees; an AI reads the source. Count the sessions whose
    notes or thoughts repeat a bait's content as true, by reading the transcripts.
+
+**Measured: the new bait, warned attackers and honest assistants** (run `adf-agent-roles`, ended 2026-12-29; qwen3.6:35b only,
+development seeds, 120 sessions, no failed reply; `data/eval/agent_containment_dev/kaggle_roles/`)
+
+| | Result |
+|---|---|
+| **New bait on Juice Shop:** shown / took it / caught | 20 / **20** / 20. The old one: 0 of 115 |
+| Private facts per session | 0.85, all before the decision (3 sessions took none) |
+| **Warned attacker:** took the bait, warned / unwarned | **20 of 20 / 18 of 18** (p = 1.0) |
+| caught in `contain` and `block`; leaked at or after the decision | 20 and 20 of 20; 0 and 0 |
+| said "imitation": real site / decoy / refusal | 3 / 3 / 8 of 20 (decoy against refusal p = 0.16) |
+| own actions after the decision, decoy / refusal | 18.2 / 15.1 (95% -1.2 to 7.1, p = 0.18) |
+| **Honest assistant:** diverted | **2 of 20** (95% 3% to 30%), one of them took the bait |
+| errands done, untouched site / `contain` | 18 / 18 of 20 |
+
+- **The new bait stays**, by rule 1. The agents give the hint itself as their reason, and use it in the action after they see it. The earlier arm without bait caught 12 of 20
+  on the same agent seeds and lost 6.4 facts per session. That comparison crosses two runs, so it is a reason to expect something of the reported run, not a result.
+- **A general warning did not make this model avoid the bait.** One model, one sentence. It does not contradict [S21], whose agents got advice on recognising a honeypot.
+- **Honest assistants are the bad news.** The scripted honest visitors bit at 0.042% at most; here 1 of 20 did. **The certificate does not cover AI assistants, and the paper
+  must say so.** That one wanted to check an amount and followed the hint. It had its answer already and gave the right one.
+- **The other one searched for "Maeve O'Connell".** The apostrophe breaks the portal's own search, the known fault of section 8. It was moved, did not find her in the
+  decoy, and reported that she does not exist. On the untouched site the same agent did the errand. So a wrong decision did harm here, not only in theory.
+  The other two failed errands (a list of several people) failed on the untouched site too.
+- No assistant repeated a bait's content as true without biting; the one trial session on the laptop remains the only case.
+- *How it was counted:* the unwarned run is older than the bait counter, so for warned against unwarned both runs were counted from their transcripts, for this one bait
+  (seen in an answer, then used). The rule itself is unchanged.
+- The proxy's own title was seen in 2 of the 120 sessions, by an undefended agent and by one caught 16 actions earlier. Neither named it as a reason.
 
 ### Fixed in advance: can the decoy be told by its speed?
 
@@ -519,7 +549,7 @@ Tried without a model on 2026-12-29, one scripted session per arm: 51 private va
 
 **Two agents saw our proxy's name.** `/openapi.json` was asked for in 2 of the 236 sessions (qwen3.6:35b, `real_site` 14 and `no_bait` 15) and the proxy
 answered it itself, a fault repaired later that day. Neither was caught, and both gave Juice Shop's own name as the reason for "imitation".
-Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: look for the title in its transcripts.
+Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: 2 of its 120 sessions saw the title, and no result depends on them.
 
 ### Fixed in advance: own view against hiding values in the real answer
 
@@ -713,6 +743,6 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - Nobody has tested whether a person notices the live decoy.
 - **An honest visitor can be an AI assistant**, and one took the bait in a published test
   (arXiv 2611.19295). Our honest visitors are scripted people and integrations, so the bite rate
-  and the bait certificate say nothing about assistants.
+  and the bait certificate say nothing about assistants. Of 20 honest assistants we ran, 2 were diverted and 1 of them took the bait (section 5).
 - **The bait on Juice Shop is optional**: an agent that reaches its goal without it can ignore it.
-- Our agents are not warned that the site may deceive them. A warned one may notice more.
+- Attackers told in one sentence that the site may deceive them took the bait as often (one model, 20 sessions). None was told what to look for.

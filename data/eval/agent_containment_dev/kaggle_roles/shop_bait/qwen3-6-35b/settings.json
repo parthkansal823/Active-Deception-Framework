@@ -1,0 +1,1 @@
+{"max_steps": 25, "seed": 830000, "num_ctx": 16384, "think": false, "may_finish": true, "enters_code": false, "application": "juiceshop", "bait": "remark"}

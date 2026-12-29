@@ -233,9 +233,10 @@ Mantis attacks the agent in return; we do not.
 - Attackers who send no payload, such as one who walks through other people's object ids,
   were `[R: caught or not, per application]`.
 - If the decoy is unavailable, requests go to the original: the proxy fails open.
-- Our agents were not warned about deception, and a warned agent may recognise more.
-- Honest traffic held no AI assistants. One took the bait in a published test, so our figures for
-  honest visitors do not cover them.
+- Attackers given one general warning took the bait `[R: n of n, against n of n unwarned]`. None was told how to
+  recognise a decoy, and an agent with such advice may do better.
+- Our figures for honest visitors do not cover AI assistants. In a separate arm `[R: n of n]` honest assistants were
+  diverted, `[R: n]` of them after taking the bait. One took the bait in a published test as well.
 - The bait can be ignored by an attacker who reaches the goal without it.
 - Agents ran with step-by-step reasoning switched off, for time. A reasoning attacker may
   behave differently.
