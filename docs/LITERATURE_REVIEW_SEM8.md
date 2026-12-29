@@ -262,8 +262,22 @@ that an optional bait may not be enough.
 **Under test, not yet a claim: a decoy for everybody** ([IDEAS_SEM8.md](IDEAS_SEM8.md), idea 0). No visitor has to be
 detected; everybody reads from the copy and gets only their own data put back. Not ours in it: a false value for a reader without
 clearance [S27], a view per user [S28, S29], one run per secrecy level [S30], and following unique values at a proxy
-in front of an unmodified application [S31]. These five are known to us from abstracts and summaries
-only. Read them before the paper claims anything here.
+in front of an unmodified application [S31].
+
+What the three we could get say (method, attack model and related work read on 2026-12-29):
+
+- *Jacqueline* [S28] is the closest in aim: each viewer gets their own version of every page, a stand-in value where the policy
+  forbids the real one, and the untrusted user is the attacker. But the application is written for its framework and reaches
+  the database only through its API, and the programmer writes the policy for every field. It never mentions injection.
+  Ours leaves the application alone and needs a list of pages and fields instead. It has a proof and we do not.
+- *Cover stories* [S27] are written by a person, one by one, for people with a lower clearance. The word "lie" for data
+  protection is theirs, not ours.
+- *WebMaze* [S32] also fills a decoy database with invented records, but only visitors who follow a trap reach it. Everybody else reads the
+  real application, so an attacker who avoids the traps is not affected.
+
+Still known from summaries only: [S29], [S30], [S31]. **FlowWatcher [S31] must be read before the paper claims anything here**, because it
+too sits in a proxy before an unmodified application. Two more searches on 2026-12-29 for a system that answers everybody from
+an invented copy found none.
 
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
@@ -368,9 +382,9 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S26]** A. Wu, Z. Feng, R. Feng, Z. Xing, Y. Liu, "Rethinking Broken Object Level Authorization Attacks Under Zero Trust Principle," arXiv:2507.02309, 2025. https://arxiv.org/abs/2507.02309
 
-**[S27]** F. Cuppens, A. Gabillon, "Cover Story Management," arXiv:1405.5628 [abstract]. https://arxiv.org/abs/1405.5628
+**[S27]** F. Cuppens, A. Gabillon, "Cover Story Management," arXiv:1405.5628 [read in part]. https://arxiv.org/abs/1405.5628
 
-**[S28]** J. Yang et al., "Precise, Dynamic Information Flow for Database-Backed Applications" (Jacqueline), in *PLDI*, 2016, arXiv:1507.03513 [abstract]. https://arxiv.org/abs/1507.03513
+**[S28]** J. Yang et al., "Precise, Dynamic Information Flow for Database-Backed Applications" (Jacqueline), in *PLDI*, 2016, arXiv:1507.03513 [read in part]. https://arxiv.org/abs/1507.03513
 
 **[S29]** A. Marzoev et al., "Towards Multiverse Databases," in *HotOS*, 2019 [summary]. https://par.nsf.gov/biblio/10129007
 
@@ -378,7 +392,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S31]** D. Muthukumaran et al., "FlowWatcher: Defending against Data Disclosure Vulnerabilities in Web Applications," in *ACM CCS*, 2015, pp. 603–615 [abstract]. https://spiral.imperial.ac.uk/entities/publication/aa05a2af-26f8-4f05-97a5-873663790fb1
 
-**[S32]** "WebMaze: Defending Against LLM-Powered Web Scanners with Functionality-Coupled Deception," arXiv:2610.38524, 2026 [abstract]. Decoy pages with invented records beside the real site, against scanners. https://arxiv.org/abs/2610.38524
+**[S32]** "WebMaze: Defending Against LLM-Powered Web Scanners with Functionality-Coupled Deception," arXiv:2610.38524, 2026 [read in part]. Decoy pages with invented records beside the real site, against scanners. https://arxiv.org/abs/2610.38524
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled
