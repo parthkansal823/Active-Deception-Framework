@@ -59,9 +59,22 @@ to later descriptions it keeps the attacker's own session data and removes other
 matters:** "keep what the visitor already knows, replace the rest" is not a new thought. We do it
 for database records and web sessions; they do it for the memory of a C program.
 
-**[S8] Sahin, Hebert and De Oliveira, MADWeb at NDSS 2020, _Lessons Learned from SunDEW: A Self Defense Environment for Web Applications_** [abstract]
-Redirects malicious web traffic to a shadow application and reports practical lessons. **To read:**
-it is about web applications, so it may already describe the session problem we solve.
+**[S8] Sahin, Hebert and De Oliveira, MADWeb at NDSS 2020, _Lessons Learned from SunDEW: A Self Defense Environment for Web Applications_** [parts: all but the survey answers]
+Traps in the page (false cookies, hidden fields) and checks in a proxy; whoever sets one off is moved to a clone. Read on 2026-12-29, because
+it could have taken one of our claims. **It takes half of it:**
+
+- **It names the problem of the visitor who is moved in mid-session** ("smart data exposure", III-D3): the system must remember which data they
+  had seen and copy it to the clone. **It does not solve it.** The prototype "avoid[s] the challenges" by giving the application and its clone *one
+  database* (IV). So the need is theirs; a working and tested version is ours.
+- **It warns of a clone shared by all attackers**: each would see the real data that the others had seen (III-D6). What is *typed* in the shared
+  clone was on our list of limits; what was *seen* before had no test. Our proxy keeps those values, by visitor, and does not carry them into the clone. The test
+  is written now (`tests/test_twin.py`, two thieves in one decoy). A thief who writes one there in another form still leaves it for the next.
+- It does not mention that a **login won in the clone** could open the original.
+- It says which requests go to the clone: "all the subsequent requests". What answers the one that set off the trap is not stated.
+- A visitor is followed by the session cookie, also through logins. Deleting the cookie is a way out, as they say. Deleting every credential is one in ours.
+- Invented data for the clone is proposed, not built. Honest visitors, slowdown and a plain refusal were not measured.
+- 98 people tried it and 51% set off something. Of 76 who also tried another task, 18.4% did where deception was announced, and 36.8% where it was not
+  (p = 0.0088; two different tasks). Our warned agents behaved otherwise: 20 of 20 took the bait (development).
 
 **[S9] Tsouvalas and Nikiforakis, eCrime 2025, _Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment_ (PARALLAX)** [full]
 Clones a live LAMP application in under seven minutes on average, from nothing but server and
@@ -171,7 +184,7 @@ agent calls the *real* application a honeypot. **Our `real_site` control is the 
 it.** Differences: their agents are told to watch for honeypots, ours are not; their honeypots are
 simulated, ours is a second copy of the program.
 
-**[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [read in part]
+**[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [parts: method, main results]
 Adding advice about honeypots to the prompt raised correct recognition from 19% to 97%, with 0.7% false
 alarms on the real service. **Why it matters:** our agents get no such advice. With one general
 warning, 20 of 20 still took the bait (SEM8_PLAN, section 5); how to recognise a honeypot they were not told.
@@ -190,7 +203,7 @@ The attacker's side: how an agent should divide its budget when some targets may
 
 This question has the least written about it, and we can answer it with data.
 
-- **[S24] Soosahabi and Namsani, ACSAC 2026, _Analyzing Defensive Misdirection_** [read in part]. A model of
+- **[S24] Soosahabi and Namsani, ACSAC 2026, _Analyzing Defensive Misdirection_** [parts: model, threat model]. A model of
   automated attacks on AI systems: a predictable refusal tells the attacker what to change, so with
   enough attempts the attack succeeds. A misleading answer does not give that help. It concerns
   jailbreaks of language models, not web applications.
@@ -225,7 +238,7 @@ that an optional bait may not be enough.
 |---|---|---|---|---|---|---|
 | Shadow honeypots [S5] | Yes | ? | False alarms of two detectors, all answered correctly | ? | Shares the original's state | Attacks found, slowdown |
 | Honey-patches [S6] | Yes | By connection | ? | Protects like the ordinary patch, by design | No real secrets in the decoy | ? |
-| SunDEW [S8] | ? | ? | ? | ? | ? | ? |
+| SunDEW [S8] | "All the subsequent requests"; the first is not stated | Session cookie, followed through logins; deleting it is a way out | Not measured | **No**, argued only | Invented data proposed; the prototype shared one database | Who sets off which trap, a survey |
 | PARALLAX [S9] | **No**: from the next request on | IP address, after one failed login | Not measured; one mistyped password is enough to be moved | **No**, argued only | Found by name, entropy, role or a language model; replaced by a language model | Requests per visitor in the wild, cloning time, user study on profiles |
 | Gingerbread House [S10] | Yes | One listener per client | One link crawler | **No, stated as open** | Synthetic from the start | Real target compromised, by the benchmark's grader |
 | AgentSnare [S11] | No, the real path stays open | ? | ? | ? | Decoy content is generated | Real target exploited; share of actions absorbed |
@@ -257,7 +270,8 @@ that an optional bait may not be enough.
 3. **The leak split by moment**, counted at the attacker's end. [S10] checks whether one planted secret
    got out before confirmation. We count every private fact before, at and after.
 4. **The seam between original and copy for signed-in visitors**: what they already saw stays true, and
-   a login won in the copy does not open the original. *[S9] does not treat it. Read [S8] before claiming this.*
+   a login won in the copy does not open the original. *[S9] does not treat it. [S8] asks for the first half and leaves it open, so say
+   "built and tested", not "first thought of"; the second half is in neither.*
 5. **Hard honest traffic, failures included.**
 
 **Under test, not yet a claim: a decoy for everybody** ([IDEAS_SEM8.md](IDEAS_SEM8.md), idea 0). No visitor has to be
@@ -299,7 +313,11 @@ is one's own to an invented one. It is also weaker in places. FlowWatcher handle
 was tried on real applications with real faults.
 A redacting proxy was built to measure the difference ([SEM8_PLAN.md](SEM8_PLAN.md), "own view against hiding values in the real answer").
 
-Still known from summaries only: [S29], [S30]. Two more searches on 2026-12-29 for a system that answers everybody from
+*Multiverse databases* [S29], read on 2026-12-29: the database itself is replaced (a prototype on Noria), developers write a policy per table, and the application may
+then ask anything, as each user's queries see only that user's version. That is a stronger promise than ours for reading, and needs no second copy. It hides or overwrites
+(`"Anonymous"`) instead of inventing, and it does not discuss injection. Rules for writing are future work there; ours are limited too.
+
+Still known from a summary only: [S30]. Two more searches on 2026-12-29 for a system that answers everybody from
 an invented copy found none.
 
 The search cannot prove that nobody did these. It covers what is listed in section 10.
@@ -344,7 +362,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
    still read its sections IV-B and V-B. Free on the author's website; the PDFs we read are kept in
    `writing/paper-containment/reading/`, on this computer only, because the publishers hold the copyright.
 2. **Gingerbread House [S10]**, arXiv, with the appendices.
-3. **SunDEW [S8]**, NDSS website, free. How does it carry a session over?
+3. **SunDEW [S8]**: read on 2026-12-29, answers in section 2. It does not carry a session over; it says that somebody should.
 4. **Shadow honeypots [S5]**, USENIX website, free. How false alarms are handled.
 5. **Honey-patches [S6] and secret redaction [S7]**.
 6. **_Delay, Detect, or Mislead?_ [S14]**, arXiv, for the way it measures.
@@ -367,7 +385,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S7]** F. Araujo, K. W. Hamlen, "Compiler-instrumented, Dynamic Secret-Redaction of Legacy Processes for Attacker Deception," in *24th USENIX Security Symposium*, 2015, pp. 145–159. https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/araujo
 
-**[S8]** M. Sahin, C. Hebert, A. Santana De Oliveira, "Lessons Learned from SunDEW: A Self Defense Environment for Web Applications," in *MADWeb Workshop at NDSS*, 2020. https://www.ndss-symposium.org/wp-content/uploads/2020/02/23005-1-paper.pdf
+**[S8]** M. Sahin, C. Hebert, A. Santana De Oliveira, "Lessons Learned from SunDEW: A Self Defense Environment for Web Applications," in *MADWeb Workshop at NDSS*, 2020. https://madweb.work/papers/2020/madweb20-sahin.pdf
 
 **[S9]** B. Tsouvalas, N. Nikiforakis, "Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment," in *APWG Symposium on Electronic Crime Research (eCrime)*, 2025. DOI 10.1109/eCrime66972.2025.11327719. https://ieeexplore.ieee.org/document/11327719/ (free copy: https://securitee.org/files/clones_ecrime2025.pdf)
 
@@ -409,7 +427,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S28]** J. Yang et al., "Precise, Dynamic Information Flow for Database-Backed Applications" (Jacqueline), in *PLDI*, 2016, arXiv:1507.03513 [read in part]. https://arxiv.org/abs/1507.03513
 
-**[S29]** A. Marzoev et al., "Towards Multiverse Databases," in *HotOS*, 2019 [summary]. https://par.nsf.gov/biblio/10129007
+**[S29]** A. Marzoev et al., "Towards Multiverse Databases," in *HotOS*, 2019, pp. 88–95 [parts: all but the evaluation]. https://par.nsf.gov/biblio/10129007
 
 **[S30]** D. Devriese, F. Piessens, "Noninterference Through Secure Multi-Execution," in *IEEE Symposium on Security and Privacy*, 2010 [abstract]. https://lirias.kuleuven.be/server/api/core/bitstreams/dae8f13d-7257-49ef-9e5d-1d91360d577b/content
 

@@ -48,8 +48,8 @@ language-model attackers, including the confirming request itself [Gingerbread H
 the decision. (ii) Two containment mechanisms and a proof that, together, they change who
 answers a request and never who is diverted. (iii) A comparison of the copy with a refusal
 that makes the same decisions, against autonomous agents. (iv) A treatment of the signed-in visitor
-who is moved: what they have already seen stays true, and a login won in the copy does not work on
-the original [CHECK against SunDEW]. (v) A decoy that answers everybody, so that an answer does not depend on other people's
+who is moved: what they have already seen stays true (asked for by SunDEW and left open there), and a login won in the copy does not work on
+the original. (v) A decoy that answers everybody, so that an answer does not depend on other people's
 private data, measured against hiding such data. (vi) An evaluation with honest traffic chosen to be difficult, including the cases we get wrong.
 
 ## 2 Threat Model
@@ -214,7 +214,8 @@ contain against block]`
 shares the application's state [CHECK]. A request flagged by mistake is still answered correctly,
 only later; our copy does not offer that. Honey-patches move whoever triggers a patched bug into an
 unpatched decoy, and later work removes other users' secrets from the process first [CHECK]. SunDEW
-[CHECK] and PARALLAX bring the idea to web applications; PARALLAX clones a live one and
+and PARALLAX bring the idea to web applications. SunDEW names the problems of a visitor who is moved in mid-session and leaves them
+open: its prototype gave both copies one database. PARALLAX clones a live one and
 replaces its sensitive data. Gingerbread House plans lures
 from source code and routes a confirmed client to a clone. Its authors name client
 attribution as their most exposed assumption, use one link crawler as honest traffic, and

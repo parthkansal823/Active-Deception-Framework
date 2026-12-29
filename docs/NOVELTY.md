@@ -426,6 +426,6 @@ application automatically and inventing its sensitive data; asking AI agents abo
 | A decoy compared with a refusal on the same decisions, with AI agents | Open. The closest paper names it as untested | `block` arm; development runs in progress |
 | Containment changes no decision, so it adds no false alarm | Argued, and tested | `adf/proxy/containment.py`; 0 of 300 portal sessions and 0 of 96 Juice Shop sessions differ (development) |
 | Private data counted before, at and after the decision | Measured, development only | `tools/containment_eval.py`, `tools/twin_eval.py` |
-| A signed-in visitor can be moved: seen facts stay true, logins won in the copy are refused | Built and tested. Read PARALLAX and SunDEW before claiming it | `adf/decoy/twin.py`, `adf/proxy/proxy.py` |
+| A signed-in visitor can be moved: seen facts stay true, logins won in the copy are refused | Built and tested. SunDEW (2020) asked for the first half and left it open; the second half is in neither SunDEW nor PARALLAX | `adf/decoy/twin.py`, `adf/proxy/proxy.py` |
 
 Who had which idea first, paper by paper: [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.

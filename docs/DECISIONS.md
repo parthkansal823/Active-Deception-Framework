@@ -2170,3 +2170,17 @@ the honest search with an apostrophe on the portal, own view's time for reading 
   tried from every letter as soon as a page held one star, and this page of 36,000 characters holds two. It goes from star to star now, and a few digests are looked for
   by themselves. Measured again: 1.08, and 63 in 100. The result of the translation is the same as before on 20,000 random texts (`tests/test_twin_speed.py`).
 - *Lesson:* the speed test was run once, passed, and was then forgotten while the code under it changed eight times. It is part of the rehearsal now, in full size.
+
+## 2026-12-29 (night): SunDEW read, and one claim made smaller
+
+SunDEW (MADWeb 2020) was the paper that could take contribution (iv) of ours, the signed-in visitor who is moved. It takes half of it. It says in 2020 that what a visitor has
+seen must stay true in the clone, and leaves that open: its prototype gave both copies one database. So the paper now says "asked for and left open before", and cites it.
+That a login won in the clone must not open the original is not in it.
+
+- **It warned of something we had never tested:** if the seen data is carried into one clone for all attackers, each sees what the others saw. Ours keeps the values in the
+  proxy, by visitor. The new test has two thieves in one decoy; the first even writes what they saw on a public page there. It passed at once, so the protection was broken
+  on purpose, in two ways, and the test failed both times.
+- What it does not cover, tried on the small shop: a thief who writes the value in another form (capitals, small letters, two spaces, backwards) leaves it in the decoy for the
+  next one, 4 of 4 forms; only the exact text is replaced. Two attackers can as well simply tell each other, and no proxy prevents that. A limit, written in the paper.
+- Multiverse databases (HotOS 2019) read too. For reading they promise more than own view does, if the database is replaced. Written so in the review.
+- *Lesson:* read the closest paper before writing the claim. The claim had been in the draft with a "check this" beside it.

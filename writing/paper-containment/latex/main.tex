@@ -93,8 +93,8 @@ false alarm to it?
 \noindent\textbf{Contributions.} (i)~A leak measure taken at the attacker's end and split by the
 moment of the decision. (ii)~Two containment rules, with a proof that they change no decision.
 (iii)~A comparison of the copy with a refusal on equal decisions, against autonomous agents.
-(iv)~A treatment of the signed-in visitor: what they have seen stays true, and a login won in the
-copy does not open the original.\CHECK{} (v)~A decoy that answers everybody, so that an answer does not depend on
+(iv)~A tested treatment of the signed-in visitor: what they have seen stays true, which was asked for and left
+open before~\cite{sahin2020sundew}, and a login won in the copy does not open the original. (v)~A decoy that answers everybody, so that an answer does not depend on
 the private data of others, measured against hiding such data. (vi)~An evaluation that reports the honest visitors we get wrong.
 
 \section{Threat Model}
@@ -201,8 +201,10 @@ replacements~\cite{tsouvalas2025parallax}. We use the schema and no model.
 
 \subsection{Moving a Signed-In Visitor}
 A visitor who is moved in mid-session knows some real facts already, at least their own account.
-The proxy records which private values a session has been shown. In the decoy these stay as they were,
-and every other real value is replaced.
+SunDEW~\cite{sahin2020sundew} names this need, and its prototype avoids it by giving both copies one database. It
+also warns that one clone for all attackers shows each of them what the others saw. Our proxy records which private values a
+session has been shown and puts them back into that session's answers only; every other real value is replaced. The decoy does not hold them, so the next
+attacker does not see them, unless the first writes them there in another form.
 
 The session survives the move only because both copies accept the same signed tokens. This creates
 a danger: an administrator token won in the decoy would open the original. The proxy recognises
@@ -417,7 +419,9 @@ that advice~\cite{cordeiro2026rouxii}.
 \section{Related Work}
 \textbf{Moving the attacker.} After shadow honeypots and honey-patches, the secrets of other users were
 removed from a process before the attacker was moved into its clone~\cite{araujo2015redaction}.\CHECK{}
-SunDEW~\cite{sahin2020sundew}\CHECK{} and PARALLAX bring the idea to web applications. PARALLAX moves an IP
+SunDEW~\cite{sahin2020sundew} and PARALLAX bring the idea to web applications. SunDEW redirects the requests that follow a sprung trap and
+follows the session cookie through logins. Deleting that cookie is a way out there, as deleting every credential is here. It was tried in a
+contest, without measuring honest visitors or a refusal. PARALLAX moves an IP
 address after one failed login, which the original still answers, and treats whoever signs in correctly as
 benign. Over two months in the wild, moved visitors sent 186 requests on average and others 28. No
 group was refused, so this does not show what the clone adds. Gingerbread House
@@ -439,12 +443,13 @@ refusals guide the attacker's search~\cite{soosahabi2026misdirection}. For web a
 comparison on equal decisions.
 
 \textbf{A view for each user.} Jacqueline~\cite{yang2016jacqueline}, a web framework, and multiverse
-databases~\cite{marzoev2019multiverse}\CHECK{} give each user a view, if the application is written in the one or moved to the other.
+databases~\cite{marzoev2019multiverse} give each user a view, if the application is written in the one or moved to the other.
 Secure multi-execution~\cite{devriese2010noninterference}\CHECK{} runs a program once per level of secrecy. Cover
 stories~\cite{cuppens2001cover} are lies that an administrator inserts for readers without clearance. We need no change to the application, and invent a whole population.
 
 \textbf{Recognition.} Agents advised about honeypots recognise them far more
-often~\cite{cordeiro2026rouxii}. Ours get at most one general warning.
+often~\cite{cordeiro2026rouxii}. People become more careful: of the same 76, 18\% set off a trap or check where deception was announced, and
+37\% on another task where it was not~\cite{sahin2020sundew}. Our agents get at most one general warning.
 
 \section{Limitations}
 What leaves \emph{before} the decision is untouched; only an earlier decision can reduce it. The detector

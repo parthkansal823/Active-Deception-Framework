@@ -239,8 +239,8 @@ Fixed now, before any final number exists.
 ## 6. Work left, in order
 
 1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:
-   the team reads the papers listed in its section 10. PARALLAX is done; next Gingerbread House and
-   SunDEW, which may already describe the signed-in visitor.
+   the team reads the papers listed in its section 10. PARALLAX and SunDEW are done (SunDEW describes the
+   problem of the signed-in visitor and leaves it open); next Gingerbread House.
 2. Reported run for RQ1 and RQ2, now with a **blocking** arm (`containment.block`: 403 instead
    of the decoy). It protects the same data, so what deception adds must show in what the
    attacker does next: run it with the AI agents too (`--arms block`).
@@ -801,7 +801,8 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still
   works there, but signing in again does not. (Without own view. With it they are in the twin too.)
-- All diverted visitors share one twin, so one can see what another changes. With containment alone that includes private values an honest visitor types after
+- All diverted visitors share one twin, so one can see what another changes. What a visitor had *seen* before is not in it (tested with two thieves), nor is it when they type it there
+  exactly; typed in another form (capitals, backwards) the next one can read it. With containment alone that includes private values an honest visitor types after
   being moved by mistake. With own view such values get a stand-in in the decoy too, since 2026-12-29. An account made only in the decoy, or a password changed
   only there, is forgotten when the proxy restarts.
 - Own view: private data the application keeps outside its database is shown as it is, unless its pages are declared in `decoy.outside_pages`. On those pages a guess can be confirmed.

@@ -60,6 +60,16 @@ def _token(row) -> str:
 def _shop(path: Path) -> FastAPI:
     app = FastAPI()
     db = lambda q, *a: sqlite3.connect(path).execute(q, a).fetchall()
+    wall: list[str] = []                 # what visitors of this copy wrote, for everybody to read
+
+    @app.post("/wall")
+    async def write(request: Request):
+        wall.append((await request.json())["say"])
+        return {"wall": wall}
+
+    @app.get("/wall")
+    def read():
+        return {"wall": wall}
 
     @app.post("/session/new")
     async def login(request: Request):
@@ -247,6 +257,25 @@ def test_a_review_read_before_being_caught_does_not_change(shop):
     before = c.get("/reviews").json()
     c.get("/goods", params={"q": UNION})
     assert c.get("/reviews?page=1").json() == before
+
+
+@pytest.mark.parametrize("writes", [False, True])
+def test_what_one_thief_saw_does_not_reach_the_next_one_in_the_same_decoy(shop, writes):
+    """SunDEW (Sahin et al. 2020, III-D6) warns of it: one clone for all attackers shows each of them the real data the others saw
+    before they were caught, if that data is carried over into the clone. Here it stays in the proxy, by visitor."""
+    first, second = shop.visitor(), shop.visitor()
+    seen = first.get("/deliveries/2").json()["delivery"][0]
+    assert seen == ["Ben Realname", "9 Hidden Road"], "read on the real site, before anything was wrong"
+    for c in (first, second):
+        c.get("/goods", params={"q": UNION})                                    # both caught
+    if writes:
+        first.post("/wall", json={"say": f"{seen[0]}, {seen[1]}"})
+        assert first.get("/wall").json() == {"wall": ["Ben Realname, 9 Hidden Road"]}
+    assert first.get("/deliveries/2?again=1").json()["delivery"][0] == seen, "the first one's facts stay true"
+    theirs = second.get("/deliveries/2").text + second.get("/wall").text
+    assert "Realname" not in theirs and "Hidden Road" not in theirs
+    assert not any("Realname" in told or "Hidden" in told for told in shop.transport.told), "the decoy itself never hears of it"
+    assert {who for who, page, _ in shop.transport.seen if page == "/wall"} <= {"decoy"}
 
 
 def _token_from_the_twin(shop) -> str:
