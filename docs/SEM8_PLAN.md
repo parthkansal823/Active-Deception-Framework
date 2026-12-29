@@ -373,6 +373,18 @@ it goes into the paper as a main part. Otherwise it is reported as future work, 
 **Not claimed.** Writing requests still reach the real application, and each can tell one bit (accepted or not).
 Attacks that destroy are not prevented.
 
+**First result, 2026-12-29, development seeds, 12 sessions of each kind** (`data/eval/own_view_dev.json`):
+
+- *Leak:* 0 foreign values in 132 attack sessions of 11 kinds, against 4,976 from the undefended copy. Both blind
+  attacks read the invented hash, 24 of 24. The first half of the gate is met.
+- *Honest cost:* 693 of 705 answers unchanged, **98.3%, below the 99% we asked for.** All 12 are one kind: the
+  reply after signing up repeats a keyed hash of the security answer. The share also depends on our mix of visitors.
+- *Time:* in a separate run of 3 sessions per kind, median 28.5 ms with it and 31.4 without; 95th percentile 82.5 and 84.7.
+
+Three faults were found and repaired on the way, all on development seeds: a public name was also true in a dump, which
+told whose row it was; a password typed into a field `password` but stored in a column `pwd` reached
+the twin as it was; a new public review showed an invented author to others for five minutes.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
@@ -476,6 +488,8 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - An account registered *after* the twin was built does not exist in it. Its token still
   works there, but signing in again does not.
 - All diverted visitors share one twin, so one can see what another changes.
+- **Own view** has limits of its own (docs/IDEAS_SEM8.md, idea 0): requests that change something still reach the real
+  application, staff need another entrance, and people who joined after the twin was built are forgotten when the proxy restarts.
 - `decoy.twin_dir` and the proxy's memory hold real private values. Protect both like the
   application's own database.
 - A signed token issued by the twin shows invented account details when decoded.

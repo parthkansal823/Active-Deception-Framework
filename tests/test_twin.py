@@ -166,6 +166,10 @@ class _Two(httpx.AsyncBaseTransport):
 
 @pytest.fixture
 def shop(folder, tmp_path):
+    return build(folder, tmp_path)
+
+
+def build(folder: Path, tmp_path: Path) -> Proxy:
     from adf.logstore import LogStore
     policy = DecisionPolicy.from_config()
     policy.holdout_fraction = 0.0

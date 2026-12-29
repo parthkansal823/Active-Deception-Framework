@@ -1,10 +1,62 @@
 # New ideas for semester 8, with a first test
 
-Written on 2026-12-29 by Claude after a web and arXiv search. **Nothing here is built.** The numbers are from
-two throwaway trials on Juice Shop with five sessions of each kind, on development seeds. They say that an idea
-is worth building, and nothing more.
+Written on 2026-12-29 by Claude after web and arXiv searches. **Idea 0 is built** (off by default). The others are
+not; their numbers are from throwaway trials. Everything here was measured on development seeds.
 
-## 1. The decoy as the detector (recommended)
+## 0. A decoy for everybody (built, and the strongest)
+
+**The gap it aims at.** Every system we read, ours included, first finds the attacker and then moves or blocks them.
+What was read before that moment is real, and an attacker who is never found reads everything.
+
+**The idea.** Do not find anybody. *Every* visitor gets the twin's answer, always. The proxy puts back only what this
+visitor may know: their own data, and what the site shows to anybody. For an honest visitor that is the normal site.
+For an attacker, everybody else is invented.
+
+The real application is not asked when somebody reads. So the answer cannot depend on another person's private data, whatever
+the payload is: SQL injection, somebody else's number in the address, a blind injection, an attack nobody knows yet.
+An attacker who knows all of this gains nothing by it, so the decoy no longer has to be believed.
+
+**Measured** on Juice Shop (`tools/own_view_eval.py`, 12 sessions of each kind, rules fixed before the run):
+
+| | Without a defence | Own view |
+|---|---|---|
+| Other people's private values that got out, 132 attack sessions of 11 kinds | 4,976 | **0** |
+| Blind injection, 24 sessions: whose password hash did it read? | the real one | **the invented one, 24 of 24** |
+| Honest answers exactly as without us, 96 sessions of 8 kinds | | **693 of 705 (98.3%)** |
+
+- 48 of those 132 attack sessions were never noticed by our detector. They got nothing either.
+- All 12 changed honest answers are the same one: after signing up, the application repeats a scrambled form of the security
+  answer, and it is another scramble. **Our gate was 99%, so it is not met yet.**
+- What honest visitors wrote arrived in the real database as without us. The only differing rows were the random captchas
+  and Juice Shop's own score board.
+- The blind attacks were also run with nothing in their way: they read the real hash 24 of 24 times, so they do work.
+- No slower, in a small side-by-side run of 3 sessions per kind: median 28.5 ms with it, 31.4 ms without.
+
+**Limits.**
+
+- Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
+  prevented. The detector is still needed for that.
+- An honest visitor whom the detector wrongly moves (all 12 who searched with an apostrophe) sees no difference when reading,
+  but what they write from then on is lost.
+- Kept as they are, in invented rows: ids, dates, roles, and values many people share.
+- Staff who may see everybody need another entrance. Not built.
+- People who join later are known only until the proxy restarts. After that the twin must be built again.
+- An application that changes data on a GET (Juice Shop's password change) changes only the twin.
+- While the twin is down, the real application answers, as in all our modes.
+- A person must list the public pages. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.
+
+**Whose idea is it?** The parts are old and must be cited. *Cover stories* in military databases (1990s) give a false
+value to a reader without clearance. Jacqueline (PLDI 2016) and multiverse databases (HotOS 2019) give every user their own view, if the
+application or its database is rewritten and a policy written for it. Secure multi-execution (2010) runs a program
+once per secrecy level. FlowWatcher (CCS 2015) works at a proxy with an unmodified application, follows
+unique values, and stops what a policy forbids. Not found: this for an unmodified web application, with a generated
+second copy full of invented people, and nobody detected. The search cannot prove that nobody did it.
+
+
+## 1. The decoy as the detector
+
+*Idea 0 makes this less important: it stops the same attacks without having to notice them. FlowWatcher (CCS 2015) already
+follows unique values at a proxy, which is close to sign 1 below.*
 
 **The gap it aims at.** In our own Juice Shop runs the frozen detector misses the attackers that send no payload. They took
 584 private values in 48 sessions, more than everybody we caught. It also diverts every honest visitor who
@@ -68,6 +120,13 @@ Small to build: today all caught visitors share one set of invented values.
 One identity behaves, the other attacks, and they compare answers. Differences reveal the decoy. No measurement was found.
 It is the strongest attack on *every* system that moves visitors, ours included, and a paper that reports it on itself is
 more credible. Small to build, as an evaluation.
+
+## 4. Two more, not searched for yet
+
+- **Who was the leak?** Give every session its own invented people. If such a person turns up anywhere later, for sale or
+  in a phishing mail, the name says which session took it. Idea 0 makes this possible for every visitor, not only for caught ones.
+- **Counting at the victim.** Count how many strangers have seen one person's data, instead of how much one visitor has seen.
+  An attacker with a hundred accounts stays small in the second count and not in the first.
 
 ## Not recommended
 

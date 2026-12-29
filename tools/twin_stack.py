@@ -48,6 +48,12 @@ BAITS = ("B-IDOR-2",)
 #: B-IDOR-1, a bare field that says nothing about its use: 40 agents saw it and none took it
 #: (docs/SEM8_PLAN.md, section 6).
 JSON_NOTES = ("B-IDOR-2",)
+#: Pages whose personal values Juice Shop shows to anybody, and pages with random contents that a
+#: later request must name (adf/proxy/ownview.py, only with containment.own_view).
+PUBLIC_PAGES = "/api/Feedbacks, /rest/products/{1-49}/reviews"
+PAIRED_PAGES = "/rest/captcha, /rest/captcha/, /rest/products/*/reviews"
+#: The stars of a customer review are public and name nobody.
+OVERRIDES = {"Feedbacks.rating": "keep"}
 CERTIFICATES = "config/bait_certificates_juiceshop.json"
 
 #: The image has no shell and no sqlite3 program, but it does have node and the driver.
@@ -113,13 +119,14 @@ class InFolder:
         self.home = Path(tempfile.mkdtemp(prefix="adf-juiceshop-"))
         self.app = self.home / "juice-shop"
         try:
-            shutil.copytree(image / "juice-shop", self.app, symlinks=True)     # it writes into its own folder
+            # it writes into its own folder. `cp`, because copytree needs many times longer for 18,000 files
+            subprocess.run(["cp", "-r", str(image / "juice-shop"), str(self.app)], check=True)
             (self.home / "local.js").write_text(_LOCAL_ONLY)
             with (self.home / "out.log").open("w") as out:
                 self.process = subprocess.Popen([*self.node, "-r", str(self.home / "local.js"), "build/app.js"], cwd=self.app,
                                                 env={"PORT": str(port), "PATH": os.environ.get("PATH", ""), "HOME": str(self.home)},
                                                 stdout=out, stderr=subprocess.STDOUT)
-        except OSError:
+        except (OSError, subprocess.CalledProcessError):
             shutil.rmtree(self.home, ignore_errors=True)
             raise
 
@@ -176,7 +183,7 @@ def two_copies(folder: Path, port: int, *, name: str = "adf-twin"):
             wait(f"http://127.0.0.1:{port + i}/rest/products/search?q=")
         folder.mkdir(parents=True, exist_ok=True)
         started[0].save_database(folder / "source.sqlite")
-        plan = prepare(folder / "source.sqlite", folder, seed=system().seed)
+        plan = prepare(folder / "source.sqlite", folder, seed=system().seed, overrides=OVERRIDES)
         left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")
@@ -193,6 +200,7 @@ def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:
         **ALL_ON, **DIALECT, "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false",
         "ADF_BAIT__ENABLED": str(Path(CERTIFICATES).exists()).lower(), "ADF_BAIT__CERTIFICATES": CERTIFICATES,
         "ADF_BAIT__JSON_NOTES": ",".join(JSON_NOTES),
+        "ADF_DECOY__PUBLIC_PAGES": PUBLIC_PAGES, "ADF_DECOY__PAIRED_PAGES": PAIRED_PAGES,
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_SESSION__APP_COOKIE_NAME": APP_COOKIE,
         "ADF_NETWORK__PROXY_PORT": str(port),
         "ADF_NETWORK__TARGET_UPSTREAM": f"http://127.0.0.1:{app_port}",

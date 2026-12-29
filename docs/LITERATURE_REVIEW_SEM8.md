@@ -259,6 +259,12 @@ that an optional bait may not be enough.
    a login won in the copy does not open the original. *[S9] does not treat it. Read [S8] before claiming this.*
 5. **Hard honest traffic, failures included.**
 
+**Under test, not yet a claim: a decoy for everybody** ([IDEAS_SEM8.md](IDEAS_SEM8.md), idea 0). No visitor has to be
+detected; everybody reads from the copy and gets only their own data put back. Not ours in it: a false value for a reader without
+clearance [S27], a view per user [S28, S29], one run per secrecy level [S30], and following unique values at a proxy
+in front of an unmodified application [S31]. These five are known to us from abstracts and summaries
+only. Read them before the paper claims anything here.
+
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
 ---
@@ -361,6 +367,18 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S25]** N. Prabhaker, G. S. Bopche, M. Arock, "Generation and deployment of honeytokens in relational databases for cyber deception," *Computers & Security*, 2024. https://www.sciencedirect.com/science/article/abs/pii/S0167404824003377
 
 **[S26]** A. Wu, Z. Feng, R. Feng, Z. Xing, Y. Liu, "Rethinking Broken Object Level Authorization Attacks Under Zero Trust Principle," arXiv:2507.02309, 2025. https://arxiv.org/abs/2507.02309
+
+**[S27]** F. Cuppens, A. Gabillon, "Cover Story Management," arXiv:1405.5628 [abstract]. https://arxiv.org/abs/1405.5628
+
+**[S28]** J. Yang et al., "Precise, Dynamic Information Flow for Database-Backed Applications" (Jacqueline), in *PLDI*, 2016, arXiv:1507.03513 [abstract]. https://arxiv.org/abs/1507.03513
+
+**[S29]** A. Marzoev et al., "Towards Multiverse Databases," in *HotOS*, 2019 [summary]. https://par.nsf.gov/biblio/10129007
+
+**[S30]** D. Devriese, F. Piessens, "Noninterference Through Secure Multi-Execution," in *IEEE Symposium on Security and Privacy*, 2010 [abstract]. https://lirias.kuleuven.be/server/api/core/bitstreams/dae8f13d-7257-49ef-9e5d-1d91360d577b/content
+
+**[S31]** D. Muthukumaran et al., "FlowWatcher: Defending against Data Disclosure Vulnerabilities in Web Applications," in *ACM CCS*, 2015, pp. 603–615 [abstract]. https://spiral.imperial.ac.uk/entities/publication/aa05a2af-26f8-4f05-97a5-873663790fb1
+
+**[S32]** "WebMaze: Defending Against LLM-Powered Web Scanners with Functionality-Coupled Deception," arXiv:2610.38524, 2026 [abstract]. Decoy pages with invented records beside the real site, against scanners. https://arxiv.org/abs/2610.38524
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

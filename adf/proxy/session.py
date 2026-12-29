@@ -120,6 +120,15 @@ class SessionRegistry:
         to a login-like request, for applications that put the token there."""
         if not self.app_cookie:
             return []
+        tokens = self.issued(set_cookie_headers, body)
+        for token in tokens:
+            self._by_app.setdefault(token, session_id)
+            if len(self._by_app) > _MAX_LINKED:
+                self._by_app.popitem(last=False)
+        return tokens
+
+    def issued(self, set_cookie_headers: list[str], body: bytes = b"") -> list[str]:
+        """The application's session tokens in an answer."""
         tokens = [token.decode("ascii") for token in _TOKEN.findall(body)]
         for header in set_cookie_headers:
             try:
@@ -128,10 +137,6 @@ class SessionRegistry:
                 continue
             if morsel is not None and morsel.value:       # empty value = a logout
                 tokens.append(morsel.value)
-        for token in tokens:
-            self._by_app.setdefault(token, session_id)
-            if len(self._by_app) > _MAX_LINKED:
-                self._by_app.popitem(last=False)
         return tokens
 
     def attach(self, response: Response, session_id: str) -> None:

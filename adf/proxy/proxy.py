@@ -30,6 +30,7 @@ corpus reproducible, which is why the app is meant to run unreplicated.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import sqlite3
@@ -54,6 +55,7 @@ from adf.proxy import etag
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.containment import divert_is_certain
 from adf.proxy.dialect import Dialect
+from adf.proxy.ownview import OwnView
 from adf.proxy.remember import CaughtStore
 from adf.proxy.session import SessionRegistry
 
@@ -161,6 +163,14 @@ class SessionState:
     #: application (adf/decoy/twin.py). They stay true after the move.
     seen_values: set = field(default_factory=set)
 
+    #: With containment.own_view (adf/proxy/ownview.py): what each account this session proved to be
+    #: may see of itself, and the application's session tokens -> the twin's for the same login.
+    accounts: list = field(default_factory=list)
+    twin_tokens: dict = field(default_factory=dict)
+    #: What the two copies drew or counted differently: the twin's value -> the real one.
+    paired_paths: dict = field(default_factory=dict)
+    paired_values: dict = field(default_factory=dict)
+
     #: Has the capture been written down and announced (adf/proxy/remember.py, alerts.py)?
     announced: bool = False
 
@@ -263,6 +273,13 @@ class Proxy:
                 # the decoy opens the real site, so refuse to start (issued_by_twin).
                 raise ValueError("decoy.twin_dir needs containment.link_sessions: true")
             self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
+        self.own_view = None
+        if self._containment("own_view"):
+            if self.twin is None or self.block:
+                raise ValueError("containment.own_view needs decoy.twin_dir, and excludes containment.block")
+            self.own_view = OwnView(self, str(self.cfg.get("decoy.public_pages", "") or ""),
+                                    float(self.cfg.get("decoy.public_seconds", 300)),
+                                    str(self.cfg.get("decoy.paired_pages", "") or ""))
         self._state: dict[str, SessionState] = {}
         # Both off by default: who was caught survives a restart, and somebody is told.
         self.store = None
@@ -399,6 +416,11 @@ class Proxy:
         # and, if it raises, we have already served the user (NFR-04).
         upstream = self._route_upstream(state)
         decoy_fallback = False
+        # A decoy for everybody: the twin answers this visitor too, though nobody suspects them.
+        own_view = self.own_view if not state.diverted else None
+        if own_view is not None:
+            upstream = self.decoy_upstream
+        aside = ""
 
         # Cross-divert-boundary consistency (docs/LIMITATIONS.md §7). A diverted
         # session re-reading a path it already saw on the real target gets the
@@ -433,7 +455,10 @@ class Proxy:
             upstream = self.target_upstream
             decoy_fallback = True
         try:
-            upstream_response = await self._forward(request, body, upstream, state)
+            if own_view is not None and not decoy_fallback:
+                upstream_response, aside = await own_view.answer(request, body, state)
+            else:
+                upstream_response = await self._forward(request, body, upstream, state)
         except httpx.HTTPError as exc:
             # A DIVERTED session whose decoy is unreachable must never be served
             # an error. The site failing at the exact request the attacker was
@@ -539,7 +564,7 @@ class Proxy:
                   decision=decision, elapsed_ms=elapsed,
                   fail_open=fail_open_triggered or decoy_fallback,
                   note="; ".join(x for x in (
-                      contained,
+                      contained, aside,
                       "target response withheld, decoy answered" if withheld else "",
                       "decoy unreachable: served the target instead, so the "
                       "divert stays silent" if decoy_fallback else "", unheard) if x))
@@ -765,20 +790,26 @@ class Proxy:
         translated here instead."""
         path, query = request.url.path, request.url.query
         inside = upstream == self.decoy_upstream
+        known = self.own_view.known(state, path) if self.own_view is not None else state.seen_values
         if inside:
-            path = self.twin.for_twin(state.seen_values, path)
-            query = self.twin.for_twin(state.seen_values, query, quoted=True)
+            path = self.twin.for_twin(known, path)
+            query = self.twin.for_twin(known, query, quoted=True)
             if body and _is_text(request):
-                body = self.twin.for_twin(state.seen_values, body.decode("utf-8", "surrogateescape")
-                                          ).encode("utf-8", "surrogateescape")
+                into = self.twin.body_for_twin if self.own_view is not None else self.twin.for_twin
+                body = into(known, body.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
+            for real, invented in state.twin_tokens.items():
+                headers = {k: v.replace(real, invented) for k, v in headers.items()}
         else:
             headers = self._without_twin_tokens(headers)
+            if self.own_view is not None:
+                path, body = self.own_view.for_real(state, path, body)
         answer = await self._client.request(
             request.method, upstream.rstrip("/") + path + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
         if not inside or not _is_text(answer):
             return answer
-        content = self.twin.for_visitor(state.seen_values, answer.text).encode("utf-8")
+        show = self.twin.for_owner if self.own_view is not None else self.twin.for_visitor
+        content = show(known, answer.text).encode("utf-8")
         kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]

@@ -124,6 +124,9 @@ containment:
   # which also releases somebody caught by mistake). Empty = a restart forgets everybody.
   remember_file: ""
   remember_days: 30
+  # A decoy for everybody (adf/proxy/ownview.py). Every reading request is answered by the twin,
+  # caught or not, with this visitor's own values put back. Needs decoy.twin_dir. Experimental.
+  own_view: false
   # For comparison only: answer a caught session with 403 instead of the decoy. Protects
   # the same data, and tells the attacker they were caught.
   block: false
@@ -170,6 +173,13 @@ decoy:
   # personal data. The folder comes from tools/twin_stack.py and holds REAL private data:
   # protect it like the application's own database. Needs containment.link_sessions.
   twin_dir: ""
+  # With containment.own_view: pages whose personal values the site shows to anybody, such as
+  # customer reviews. Comma-separated, a range of numbers as {1-49}. A person decides this.
+  public_pages: ""
+  public_seconds: 300            # how often they are read again
+  # Pages holding something each copy draws for itself and expects back, such as a captcha.
+  # Comma-separated, * stands for anything.
+  paired_pages: ""
 
 # -----------------------------------------------------------------------------
 # Logging (spec §6.11, NFR-13).

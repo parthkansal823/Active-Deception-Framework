@@ -67,6 +67,9 @@ _BY_NAME = [
     ("token", re.compile(r"token|secret|credential|(public|private|api)_?key|aaguid|session", re.I)),
     ("name", re.compile(r"^(full|first|last|display|real)?_?name$", re.I)),
 ]
+#: The same for form fields that match no column. Only what is private in any application.
+_FIELDS = [("password", re.compile(r"pass(word|wd|phrase)?|pwd", re.I)),
+           *((k, p) for k, p in _BY_NAME if k in ("email", "card", "phone", "token"))]
 _HASHES = {32: "md5", 40: "sha1", 64: "sha256"}
 _STREETS = ["Harbour Lane", "Mill Road", "Station Street", "Orchard Way", "Bridge Street", "Elm Grove"]
 _CITIES = ["Ashford", "Brookfield", "Carlton", "Denham", "Eastleigh", "Fairview"]
@@ -352,14 +355,14 @@ def surviving_values(source: Path, twin: Path, plan: Plan) -> dict[str, str]:
 
 
 def load_script(twin: Path, plan: Plan) -> str:
-    """SQL that puts the twin's personal rows into a RUNNING copy of the application, for
-    applications that rebuild their own database whenever they start."""
+    """SQL that puts the twin's rows into a RUNNING copy of the application, for applications
+    that rebuild their own database whenever they start. The shared tables too: Juice Shop
+    draws the number of articles in stock at random, so after a capture every one of them
+    had changed (2026-12-29)."""
     conn = sqlite3.connect(twin)
     try:
         lines = ["PRAGMA foreign_keys = OFF;", "BEGIN;"]
         for t in plan.tables.values():
-            if not t.personal:
-                continue
             names = ", ".join(_q(c) for c in t.columns)
             lines.append(f"DELETE FROM {_q(t.name)};")
             quoted = ", ".join(f"quote({_q(c)})" for c in t.columns)
@@ -370,6 +373,8 @@ def load_script(twin: Path, plan: Plan) -> str:
         conn.close()
 
 
+#: A value shown in part: some stars, and what the application lets through.
+_MASKED = re.compile(r"\*{4,}[^\s\"'<>*,]{1,8}")
 _JWT = re.compile(r"\beyJ[\w-]+\.([\w-]+)\.[\w-]*")
 
 
@@ -394,27 +399,53 @@ class Overlay:
         try:
             public = public_text(real, plan)
             private = {v for v in private_values(real, plan) if v not in public}
+            self._faker = _Faker(seed, _common_domain(real, plan))
+            self._seed = seed
             pairs: dict[str, str] = {}
             owners: dict[str, set[str]] = {}
             self._password: dict[str, str] = {}          # real hash -> decoy password
             self.honey: set[str] = set()
+            #: Never "public", wherever the application shows them.
+            self._secret: set[str] = set()
+            #: What each account may see of itself, and the names and stored password proving it.
+            belongs = _owners(real, plan)
+            own: dict[object, set[str]] = {}
+            names: dict[object, set[str]] = {}
+            stored: dict[object, str] = {}
+            #: Private values only their owner's view translates, because the text is common or
+            #: short, or was typed in since the copy was made: real -> invented.
+            self.typed: dict[str, str] = {}
+            self._typed_fakes: set[str] = set()
+            self._kept: set[str] = set()            # shared by many, so it identifies nobody
             for t in plan.tables.values():
                 cols = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
                 if not cols:
                     continue
                 select = f"SELECT rowid, {', '.join(map(_q, cols))} FROM {_q(t.name)}"
+                belong = belongs.get(t.name, {})
                 invented = {r[0]: r[1:] for r in fake.execute(select)}
                 for rowid, *values in real.execute(select):
+                    person = belong.get(rowid)
                     for c, a, b in zip(cols, values, invented.get(rowid, ()), strict=False):
+                        if t.kinds[c] in ("password", "token", "card"):
+                            self._secret.add(_in_json(a))
+                        if t.name == plan.identity and a and t.kinds[c] in ("email", "username"):
+                            names.setdefault(person, set()).add(str(a))
                         if str(a) in private and str(a) != str(b):
                             a, b = _in_json(a), _in_json(b)
                             pairs.setdefault(a, b)
                             owners.setdefault(b, set()).add(a)
+                            if t.kinds[c] != "password":
+                                own.setdefault(person, set()).add(a)
+                        elif str(a) == str(b):
+                            self._kept.add(str(a))
+                        elif a and t.kinds[c] not in ("password", "number", "path"):
+                            self.typed.setdefault(str(a), str(b))
+                            own.setdefault(person, set()).add(str(a))
                         if t.kinds[c] == "password" and t.name == plan.identity and a:
-                            uid = rowid if t.key == "rowid" else real.execute(
-                                f"SELECT {_q(t.key)} FROM {_q(t.name)} WHERE rowid = ?", (rowid,)).fetchone()[0]
-                            self._password[str(a)] = honey_password(seed, uid)
+                            self._password[str(a)] = honey_password(seed, person)
                             self.honey.add(self._password[str(a)])
+                            stored[person] = str(a)
         finally:
             real.close(), fake.close()
         self.fake_of = pairs
@@ -424,6 +455,10 @@ class Overlay:
         self._both = _any_of([*pairs, *self.real_of])
         self._fake = _any_of(b for b in self.real_of if len(b) >= 8)
         self._algorithms = {a for a in (_HASHES.get(len(h)) for h in self._password) if a}
+        self._accounts = {(name, h): own.setdefault(person, set()) for person, h in stored.items()
+                          for name in names.get(person, ())}
+        self._typed_kinds = {c.lower(): k for t in plan.tables.values() if t.personal for c, k in t.kinds.items()
+                             if k not in ("keep", "number", "path")}
 
     def notice(self, seen: set[str], *texts: str) -> None:
         """Add the real values in `texts`, which this visitor sent to or got from the
@@ -434,6 +469,87 @@ class Overlay:
     def notice_password(self, seen: set[str], body: str) -> None:
         """A login the real application accepted: this visitor knows that password."""
         seen.update(h for v in _strings(body) for h in self._hashes(v) if h in self._password)
+
+    # -- a decoy for everybody (containment.own_view) --
+
+    def _kind_of_field(self, name: str) -> str | None:
+        """What a visitor types into a field of this name. A form need not call it what the
+        database does: `password` may be stored in a column `pwd`."""
+        return self._typed_kinds.get(name.lower()) or next((k for k, p in _FIELDS if p.search(name)), None)
+
+    def notice_public(self, public: set[str], *texts: str) -> None:
+        """Add what the site itself shows to a visitor nobody knows. A password, token or card
+        number is never public, even where the application does show it to everybody."""
+        self.notice(public, *texts)
+        public.update(v for v in self.typed for text in texts if _bounded(_in_json(v)).search(text))
+        public -= self._secret
+
+    def proven(self, body: str) -> tuple[set[str], set[str]] | None:
+        """Whose correct name and password is this? (what they may see of themselves, the stored
+        password), or None. Decided here and not by the application, which an injection can talk into
+        letting anybody in."""
+        said = _strings(body)
+        for h in (h for v in said for h in self._hashes(v) if h in self._password):
+            for name in said:
+                if (name, h) in self._accounts:
+                    return self._accounts[name, h], {h}
+        return None
+
+    def learn(self, own: set[str], body: str) -> None:
+        """Invent a counterpart for every private value this visitor is now typing in, or the
+        twin would hold the real one and show it to others. Which fields are private follows
+        from the schema: a field is matched to a column by its name."""
+        for name, value in _fields(body):
+            kind, v = self._kind_of_field(name), str(value)
+            if kind is None or not v.strip() or v in self._kept or _in_json(v) in self.fake_of or v in self.real_of:
+                continue
+            if kind == "password":
+                for h in self._hashes(v):
+                    if h not in self._password:
+                        self._password[h] = honey_password(self._seed, int(h[:7], 16))
+                        self.honey.add(self._password[h])
+                    own.add(h)
+            else:
+                if v not in self.typed:
+                    fake = str(self._faker.value(kind, value, None, 0, 0))
+                    if kind in ("email", "username"):       # must not be somebody's already
+                        n = int(hashlib.sha256(v.encode()).hexdigest()[:6], 16)
+                        fake = fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}"
+                    self.typed[v] = fake
+                    self._typed_fakes.add(fake)
+                own.add(v)
+
+    def enrol(self, own: set[str], body: str) -> None:
+        """The application accepted these fields. If they are a new account, or a new password,
+        its owner can prove who they are from now on."""
+        fields = [(self._kind_of_field(n), str(v)) for n, v in _fields(body)]
+        for kind, name in fields:
+            for other, password in fields:
+                if kind in ("email", "username") and other == "password":
+                    for h in self._hashes(password):
+                        self._accounts.setdefault((name, h), own)
+
+    def body_for_twin(self, known: set[str], body: str) -> str:
+        """Like `for_twin`, value by value, so that no way of writing a value in JSON (an escaped
+        letter, a number) lets the real one through."""
+        try:
+            sent = json.loads(body)
+        except ValueError:
+            return self.for_twin(known, body)
+
+        def one(x):
+            if isinstance(x, dict):
+                return {k: one(v) for k, v in x.items()}
+            if isinstance(x, list):
+                return [one(v) for v in x]
+            if isinstance(x, str):
+                password = next((self._password[h] for h in self._hashes(x) if h in known and h in self._password), None)
+                return password or self.for_twin(known, x)
+            if isinstance(x, int) and not isinstance(x, bool):
+                fake = self.for_twin(known, str(x))
+                return int(fake) if fake.isdigit() else x
+            return x
+        return json.dumps(one(sent), ensure_ascii=False)
 
     def _hashes(self, value: str) -> list[str]:
         return [hashlib.new(a, value.encode()).hexdigest() for a in self._algorithms]
@@ -447,11 +563,33 @@ class Overlay:
             return self.real_of[v] if self.real_of[v] in seen else v
         return self._both.sub(one, text)
 
+    def for_owner(self, known: set[str], text: str) -> str:
+        """`for_visitor`, and two things more: values typed in since the copy was made, and values
+        the application shows in part, such as ************0601. Everything here is computed
+        from the twin's answer and from what this visitor may know, never from the real answer."""
+        text = self.for_visitor(known, text)
+        for v in sorted(known, key=lambda v: (-len(v), v)):
+            fake = self.fake_of.get(v) or _in_json(self.typed.get(v, ""))
+            if fake and self.real_of.get(fake) != v:
+                text = _bounded(fake).sub(lambda m, v=v: v if v in self.fake_of else _in_json(v), text)
+
+        def unmask(m: re.Match) -> str:
+            hidden = m.group(0)
+            for v in known:
+                fake = self.fake_of.get(v) or self.typed.get(v) or ""
+                if len(fake) == len(v) == len(hidden) and all(h in ("*", f) for h, f in zip(hidden, fake, strict=True)):
+                    return "".join("*" if h == "*" else r for h, r in zip(hidden, v, strict=True))
+            return hidden
+        return _MASKED.sub(unmask, text)
+
     def for_twin(self, seen: set[str], text: str, *, quoted: bool = False) -> str:
         """A request from this visitor, as the twin must read it. A real value they have
         NOT seen stays as typed, so the twin never confirms that it exists."""
         for v in sorted(seen, key=len, reverse=True):
-            if v in self.fake_of:
+            if v in self.typed:
+                text = _bounded(urllib.parse.quote_plus(v) if quoted else v).sub(
+                    lambda m, f=self.typed[v]: urllib.parse.quote_plus(f) if quoted else f, text)
+            elif v in self.fake_of:
                 fake = self.fake_of[v]
                 text = text.replace(urllib.parse.quote_plus(v), urllib.parse.quote_plus(fake))
                 text = text.replace(v, urllib.parse.quote_plus(fake) if quoted else fake)
@@ -471,7 +609,7 @@ class Overlay:
                 text = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8", "replace")
             except ValueError:
                 continue
-            if self._fake.search(text):
+            if self._fake.search(text) or self._typed_fakes.intersection(_strings(text)):
                 return True
         return False
 
@@ -480,8 +618,52 @@ class Overlay:
         return any(v in self.honey for v in _strings(body))
 
 
+def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
+    """table -> {rowid: account it belongs to}, following references as far as they go."""
+    out: dict[str, dict] = {}
+    by_key: dict[str, dict] = {}
+    waiting = [t for t in plan.tables.values() if t.personal]
+    while waiting:
+        ready = [t for t in waiting if t.name == plan.identity or any(to in out for to in t.refs.values())]
+        if not ready:
+            break
+        for t in ready:
+            waiting.remove(t)
+            # straight to the account if the table says so, otherwise through another table
+            ref = None if t.name == plan.identity else (
+                next((c for c, to in t.refs.items() if to == plan.identity), None)
+                or next(c for c, to in t.refs.items() if to in out))
+            rows = conn.execute(f"SELECT rowid, {_q(t.key)}, {_q(ref or t.key)} FROM {_q(t.name)}").fetchall()
+            to = t.refs[ref] if ref else ""
+            person = lambda v, to=to: v if to in ("", plan.identity) else by_key[to].get(v)
+            out[t.name] = {rowid: person(v) for rowid, _, v in rows}
+            by_key[t.name] = {key: person(v) for _, key, v in rows}
+    return out
+
+
+def _fields(body: str) -> list[tuple[str, object]]:
+    """Every (name, value) in a JSON or form body."""
+    try:
+        todo, out = [("", json.loads(body))], []
+    except ValueError:
+        return list(urllib.parse.parse_qsl(body))
+    while todo:
+        name, x = todo.pop()
+        if isinstance(x, dict):
+            todo += x.items()
+        elif isinstance(x, list):
+            todo += [(name, v) for v in x]
+        elif isinstance(x, (str, int)) and not isinstance(x, bool):
+            out.append((name, x))
+    return out
+
+
 def _in_json(value) -> str:
     return json.dumps(str(value), ensure_ascii=False)[1:-1]
+
+
+def _bounded(value: str) -> re.Pattern:
+    return re.compile(r"(?<![^\W_])" + re.escape(value) + r"(?![^\W_])")
 
 
 def _any_of(values) -> re.Pattern:

@@ -1938,3 +1938,26 @@ contains the deciding request or handles a visitor who is signed in. It does nei
 triggers it is answered by the original, and correct credentials end the suspicion. It also claims that a clone
 is better than blocking with no blocked group to compare with, which makes our `block` arm more useful. One line
 of our review was wrong and is corrected: the delay of about 48 ms exists only while the clone is being made.
+
+## 2026-12-29 (afternoon) — A decoy for everybody
+
+**Until now somebody had to be caught first.** The user asked for something nobody has done. Our own numbers show the
+gap: attackers who send no payload are never caught, and they took more than all the others. `containment.own_view` turns the
+order around. Everybody reads from the twin, and the proxy puts back what the visitor may know. It is off by default, so no
+published number changes. The measuring rules were committed before the code (`4a64d43`).
+
+**The proxy decides who somebody is, not the application.** An injected login makes the application say yes. So the
+proxy compares name and password itself, and without that proof the real application is not even asked.
+
+**Public values are true only on public pages.** They were true everywhere at first. Then a dump showed the real e-mail
+of a reviewer in its row, and with it that person's id, role and dates.
+
+**The two copies count differently.** Somebody caught writes in the twin only, so its next row gets a higher number.
+An honest visitor's "delete row 4" would then have deleted somebody else's row on the real site. The proxy now
+remembers which number stands for which.
+
+**Two changes to the twin for every mode.** The shared tables are loaded too, because Juice Shop draws its stock at
+random and every number changed at the moment of a capture. The stars of a public review are kept. Development
+numbers measured before today used the older twin.
+
+**The gate is not met.** 98.3% of honest answers are unchanged and we had asked for 99%. We did not change the gate.
