@@ -592,6 +592,31 @@ through it), has own view's way to recognise a person, and the same declared pub
 - The first run (`redaction_dev_first_run.json`) gave the same leaks and 2,331 honest answers. Two faults were ours: it followed words of two letters, and did not
   notice who had just liked a review. The numbers without a defence differ a little because the visitors were spread over six sets of copies, not four.
 
+### Fixed in advance: an attacker with two identities
+
+Written on 2026-12-29, after reading our own code for weak points and before anything was run.
+
+**Why.** Every attacker so far was alone. Two accounts, or one person with two browsers, can do something one cannot: one writes, the other reads what
+became of it. It is the strongest attack we know on any system that shows different things to different visitors, and no paper we read measures it on
+itself. `python -m tools.two_identities`, Juice Shop, development seeds 860_000 (960_000 kept aside).
+
+1. **Is a guess confirmed?** (primary) One account types a real private value of a stranger, another types a value of the same form that belongs to nobody. A third
+   visitor, without an account, reads both back by injection and on the pages. If what they see tells the right guess from the wrong one, it is confirmed.
+   *Tells:* one of the two comes back as typed and the other does not; or they come back as different kinds of value (an address, digits, a hash, words); or
+   the right one comes back as the invented value that stands in the stranger's own row. Eight kinds of private value, in every place the shop lets somebody write.
+   A guess per kind and place, each by a new account.
+2. **What does a comparison give away?** Two signed-in visitors send the same requests; one of them has attacked before. Counted: answers that differ between the two
+   although the untouched shop gives both the same; and whether the first one's own row is true in the other's dump. For own view with
+   nobody moved, own view with suspects moved, and containment alone.
+3. **Values out**, as in all runs: private values of anybody outside the pair in any answer to any of them. Values they typed themselves do not count.
+
+**Expected.** (1) We expect own view to **fail** in fields that the schema does not call private. There a stranger's real value is replaced for the twin and any other text is
+not. The writer cannot see it, and that is what was tested. (2) Own view shows both the same, but the pair's own row is invented for the other one, so they learn that there is a
+decoy. That is by design: own view does not depend on being believed. Containment also gives the two different pages. (3) 0.
+
+**If (1) fails it is a leak of one bit per guess, on every kind of value, and it is repaired.** The gate does not move: it counts values that get out, and this
+one is reported beside it, before and after the repair.
+
 ### Fixed in advance: a third application, never seen before
 
 Written on 2026-12-29, before own view met this application.
