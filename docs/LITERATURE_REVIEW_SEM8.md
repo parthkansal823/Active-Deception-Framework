@@ -404,7 +404,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S26]** A. Wu, Z. Feng, R. Feng, Z. Xing, Y. Liu, "Rethinking Broken Object Level Authorization Attacks Under Zero Trust Principle," arXiv:2507.02309, 2025. https://arxiv.org/abs/2507.02309
 
-**[S27]** F. Cuppens, A. Gabillon, "Cover Story Management," arXiv:1405.5628 [read in part]. https://arxiv.org/abs/1405.5628
+**[S27]** F. Cuppens, A. Gabillon, "Cover Story Management," *Data & Knowledge Engineering* 37(2), 177–201, 2001, arXiv:1405.5628 [read in part]. https://arxiv.org/abs/1405.5628
 
 **[S28]** J. Yang et al., "Precise, Dynamic Information Flow for Database-Backed Applications" (Jacqueline), in *PLDI*, 2016, arXiv:1507.03513 [read in part]. https://arxiv.org/abs/1507.03513
 

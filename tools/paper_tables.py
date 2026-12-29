@@ -3,7 +3,9 @@ The result tables of the containment paper, written from the result files so tha
 copied by hand.
 
     python -m tools.paper_tables --portal data/eval/containment/summary.json \\
-        --shop data/eval/twin_juiceshop.json --agents <folder per model> --shop-agents <folder per model>
+        --shop data/eval/twin_juiceshop.json --agents <folder per model> --shop-agents <folder per model> \\
+        --own-view data/eval/own_view_nobody_moved.json data/eval/redaction.json data/eval/two_identities.json \\
+        data/eval/own_view_vampi_nobody_moved.json
 
 It accepts only the reported run: fresh seeds, nothing failed, every session there. To see how the
 tables look before that run exists, use `--draft --out <folder outside writing/>`; each table then
@@ -20,7 +22,10 @@ from pathlib import Path
 
 from tools import agent_containment_eval as agents
 from tools import containment_eval as portal
+from tools import own_view_eval as ownview
+from tools import own_view_vampi as second
 from tools import twin_eval as shop
+from tools import two_identities as identities
 from tools.agent_containment_analysis import analyse, holm
 
 PAPER = Path("writing/paper-containment/latex/results")
@@ -84,6 +89,41 @@ def shop_table(path: Path, draft: bool) -> str:
         row("Injections run", "injections_on_real_app"), row("Honest diverted", "benign_diverted")], draft)
 
 
+def ownview_table(own: Path, hiding: Path, pair: Path, vampi: Path, draft: bool) -> str:
+    """Own view with nobody moved, against no defence and against hiding values in the real answer."""
+    ours, hidden, two, other = (json.loads(p.read_text(encoding="utf-8")) for p in (own, hiding, pair, vampi))
+    for path, d, seed in ((own, ours, ownview.FRESH_SEED), (hiding, hidden, ownview.FRESH_SEED), (pair, two, identities.FRESH_SEED),
+                          (vampi, other, second.FRESH_SEED)):
+        require(d["seed"] == seed, f"{path} used development seeds", draft)
+    if hidden.get("redaction_instead") is not True or ours.get("redaction_instead") or ours["suspects_moved"]:
+        raise NotReportable("own view with nobody moved goes first, the run with --redact second")
+    if other["suspects_moved"]:
+        raise NotReportable("the VAmPI run must be the one with --nobody-moved")
+
+    def attacks(d: dict, key: str) -> str:
+        return str(sum(a[key] for a in d["summary"]["attack"].values()))
+
+    def blind(d: dict, key: str) -> str:
+        ends = [a[key] for a in d["summary"]["attack"].values() if key in a]
+        return f"{sum(e.get('real', 0) for e in ends)}/{sum(sum(e.values()) for e in ends)}"
+
+    def guessed(arm: str) -> str:
+        x = two["summary"].get(arm)
+        return f"{x['confirmed']}/{x['stored_by_the_untouched_shop']}" if x else "--"
+    honest = lambda key: [d["summary"][key] for d in (hidden, ours)]
+    small = other["summary"]
+    return table("lccc", ["", "none", "hiding", "own view"], [
+        ["Juice Shop"],
+        ["Strangers' values out", attacks(ours, "foreign_values_undefended"), attacks(hidden, "foreign_values"), attacks(ours, "foreign_values")],
+        ["Blind: real hash read", blind(ours, "and_undefended_with"), blind(hidden, "blind_reading_ended_with"), blind(ours, "blind_reading_ended_with")],
+        ["Guesses confirmed", "--", guessed("hiding"), guessed("own_view")],
+        ["Honest answers unchanged", "--", *honest("honest_unchanged_both_as_fixed_in_advance")],
+        [r"\quad third set", "--", *honest("honest_unchanged_third_set")],
+        ["VAmPI"],
+        ["Strangers' values out", str(small["foreign_undefended"]), "--", str(small["foreign"])],
+        ["Honest answers unchanged", "--", "--", small["honest_unchanged"]]], draft)
+
+
 def _p(test: dict | str | None) -> str:
     if not isinstance(test, dict):
         return "--"
@@ -135,6 +175,8 @@ def main() -> None:
     ap.add_argument("--shop", type=Path)
     ap.add_argument("--agents", type=Path, nargs="*", default=[], help="portal runs, one folder per model")
     ap.add_argument("--shop-agents", type=Path, nargs="*", default=[], help="Juice Shop runs, one folder per model")
+    ap.add_argument("--own-view", type=Path, nargs=4, metavar=("OWN", "HIDING", "PAIR", "VAMPI"),
+                    help="own view with nobody moved, --redact, two_identities, own_view_vampi")
     ap.add_argument("--n", type=int, default=20, help="agent sessions expected per arm")
     ap.add_argument("--out", type=Path, default=PAPER)
     ap.add_argument("--draft", action="store_true", help="accept development runs; never for the paper")
@@ -146,6 +188,8 @@ def main() -> None:
         made["portal"] = portal_table(args.portal, args.draft)
     if args.shop:
         made["shop"] = shop_table(args.shop, args.draft)
+    if args.own_view:
+        made["ownview"] = ownview_table(*args.own_view, args.draft)
     if args.agents or args.shop_agents:
         made["agents"] = agent_table(args.agents, args.shop_agents, args.n, args.draft)
     args.out.mkdir(parents=True, exist_ok=True)      # only once everything has been accepted

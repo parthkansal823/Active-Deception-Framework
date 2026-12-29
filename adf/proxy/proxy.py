@@ -474,11 +474,11 @@ class Proxy:
         try:
             if own_view is not None and not decoy_fallback:
                 upstream_response, aside = await own_view.answer(request, body, state)
+                if not aside and getattr(request.state, "adf_real_value_in_twin", False):
+                    aside = "a real value in the twin's answer: typed by somebody, or kept outside the database (decoy.outside_pages)"
             else:
-                own = await self.own_view.confirm(request, body, state) if self.own_view is not None and state.diverted else None
-                upstream_response = await self._forward(request, body, upstream, state)
-                if own is not None:
-                    self.own_view.let_in_decoy(own, upstream_response)
+                upstream_response = await (self.own_view.answer_moved(request, body, state) if self.own_view is not None and state.diverted
+                                           and not decoy_fallback else self._forward(request, body, upstream, state))
         except httpx.HTTPError as exc:
             # A DIVERTED session whose decoy is unreachable must never be served
             # an error. The site failing at the exact request the attacker was
@@ -814,9 +814,11 @@ class Proxy:
         text, kind = multipart.typed_text(request, body), request.headers.get("content-type", "")
         if inside:
             known = view.known(request, state, text) if view is not None else self.twin.seen_before(state.seen_values, state.own)
-            leave = frozenset() if view is not None and view.is_about_somebody(path) else self.twin.names_in_address(path)
-            self.twin.as_typed(state.own, known, path, leave=leave)
-            self.twin.as_typed(state.own, known, urllib.parse.unquote_plus(query), text)
+            leave = frozenset() if view is not None and view.is_about_somebody(path) else self.twin.names_in_address(path, known)
+            hide = view is None or view.hides(path)
+            if hide:
+                self.twin.as_typed(state.own, known, path, leave=leave)
+                self.twin.as_typed(state.own, known, urllib.parse.unquote_plus(query), text)
             known.values |= state.own.values        # not the passwords: an account's own come last and count
             there, query = self.twin.into_twin(known, path, leave=leave), self.twin.fields_into_twin(known, query)
             if there != path:
@@ -839,10 +841,12 @@ class Proxy:
         words = multipart.is_text(answer)
         if not inside or not words and "location" not in answer.headers:
             return answer
-        text = self.twin.for_owner(known, answer.text, answer.headers.get("content-type", "")) if words else ""
+        if not hide and words and self.twin.holds_real(known, answer.text, path, urllib.parse.unquote_plus(request.url.query), text):
+            request.state.adf_real_value_in_twin = True
+        text = self.twin.for_owner(known, answer.text, answer.headers.get("content-type", ""), hide) if words else ""
         content = answer.content if text == (answer.text if words else "") else _encoded(text, answer.charset_encoding)
         kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else
-                 self.twin.for_owner(known, v, "text/uri-list") if k.lower() == "location" else v)
+                 self.twin.for_owner(known, v, "text/uri-list", hide) if k.lower() == "location" else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
         return httpx.Response(answer.status_code, headers=kept, content=content, request=answer.request)

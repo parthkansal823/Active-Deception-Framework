@@ -41,8 +41,8 @@ class Redacting(ownview.OwnView):
             raise real
         return self.redacted(request, state, real), ""
 
-    async def _everywhere(self, request, body, state, answers=None):
-        real, twin = await super()._everywhere(request, body, state, answers)
+    async def _everywhere(self, request, body, state, answers=None, first=None):
+        real, twin = await super()._everywhere(request, body, state, answers, first)
         request.state.adf_real = real
         return real, twin
 

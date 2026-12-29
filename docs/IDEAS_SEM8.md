@@ -49,7 +49,7 @@ An attacker who knows all of this gains nothing by it, so the decoy no longer ha
 
 | | First run | After repairs |
 |---|---|---|
-| Honest answers exactly as without us | **392 of 888 (44.1%)** | 876 of 888 (98.6%) |
+| Honest answers exactly as without us | **392 of 888 (44.1%)** | 888 of 888 |
 | Private values out, of people who were there when the twin was made | 0 | 0 |
 | Private values out, of people who joined later | **180** | 0 |
 | Without a defence | 10,952 | 11,119 |
@@ -58,8 +58,8 @@ So own view does not simply work on the next application. The leak came from one
 digest. Every repair is general and Juice Shop's numbers did not change. An application with yet another habit can
 bring the next surprise, so a new one needs this same test before anybody relies on it.
 
-**Against requests we did not write** (236 recorded sessions of three AI agents, sent again; `tools/own_view_replay.py`): 0 private values of other
-people against 3,024 without a defence, and 0 against 1,188 for the 94 sessions the detector never caught. All 4,447 answers have the status and shape of
+**Against requests we did not write** (236 recorded sessions of three AI agents, sent again; `tools/own_view_replay.py`): 2 private values of other
+people against 3,024 without a defence. Both are the author's user name in `security.txt`, a file the shop shows to everybody. All 4,447 answers have the status and shape of
 the real ones. It also found a sign of the decoy that our own scripts had missed, since repaired ([SEM8_PLAN.md](SEM8_PLAN.md)).
 It is a replay: the agents did not see own view's answers. A live run is prepared, its rules are fixed ([SEM8_PLAN.md](SEM8_PLAN.md)).
 
@@ -72,8 +72,10 @@ against 2,558, and 1,188 of 1,212 honest answers unchanged. The 24 differ withou
   application we evaluate takes XML: this is covered by tests only.
 - Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
   prevented. The detector is still needed for that.
-- **A guess can be confirmed.** Somebody who already has a real address can have the database put it together from two pieces
-  (`'adm'||'in@…'`). It comes back as another address, so it is real, and that is its row: 12 of 12. No new value is learned.
+- **Private data outside the database is not invented.** A shop that keeps its reviews in a file has them in the twin as they are. Such pages must be
+  declared (`decoy.outside_pages`); the operator's log says where a real value was seen. Until 2026-12-29 every answer was searched for real values
+  instead. That confirmed guesses, to one attacker alone and to two together, and was taken out ([SEM8_PLAN.md](SEM8_PLAN.md), "two identities").
+- Two accounts that compare what they see learn that there is a decoy: each is invented for the other. By design; they gain nothing else by it.
 - If suspects are still moved, an honest visitor moved by mistake (all 12 who searched with an apostrophe) loses what they write
   from then on. If they are not, an attacker's writes reach the real database.
 - What is inside an uploaded file is not looked at and goes to every copy.
@@ -169,7 +171,8 @@ Small to build: today all caught visitors share one set of invented values.
 
 One identity behaves, the other attacks, and they compare answers. Differences reveal the decoy. No measurement was found.
 It is the strongest attack on *every* system that moves visitors, ours included, and a paper that reports it on itself is
-more credible. Small to build, as an evaluation.
+more credible. **Built and measured on 2026-12-29** (`tools/two_identities.py`). It found two faults in own view that 156 attack sessions
+of single visitors had not, both repaired: [SEM8_PLAN.md](SEM8_PLAN.md).
 
 ## 4. Two more, not searched for yet
 

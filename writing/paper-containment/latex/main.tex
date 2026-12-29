@@ -49,7 +49,9 @@ that change who answers a request and never who is diverted, and we prove this f
 whose decision depends on the answer in finitely many ways. We test the result on two
 applications, with scripted attackers, autonomous language-model agents and honest visitors
 chosen to be difficult, and we compare the decoy with a plain refusal that makes the same
-decisions. \R{main result: leak at or after the decision, without and with containment}
+decisions. A last design needs no decision: every visitor is answered from an invented copy, and a proxy puts back only what is
+theirs or public. \R{main result: leak at or after the decision, without and with containment}
+\R{own view: values out, honest answers unchanged}
 \R{decoy against refusal} \R{what stays open}
 \end{abstract}
 
@@ -85,14 +87,15 @@ includes the confirming request itself. We do not claim that arrangement. We ask
 false alarm to it?
 \item What must a copy do for a visitor who is moved while signed in?
 \item Does a copy achieve anything that a plain refusal, on the same decisions, does not?
+\item Can the copy protect the data when nobody is caught?
 \end{enumerate}
 
 \noindent\textbf{Contributions.} (i)~A leak measure taken at the attacker's end and split by the
 moment of the decision. (ii)~Two containment rules, with a proof that they change no decision.
 (iii)~A comparison of the copy with a refusal on equal decisions, against autonomous agents.
 (iv)~A treatment of the signed-in visitor: what they have seen stays true, and a login won in the
-copy does not open the original.\CHECK{} (v)~An evaluation on two applications that reports the
-honest visitors we get wrong.
+copy does not open the original.\CHECK{} (v)~A decoy that answers everybody, so that an answer does not depend on
+the private data of others, measured against hiding such data. (vi)~An evaluation that reports the honest visitors we get wrong.
 
 \section{Threat Model}
 The attacker reaches the application only through the proxy, may hold one ordinary account, and
@@ -343,6 +346,72 @@ Caught & A & -- & \R{} & \R{} & \R{} \\
 refusal does as well.} \R{do they call the site an imitation more or less often?} \R{Juice Shop: how
 many agents shown the bait tried it, and whether bait caught more}
 
+\section{A Decoy for Everybody}
+\label{sec:ownview}
+Everything so far waits for a decision. What was read before it is real, and an attacker who is never
+caught reads everything. The last design needs no decision.
+
+\subsection{Own View}
+\emph{Every} reading request is answered by the invented copy, whoever sends it. The proxy then puts back
+two things: the visitor's own values, and what the site shows to anybody, the latter only on the pages that do so. An honest
+visitor sees the normal site. In an attacker's answers everybody else is invented. A change goes to the application and to the copy, with a stand-in for each
+private value in it, and the visitor gets the copy's answer. The proxy decides itself who somebody is, by comparing name and password, because
+an injection can make the application say ``signed in'' to anybody.
+
+\begin{proposition}
+Take two states of the application's database that differ only in private values of others, and whose invented copies are
+the same. Every reading request then gets the same answer in both.
+\end{proposition}
+\begin{proof}
+The application is not asked. The answer is computed from the invented copy, the request, and the stand-ins for the visitor's own
+and the public values. All of these are the same in both states.
+\end{proof}
+
+This covers a blind injection, which never shows a value and from which a filter has nothing to remove. It does not cover what the copy keeps on purpose:
+keys, dates, roles, the form of a value, and that two values are equal. Nor does it cover changes, where the application's yes or no is one
+bit, or the login and other pages that say whether a name exists. Data that the application holds outside its database is not invented.
+
+\textbf{A mistake worth reporting.} Our first version also searched each answer for real values of others and replaced them, as a second safety. That broke
+the proposition, since the answer then depended on whether a text \emph{is} somebody's. With an injection that returns the first letters of
+a guess, or with a second account that reads what the first has typed, a right guess could be told from a wrong one. None of
+our attacks had tried either. The filter is gone.
+
+\subsection{Is Hiding Not Enough?}
+FlowWatcher~\cite{muthukumaran2015flowwatcher} is the closest system: a proxy before an unmodified
+application that knows who asks, follows what each user typed, and removes other users' values from the real answer. It leaves SQL
+injection out of scope. We built a proxy on that principle, gave it every private value in advance, and sent it
+the same visitors (Table~\ref{tab:ownview}). \R{plain dumps: both stop them; encoded and blind injection; honest answers, where hiding may be better}
+
+\begin{table}[t]
+\caption{Own view with nobody moved, against no defence and against hiding values in the real answer. Own view was repaired on development
+runs of these visitors. In the very first of those, before any repair, 86.9\% of honest answers were unchanged in the third set, and 44.1\% on VAmPI}
+\label{tab:ownview}
+\centering
+\results{ownview}{%
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & none & hiding & own view \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Juice Shop}} \\
+Strangers' values out & \R{} & \R{} & \R{} \\
+Blind: real hash read & \R{} & \R{} & \R{} \\
+Guesses confirmed & -- & \R{} & \R{} \\
+Honest answers unchanged & -- & \R{} & \R{} \\
+\quad third set & -- & \R{} & \R{} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{VAmPI}} \\
+Strangers' values out & \R{} & -- & \R{} \\
+Honest answers unchanged & -- & -- & \R{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{The price} is a second copy, more time for changes \R{median ms, reading and changing}, and a person who knows the
+application: which pages are public, which addresses change something, which fields each copy draws for itself. A detector is still needed, for
+damage. And two accounts that compare notes do learn that there is a decoy, since each is invented for the other. It tells them no stranger's value: own view does not
+depend on being believed.
+
 \section{Related Work}
 \textbf{Moving the attacker.} After shadow honeypots and honey-patches, the secrets of other users were
 removed from a process before the attacker was moved into its clone~\cite{araujo2015redaction}.\CHECK{}
@@ -367,6 +436,11 @@ more often than people do~\cite{prinos2026honeyquest}.
 refusals help the attacker~\cite{soosahabi2026misdirection}.\CHECK{} For web applications we found no
 comparison on equal decisions.
 
+\textbf{A view for each user.} Jacqueline~\cite{yang2016jacqueline}\CHECK{} and multiverse
+databases~\cite{marzoev2019multiverse}\CHECK{} give each user a view, if the application or its database is rewritten for it.
+Secure multi-execution~\cite{devriese2010noninterference}\CHECK{} runs a program once per level of secrecy. Cover
+stories~\cite{cuppens2001cover}\CHECK{} are false values for readers without clearance, written by hand. We need no change to the application, and invent a whole population.
+
 \textbf{Recognition.} Agents advised about honeypots recognise them far more
 often~\cite{cordeiro2026rouxii}.\CHECK{} Ours get at most one general warning.
 
@@ -382,7 +456,8 @@ about people. Data generation supports SQLite and unsalted password hashes.
 
 \section{Conclusion}
 A detector can be right and still too late. Counting what the attacker received, and when, makes this
-visible. Two rules let a decoy answer the deciding request without changing any decision.
+visible. Two rules let a decoy answer the deciding request without changing any decision. If the decoy answers everybody, the data
+no longer depends on the decision.
 \R{one sentence each: the measured effect; decoy against refusal; what to do next}
 
 \section*{Acknowledgment}

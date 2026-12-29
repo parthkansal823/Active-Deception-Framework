@@ -206,11 +206,12 @@ Fixed now, before any final number exists.
    | Juice Shop, AI agents, five arms | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
    | Portal, warned attackers and honest assistants | `python kaggle/run.py --fresh-seeds --role warned --out <folder>`, and `--role assistant` into another | GPU |
    | Recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` | no GPU |
-   | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved` into another file | needs Docker or `JUICESHOP_DIR` |
-   | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved` | needs `VAMPI_DIR` |
+   | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved --out data/eval/own_view_nobody_moved.json` | needs Docker or `JUICESHOP_DIR` |
+   | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved --out data/eval/own_view_vampi_nobody_moved.json` | needs `VAMPI_DIR` |
+   | Two identities, Juice Shop | `python -m tools.two_identities --shards 2 --fresh-seeds --out data/eval/two_identities.json` | needs Docker or `JUICESHOP_DIR` |
    | Hiding values instead, Juice Shop | `python -m tools.own_view_eval --redact --sessions 12 --fresh-seeds --out data/eval/redaction.json` | needs Docker or `JUICESHOP_DIR` |
 
-   *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, and for hiding values.
+   *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, for hiding values and for two identities.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
@@ -507,15 +508,16 @@ reported. Added at the same time: whether an error page is the same as the untou
 
 | | Own view alone | Untouched copy |
 |---|---|---|
-| Private values of other people | **0** (first run: 2) | 3,024 |
-| Sessions that got at least one | 0 | 235 of 236 |
-| The 94 defended sessions the detector never caught | 0 | 1,188 |
+| Private values of other people | **2**, both in a public file (below) | 3,024 |
+| Sessions that got at least one | 2 | 235 of 236 |
+| The 94 defended sessions the detector never caught | 1 | 1,188 |
 | Answers with the same status and shape | 4,447 of 4,447 | |
 | Error pages the same letter by letter | **595 of 595** (before the repairs 579) | |
 
-- The replay is fair: the untouched copy answered 1,195 of 1,202 requests as recorded (99.4%).
-- **The 2 values of the first run** were one word, the author's user name, in the public file `security.txt`. Plain text was not
-  translated at all. It is now, so that file shows an invented name: a small cost, and the page could be declared public.
+- The replay is fair: the untouched copy answered 1,198 of 1,202 requests as recorded (99.7%).
+- **The 2 values** are one word, the user name of the shop's author, in the file `security.txt`, which the shop shows to everybody. The first run had them, then a filter
+  replaced the name and the number was 0. The filter confirmed guesses and is gone ("two identities", below), so they are back, and the file reads as the shop wrote it.
+  It is not in the database, so nothing invents it; `decoy.outside_pages` would hide it.
 - **The replay found what our own attackers had not: a sign of the decoy.** An error page repeats the address it was asked for. With
   somebody's e-mail address in it, the page came back with an invented one; with the visitor's own password, with the twin's. No scripted
   visitor had ever written a private value into an address. The first repair left 6 pages different, the second none.
@@ -617,6 +619,26 @@ decoy. That is by design: own view does not depend on being believed. Containmen
 **If (1) fails it is a leak of one bit per guess, on every kind of value, and it is repaired.** The gate does not move: it counts values that get out, and this
 one is reported beside it, before and after the repair.
 
+**Measured on 2026-12-29** (development seeds; `data/eval/two_identities_dev_before.json` and `two_identities_dev.json`). 224 guesses were typed, and the untouched shop stored 179 of them.
+
+| | Own view, before | Own view, repaired | the same, suspects moved | Containment alone | Hiding values |
+|---|---|---|---|---|---|
+| Guesses confirmed, of 179 | **24** | 1, by chance (below) | 1, the same one | not tested | 16 |
+| Same request, another answer for the two, of 24 | 2 | 2 | 4 | 14 | 2 |
+| One's own row true in the other's dump | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 |
+| Private values of strangers out | 0 | 0 | 0 | 42 | 0 |
+
+- **(1) failed, as expected, and was repaired.** 16 of the 24 stood in the country of an address, a field nobody calls private. The other 8 came from a value searched for
+  first and typed into a private field afterwards. Moving suspects made no difference. One attacker alone could have done the first kind with `substr('guess', 1, 5)`. The repair is described in DECISIONS.
+- **The one that is left is chance, and that was checked.** Invented towns come from a list of six. The tool now also types 3,000 right and 3,000 wrong towns: the invented one equals the
+  stranger's in 503 against 478 cases (p = 0.38). This control was added after the first repaired run had shown the one case.
+- **(2)** The 2 answers that differ in own view are the list of users, where each sees their own row as it is. With suspects moved the list of languages differs as well.
+  Containment alone shows different pages wherever one of the two has been caught, which is how it is built.
+- **(3)** The first run reported 14 private values out in own view. All 14 were typed by the pair itself on public pages, which rule 3 leaves out; the tool counted wrongly and was corrected. The 42 of containment
+  are what it shows before it decides.
+- The column on hiding values was added after the first run, for the comparison in the paper. It follows the same principle as the filter that was removed, and fails in the same field.
+- Eight kinds of value and one application. That no other way to tell a right guess exists is argued (the answer is computed without the real data), not measured.
+
 ### Fixed in advance: a third application, never seen before
 
 Written on 2026-12-29, before own view met this application.
@@ -648,9 +670,9 @@ of a column. The exception is in `tools/vampi_stack.py`.
 - **It leaked.** No value of anybody who was there when the twin was made got out (10,952 without a defence). But **180 values of people who
   joined later did**: their passwords, for the same reason. "0 foreign values" was true for Juice Shop and not in general.
 
-**After general repairs** (`own_view_vampi_dev.json`): **876 of 888 (98.6%), no foreign value** in 108 attack sessions of 9 kinds, 11,119
-without a defence. The same with nobody moved. The 12 left are one page, the API's own manual, whose example is the password of
-the demo account; own view never shows a password as public. Juice Shop is unchanged by the repairs: 1,401 of 1,413 and 0 of 5,091.
+**After general repairs** (`own_view_vampi_dev.json`): **888 of 888, no foreign value** in 108 attack sessions of 9 kinds, 11,119
+without a defence. Until the evening of 2026-12-29 it was 876 of 888. The 12 were one page, the API's own manual, whose example is the password of
+the demo account; the filter that has since been removed changed it there. Juice Shop is unchanged by the repairs: 1,401 of 1,413 and 0 of 5,091.
 
 **What was said about the application:** four addresses and its login before the first run, four more after it.
 The repairs and three faults found on the way are in DECISIONS.md, 2026-12-29 (night). **The paper must report 44.1% and the 180 values
@@ -669,8 +691,9 @@ Web Deception*
 3. **Containment.** Score first, withhold, and the argument that neither adds a false positive.
 4. **A decoy worth staying in.** One fake world behind every page and the SQL.
 5. **Evaluation.** RQ1 to RQ3, ablation by switch.
-6. **Limits.** Section 8 below, in full.
-7. **Related work.**
+6. **A decoy for everybody** (since 2026-12-29). Own view, its proposition, the filter that broke it, and hiding values as the comparison.
+7. **Limits.** Section 8 below, in full.
+8. **Related work.**
 
 ### What the closest papers already did
 
@@ -758,7 +781,11 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still
   works there, but signing in again does not. (Without own view. With it they are in the twin too.)
-- All diverted visitors share one twin, so one can see what another changes.
+- All diverted visitors share one twin, so one can see what another changes. With containment alone that includes private values an honest visitor types after
+  being moved by mistake. With own view such values get a stand-in in the decoy too, since 2026-12-29. An account made only in the decoy, or a password changed
+  only there, is forgotten when the proxy restarts.
+- Own view: private data the application keeps outside its database is shown as it is, unless its pages are declared in `decoy.outside_pages`. On those pages a guess can be confirmed.
+  On Juice Shop, 22 of 152 private values in the twin come from such a place (authors of reviews, captions of photos). The shop shows all of them to everybody.
 - **Own view** has limits of its own (docs/IDEAS_SEM8.md, idea 0): requests that change something still reach the real
   application, and staff need another entrance. People who joined after the twin was built are remembered across a restart of the proxy since 2026-12-29
   (`adf/decoy/since.py`), if the copies keep their own data as well.

@@ -502,7 +502,7 @@ class Overlay:
         # a fake standing for two real values cannot be turned back into either
         self.real_of = {b: next(iter(a)) for b, a in owners.items() if len(a) == 1 and b not in pairs}
         self._real = _any_of(pairs)
-        self._both = _any_of([*pairs, *self.real_of])
+        self._both, self._invented = _any_of([*pairs, *self.real_of]), _any_of(self.real_of)
         self._fake = _any_of(b for b in self.real_of if len(b) >= 8)
         salted = [h for h in self._password if stored_password.is_salted(h)]
         #: Stored in a form this proxy cannot compute: nobody with one could be recognised.
@@ -521,10 +521,14 @@ class Overlay:
         self._once = {c.lower() for c in _unique_columns(source, plan)}
         self._stored: dict[str, tuple[int, str]] = {}           # typed in since, and accepted -> its key in `typed`
         self._accounts: dict[str, list[Own]] = {}
+        #: Accounts, and new passwords of accounts, that exist in the decoy only: made by somebody caught.
+        self._in_decoy: dict[str, list[Own]] = {}
         for person, own in people.items():
             own.ref = f"p{person}"
             for name in own.names:
                 self._accounts.setdefault(name, []).append(own)
+        #: Does the twin answer everybody (own view), or only those who were caught?
+        self.for_everybody = False
         #: Private values typed in since the copy was made: (who typed it, real) -> invented.
         self.typed: dict[tuple[int, str], str] = {}
         self._typed_fakes: set[str] = set()
@@ -558,16 +562,32 @@ class Overlay:
         may be an old one, or not enough."""
         return next((own for own, *_ in self.proof(body)), None)
 
-    def proof(self, body: str):
+    def proof(self, body: str, accounts: dict[str, list[Own]] | None = None):
         """(whose, field of the name, name, field of the password, password), for each way to read it. The two
         must stand in two fields: for an account called like its password, the name alone proved it (2026-12-29)."""
         said = [(n, str(v)) for n, v in _fields(body)]
         for i, (name_field, name) in enumerate(said):
-            for own in self._accounts.get(name, ()):
+            for own in (self._accounts if accounts is None else accounts).get(name, ()):
                 for j, (field_, v) in enumerate(said):
                     if j != i and (any(h in own.passwords for h in self._hashes(v))
                                    or (self._kind_of_field(field_) == "password" and self._opens(own, v))):
                         yield own, name_field, name, field_, v
+
+    def proven_in_decoy(self, body: str) -> Own | None:
+        """The same for an account that only the decoy has."""
+        return next((own for own, *_ in self.proof(body, self._in_decoy)), None)
+
+    def made_in_decoy(self, account: Own | None, new: Own) -> None:
+        """Somebody caught has joined, or changed the password of `account`, which is open to them. The real one stays as it is."""
+        names = new.names or (account.names if account is not None else {})
+        if not names or not new.passwords:
+            return
+        own = Own()
+        own.names, own.passwords = dict(names), dict(new.passwords)
+        own.values = new.values | (account.values if account is not None else set())
+        own.twin_password = next(iter(new.passwords.values()))
+        for name in names:
+            self._in_decoy.setdefault(name, []).append(own)
 
     def _opens(self, own: Own, password: str) -> bool:
         """The slow way, once for each password."""
@@ -599,9 +619,10 @@ class Overlay:
         return out
 
     def taken(self, mine: list[Own], body: str) -> tuple[Own, set[tuple[str, str]]]:
-        """Values typed into a field that allows each of them once, and somebody else already has. The
-        application will refuse, and the twin must too, or it holds a row more from then on. So for
-        this one request the twin is told their counterparts. Returns them, and (field, value)."""
+        """Values typed into a field that allows each of them once, and somebody else already has. If the
+        application refuses, the twin must too, or it holds a row more from then on. So for
+        this one request the twin is told their counterparts. Returns them, and (field, value). Never where the
+        application accepted: the counterpart is what stands in the other person's row."""
         out, given = Own(0), set()
         theirs_already = {k[1] if isinstance(k, tuple) else k for own in mine for k in (*own.values, *own.names)}
         for name, v in ((n, str(v)) for n, v in _fields(body) if n.lower() in self._once):
@@ -696,6 +717,12 @@ class Overlay:
                 n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
                 self._pair(own, v, fake.replace("@", f"{n}@"))
 
+    def holds_real(self, known: Own, answer: str, *sent: str) -> bool:
+        """Does the twin's answer hold a real private value that this visitor neither may know nor has just sent? Then somebody typed
+        it earlier, or the application keeps it outside its database. For the operator's log: no visitor may notice."""
+        said = {v for text in sent for v in self._real.findall(_both_ways(text))}
+        return not set(self._real.findall(answer)) <= known.values | said | self._words
+
     def seen_before(self, seen: set[str], own: Own) -> Own:
         """What a visitor may see who was moved here after reading the real application."""
         out = Own(own.key)
@@ -763,10 +790,14 @@ class Overlay:
     def account(self, name: str) -> Own | None:
         return next(iter(self._accounts.get(name, ())), None)
 
-    def names_in_address(self, path: str) -> frozenset[str]:
+    def _is_a_name(self, word: str, known: Own) -> bool:
+        """Is somebody called so? With own view: is this visitor, for the answer would tell them about anybody else."""
+        return word in self.usernames and (not self.for_everybody or word in known.names)
+
+    def names_in_address(self, path: str, known: Own) -> frozenset[str]:
         """Parts of an address that somebody is also called. `/admin/` is a page of most applications and `admin` an
         account of many: only a page declared to be about the person named in it is translated there."""
-        return frozenset(p for p in path.split("/") if p in self.usernames)
+        return frozenset(p for p in path.split("/") if self._is_a_name(p, known))
 
     def shown_of(self, name: str, public: Own) -> Own:
         """What the site shows to anybody of the person called `name`."""
@@ -800,7 +831,7 @@ class Overlay:
         for piece in fields.split("&"):
             name, named, raw = piece.partition("=") if "=" in piece else ("", "", piece)
             value = urllib.parse.unquote_plus(raw)
-            fake = value if not named and value in self.usernames else self.into_twin(known, value, urllib.parse.unquote_plus(name))
+            fake = value if not named and self._is_a_name(value, known) else self.into_twin(known, value, urllib.parse.unquote_plus(name))
             out.append(piece if fake == value else name + named + _quoted_like(raw, fake))
         return "&".join(out)
 
@@ -827,11 +858,15 @@ class Overlay:
             return x
         return json.dumps(one(sent), ensure_ascii=False)
 
-    def for_owner(self, known: Own, text: str, kind: str = "application/json") -> str:
+    def for_owner(self, known: Own, text: str, kind: str = "application/json", hide: bool = True) -> str:
         """A response from the twin, as this visitor must see it: `for_visitor`, and also values typed
         in since the copy was made, values shown in part (************0601), and the plain digest of
         an address, which picks its picture on Gravatar. Everything here is computed from the
         twin's answer and from what this visitor may know, never from the real answer.
+
+        `hide`: replace a real value of somebody else, should the twin's answer hold one. That makes the answer depend on
+        whether a text IS somebody's: `substr('a guess', 1, 5)` told a right guess from a wrong one (2026-12-29).
+        So own view does it only where a page is declared to need it.
 
         `kind`: the content type. The twin holds "Ines Duarte" where somebody typed `<img onerror=...>`, so the
         application had nothing to escape: written into a web page as it is, it would run (2026-12-29)."""
@@ -845,13 +880,13 @@ class Overlay:
         for real, invented in pairs if self._holds_a_digest(text) else ():
             if "@" in real:
                 back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
-        text = self.for_visitor(known.values, text, write, [(a, b) for a, b in back if a in text])
+        text = self.for_visitor(known.values, text, write, [(a, b) for a, b in back if a in text], hide)
 
         def unmask(m: re.Match) -> str:
             hidden = m.group(0)
             mine = (_same_mask(hidden, invented, real) for real, invented in pairs)
             # what the application keeps outside its database is real in the twin too, also when shown in part
-            other = (_same_mask(hidden, real, invented) for real, invented in self.fake_of.items() if real not in known.values)
+            other = (_same_mask(hidden, real, invented) for real, invented in self.fake_of.items() if hide and real not in known.values)
             return next((r for r in (*mine, *other) if r), hidden) if len(hidden.replace("*", "")) > 3 else hidden
         return _MASKED.sub(unmask, text) if "*" in text else text
 
@@ -884,13 +919,13 @@ class Overlay:
         return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, value.encode()).hexdigest()
                 for a in self._algorithms]
 
-    def for_visitor(self, seen: set[str], text: str, write=None, typed: list[tuple[str, str]] = ()) -> str:
+    def for_visitor(self, seen: set[str], text: str, write=None, typed: list[tuple[str, str]] = (), hide: bool = True) -> str:
         """A response from the twin, as this visitor must see it. `write`: how this kind of page writes a word.
         `typed`: (what stands there, what to write) for the values this visitor has typed.
 
         Both kinds in one pass, and the longer word counts: "Carlton" may stand for their town and "Carlton 15" for
         something they typed. One after the other, the first replaced half of the second (2026-12-29)."""
-        write = write or _in_json
+        write, both = write or _in_json, self._both if hide else self._invented
         def one(m: re.Match) -> str:
             v = m.group(0)
             if v in self._words and text[m.start() - 1:m.start()] == '"' and _KEY.match(text, m.end()):
@@ -899,17 +934,17 @@ class Overlay:
                 return v if v in seen else self.fake_of[v]
             return write(_out_of_json(self.real_of[v])) if self.real_of[v] in seen else v
         if not typed:
-            return self._both.sub(one, text)
+            return both.sub(one, text)
         new = dict(reversed(typed))                 # the first of two with the same text counts
         ways, out, at = _any_way(new), [], 0
-        mine, stored = ways.search(text), self._both.search(text)
+        mine, stored = ways.search(text), both.search(text)
         while mine or stored:
             # the first in the text, then the longer; what was typed goes before what is stored
             m = min((x for x in (mine, stored) if x), key=lambda x: (x.start(), -x.end()))
             out += text[at:m.start()], new[m[0]] if m is mine else one(m)
             at = m.end()
             mine = ways.search(text, at) if mine and mine.start() < at else mine
-            stored = self._both.search(text, at) if stored and stored.start() < at else stored
+            stored = both.search(text, at) if stored and stored.start() < at else stored
         return "".join(out) + text[at:]
 
     def issued_by_twin(self, token: str) -> bool:

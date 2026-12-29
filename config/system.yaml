@@ -188,6 +188,7 @@ decoy:
   drawn_fields: ""
   changing_gets: ""
   name_pages: ""
+  outside_pages: ""              # pages with private data that is not in the database; the log says where that may be so
   private_fields: ""             # form fields with a private value under an unusual name: "new:password"
 
 # -----------------------------------------------------------------------------

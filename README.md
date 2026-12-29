@@ -68,8 +68,10 @@ semester 7 number can still be reproduced.
 | Containment, session linking, live fake database | Built and tested |
 | Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Built, development runs done |
 | `block` arm: a plain refusal on the same decisions | Built, development runs done |
-| AI agents as attackers, on both applications | Development runs in progress |
-| Warned attackers and honest AI assistants | Built, not run yet |
+| AI agents as attackers, on both applications | Development runs done |
+| Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
+| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on two applications done |
+| An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Not done.** No semester 8 number is final yet |
 
@@ -142,7 +144,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 750 tests
+pytest                                    # 783 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -260,7 +262,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              750 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              783 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

@@ -49,8 +49,8 @@ the decision. (ii) Two containment mechanisms and a proof that, together, they c
 answers a request and never who is diverted. (iii) A comparison of the copy with a refusal
 that makes the same decisions, against autonomous agents. (iv) A treatment of the signed-in visitor
 who is moved: what they have already seen stays true, and a login won in the copy does not work on
-the original [CHECK against SunDEW]. (v) An evaluation on two
-applications with honest traffic chosen to be difficult, including the cases we get wrong.
+the original [CHECK against SunDEW]. (v) A decoy that answers everybody, so that an answer does not depend on other people's
+private data, measured against hiding such data. (vi) An evaluation with honest traffic chosen to be difficult, including the cases we get wrong.
 
 ## 2 Threat Model
 
@@ -190,6 +190,21 @@ contain against block]`
 
 ### 5.4 Cost
 `[R: median time of the deciding request, per arm]`
+
+## 5a A Decoy for Everybody
+
+*In `latex/main.tex` this is Section VI, "A Decoy for Everybody", with a table and a second proposition. The points, in short:*
+
+- Nobody has to be caught. Every reading request is answered by the invented copy; the proxy puts back the visitor's own values and what the
+  site shows to anybody.
+- **Proposition 2.** Two states of the database that differ only in other people's private values, with the same invented copy, give the same answer to every
+  reading request. The application is never asked, so there is nothing else the answer could depend on.
+- *Not covered:* what the copy keeps on purpose (keys, dates, roles, form, equal values), changes, the login, data outside the database.
+- **The mistake we report.** A filter that searched answers for real values, meant as a second safety, broke the proposition and confirmed guesses. None of the
+  thirteen kinds of attack had tried that. The two identities did.
+- *Against FlowWatcher's principle* (hide other people's values in the real answer): `[R: Table, own view]`. Plain dumps are stopped by both.
+  An encoded dump and a blind injection are not stopped by hiding. Hiding needs no second copy and may change fewer honest answers: say so.
+- *Price:* a second copy, slower changes, and declarations by somebody who knows the application. Give the first-run numbers too (86.9%, 44.1%).
 
 ## 6 Related Work
 

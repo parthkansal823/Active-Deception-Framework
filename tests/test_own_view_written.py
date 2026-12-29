@@ -174,10 +174,13 @@ def test_an_address_is_sent_on_as_it_came(book):
 
 
 def test_the_twin_is_still_never_told(book):
+    """What somebody the proxy knows writes of themselves. A stranger's words go there as typed: to treat them otherwise
+    would tell a right guess from a wrong one (tests/test_two_identities.py)."""
     c = book.visitor()
+    assert _enter(c, "omar", "Fern-8841")
     for query in ("mail=omar@book.test", "mail=omar%40book.test", "who=Omar+%26+Sons", "a=%6fmar%40book.test", "omar@book.test"):
         c.get(f"/nowhere?{query}")
     asked = urllib.parse.unquote_plus(" ".join(book.transport.told))
     assert "/nowhere" in asked
-    assert "omar@book.test" not in asked and "Omar & Sons" not in asked
+    assert "omar@book.test" not in asked and "Omar & Sons" not in asked and "Fern-8841" not in asked
     assert not any("/nowhere" in str(s[1]) for s in book.transport.seen if s[0] == "target")

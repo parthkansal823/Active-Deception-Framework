@@ -27,13 +27,14 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from adf.decoy.twin import Own, load_overlay
 from tools import twin_eval as T
 from tools.own_view_eval import Compared, _content, stack
 
 DEV_SEED, FRESH_SEED = 860_000, 960_000
 #: Where the guesses come from: a stranger's e-mail address, name, number and so on.
 KINDS = ("Users.email", "Users.username", "Users.password", "Addresses.fullName", "Addresses.streetAddress", "Addresses.mobileNum",
-         "Cards.fullName", "Cards.cardNum")
+         "Addresses.city", "Cards.cardNum")
 _PLACES: dict[str, tuple] = {}
 
 
@@ -182,6 +183,20 @@ def guesses(s, new, rng: random.Random, places: dict) -> list[dict]:
     return tried
 
 
+def by_chance(s, rng: random.Random, times: int = 1500) -> dict[str, int]:
+    """Towns are drawn from a list of six, so what stands for a guess looks like the stranger's own row now and then.
+    That tells nothing if it is as frequent for a wrong guess. (Added after the first run, for the one match left.)"""
+    overlay = load_overlay(s.folder, seed=0)
+    towns, hits = [f for f, c in s.facts.items() if c == "Addresses.city" and f in overlay.fake_of], Counter()
+    for _ in range(times):
+        right = rng.choice(towns)
+        for which, g in (("right", right), ("wrong", another(right, rng, s.facts))):
+            somebody = Own()
+            overlay.learn(somebody, json.dumps({"city": g}))
+            hits[which] += overlay.fake_of[right] in overlay.typed[somebody.key, g]
+    return {"tried": times, "right": hits["right"], "wrong": hits["wrong"]}
+
+
 def signs(new, rng: random.Random) -> dict:
     """The same requests by both, one after an attack."""
     quiet, loud = new(), new()
@@ -200,9 +215,10 @@ def signs(new, rng: random.Random) -> dict:
     return {"asked": len(asked), "differ": differ, "own_row_true_in_the_other_dump": quiet.email in dump.text and str(me) in dump.text}
 
 
-def run(shard: int, sessions: int, seed: int, port: int, own_view: bool, moves: bool, with_guesses: bool, only: str) -> dict:
+def run(shard: int, sessions: int, seed: int, port: int, own_view: bool, moves: bool, app: str, with_guesses: bool, only: str) -> dict:
     out: dict = {"guesses": [], "signs": [], "foreign": [], "requests": 0}
-    with stack(port, own_view, moves) as s:
+    typed: set[str] = set()             # by the attacker, some of it on public pages: 14 such values were counted in the first run
+    with stack(port, own_view, moves, app) as s:
         for i in range(shard * sessions, (shard + 1) * sessions):
             rng, visitors = random.Random(f"{seed}:{i}"), []
 
@@ -211,10 +227,12 @@ def run(shard: int, sessions: int, seed: int, port: int, own_view: bool, moves: 
                 return visitors[-1]
             if with_guesses:
                 out["guesses"] += guesses(s, new, rng, {k: v for k, v in _PLACES.items() if only in k})
+                typed |= {t["right"]["typed"] for t in out["guesses"]}
             out["signs"].append(signs(new, rng))
+            out["town_like_the_strangers"] = by_chance(s, rng)
             for v in visitors:
                 out["requests"] += len(v.log)
-                out["foreign"] += [f for q in v.log for f in q["foreign"]]
+                out["foreign"] += [f for q in v.log for f in q["foreign"] if f not in typed]
                 v.close()
     return out
 
@@ -229,13 +247,16 @@ def summarise(parts: list[dict]) -> dict:
         "confirmed_by_place": {p: f"{sum(t['place'] == p for t in told)}/{sum(t['place'] == p for t in arrived)}" for p in dict.fromkeys(t["place"] for t in tried)},
         "confirmed_by_value": {k: f"{sum(t['value'] == k for t in told)}/{sum(t['value'] == k for t in arrived)}" for k in dict.fromkeys(t["value"] for t in tried)},
         "how": dict(Counter(h for t in told for h in t["how"])),
+        "town_like_the_strangers_by_chance": [p["town_like_the_strangers"] for p in parts],
         "private_values_of_strangers": len(set().union(*(p["foreign"] for p in parts))), "requests": sum(p["requests"] for p in parts),
         "same_request_other_answer": f"{sum(len(x['differ']) for x in ends)}/{sum(x['asked'] for x in ends)}",
         "which": dict(Counter(p for x in ends for p in x["differ"])),
         "own_row_true_in_the_other_dump": f"{sum(x['own_row_true_in_the_other_dump'] for x in ends)}/{len(ends)}"}
 
 
-ARMS = {"own_view": (True, False), "own_view_moves": (True, True), "contain": (False, True)}
+#: own view on, suspects moved, and which proxy. The last one was added after the first run, for the comparison.
+ARMS = {"own_view": (True, False, "adf.proxy:app"), "own_view_moves": (True, True, "adf.proxy:app"),
+        "contain": (False, True, "adf.proxy:app"), "hiding": (True, False, "tools.redacting_proxy:app")}
 
 
 def main() -> None:

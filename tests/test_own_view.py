@@ -454,7 +454,8 @@ def test_a_token_of_somebody_who_joined_later_is_not_handed_on(shop):
 
 def test_a_page_can_be_public_in_one_field_only(shop):
     everything = shop.visitor().get("/reviews").json()
-    shop.own_view = OwnView(shop, {"public_pages": "/reviews:text"}.get)
+    declared = {"public_pages": "/reviews:text", "outside_pages": "/rev*"}      # this shop does not keep reviews in its database
+    shop.own_view = OwnView(shop, declared.get)
     assert BEN[1] in str(everything) and BEN[1] not in shop.visitor().get("/reviews").text
 
 

@@ -1260,7 +1260,7 @@ entry in `config/costs.CHANGELOG.md`.
 
 ### 20.3 Test suite
 
-**750 tests** across 46 files. The ones that matter methodologically:
+**783 tests** across 47 files. The ones that matter methodologically:
 
 | Test file | Guards |
 |---|---|

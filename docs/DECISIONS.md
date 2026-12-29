@@ -2125,3 +2125,27 @@ The Kaggle run `adf-agent-roles` ended: qwen3.6:35b, 120 sessions, development s
 - **Nothing is refitted because of this.** The meter, the costs and the bait stay frozen before the reported runs. Changing them now, on 20 sessions that
   were read one by one, would be fitting to the test. The paper reports it as a limit, with the number from the reported run.
 - `tools/agent_containment_analysis.py` counts bait from the transcripts, in both runs, when one of the two is older than the counter.
+
+## 2026-12-29 (night): two identities, and a safety that was the leak
+
+Reading own view's code for weak points turned up a question no test had asked: what does a *second* visitor see of what the first one typed? The rules were
+committed first (`ba4a631`), then the attack ran.
+
+- **Own view confirmed guesses.** A real private value typed by anybody was replaced on its way to the twin, any other text was not. The writer cannot see that, a second
+  account can, and so can one attacker who asks the database for `substr('guess', 1, 5)`. 24 of 179 guesses were confirmed.
+- **The cause was a filter kept as a second safety.** It searched the twin's answers and the visitor's words for real values of others. So an answer depended on whether a
+  text *is* somebody's, which is exactly what own view promises not to do. It could not be repaired, because any reaction to a real value tells that it is real.
+  **It was removed.** With own view on, others' real values are looked for only on declared `decoy.outside_pages`.
+- **What the filter had been hiding.** Without it, 78 real values came out when suspects are moved. A caught attacker who knew three real e-mail addresses had typed them, and in the
+  shared decoy they stood as typed, for the next thief to dump. That one gives away nothing the first thief did not know. But an honest visitor moved by mistake would
+  have shown a new address or phone number to thieves in the same way. What somebody types into a private field gets a stand-in in the decoy too now (`OwnView.answer_moved`),
+  and an account made there, or a password changed there, keeps working there.
+- A value that the application allows only once (an address to sign in with) and that is taken is asked of the application first. The twin hears of it only as refused.
+- Whether a word in an address is a username is decided from the visitor's own names, no longer from everybody's.
+- The operator's log says when a twin's answer holds a real value of somebody else. Nothing in the answer changes because of it.
+- **Containment without own view is unchanged.** It keeps the filter, because there the visitor has already been caught and the reviews outside the
+  database would otherwise be real.
+- **Checked on the final code** (development seeds). Juice Shop, both modes: 0 of 5,091 and 2,373 of 2,421, as before, and a guess put together by the database now comes back as typed,
+  12 of 12, which was a listed limit. VAmPI: 0 of 11,119, and 888 of 888 where it was 876. Replay of the recorded agents: **2 of 3,024 where it was 0**, both the author's user name in
+  `security.txt`. Both differences are files the application shows to everybody, which the filter had been changing.
+- *Lesson:* 156 attack sessions of single visitors, and a gate that counts values, had passed. A gate can only fail on what it counts.
