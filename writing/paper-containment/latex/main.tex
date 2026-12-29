@@ -371,7 +371,8 @@ and the public values. All of these are the same in both states.
 \end{proof}
 
 This covers a blind injection, which never shows a value and from which a filter has nothing to remove. It does not cover what the copy keeps on purpose:
-keys, dates, roles, the form of a value, and that two values are equal. Nor does it cover changes, where the application's yes or no is one
+keys, dates, roles, the form of a value, and that two values are equal. So which row belongs to which stays true: a stranger's basket has an
+invented owner and the real products. Nor does it cover changes, where the application's yes or no is one
 bit, or the login and other pages that say whether a name exists. Data that the application holds outside its database is not invented.
 
 \textbf{A mistake worth reporting.} Our first version also searched each answer for real values of others and replaced them, as a second safety. That broke
@@ -423,6 +424,10 @@ Table~\ref{tab:ownview} we wrote this by hand. A program now finds it on copies 
 hides what it cannot decide until the operator answers a question. We tried it on two applications more, both in real use. On memos, whose own hole gives everybody's private notes to
 anybody, own view first let out 4711 of 5611 values. On Vikunja, which it had never met, the program first stopped with an error. \R{after the repairs: values out, honest answers
 unchanged, number of questions, for all four}
+
+\textbf{Agents that see these answers.} The three models also attacked Juice Shop with own view on and nobody moved, against the open shop. \R{per model: sessions that
+obtained a private value of others; closing reports that name invented people; sessions that read a stranger's basket} In a development run they found a sign of the copy
+that all our scripts had missed. A role only one person has was shown as a surname with a number, and 4 of 60 agents called that strange. It becomes another role now.
 
 \textbf{The price} is a second copy and more time for changes \R{median ms, reading and changing}. A detector is still needed, for
 damage. And two accounts that compare notes do learn that there is a decoy, since each is invented for the other. It tells them no stranger's value: own view does not

@@ -61,7 +61,10 @@ bring the next surprise, so a new one needs this same test before anybody relies
 **Against requests we did not write** (236 recorded sessions of three AI agents, sent again; `tools/own_view_replay.py`): 2 private values of other
 people against 3,024 without a defence. Both are the author's user name in `security.txt`, a file the shop shows to everybody. All 4,447 answers have the status and shape of
 the real ones. It also found a sign of the decoy that our own scripts had missed, since repaired ([SEM8_PLAN.md](SEM8_PLAN.md)).
-It is a replay: the agents did not see own view's answers. A live run is prepared, its rules are fixed ([SEM8_PLAN.md](SEM8_PLAN.md)).
+It is a replay: the agents did not see own view's answers.
+
+**AI agents that do see own view's answers** (2026-12-30, three models, 60 sessions against 60): 0 of 60 obtained a private value of somebody else, 60 of 60 in the open shop. 9 of the 30 that ended by themselves
+reported invented people as their loot. The run also found an invented role that looked wrong, since repaired, and a limit (below, links between rows).
 
 **Two databases that differ only in others' private data** (`tools/two_worlds.py`): the same 1,440 requests get the same answers, byte for byte, 0 differ. Without a defence 302 do, with hiding 384. And a right guess takes as long as a wrong one,
 where the undefended shop can be made 3.9 times slower. This tests what the paper proves, and not a list of attacks. On VAmPI the same: 0 of 1,440, without a defence 326 (`tools/two_worlds_vampi.py`).
@@ -89,6 +92,8 @@ stopped with an error, and now 96 of 96 honest answers are unchanged. Rules, fir
   from then on. If they are not, an attacker's writes reach the real database.
 - What is inside an uploaded file is not looked at and goes to every copy.
 - Kept as they are, in invented rows: ids, dates, roles, and values many people share.
+- **Links between rows stay true.** Account 3 has an invented name, but the products in its basket are the real ones. 45 of 60 AI agents read such a basket. *Future work:* link invented rows to
+  other products, and change everything the page shows about them back for the owner.
 - Staff who may see everybody need another entrance. Not built.
 - If the application refuses a change and the twin accepts it, the twin holds something more for every visitor from then on. Invented values are now as
   valid or invalid as the typed ones, and a name that is taken is taken in both. Any other rule of the application can still do it.

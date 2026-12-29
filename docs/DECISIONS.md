@@ -2247,3 +2247,14 @@ application it has never met".
 - **An old leak found on the way.** What the first person writes into a column that has been empty so far went to the copy as it was. It counts as private now, except in columns called `language`, `kind`, `color` and
   the like, where a word is the program's own.
 - *Lesson:* each new application found something the others could not show. Two of the four are made for practice, and all four use SQLite. "Any website" stays a goal, not a claim.
+
+## 2026-12-30: AI agents saw own view's answers, and found something
+
+0 of 60 agents got a private value of somebody else, 60 of 60 did in the open shop ([SEM8_PLAN.md](SEM8_PLAN.md), "AI agents that see own view's answers").
+
+- **`Owens49` is not a role.** A value only one person has is replaced, and any single word became a name with a number. Four of 60 agents called that strange. In a column called `role`, `job`, `department` and the like it becomes another
+  role now (`_ROLES` in `adf/decoy/twin.py`), written in the same case, and two roles never become the same one. A small site with one administrator would have shown this on its first page of users.
+- **Why not simply `customer`, which many have?** The invented word is turned back into the real one in the owner's answers. With a word that others have too, the owner would see everybody in their own role.
+- **Links between rows stay true, and that is a limit we had not written down.** A stranger's basket shows the true products. Rejected for now: linking the rows to other products. The page puts the product's name, picture and price beside it, so the owner's answer would need
+  all of these changed back, and sums too.
+- *Lesson:* an outcome counts what one thought of when it was written. Reading what the agents had been shown found both faults, and the 0 in the table would have hidden them.

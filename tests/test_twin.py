@@ -142,6 +142,32 @@ def test_no_real_value_survives_anywhere_in_the_file(folder):
     assert twin.surviving_values(folder / "source.sqlite", folder / "twin.sqlite", twin.Plan.load(folder / "plan.json")) == {}
 
 
+@pytest.mark.parametrize("words", [("admin", "accounting", "buyer"), ("ADMIN", "Head of Sales", "BUYER")])
+def test_a_role_only_one_person_has_becomes_another_role(tmp_path, words):
+    """`Owens49` as a role made AI agents call the site an imitation (docs/SEM8_PLAN.md, 2026-12-30)."""
+    c = sqlite3.connect(_database(tmp_path / "app.sqlite"))
+    c.executemany("INSERT INTO members VALUES (?,?,?,?,'2026-01-01')",
+                  [(i, f"m{i}.real@shop.test", sha1(f"w{i}"), words[2]) for i in range(4, 9)] + [(9, "nine.real@shop.test", sha1("w9"), words[1])])
+    c.execute("UPDATE members SET role = ? WHERE id = 1", (words[0],))
+    c.execute("UPDATE members SET role = ? WHERE id IN (2, 3)", (words[2],))
+    c.commit(), c.close()
+    twin.prepare(tmp_path / "app.sqlite", tmp_path / "twin", seed=5)
+    got = dict(sqlite3.connect(tmp_path / "twin/twin.sqlite").execute("SELECT id, role FROM members"))
+    assert {got[i] for i in range(2, 9)} == {words[2]}, "a role several people have tells nothing about anybody"
+    assert got[1].lower() in twin._ROLES and got[9].lower() in twin._ROLES and got[1] != got[9], "and two roles stay two, or neither can be turned back"
+    assert got[1].isupper() == words[0].isupper() and got[9][0].isupper() == words[1][0].isupper()
+
+
+def test_more_roles_than_words_still_hides_all_of_them(tmp_path):
+    c = sqlite3.connect(_database(tmp_path / "app.sqlite"))
+    real = {i: f"{w}ing" for i, w in enumerate(["bak", "sail", "paint", "danc", "sing", "fish", "read", "climb", "row", "ski", "box"], start=10)} | {30: "auditor"}
+    c.executemany("INSERT INTO members VALUES (?,?,?,?,'2026-01-01')", [(i, f"m{i}.real@shop.test", sha1(f"w{i}"), r) for i, r in real.items()])
+    c.commit(), c.close()
+    twin.prepare(tmp_path / "app.sqlite", tmp_path / "twin", seed=5)
+    got = dict(sqlite3.connect(tmp_path / "twin/twin.sqlite").execute("SELECT id, role FROM members WHERE id >= 10"))
+    assert not set(got.values()) & set(real.values()) and len(set(got.values())) == len(real)
+
+
 def test_the_survival_check_notices_a_leak(folder):
     c = sqlite3.connect(folder / "twin.sqlite")
     c.execute("UPDATE goods SET title = 'ana.real@shop.test' WHERE id = 1")

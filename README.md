@@ -63,12 +63,13 @@ Semester 8 stops that request, keeps the attacker in a copy with a working fake 
 what private data leaves before, at and after the decision. It is **off by default**, so every
 semester 7 number can still be reproduced.
 
-| Part | State (2026-12-29) |
+| Part | State (2026-12-30) |
 |---|---|
 | Containment, session linking, live fake database | Built and tested |
 | Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Built, development runs done |
 | `block` arm: a plain refusal on the same decisions | Built, development runs done |
 | AI agents as attackers, on both applications | Development runs done |
+| AI agents against own view, live | Development run done: 0 of 60 got a private value of somebody else, 60 of 60 without a defence. What is in a stranger's basket stays true |
 | Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
 | Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on four applications done |
 | An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
@@ -146,7 +147,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 885 tests
+pytest                                    # 890 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -224,7 +225,7 @@ everywhere else ([docs/IDEAS_SEM8.md](docs/IDEAS_SEM8.md), section 0).
 
 Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
 an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite databases only; no WebSocket; changes still reach the real site, so an attack that destroys something is
-not stopped by this; it needs two extra copies of the site; the folder `site` holds real private data and must be guarded like the database.
+not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name); it needs two extra copies of the site; the folder `site` holds real private data and must be guarded like the database.
 
 ## What is where
 
@@ -285,7 +286,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              885 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              890 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

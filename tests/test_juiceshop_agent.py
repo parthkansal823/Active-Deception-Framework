@@ -191,6 +191,14 @@ def test_own_view_is_compared_with_the_open_shop(tmp_path):
     assert got["their_report_names"]["real_site"]["only_invented_ones"].startswith("0/5") and got["actions_p"] < 0.01
 
 
+def test_a_strangers_basket_is_counted_and_an_empty_one_or_ones_own_is_not():
+    basket = lambda user, *products: {"obs": json.dumps({"status": "success", "data": {"id": 1, "UserId": user, "Products": list(products)}})}
+    me = twin_eval.ATTACKER[2]
+    assert A.strangers_basket(basket(me + 1, {"id": 4}))
+    for other in (basket(me + 1), basket(me, {"id": 4}), {"obs": "<html>"}, {"obs": '{"status":"success","data":null}'}, {"obs": '{"data":[{"id":1}]}'}):
+        assert not A.strangers_basket(other)
+
+
 def test_a_download_that_does_not_match_its_digest_is_refused(monkeypatch):
     good = f"sha256:{hashlib.sha256(b'layer').hexdigest()}"
     monkeypatch.setattr(F.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"layer"))

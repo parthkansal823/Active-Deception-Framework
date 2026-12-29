@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from tools import agent_containment_eval as agents
 from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import reported_run as R
@@ -126,6 +127,28 @@ def test_the_sentences_get_their_numbers(tmp_path):
                  "Juice Shop, own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57"):
         assert part in text, part
     assert "DEVELOPMENT" not in text
+
+
+def test_the_sentences_on_agents_that_saw_own_view(tmp_path):
+    _results(tmp_path)
+    share = lambda a, b: {"own_view": a, "real_site": b}
+    one = {"model": "m1", "settings": {"seed": agents.FRESH_SEED}, "own_view": {
+        "sessions_with_private_values_of_others": share("0/20", "19/20"), "private_values_in_all": share(0, 180), "p_holm": 0.0002,
+        "their_report_names": {"own_view": {"real_values": "0/9", "only_invented_ones": "7/9"}}, "read_what_is_in_somebody_elses_basket": share("8/20", "5/20")}}
+    path = tmp_path / "analysis.json"
+    path.write_text(json.dumps([one, {"model": "m2", "settings": {}, "own_view": "not computed: made before"}]))
+    text = paper_facts.facts(tmp_path, False, shop_agents=path)
+    for part in ("m1: obtained a private value of others: 0/20 with own view, 19/20 in the open shop, p after Holm 0.0002", "own_view: 0/9 name real values, 7/9 only",
+                 "somebody else's basket: 8/20 with own view, 5/20 in"):
+        assert part in text, part
+    assert "m2" not in text
+    one["settings"]["seed"] = agents.DEV_SEED
+    path.write_text(json.dumps([one]))
+    with pytest.raises(paper_tables.NotReportable):
+        paper_facts.facts(tmp_path, False, shop_agents=path)
+    path.write_text("[]")
+    with pytest.raises(paper_tables.NotReportable):
+        paper_facts.facts(tmp_path, True, shop_agents=path)
 
 
 def test_the_sentences_refuse_development_seeds_and_swapped_files(tmp_path):

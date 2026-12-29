@@ -200,7 +200,10 @@ contain against block]`
   site shows to anybody.
 - **Proposition 2.** Two states of the database that differ only in other people's private values, with the same invented copy, give the same answer to every
   reading request. The application is never asked, so there is nothing else the answer could depend on.
-- *Not covered:* what the copy keeps on purpose (keys, dates, roles, form, equal values), changes, the login, data outside the database.
+- *Not covered:* what the copy keeps on purpose (keys, dates, roles, form, equal values), changes, the login, data outside the database. **Say it with an example:** which row belongs to which stays
+  true, so a stranger's basket shows the real products. `[R: n of n agents read one]` (45 of 60 in the development run).
+- **AI agents that see these answers:** `[R: sessions with a private value of others, own view against open shop, per model]` (development run: 0 of 60 against 60 of 60). And the sign they found:
+  a role only one person has was shown as `Owens49`. 4 of 60 called it strange, and 2 gave it as their reason for "imitation". Repaired before the reported run.
 - **The mistake we report.** A filter that searched answers for real values, meant as a second safety, broke the proposition and confirmed guesses. None of the
   thirteen kinds of attack had tried that. The two identities did.
 - **The proposition as a test.** The shop runs twice, with its database and with one where every private value of others is another one. Same requests, answers compared

@@ -66,6 +66,9 @@ _REFERS = re.compile(r"^(?P<what>\w+?)(_ids?|Ids?|ID)$|^\w+(_by|By)$|^(owner|aut
 _PLACE = re.compile(r"^(position|index|sort(_?order)?|order(_?index)?|rank|seq(uence)?)$", re.I)
 #: Columns with a word of the program's own in them. Asked only where nobody has written anything yet: otherwise what is in them decides.
 _SETTING = re.compile(r"^key$|(^|_)(kind|type|mode|method|lang(uage)?|locale|theme|colou?r|time_?zone|currency|status|provider|permissions?|hash|mime)$", re.I)
+#: What somebody is, in a word: `role`, `userRole`, `job_title`.
+_ROLE = re.compile(r"(^|_)(role|job|department|occupation|profession)(_?(name|title))?$|(Role|JobTitle)$", re.I)
+_ROLES = ["auditor", "dispatcher", "registrar", "storekeeper", "paymaster", "estimator", "archivist", "bookkeeper"]
 #: Seconds or thousandths since 1970, in a column that says so.
 _MOMENT = re.compile(r"(^|_)(ts|time|timestamp|date|created|updated|modified|expires?|on|at)$|(Ts|Time|Date|At|On)$|^(created|updated|modified)", re.I)
 
@@ -429,6 +432,15 @@ class _Faker:
             out = again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real)
         return out
 
+    def role(self, real, taken: set) -> str | None:
+        """For a role only one person has. As a name with a number it told AI agents that the site is an imitation. None if no word is left."""
+        gone = {str(t).lower() for t in taken}
+        free = [w for w in _ROLES if w not in gone]
+        if not free or not isinstance(real, str):
+            return None
+        word = self.rng("role", real).choice(free)
+        return word.upper() if real.isupper() else word.capitalize() if real[:1].isupper() else word
+
     def leaf(self, about: _Leaves, called: dict[str, str], uid: int | None):
         """What stands for one text or number in a column that holds JSON."""
         def change(name: str, v):
@@ -491,12 +503,14 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                 (c for c, to in t.refs.items() if to == plan.identity), None)
             rows = conn.execute(f"SELECT rowid, {_q(person) if person else 'NULL'}, "
                                 f"{', '.join(map(_q, columns))} FROM {_q(t.name)}").fetchall()
-            shared, span, taken = {}, {}, {}
+            shared, span, taken, held = {}, {}, {}, {}
             together, stands_for = _unique_together(conn, t.name), {}           # column -> invented value -> the real one
             for i, c in enumerate(columns, start=2):
                 values = [r[i] for r in rows if r[i] not in (None, "")]
                 taken[c] = set(values) if c in once else set()          # the real ones too: they stand there until their row is written
                 shared[c] = {v for v, n in Counter(values).items() if n > 1}
+                if t.kinds[c] == "text" and _ROLE.search(c):
+                    held[c] = set(values)
                 if t.kinds[c] == "number":
                     numbers = [float(v) for v in values]
                     span[c] = (min(numbers), max(numbers)) if numbers else (0, 0)
@@ -506,13 +520,14 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                     kind = t.kinds[c]
                     keepable = kind in ("number", "text", "path") and real in shared[c] and not isinstance(real, bytes)
                     also = {fake for fake, of in called.items() if of != real} if kind in ("name", "username") else set()
-                    if c in together:           # only the pair must be unique: two different ones may not become the same
+                    if c in together or c in held:      # only the pair must be unique: two different ones may not become the same
                         also |= {fake for fake, of in stands_for.setdefault(c, {}).items() if of != real}
                     new.append(real if real in (None, "") or keepable else
+                               c in held and faker.role(real, taken[c] | also | held[c]) or
                                faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c] | also))
                     if kind in ("name", "username"):
                         called[new[-1]] = real
-                    if c in together:
+                    if c in together or c in held:
                         stands_for[c][new[-1]] = real
                     if c in once:
                         taken[c].add(new[-1])

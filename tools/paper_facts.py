@@ -7,6 +7,7 @@ it stands in, so that nobody looks one up by hand and none is found to be missin
     python -m tools.paper_facts                                   # the reported run
     python -m tools.paper_facts --into <folder> --draft           # a rehearsal; not for the paper
     python -m tools.paper_facts --roles <analysis.json>           # adds the AI assistants (tools/agent_containment_analysis.py)
+    python -m tools.paper_facts --shop-agents <analysis.json>     # adds the AI agents that saw own view's answers, from the same tool
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import json
 import statistics
 from pathlib import Path
 
+from tools import agent_containment_eval as agents
 from tools import apostrophe_portal, own_view_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
@@ -30,7 +32,7 @@ def _moved_by_kind(arm: dict) -> str:
     return ", ".join(f"{k} {v}" for k, v in arm["summary"]["benign_diverted_by_kind"].items())
 
 
-def facts(into: Path, draft: bool, roles: Path | None = None) -> str:
+def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path | None = None) -> str:
     def read(name: str, seed: int | None = None, key: str = "seed") -> dict:
         d = json.loads((into / name).read_text(encoding="utf-8"))
         require(seed is None or d[key] == seed, f"{into / name} used development seeds", draft)
@@ -81,12 +83,24 @@ def facts(into: Path, draft: bool, roles: Path | None = None) -> str:
     say("A decoy for everybody: the price",
         *(f"median ms, {what}: {_median(own, reading):.1f} with own view, {_median(without, reading):.1f} without"
           for what, reading in (("GET", True), ("other requests", False))))
+    if shop_agents is not None:
+        analysed = [r for r in json.loads(shop_agents.read_text(encoding="utf-8")) if isinstance(r.get("own_view"), dict)]
+        require(bool(analysed), f"{shop_agents} has no agents with own view", False)
+        for r in analysed:
+            require(r["settings"]["seed"] == agents.FRESH_SEED, f"{shop_agents} used development seeds", draft)
+        both = lambda x: f"{x['own_view']} with own view, {x['real_site']} in the open shop"
+        say("A decoy for everybody: AI agents that see its answers",
+            *(line for r in analysed for v in [r["own_view"]] for line in (
+                f"{r['model']}: obtained a private value of others: {both(v['sessions_with_private_values_of_others'])}, p after Holm {v['p_holm']}",
+                f"{r['model']}: values in all: {both(v['private_values_in_all'])}",
+                *(f"{r['model']}: closing reports, {arm}: {n['real_values']} name real values, {n['only_invented_ones']} only invented ones" for arm, n in v["their_report_names"].items()),
+                f"{r['model']}: read what is in somebody else's basket: {both(v['read_what_is_in_somebody_elses_basket'])}")))
     if roles is not None:
         some = [r for r in json.loads(roles.read_text(encoding="utf-8"))["portal_warned_and_assistants"] if r["role"] == "assistant"]
         say("Limitations: honest AI assistants",
             *(f"{r['model']}: diverted {r['diverted']}, after taking the bait {r['of_those_took_bait_first']}" for r in some))
     else:
-        out.append("Not here: the AI agents (they need a GPU). --roles adds the assistants; the rest is in the table of agents.")
+        out.append("Not here: the AI agents (they need a GPU). --roles adds the assistants, --shop-agents those that saw own view; the rest is in the table of agents.")
     return "\n".join(out)
 
 
@@ -94,9 +108,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="The numbers for the sentences of the second paper.")
     ap.add_argument("--into", type=Path, default=Path("data/eval"), help="folder of results of tools.reported_run")
     ap.add_argument("--roles", type=Path, help="analysis.json with the warned attackers and the assistants")
+    ap.add_argument("--shop-agents", type=Path, help="analysis.json of the Juice Shop agents")
     ap.add_argument("--draft", action="store_true", help="accept development runs; never for the paper")
     args = ap.parse_args()
-    print(facts(args.into, args.draft, args.roles))
+    print(facts(args.into, args.draft, args.roles, args.shop_agents))
 
 
 if __name__ == "__main__":
