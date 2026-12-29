@@ -417,6 +417,30 @@ Three faults were found and repaired on the way, all on development seeds: a pub
 told whose row it was; a password typed into a field `password` but stored in a column `pwd` reached
 the twin as it was; a new public review showed an invented author to others for five minutes.
 
+### Fixed in advance: a third application, never seen before
+
+Written on 2026-12-29, before own view met this application.
+
+**Why.** Every number for own view comes from Juice Shop, and its declarations and most repairs were made while looking at
+Juice Shop. A reviewer will ask what happens elsewhere. VAmPI (MIT licence, commit `9d79f9d`) is a small API somebody else
+wrote. It differs where it hurts: passwords are stored as they are, people are addressed by name, and a
+failed login is answered with 200.
+
+**Rules.**
+
+1. `adf/` is not changed before the first run. Only declarations are written, from VAmPI's README and API description
+   (`tools/vampi_stack.py`). Their number is reported, because that is the price of the idea.
+2. 13 kinds of honest visitor and 9 kinds of attack, 8 of them from VAmPI's own list of weaknesses (`tools/own_view_vampi.py`), are committed first.
+   They were tried only between two untouched copies: 148 of 148 answers equal, and every attack works.
+3. The first run is reported as it comes out, 12 sessions per kind, development seeds 850_000 (950_000 kept aside).
+4. Repairs may follow. Each must be a general one, that is, not mention VAmPI in `adf/`. Then the same run again, and Juice Shop
+   again, whose numbers may not get worse.
+
+*Known before the run:* the check for surviving values stopped at the word `admin`, which is an account here and also the name
+of a column. The exception is in `tools/vampi_stack.py`.
+
+*Not measured:* guessing a weak password. Whoever has the right name and password is that person, with and without us.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
