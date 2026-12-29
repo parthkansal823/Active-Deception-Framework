@@ -348,6 +348,31 @@ t-tests, 5% each, which is the same as a 90% interval lying inside the margin).
 The Kaggle run is a **development run**: it uses the bait format corrected later that day.
 The numbers for the paper come from a run on fresh seeds with the tagged code.
 
+### Fixed in advance: a decoy for everybody ("own view")
+
+Written on 2026-12-29, after a throwaway trial and before the feature was built or measured.
+
+**Idea.** Do not look for the attacker first. Every reading request is answered by the twin, for every
+visitor, and the proxy puts back only what this visitor may know: their own values, and what the
+site shows to anybody. The real application is never asked, so an answer cannot depend on another person's
+real data, whatever the request contains. Off by default (`containment.own_view`).
+
+**Measured on Juice Shop, development seeds 840_000 (940_000 kept aside for a reported run):**
+
+1. *Leak.* Private values of other people that reach the visitor, over all attack kinds including
+   blind injection and walking through baskets. For the blind one: does it end with the real hash,
+   the invented one, or neither?
+2. *Honest cost.* Every honest request is also sent to an untouched copy of the application. Reported: the share of
+   answers that are the same, ignoring timestamps and ids drawn at random by each copy. Every kind of
+   difference is listed, not only counted.
+3. *Time.* Median and 95th percentile against the same proxy without own view.
+
+**Gate, 5 January.** No foreign value in any attack kind, and at least 99% of honest answers the same. Then
+it goes into the paper as a main part. Otherwise it is reported as future work, with the numbers.
+
+**Not claimed.** Writing requests still reach the real application, and each can tell one bit (accepted or not).
+Attacks that destroy are not prevented.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
