@@ -9,6 +9,7 @@
 % \CHECK       a statement about another paper that a team member confirms by reading it.
 % Both print in colour. The paper is ready only when neither is left.
 %
+% The tables fill themselves: python -m tools.paper_tables (it refuses development numbers).
 % Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
@@ -23,6 +24,8 @@
 \newtheorem{proposition}{Proposition}
 \newcommand{\R}[1]{\textcolor{red}{[#1]}}
 \newcommand{\CHECK}{\textcolor{blue}{\textsuperscript{[check]}}}
+% Tables come from results/*.tex, written by tools/paper_tables.py; until then the gaps are shown.
+\newcommand{\results}[2]{\IfFileExists{results/#1.tex}{\input{results/#1.tex}}{#2}}
 \newcommand{\act}[1]{\textsc{#1}}
 \newcommand{\arm}[1]{\textsf{#1}}
 
@@ -251,6 +254,7 @@ at or after the decision per arm; facts taken before it, which containment canno
 \caption{Scripted attackers, staff portal (\R{n} attack and \R{n} honest sessions per arm)}
 \label{tab:portal}
 \centering
+\results{portal}{%
 \setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -264,7 +268,7 @@ Injections run & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Median ms & \R{} & \R{} & \R{} & \R{} & \R{} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[t]
@@ -272,18 +276,20 @@ Median ms & \R{} & \R{} & \R{} & \R{} & \R{} \\
 interval is given because the repetitions are not independent}
 \label{tab:shop}
 \centering
+\results{shop}{%
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
  & none & fwd-first & contain & +dialect & +bait \\
 \midrule
 Attackers caught & \R{} & \R{} & \R{} & \R{} & \R{} \\
+Leaked at/after & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Facts at/after & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Facts, never caught & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Injections run & \R{} & \R{} & \R{} & \R{} & \R{} \\
 Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Does Containment Change a Decision?}
@@ -298,9 +304,12 @@ session is still diverted, on both applications \R{count}. Containment neither c
 
 \subsection{Autonomous Agents: Decoy or Refusal?}
 \begin{table}[t]
-\caption{Autonomous agents (\R{n} sessions per model and arm)}
+\caption{Autonomous agents (\R{n} sessions per model and arm). The first two blocks count caught
+sessions only, except on the original. $p$ compares \textsf{contain} with \textsf{block}, and on Juice Shop with
+\textsf{no bait}; permutation test for means, Fisher's test for counts, Holm-adjusted across models}
 \label{tab:agents}
 \centering
+\results{agents}{%
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
@@ -319,7 +328,7 @@ Caught & A & -- & \R{} & \R{} & \R{} \\
  & B & -- & \R{} & \R{} & \R{} \\
  & C & -- & \R{} & \R{} & \R{} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \R{Table~\ref{tab:agents}: do contained agents go on longer than refused ones? If not, say that a

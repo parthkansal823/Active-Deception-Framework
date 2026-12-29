@@ -59,7 +59,7 @@ development numbers. Do not put them in the paper as results.**
 | Real password hashes that left at or after the decision | 99 | 0 | 0 | 0 |
 | Injections that ran on the real database | 94 | 94 | 17 | 17 |
 | Private facts taken *before* the decision | 89 | 89 | 89 | 89 |
-| Median time of the deciding request (ms) | 9.7 | 16.3 | 11.5 | 12.9 |
+| Median time of the deciding request (ms) | 11.0 | 18.1 | 12.8 | 14.0 |
 
 The fifth arm, `block` (403 instead of the decoy), was run on the same traffic on 2026-12-29:
 168 caught, 0 honest diverted, 0 facts after the decision, 17 injections, and no decision
@@ -178,6 +178,8 @@ Fixed now, before any final number exists.
    The first two refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
+   Then `python -m tools.paper_tables` writes the tables of the paper from the result files. It refuses
+   development seeds, failed runs and unfinished ones.
 3. Primary metric: share of caught sessions where private data left at or after the
    decision, with 95% intervals. Secondary: injections run on the real database, benign
    diversions, time of the deciding request.
