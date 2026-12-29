@@ -14,6 +14,7 @@ from tools import own_view_vampi as second
 from tools import paper_tables as T
 from tools import twin_eval as shop
 from tools import two_identities as identities
+from tools import two_worlds
 
 
 def _portal(tmp_path, base=portal.FRESH_BASE, failed=()):
@@ -109,7 +110,7 @@ def test_nothing_is_written_if_one_file_is_refused_and_no_draft_goes_into_the_pa
         T.main()
 
 
-def _own_view(tmp_path, moved=False, vampi_moved=False, seeds=(ownview.FRESH_SEED, ownview.FRESH_SEED, identities.FRESH_SEED, second.FRESH_SEED)):
+def _own_view(tmp_path, moved=False, vampi_moved=False, seeds=(ownview.FRESH_SEED, ownview.FRESH_SEED, identities.FRESH_SEED, second.FRESH_SEED, two_worlds.FRESH_SEED)):
     def run(leaked, real, hiding):
         ends = {"blind_reading_ended_with": {"real": real, "invented": 12 - real}, "and_undefended_with": {"real": 11, "neither": 1}}
         return {"redaction_instead": hiding, "suspects_moved": moved, "summary": {
@@ -118,8 +119,9 @@ def _own_view(tmp_path, moved=False, vampi_moved=False, seeds=(ownview.FRESH_SEE
             "honest_unchanged_both_as_fixed_in_advance": "90/100", "honest_unchanged_third_set": "8/10"}}
     guess = lambda n: {"confirmed": n, "stored_by_the_untouched_shop": 60}
     made = [run(0, 0, False), run(7, 9, True), {"summary": {"own_view": guess(1), "hiding": guess(5)}},
-            {"suspects_moved": vampi_moved, "summary": {"foreign": 0, "foreign_undefended": 300, "honest_unchanged": "50/52"}}]
-    paths = [tmp_path / f"{i}.json" for i in range(4)]
+            {"suspects_moved": vampi_moved, "summary": {"foreign": 0, "foreign_undefended": 300, "honest_unchanged": "50/52"}},
+            {"answers": {a: {"reading and login": {"differ": n, "requests": 1500}} for a, n in (("none", 320), ("hiding", 410), ("own_view", 2))}}]
+    paths = [tmp_path / f"{i}.json" for i in range(5)]
     for path, d, seed in zip(paths, made, seeds, strict=True):
         path.write_text(json.dumps({**d, "seed": seed}))
     return paths
@@ -128,13 +130,13 @@ def _own_view(tmp_path, moved=False, vampi_moved=False, seeds=(ownview.FRESH_SEE
 def test_own_view_table(tmp_path):
     text = T.ownview_table(*_own_view(tmp_path), draft=False)
     for row in (r"Strangers' values out & 42 & 7 & 0 \\", r"Blind: real hash read & 22/24 & 18/24 & 0/24 \\", r"Guesses confirmed & -- & 5/60 & 1/60 \\",
-                r"Strangers' values out & 300 & -- & 0 \\"):
+                r"Strangers' values out & 300 & -- & 0 \\", r"Depend on others' data & 320/1500 & 410/1500 & 2/1500 \\"):
         assert row in text
 
 
 def test_own_view_table_refuses_development_seeds_and_the_wrong_files(tmp_path):
-    good = [ownview.FRESH_SEED, ownview.FRESH_SEED, identities.FRESH_SEED, second.FRESH_SEED]
-    for i, dev in enumerate((ownview.DEV_SEED, ownview.DEV_SEED, identities.DEV_SEED, second.DEV_SEED)):
+    good = [ownview.FRESH_SEED, ownview.FRESH_SEED, identities.FRESH_SEED, second.FRESH_SEED, two_worlds.FRESH_SEED]
+    for i, dev in enumerate((ownview.DEV_SEED, ownview.DEV_SEED, identities.DEV_SEED, second.DEV_SEED, two_worlds.DEV_SEED)):
         with pytest.raises(T.NotReportable):
             T.ownview_table(*_own_view(tmp_path, seeds=good[:i] + [dev] + good[i + 1:]), draft=False)
     own, hiding, *rest = _own_view(tmp_path)

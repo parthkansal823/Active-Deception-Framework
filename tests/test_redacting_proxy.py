@@ -41,7 +41,7 @@ def test_a_newcomer_is_hidden_from_others_and_not_from_themselves(shop):
     assert c.get("/me").json() == {"email": NEW["email"], "deliveries": [["Noor Newcomer", "3 Unseen Road", "5550107"]]}
     q = "zz' UNION SELECT id, email, pwd FROM members UNION SELECT full_name, street, phone FROM deliveries -- "
     loot = shop.visitor().get("/goods", params={"q": q}).text
-    assert not any(x in loot for x in ("noor@", "Noor", "Unseen", "5550107", sha1(NEW["password"])))
+    assert not any(x in loot for x in ("noor@", "Newcomer", "Unseen", "5550107", sha1(NEW["password"])))
 
 
 def test_what_the_database_changes_first_gets_through(shop):

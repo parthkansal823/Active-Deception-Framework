@@ -138,7 +138,7 @@ class OwnView:
         self.pages = [p for p in self._shows if not p.startswith("=") and "{name}" not in p]
         self._open = {p.removeprefix("=") for p in self._shows}
         #: What each page shows to anybody. A page may show its own only, one with "=" those of all.
-        self._public: dict[str, Own] = {p: Own() for p in self.pages}
+        self._public: dict[str, Own] = {p: Own(0) for p in self.pages}
         self.paired, self.changing = _list(str(get("paired_pages", "") or "")), _list(str(get("changing_gets", "") or ""))
         self.names, self.outside = _list(str(get("name_pages", "") or "")), _list(str(get("outside_pages", "") or ""))
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
@@ -189,7 +189,7 @@ class OwnView:
         return any(x.fullmatch(path) for x in self._about)
 
     def _everything(self) -> Own:
-        out = Own()
+        out = Own(0)
         for own in self._public.values():
             out.take(own)
         return out

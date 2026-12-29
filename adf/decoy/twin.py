@@ -261,6 +261,16 @@ class _Faker:
             return f"{rng.choice(_TEXTS)[:-1]} (ref {rng.randint(1000, 9999)})."
         return self.shape(rng, text)
 
+    def other(self, kind: str, real, uid: int | None, low, high):
+        """A value that is not the real one. There are few towns: drawn by chance, a person's own came back as the invented one,
+        was taken for a value that everybody shares, and a guess of it was left as it is."""
+        out = self.value(kind, real, uid, low, high)
+        for n in range(20):
+            if str(out) != str(real) or kind in ("number", "password"):
+                break
+            out = _Faker(f"{self.seed}:again{n}", self.domain).value(kind, real, None, low, high)
+        return out
+
     @staticmethod
     def shape(rng: random.Random, text: str) -> str:
         """Random characters of the same classes in the same places."""
@@ -305,7 +315,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                     kind = t.kinds[c]
                     keepable = kind in ("number", "text", "path") and real in shared[c]
                     new.append(real if real in (None, "") or keepable else
-                               faker.value(kind, real, row[1], *span.get(c, (0, 0))))
+                               faker.other(kind, real, row[1], *span.get(c, (0, 0))))
                 conn.execute(f"UPDATE {_q(t.name)} SET {', '.join(f'{_q(c)} = ?' for c in columns)} "
                              "WHERE rowid = ?", (*new, row[0]))
         conn.commit()
@@ -401,11 +411,15 @@ _JWT = re.compile(r"\beyJ[\w-]+\.([\w-]+)\.[\w-]*")
 
 class Own:
     """What one person may see of themselves, and how they prove who they are. A value is the real one,
-    or (key, real) for a value somebody typed in after the twin was made."""
+    or (key, real) for a value somebody typed in after the twin was made.
+
+    What stands for a typed value is drawn with the key. So only a new visitor may move the counter on: when every row of
+    the database and every look at a request did, the stand-ins depended on other people's data (2026-12-29). A person in
+    the database has a key of their own, and whatever is only put together for one answer has 0."""
 
     _next = 0
 
-    def __init__(self, key: int | None = None) -> None:
+    def __init__(self, key: int | str | None = None) -> None:
         if key is None:
             Own._next += 1
         self.key = Own._next if key is None else key
@@ -459,6 +473,9 @@ class Overlay:
             #: What each account may see of itself.
             belongs = _owners(real, plan)
             people: dict[object, Own] = {}
+
+            def of(person: object) -> Own:
+                return people.setdefault(person, Own(f"p{person}"))
             #: Private values only their owner's view translates, because they are short, or the
             #: public tables contain the same word: real -> invented.
             self._plain: dict[str, str] = {}
@@ -470,29 +487,31 @@ class Overlay:
                 select = f"SELECT rowid, {', '.join(map(_q, cols))} FROM {_q(t.name)}"
                 belong = belongs.get(t.name, {})
                 invented = {r[0]: r[1:] for r in fake.execute(select)}
-                for rowid, *values in real.execute(select):
+                rows = real.execute(select).fetchall()
+                often = [Counter(str(v) for v in column) for column in list(zip(*rows, strict=True))[1:]]
+                for rowid, *values in rows:
                     person = belong.get(rowid)
-                    for c, a, b in zip(cols, values, invented.get(rowid, ()), strict=False):
+                    for c, a, b, n in zip(cols, values, invented.get(rowid, ()), often, strict=False):
                         if t.kinds[c] in ("password", "token", "card"):
                             self._secret.add(_in_json(a))
                         if t.name == plan.identity and a and t.kinds[c] in ("email", "username"):
-                            people.setdefault(person, Own()).names[str(a)] = str(b)
+                            of(person).names[str(a)] = str(b)
                         if str(a) in private and str(a) != str(b):
                             a, b = _in_json(a), _in_json(b)
                             pairs.setdefault(a, b)
                             self._kinds.setdefault(a, t.kinds[c])
                             owners.setdefault(b, set()).add(a)
                             if t.kinds[c] != "password":
-                                people.setdefault(person, Own()).values.add(a)
-                        elif str(a) == str(b):
+                                of(person).values.add(a)
+                        elif str(a) == str(b) and (t.kinds[c] != "number" or n[str(a)] > 1):      # or a number that is the same by chance
                             self._kept.add(str(a))
                         elif a and t.kinds[c] not in ("password", "number", "path"):
                             self._plain.setdefault(str(a), str(b))
-                            people.setdefault(person, Own()).values.add(str(a))
+                            of(person).values.add(str(a))
                         if t.kinds[c] == "password" and t.name == plan.identity and a:
                             self._password[str(a)] = honey_password(seed, person)
                             self.honey.add(self._password[str(a)])
-                            mine = people.setdefault(person, Own())
+                            mine = of(person)
                             mine.values.add(str(a))
                             mine.twin_password = mine.passwords[str(a)] = self._password[str(a)]
                             mine.salted = str(a) if stored_password.is_salted(str(a)) else ""
@@ -501,6 +520,8 @@ class Overlay:
         self.fake_of = pairs
         # a fake standing for two real values cannot be turned back into either
         self.real_of = {b: next(iter(a)) for b, a in owners.items() if len(a) == 1 and b not in pairs}
+        #: Never drawn for a typed value. Unlike `real_of` the same whatever the real values are.
+        self._taken = {b for b, a in owners.items() if len(a) == 1}
         self._real = _any_of(pairs)
         self._both, self._invented = _any_of([*pairs, *self.real_of]), _any_of(self.real_of)
         self._fake = _any_of(b for b in self.real_of if len(b) >= 8)
@@ -612,7 +633,7 @@ class Overlay:
 
     def named(self, *texts: str) -> Own:
         """The accounts whose name or address was typed here in full."""
-        out = Own()
+        out = Own(0)
         for name in (v for text in texts for v in _strings(text)):
             for own in self._accounts.get(name, ()):
                 out.names[name] = own.names[name]
@@ -697,7 +718,7 @@ class Overlay:
                 fake = str(faker.value(kind, value, None, 0, 0))
             else:
                 fake = faker.shape(faker.rng(kind, value), str(value))
-            if fake not in taken and fake != str(value) and fake not in self._typed_fakes and fake not in self.real_of:
+            if fake not in taken and fake != str(value) and fake not in self._typed_fakes and fake not in self._taken:
                 return fake
         if kind == "password":
             return honey_password(self._seed, _number(f"{key}:{value}"))
@@ -772,7 +793,7 @@ class Overlay:
 
     @staticmethod
     def somebody(ref: str) -> Own:
-        own = Own()
+        own = Own(ref)
         own.ref = ref
         return own
 
@@ -801,7 +822,7 @@ class Overlay:
 
     def shown_of(self, name: str, public: Own) -> Own:
         """What the site shows to anybody of the person called `name`."""
-        out = Own()
+        out = Own(0)
         for own in self._accounts.get(name, ()):
             out.values |= own.values & public.values
         return out

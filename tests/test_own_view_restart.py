@@ -75,7 +75,7 @@ def test_who_joined_can_still_sign_in_and_stays_invented_to_others(shop, folder,
         c = shop.visitor()
         assert _login(c, *NEW.values()) == 200 and c.get("/me").json() == before
         assert before["deliveries"] == [["Noor Newcomer", "3 Unseen Road", "5550107"]]
-        assert not any(x in _dump(shop) for x in ("noor@mail", "Noor", "Unseen", "5550107", sha1(NEW["password"])))
+        assert not any(x in _dump(shop) for x in ("noor@mail", "Newcomer", "Unseen", "5550107", sha1(NEW["password"])))
         wrong = shop.visitor()
         assert _login(wrong, NEW["email"], "a-new-passwore") == 401
 

@@ -95,3 +95,72 @@ def test_only_the_clock_and_the_name_of_a_copy_are_left_out():
     assert answer("made 2026-12-01T11:00:00.123Z") != answer("made 2026-12-02T11:00:00.123Z"), "a date in the data"
     assert answer("at /tmp/adf-juiceshop-aa_1/juice-shop/x.js") == answer("at /tmp/adf-juiceshop-bb22/juice-shop/x.js")
     assert answer("yes") != answer("no")
+
+
+def _changes(proxy, words: list[str]) -> list[str]:
+    """Types every word into data of its own, and reads it back with an injection, as the copy holds it."""
+    out, c = [], proxy.visitor()
+    assert _login(c, "ana.real@shop.test", "correct-horse") == 200
+    for g in words:
+        out.append(seen(c.post("/walls/1", json={"body": f"about {g}"}), "9"))
+        out.append(seen(c.post("/deliveries", json={"full_name": "Mia Example", "street": g, "phone": "555-010-2222"}), "9"))
+        out += [seen(c.get(path, params=params), "9") for path, params in (
+            ("/goods", {"q": "zz' UNION SELECT id, street, upper(phone) FROM deliveries -- "}), ("/walls/1", {}), ("/me", {}))]
+    return out
+
+
+def test_what_somebody_typed_reads_the_same_in_both_worlds(pair, monkeypatch):
+    here, there, other = pair
+    words = ["9 Hidden Road", other["9 Hidden Road"], "3 Nobody Lane", "555-010-9911"]
+    said = []
+    for proxy in (here, there):
+        monkeypatch.setattr(twin.Own, "_next", 1000)            # each would be a process of its own
+        said.append(_changes(proxy, words))
+    assert said[0] == said[1]
+
+
+def test_only_a_visitor_uses_up_a_key(pair, folder):  # noqa: F811
+    """The stand-in for a typed value is drawn with the visitor's key. The keys came from one counter that every row of the database moved on, by a number
+    that depended on its values: 72 of 192 answers after a change were not the same in the two worlds (2026-12-29)."""
+    first = twin.Own().key
+    overlay = twin.load_overlay(folder, seed=5)
+    assert twin.Own().key == first + 1
+    c = pair[0].visitor()
+    c.get("/reviews")                       # a visitor: one key
+    for q in ("9 Hidden Road", "root@shop.test", "nobody@shop.test"):
+        c.get("/goods", params={"q": q}), c.get(f"/{q}"), c.get("/question", params={"email": q})
+    assert twin.Own().key == first + 3
+    assert len({own.key for own in overlay.people()}) == len(overlay.people()) > 1 and 0 not in {own.key for own in overlay.people()}
+
+
+def test_an_invented_value_that_is_somebodys_real_one_changes_nothing(folder, tmp_path, monkeypatch):  # noqa: F811
+    """There are six invented towns. One of them may be where somebody really lives, and that decided whether it was drawn."""
+    b = tmp_path / "b"
+    shutil.copytree(folder, b)
+    drawn = twin.load_overlay(folder, seed=5).fake_of["9 Hidden Road"]
+    with sqlite3.connect(b / "source.sqlite") as conn:
+        assert conn.execute("UPDATE deliveries SET full_name = ? WHERE full_name = 'Ben Realname'", (drawn,)).rowcount == 1
+    (b / twin._MADE).write_text(twin._state_of(b), encoding="utf-8")
+    value = twin._Faker.value
+    monkeypatch.setattr(twin._Faker, "value", lambda self, kind, *a: drawn if str(self.seed).endswith(":0") else value(self, kind, *a))
+    typed = []
+    for f in (folder, b):
+        overlay, me = twin.load_overlay(f, seed=5), twin.Own(7)
+        overlay.learn(me, '{"street": "3 Nobody Lane"}')
+        typed.append(overlay.typed[7, "3 Nobody Lane"])
+    assert typed[0] == typed[1] != drawn, "nor does it look like a stranger's row"
+
+
+def test_an_invented_value_is_never_the_real_one(tmp_path):
+    """Everybody lives in a town the copy could draw. One in six came back as it was, and a guess of it was told from a wrong one."""
+    source, rows = tmp_path / "source.sqlite", 0
+    with sqlite3.connect(source) as c:
+        c.execute("CREATE TABLE members (id INTEGER PRIMARY KEY, email TEXT, pwd TEXT, city TEXT)")
+        c.executemany("INSERT INTO members VALUES (?, ?, ?, ?)", [(i, f"p{i}@shop.test", base.sha1(str(i)), town) for i, town in enumerate(twin._CITIES, 1)])
+    for seed in range(20):
+        twin.build_twin(source, tmp_path / f"{seed}.sqlite", seed=seed)
+        with sqlite3.connect(tmp_path / f"{seed}.sqlite") as c:
+            towns = [t for t, in c.execute("SELECT city FROM members ORDER BY id")]
+        assert set(towns) <= set(twin._CITIES) and all(a != b for a, b in zip(towns, twin._CITIES, strict=True))
+        rows += len(towns)
+    assert rows == 20 * len(twin._CITIES)

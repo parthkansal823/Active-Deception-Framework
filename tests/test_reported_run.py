@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities
+from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities, two_worlds
 from tools import containment_eval as portal
 from tools import reported_run as R
 from tools import twin_eval as shop
@@ -26,10 +26,10 @@ def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
 
 
 def test_seeds_do_not_meet():
-    dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED}
+    dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED}
     fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,
-             apostrophe_portal.FRESH_SEED}
-    assert len(dev) == len(fresh) == 6 and all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
+             apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED}
+    assert len(dev) == len(fresh) == 7 and all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
 
 
 def test_every_file_is_written_once():
@@ -99,6 +99,9 @@ def _results(folder, seeds_ok=True):
         "apostrophe_portal.json": {"seed": fresh(apostrophe_portal), "moved_by_pages_read_before_the_search": {"0": "20/20", "5": "3/20"}},
         "own_view_times.json": {"seed": own_view_eval.FRESH_SEED, "own_view": True, "rows": asked(8.1, 22.4)},
         "own_view_times_without.json": {"seed": own_view_eval.FRESH_SEED, "own_view": False, "rows": asked(7.7, 17.1)},
+        "two_worlds.json": {"seed": two_worlds.FRESH_SEED, "answers": {"own_view": {
+            "reading and login": {"differ": 3, "requests": 1440}, "name_page": {"differ": 71, "requests": 180}, "after_a_change": {"differ": 5, "requests": 192}}},
+            "times": {"own_view": {q: {"interval_90": [lo, hi], "equivalent": hi < 1.25, "told_from_one_request": g} for q, lo, hi, g in (("x", .93, 1.06, .52), ("y", .97, 1.11, .57))}}},
         "timing_portal.json": {k: {"equivalent": True, "pages": {"/a": page(.91, 1.02, .55), "/b": page(.88, .97, .64)}} for k in ("new", "read_before")},
         "timing_juiceshop.json": {k: {"equivalent": k == "new", "pages": {"/a": page(.99, 1.31, .61)}} for k in ("new", "read_before")}}
     for name, d in files.items():
@@ -112,7 +115,9 @@ def test_the_sentences_get_their_numbers(tmp_path):
     for part in ("90 attack, 41 honest", "forward_first: leaked at or after the decision 4 of 84 caught; private facts 104 after, 204 before, 304 to",
                  "0 of 131 paired sessions", "decided at another request: 2", "apostrophe 11/12", "before it: 0: 20/20; 5: 3/20",
                  "GET: 8.1 with own view, 7.7 without", "other requests: 22.4 with own view, 17.1 without", "portal, new: ratio of times 0.88 to 1.02",
-                 "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64"):
+                 "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64",
+                 "own_view: 3 of 1440 requests differ between the two worlds; beside it: account page 71/180, after a change 5/192",
+                 "own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57"):
         assert part in text, part
     assert "DEVELOPMENT" not in text
 

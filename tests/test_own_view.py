@@ -243,7 +243,7 @@ def test_a_newcomer_is_real_to_themselves_and_invented_to_others(shop):
 
     thief = shop.visitor()
     loot = thief.get("/goods", params={"q": "zz' UNION SELECT id, email, pwd FROM members UNION SELECT full_name, street, phone FROM deliveries -- "}).text
-    for secret in ("noor@mail", "Noor", "Unseen", "5550107", sha1(new["password"])):
+    for secret in ("noor@mail", "wcomer", "Unseen", "5550107", sha1(new["password"])):
         assert secret not in loot, secret
 
 

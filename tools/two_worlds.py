@@ -59,32 +59,34 @@ DECLARED = ("name_page", "after_a_change")
 
 def other_world(source: Path, plan: Plan, keep: set[str], seed: int, out: Path, overrides: dict[str, str] | None = None) -> dict[str, str]:
     """`source` with another value of the same form for every private one, except those in `keep`. Equal values stay equal and
-    different ones different. Returns {value in `source`: value in `out`}."""
+    different ones different. Nobody's new value is the one the invented copy beside `source` has for them: no copy made for that
+    database would. Returns {value in `source`: value in `out`}."""
     changed: dict[str, str] = {}
     used: set[str] = set()
     with tempfile.TemporaryDirectory() as d:
         build_twin(source, Path(d) / "other.sqlite", seed=seed, overrides=overrides)
         shutil.copyfile(source, out)
-        real, other, new = (sqlite3.connect(p) for p in (source, Path(d) / "other.sqlite", out))
+        real, other, new, copy = (sqlite3.connect(p) for p in (source, Path(d) / "other.sqlite", out, source.with_name("twin.sqlite")))
         try:
             public = public_text(real, plan)
             private = {v for v in private_values(real, plan) if v not in public}
             for t in plan.tables.values():
                 for c in [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []:
                     theirs = dict(other.execute(f'SELECT rowid, "{c}" FROM "{t.name}"'))
+                    invented = dict(copy.execute(f'SELECT rowid, "{c}" FROM "{t.name}"'))
                     for rowid, v in real.execute(f'SELECT rowid, "{c}" FROM "{t.name}"').fetchall():
                         if str(v) not in private or str(v) in keep:
                             continue
                         w = changed.get(str(v), theirs[rowid])
                         if str(v) not in changed:
-                            if str(w) in used | private | keep or w == v:       # a town drawn twice: any other of the same form
+                            if str(w) in used | private | keep or w in (v, invented[rowid]):       # a town drawn twice: any other of the same form
                                 w = another(str(v), random.Random(f"{seed}:{v}"), used | private | keep)
                             changed[str(v)] = w = type(v)(w)
                             used.add(str(w))
                         new.execute(f'UPDATE "{t.name}" SET "{c}" = ? WHERE rowid = ?', (w, rowid))
             new.commit()
         finally:
-            real.close(), other.close(), new.close()
+            real.close(), other.close(), new.close(), copy.close()
     return {v: str(w) for v, w in changed.items()}
 
 

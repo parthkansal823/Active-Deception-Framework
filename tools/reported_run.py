@@ -58,6 +58,8 @@ STEPS = [
     Step("Hiding values instead", "redaction.json", _OWN + " --redact", _OWN_SMALL + " --redact", "juiceshop"),
     Step("Two identities", "two_identities.json", "tools.two_identities --shards 2 --fresh-seeds --out {out}",
          "tools.two_identities --shards 1 --place address --out {out}", "juiceshop"),
+    Step("Two worlds", "two_worlds.json", "tools.two_worlds --each 60 --pairs 60 --fresh-seeds --out {out}",
+         "tools.two_worlds --each 6 --pairs 10 --out {out}", "juiceshop"),
     Step("Own view, VAmPI", "own_view_vampi.json", "tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds --out {out}",
          "tools.own_view_vampi --sessions 2 --shards 2 --out {out}", "vampi"),
     Step("Own view, VAmPI, nobody moved", "own_view_vampi_nobody_moved.json",
@@ -131,7 +133,7 @@ def perform(step: Step, into: Path, rehearse: bool) -> int:
 def write_up(into: Path, tables: Path, draft: bool) -> int:
     """The paper's tables, and the numbers for its sentences."""
     from tools import paper_facts
-    own = [str(into / f) for f in ("own_view_nobody_moved.json", "redaction.json", "two_identities.json", "own_view_vampi_nobody_moved.json")]
+    own = [str(into / f) for f in ("own_view_nobody_moved.json", "redaction.json", "two_identities.json", "own_view_vampi_nobody_moved.json", "two_worlds.json")]
     code = subprocess.run([sys.executable, "-m", "tools.paper_tables", "--portal", str(into / "containment/summary.json"),
                            "--shop", str(into / "twin_juiceshop.json"), "--own-view", *own, "--out", str(tables),
                            *(["--draft"] if draft else [])], check=False).returncode
