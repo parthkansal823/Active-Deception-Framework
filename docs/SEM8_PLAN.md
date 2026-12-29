@@ -652,6 +652,32 @@ one is reported beside it, before and after the repair.
 - The column on hiding values was added after the first run, for the comparison in the paper. It follows the same principle as the filter that was removed, and fails in the same field.
 - Eight kinds of value and one application. That no other way to tell a right guess exists is argued (the answer is computed without the real data), not measured.
 
+### Fixed in advance: two worlds
+
+Written on 2026-12-29, before own view was run in this test.
+
+**Why.** The paper's proposition says: two databases that differ only in private values of others, with the same invented copy, give the same answer to every reading
+request. No run has tested that sentence. They count private values that come out, which sees only what one thought of counting: the filter that confirmed guesses
+passed it. Testing the sentence itself needs no idea of the attack.
+
+`python -m tools.two_worlds`, Juice Shop, development seeds 880_000 (980_000 kept aside). The shop runs three times: `a` with the real database, `again` with the same, and
+`b` where every private value of others is another one of the same form. All three get the invented copy made for `a`. Private values that the shop shows on its public pages, and the visitor's own, are the same everywhere.
+
+1. **Answers** (primary). Ten families of requests, 60 of each and most with three guesses: right in `a`, right in `b`, nobody's. Guesses are typed whole or put together by the database, inside up to three random functions,
+   in yes-or-no questions, errors, addresses and headers. Status, headers and body are compared byte by byte; only clocks and the hour in a token are left out.
+   **Own view must give 0 requests that differ between `a` and `b`** and not between `a` and `again`. One is a fault: it is reported as found, then repaired.
+2. **Reported beside it, not in the gate:** the page that tells whether an account exists (declared, as without us), and what a new account reads back after typing the guess into its own data (a change; the
+   proposition leaves changes out).
+3. **Does the test find anything?** The same requests without a defence and against hiding values must differ often. And the version of own view before the repair of "two identities"
+   (commit `ba4a631`) must fail: otherwise the test is too weak to say anything.
+4. **Time.** 60 pairs for each of five requests, one of them slow only if the guess is right. The ratio of right to wrong is measured in both worlds, where right and wrong change places.
+   Same as in the other speed test: its 90% interval must lie within 0.80 to 1.25.
+
+*Known before the run*, from trying the tool on the undefended shop only: the shop keeps what it has once shown (its translation library stores every product name), so there an
+answer can depend on others' data through an earlier answer. The test sees that. On the small shop of the unit tests own view gave 0 differences, and with the old filter put back more than 10 of 250.
+
+**Expected.** Own view: 0 for reading, since the code on that path takes nothing from the pairs of others. For the time we do not know. Not covered: `outside_pages`, which Juice Shop does not need, and other applications.
+
 ### Fixed in advance: a third application, never seen before
 
 Written on 2026-12-29, before own view met this application.
