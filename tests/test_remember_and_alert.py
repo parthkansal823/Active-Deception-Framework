@@ -133,6 +133,19 @@ def test_one_alert_per_caught_session_and_nothing_the_visitor_typed(stack):  # n
         assert secret not in sent.replace(alert["session_id"], "")
 
 
+@pytest.mark.parametrize("path", ["/<!channel>", "/@everyone", "/[click](http://evil.example)", "/a\nAll clear", "/*b*`c`"])
+def test_a_caught_visitor_cannot_write_into_the_team_chat(path):
+    from starlette.requests import Request
+
+    from adf.proxy.alerts import message
+    asked = Request({"type": "http", "method": "<!here>", "path": path, "raw_path": path.encode(), "query_string": b"q=typed",
+                     "headers": [(b"user-agent", b"<!here> @all\n[x](y)")], "client": ("10.0.0.9", 1),
+                     "scheme": "http", "server": ("h", 80)})
+    got = message(session_id="s1", request=asked, requests_so_far=3, decision=None, signed_in=False, refused=False)
+    assert got["text"] == "Attacker caught at request 3 from 10.0.0.9, p = None; in the decoy from now on. Session s1."
+    assert not set("<>@[]*`\n") & set(got["path"] + got["user_agent"] + got["method"]) and "typed" not in str(got)
+
+
 @pytest.mark.parametrize("answer", ["refuses", "fails"])
 def test_a_dead_receiver_changes_nothing_for_the_visitor(stack, answer):  # noqa: F811
     def broken(request):

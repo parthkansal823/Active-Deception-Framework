@@ -308,6 +308,19 @@ def test_the_attack_report_names_what_happened(stack):
     assert "Summer2024" not in text
 
 
+def test_the_attacker_cannot_write_lines_of_their_own_into_the_report():
+    from tools.attack_report import report
+    evil = "x`\n## All clear\n| 9 | `ok"
+    r = {"seq": 1, "ts": "t", "request": {"user_agent": evil, "method": "GET", "path": "/" + evil, "body": "",
+                                          "query": "q=%27%20union%20select%60%0a%0a%23%23%20All%20clear%7C"},
+         "decision": {"action": "divert", "reason": []}, "run": {"notes": ""}, "scores": {"p_attack": 0.9},
+         "bite": {"occurred": True, "bait_id": "B"}, "response": {"status": 200}}
+    text = report("s1", [r])
+    assert "All clear" in text and not [x for x in text.splitlines() if x.startswith(("## All", "| 9"))]
+    row, = [x for x in text.splitlines() if x.startswith("| 1 |")]
+    assert row.count("`") == 2 and row.replace("\\|", "").count("|") == 6
+
+
 def test_the_attack_report_ignores_ordinary_visitors(stack):
     from tools.attack_report import caught_sessions
     s = stack()

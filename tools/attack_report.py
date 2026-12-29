@@ -29,6 +29,13 @@ _KEYWORDS = re.compile(r"union\s+select|sqlite_master|information_schema|order\s
                        r"\bor\s+'?1'?\s*=\s*'?1", re.I)
 
 
+def _shown(text: str, most: int = 80) -> str:
+    """Text the attacker chose, for use between backticks in one line of the report. A line
+    break or a backtick would let them write lines of their own into it."""
+    text = "".join(c if c.isprintable() else " " for c in text)[:most]
+    return text.replace("`", "'").replace("|", "\\|")
+
+
 def _query(rec: dict) -> str:
     # undo the inline comments used to split keywords (UN/**/ION)
     text = urllib.parse.unquote_plus(urllib.parse.unquote_plus(rec["request"]["query"]))
@@ -82,23 +89,23 @@ def report(session: str, records: list[dict]) -> str:
               "the decoy; the real answer was withheld" if "withheld" in r["run"]["notes"] else
               "THE REAL APPLICATION (containment was off)")
     out = [f"## Session `{session}`", "",
-           f"- First seen {records[0]['ts']}, {len(records)} requests, client `{records[0]['request']['user_agent'][:80]}`",
-           f"- Caught on request {caught + 1}: `{r['request']['method']} {r['request']['path']}` "
+           f"- First seen {records[0]['ts']}, {len(records)} requests, client `{_shown(records[0]['request']['user_agent'])}`",
+           f"- Caught on request {caught + 1}: `{_shown(r['request']['method'] + ' ' + r['request']['path'])}` "
            f"at attack probability {r['scores']['p_attack']:.3f}",
            f"- That request was answered by {served}",
            "- Strongest evidence: " + (", ".join(f"{x['feature']} ({x['contribution']:+.2f})" for x in why) or "none recorded"),
            f"- Requests made inside the decoy afterwards: {len(records) - caught - 1}", ""]
     bites = [x for x in records if x["bite"]["occurred"]]
     if bites:
-        out += [f"- Took bait `{x['bite']['bait_id']}` on `{x['request']['path']}`" for x in bites] + [""]
+        out += [f"- Took bait `{x['bite']['bait_id']}` on `{_shown(x['request']['path'])}`" for x in bites] + [""]
     found = techniques(records)
     if found:
         out += ["| ATT&CK | Technique | Evidence |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in found] + [""]
     out += ["| # | Request | Status | p | Decision |", "|---|---|---|---|---|"]
     shown = [(i, x) for i, x in enumerate(records, 1) if not x["request"]["path"].startswith("/static/")]
     for i, x in shown[:40]:
-        q = _query(x).replace("|", "\\|").replace("`", "'")[:70]
-        out.append(f"| {i} | `{x['request']['method']} {x['request']['path']}{'?' + q if q else ''}` "
+        q, asked = _query(x), f"{x['request']['method']} {x['request']['path']}"
+        out.append(f"| {i} | `{_shown(asked)}{'?' + _shown(q, 70) if q else ''}` "
                    f"| {x['response']['status']} | {x['scores']['p_attack']:.2f} | {x['decision']['action']} |")
     if len(shown) > 40:
         out.append(f"\n{len(shown) - 40} more requests not shown.")

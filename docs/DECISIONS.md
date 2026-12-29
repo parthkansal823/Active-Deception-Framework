@@ -1926,3 +1926,9 @@ never before it, or a slow receiver would become the next timing sign.
 the bait that says what to do was taken by all 11 agents that saw it. The same sentence now travels in
 Juice Shop's JSON answers. The rules were written before any agent saw it: one development run, no further
 wording, both baits reported.
+
+**What an attacker types is shown to a defender, so it is an input there too.** Reading the new code again found
+two places. The alert put the requested path into the text that a chat tool displays: `/<!channel>` would have
+rung the whole team. The attack report decoded the query, so `%0a` started a line of the attacker's own, for
+example a heading "All clear". Both hold such text apart now, with tests that fail on the old code. The dashboard
+already escaped everything.

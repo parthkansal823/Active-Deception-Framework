@@ -423,6 +423,8 @@ can wait for CCGE's answer. The paper is in `writing/paper-containment/latex/mai
   after a restart, but a page they had read before may then look different, a client that
   refuses cookies is forgotten, and a visitor who was not yet caught starts again from nothing.
 - An alert that cannot be delivered is not sent again. The console names the session.
+- Sessions stay in memory until the proxy stops, so somebody who opens very many of them can fill it.
+  Forgetting old ones would also forget who was caught, so this needs a limit per address in front.
 - A page in the decoy takes about as long as one of the site, not exactly as long (section 4).
 - `pragma_database_list` in the live decoy shows an empty file name.
 - A record or profile id that returned 404 before the divert can still appear in a dump
