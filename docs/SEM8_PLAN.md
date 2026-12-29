@@ -381,6 +381,13 @@ Attacks that destroy are not prevented.
   reply after signing up repeats a keyed hash of the security answer. The share also depends on our mix of visitors.
 - *Time:* in a separate run of 3 sessions per kind, median 28.5 ms with it and 31.4 without; 95th percentile 82.5 and 84.7.
 
+**Second set of honest visitors, written before it was run.** The first eight kinds never ordered anything, never changed a
+password and never opened their profile. Added: opening the front page as a browser does, a complete order, changing the password and signing in
+again, resetting a forgotten one, putting money into the wallet, liking and editing a review, changing the
+profile. Same measure and same gate, over all kinds together. New: what the visitor was *told* is checked in the real application,
+for example whether it knows the order number they were given. The first run of this set is reported as it
+comes out, before anything is repaired.
+
 Three faults were found and repaired on the way, all on development seeds: a public name was also true in a dump, which
 told whose row it was; a password typed into a field `password` but stored in a column `pwd` reached
 the twin as it was; a new public review showed an invented author to others for five minutes.

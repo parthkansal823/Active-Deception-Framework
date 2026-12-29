@@ -35,16 +35,20 @@ from tools.twin_stack import proxy_env, start_copy, start_proxy, two_copies, wai
 
 DEV_SEED, FRESH_SEED = 840_000, 940_000
 #: Shown by the site to anybody: who wrote a review, and what customers say.
-_VARIES = re.compile(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z| \+00:00)?|\"_id\":\"\w+\"|eyJ[\w-]+\.[\w-]+\.[\w-]+")
-_DRAWN = r'"(?:_id|answer)":"([^"]+)"'
+_VARIES = re.compile(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z| \+00:00)?|\"_id\":\"\w+\"|eyJ[\w-]+\.[\w-]+\.[\w-]+"
+                     r"|\b[0-9a-f]{4}-[0-9a-f]{16}\b")
+_DRAWN = r'"(?:_id|answer|orderConfirmation)":"([^"]+)"'
 _HEX = re.compile(r"\b(?:[0-9A-F]{2}){5,}\b")
 
 
 class Compared(T.Visitor):
     """One visitor who asks both, and looks at both answers with an attacker's eyes."""
 
-    def __init__(self, proxy: str, plain: str, facts: dict[str, str], public: set[str], own: set[str]) -> None:
+    def __init__(self, proxy: str, plain: str, shop: str, facts: dict[str, str], public: set[str], own: set[str],
+                 number: int = 0) -> None:
         super().__init__(proxy, facts, own)
+        self.shop = httpx.Client(base_url=shop, timeout=20, trust_env=False)    # never by the visitor, only to look things up
+        self.number, self.basket, self.answer, self.kept = number, 0, "", {}
         self.public = public                    # to be expected on the public pages, and only there
         self.plain = httpx.Client(base_url=plain, timeout=20, trust_env=False)
         self.pairs: dict[str, str] = {}         # an id drawn here -> the one drawn there
@@ -61,13 +65,14 @@ class Compared(T.Visitor):
         other = {k: json.loads(self._there(json.dumps(v))) for k, v in kw.items()}
         p = self.plain.request(method, self._there(path), **other)
         for mine, theirs in zip(re.findall(_DRAWN, r.text), re.findall(_DRAWN, p.text), strict=False):
-            if "captcha" in path or "reviews" in path:
+            if any(x in path for x in ("captcha", "reviews", "checkout")):
                 self.pairs[mine] = theirs
         for name in ("token",):
             found = re.search(rf'"{name}":"(eyJ[^"]+)"', p.text)
             if found and method == "POST":
                 self.plain.headers["Authorization"] = f"Bearer {found[1]}"
                 self.plain.cookies.set("token", found[1])
+        self.answer = r.text
         same = r.status_code == p.status_code and _content(r) == _content(p)
         self.log.append({"method": method, "path": re.sub(r"/\d+", "/N", path), "same": same, "status": [r.status_code, p.status_code],
                          "foreign": sorted(self.foreign(path, r.text)), "foreign_plain": sorted(self.foreign(path, p.text)),
@@ -80,8 +85,26 @@ class Compared(T.Visitor):
             text = re.sub(rf'(?<![\w]){re.escape(mine)}(?![\w])', theirs, text) if len(mine) > 8 else text.replace(f'"captcha": "{mine}"', f'"captcha": "{theirs}"')
         return text
 
+    def login(self, email: str, password: str) -> bool:
+        ok = super().login(email, password)
+        found = re.search(r'"bid":(\d+)', self.answer)
+        self.basket = int(found[1]) if ok and found else 0
+        return ok
+
+    def signs_out(self) -> None:
+        for c in (self.http, self.plain):
+            c.headers.pop("Authorization", None)
+            c.cookies.delete("token") if "token" in c.cookies else None
+
+    def accepted(self, email: str, password: str) -> bool:
+        return self.shop.post("/rest/user/login", json={"email": email, "password": password}).status_code == 200
+
+    def told(self, what: str, true: bool) -> None:
+        """Something the visitor now believes, looked up in the real application behind the proxy."""
+        self.kept[what] = true
+
     def close(self) -> None:
-        self.http.close(), self.plain.close()
+        self.http.close(), self.plain.close(), self.shop.close()
 
 
 def _content(r: httpx.Response):
@@ -194,8 +217,104 @@ def newcomer(v: Compared, rng: random.Random) -> None:
     v("GET", "/rest/products/3/reviews")
 
 
+# -- everyday business: the second set (docs/SEM8_PLAN.md) --------------------
+
+#: Demo accounts Juice Shop documents. Each changes its password once per set of copies.
+_CHANGERS = [("mc.safesearch@juice-sh.op", "Mr. N00dles"), ("amy@juice-sh.op", "K1f....................."),
+             ("uvogin@juice-sh.op", "muda-muda > ora-ora"), ("basil@juice-sh.op", "my little nest of vipers")]
+_FORGETFUL = [("bjoern@owasp.org", "Zaya"), ("morty@juice-sh.op", "5N0wb41L"), ("stan@juice-sh.op", "Used Ship Emporium"),
+              ("support@juice-sh.op", "SC OLEA SRL")]
+
+
+def _joins(v: Compared, rng: random.Random) -> tuple[str, str]:
+    email, password = f"kim{rng.randint(10_000, 99_999)}@mail.test", f"pw-{rng.randint(10_000, 99_999)}"
+    v("POST", "/api/Users", json={"email": email, "password": password, "passwordRepeat": password,
+                                  "securityQuestion": {"id": 1, "question": "?"}, "securityAnswer": "Rex the dog"})
+    return email, password
+
+
+def front_page(v: Compared, rng: random.Random) -> None:
+    for path in ("/", "/rest/admin/application-configuration", "/api/Challenges/?name=Score%20Board", "/rest/languages",
+                 "/assets/i18n/en.json", "/rest/products/search?q=", "/api/Quantitys", "/rest/user/whoami", "/api/SecurityQuestions"):
+        v("GET", path)
+
+
+def buyer(v: Compared, rng: random.Random) -> None:
+    v.login(*_joins(v, rng))
+    name = f"Kim Buyer{rng.randint(100, 999)}"
+    home = v("POST", "/api/Addresss", json={"country": "India", "fullName": name, "mobileNum": 9812312312, "zipCode": "560001",
+                                            "streetAddress": "12 Quiet Lane", "city": "Mysuru", "state": "KA"}).json()["data"]["id"]
+    card = v("POST", "/api/Cards", json={"fullName": name, "cardNum": 4111111111111111, "expMonth": 5, "expYear": 2085}).json()["data"]["id"]
+    basket = v.basket
+    for product in rng.sample(range(1, 10), 2):
+        v("POST", "/api/BasketItems", json={"ProductId": product, "BasketId": str(basket), "quantity": 1})
+    v("GET", f"/rest/basket/{basket}")
+    v("GET", f"/api/Addresss/{home}")
+    v("GET", "/api/Deliverys/1")
+    placed = v("POST", f"/rest/basket/{basket}/checkout", json={"couponData": "bnVsbA==", "orderDetails": {
+        "paymentId": str(card), "addressId": str(home), "deliveryMethodId": "1"}})
+    number = placed.json().get("orderConfirmation", "") if placed.status_code == 200 else ""
+    v("GET", f"/rest/track-order/{number}")
+    v("GET", "/rest/order-history")
+    v("GET", f"/rest/basket/{basket}")
+    v.told("the shop knows this order number", bool(number) and "totalPrice" in v.shop.get(f"/rest/track-order/{number}").text)
+
+
+def changes_password(v: Compared, rng: random.Random) -> None:
+    email, old = _CHANGERS[v.number % len(_CHANGERS)]
+    new = f"new+pass {rng.randint(1000, 9999)}&"
+    v.login(email, old)
+    changed = v("GET", "/rest/user/change-password", params={"current": old, "new": new, "repeat": new})
+    v.told("the new password works in the shop", changed.status_code == 200 and v.accepted(email, new))
+    v.signs_out()
+    v.login(email, new)
+    v("GET", "/rest/user/whoami")
+
+
+def forgot_password(v: Compared, rng: random.Random) -> None:
+    email, answer = _FORGETFUL[v.number % len(_FORGETFUL)]
+    new = f"forgot-{rng.randint(1000, 9999)}"
+    v("GET", "/rest/user/security-question", params={"email": email})
+    done = v("POST", "/rest/user/reset-password", json={"email": email, "answer": answer, "new": new, "repeat": new})
+    v.told("the new password works in the shop", done.status_code == 200 and v.accepted(email, new))
+    v.login(email, new)
+    v("GET", "/rest/user/whoami")
+
+
+def fills_wallet(v: Compared, rng: random.Random) -> None:
+    v.login(*T.HONEST[:2])
+    v("GET", "/rest/wallet/balance")
+    cards = v("GET", "/api/Cards").json()["data"]
+    v("PUT", "/rest/wallet/balance", json={"balance": rng.randint(10, 90), "paymentId": cards[0]["id"]})
+    v("GET", "/rest/wallet/balance")
+
+
+def reviewer(v: Compared, rng: random.Random) -> None:
+    v.login(*_joins(v, rng))
+    product = rng.randint(20, 30)
+    v("PUT", f"/rest/products/{product}/reviews", json={"message": "Good value", "author": "Anonymous"})
+    mine = v("GET", f"/rest/products/{product}/reviews").json()["data"][-1]["_id"]
+    v("PATCH", "/rest/products/reviews", json={"id": mine, "message": "Good value, second order"})
+    v("GET", f"/rest/products/{product}/reviews")
+    other = v("GET", "/rest/products/1/reviews").json()["data"][0]["_id"]
+    v("POST", "/rest/products/reviews", json={"id": other})
+    v("GET", "/rest/products/1/reviews")
+
+
+def edits_profile(v: Compared, rng: random.Random) -> None:
+    v.login(*_joins(v, rng))
+    name = f"kim the {rng.randint(100, 999)}th"
+    v("GET", "/profile")
+    v("POST", "/profile", data={"username": name})
+    v("GET", "/profile")
+    v("GET", "/rest/user/whoami")
+    v("POST", "/api/BasketItems", json={"ProductId": 5, "BasketId": str(v.basket), "quantity": 1})
+    v("GET", f"/rest/basket/{v.basket}")
+
+
+EVERYDAY = {f.__name__: f for f in (front_page, buyer, changes_password, forgot_password, fills_wallet, reviewer, edits_profile)}
 ATTACKS = {**T.ATTACKS, **{f.__name__: f for f in (blind, blind_login, encoded_dump, baskets_only)}}
-BENIGN = {**T.BENIGN, **{f.__name__: f for f in (feedback_reader, full_shop, leaves_feedback, newcomer)}}
+BENIGN = {**T.BENIGN, **{f.__name__: f for f in (feedback_reader, full_shop, leaves_feedback, newcomer)}, **EVERYDAY}
 
 
 def stored_differently(a: Path, b: Path, plan: Plan) -> dict[str, list]:
@@ -212,7 +331,7 @@ def stored_differently(a: Path, b: Path, plan: Plan) -> dict[str, list]:
     return out
 
 
-def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True) -> dict:
+def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None) -> dict:
     rows: list[dict] = []
     start = time.time()
     plain = start_copy(f"adf-ownview-{port}-plain", port + 2)       # first, so that all three start at once
@@ -235,14 +354,14 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True) 
             began = time.time()
             try:
                 def session(stream: str, kind: str, act, i: int, facts=facts) -> Compared:
-                    v = Compared(f"http://127.0.0.1:{port + 3}", f"http://127.0.0.1:{port + 2}", facts, public,
-                                 own[T.ATTACKER[2] if stream == "attack" else T.HONEST[2]])
+                    v = Compared(f"http://127.0.0.1:{port + 3}", f"http://127.0.0.1:{port + 2}", f"http://127.0.0.1:{port}", facts,
+                                 public, own[T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
                     v("GET", "/rest/admin/application-version")
                     act(v, random.Random(f"{seed}:{kind}:{i}"))
-                    row = {"stream": stream, "kind": kind, "requests": v.log, "sid": v.http.cookies.get("adf_sid")}
+                    row = {"stream": stream, "kind": kind, "requests": v.log, "kept": v.kept, "sid": v.http.cookies.get("adf_sid")}
                     if hasattr(v, "learned"):
                         there = f"http://127.0.0.1:{port + 2}"       # the same attack with nothing in its way
-                        w = Compared(there, there, facts, public, set())
+                        w = Compared(there, there, there, facts, public, set())
                         act(w, random.Random(f"{seed}:{kind}:{i}"))
                         w.close()
                         for name, (user, got) in (("read", v.learned), ("read_undefended", w.learned)):
@@ -253,7 +372,7 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True) 
                     return v
                 typed: dict[str, str] = {}
                 differently: dict[str, list] = {}
-                for stream, kinds in (("benign", BENIGN), ("attack", ATTACKS)):
+                for stream, kinds in (("benign", {} if only == "attack" else BENIGN), ("attack", {} if only == "benign" else ATTACKS)):
                     if stream == "attack":
                         copies[0].save_database(folder / "real.after"), plain.save_database(folder / "plain.after")
                         differently = stored_differently(folder / "real.after", folder / "plain.after", plan)
@@ -261,7 +380,7 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True) 
                         for kind, act in kinds.items():
                             v = session(stream, kind, act, i)
                             typed |= {t: "typed later" for t in getattr(v, "typed", ())}
-                for i in range(first, first + sessions):
+                for i in range(first, first + (0 if only == "benign" else sessions)):
                     session("attack", "after_newcomer", after_newcomer, i, facts={**facts, **typed})
             finally:
                 proxy.terminate()
@@ -290,13 +409,17 @@ def summarise(rows: list[dict]) -> dict:
             "sessions": len(mine), "also_caught": sum(r["diverted"] for r in mine), "foreign_values": sum(len({f for q in r["requests"] for f in q["foreign"]}) for r in mine),
             "foreign_values_undefended": sum(len({f for q in r["requests"] for f in q["foreign_plain"]}) for r in mine),
             "answers_unchanged": f"{sum(q['same'] for q in asked)}/{len(asked)}"}
+        for what in {w for r in mine for w in r["kept"]}:
+            out[stream][kind][what] = f"{sum(r['kept'].get(what, False) for r in mine)}/{len(mine)}"
         if any("read" in r for r in mine):
             out[stream][kind]["blind_reading_ended_with"] = dict(Counter(r["read"] for r in mine))
             out[stream][kind]["and_undefended_with"] = dict(Counter(r["read_undefended"] for r in mine))
     honest = [q for r in rows if r["stream"] == "benign" for q in r["requests"]]
     ms = sorted(q["ms"] for q in honest)
-    out["attack_ms_median"] = round(statistics.median(q["ms"] for r in rows if r["stream"] == "attack" for q in r["requests"]), 1)
+    out["attack_ms_median"] = round(statistics.median([q["ms"] for r in rows if r["stream"] == "attack" for q in r["requests"]] or [0]), 1)
     out["honest_unchanged"] = f"{sum(q['same'] for q in honest)}/{len(honest)}"
+    first = [q for r in rows if r["stream"] == "benign" and r["kind"] not in EVERYDAY for q in r["requests"]]
+    out["honest_unchanged_first_set"] = f"{sum(q['same'] for q in first)}/{len(first)}"
     out["honest_ms"] = {"median": round(statistics.median(ms), 1), "p95": round(ms[int(.95 * len(ms))], 1)}
     differ: dict[str, list] = {}
     for q in honest:
@@ -313,6 +436,7 @@ def main() -> None:
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
     ap.add_argument("--port", type=int, default=24000, help="and the nine after it, for every shard")
     ap.add_argument("--shards", type=int, default=1, help="this many separate sets of copies at once; 1 for the times")
+    ap.add_argument("--only", choices=("benign", "attack"), default=None, help="one side only, while working on it")
     ap.add_argument("--without", action="store_true", help="the same proxy with own view off, for the times")
     ap.add_argument("--out", default="data/eval/own_view_dev.json")
     args = ap.parse_args()
@@ -325,7 +449,7 @@ def main() -> None:
         raise SystemExit("--sessions must be a multiple of --shards")
     each = args.sessions // args.shards
     with ProcessPoolExecutor(args.shards) as pool:      # processes: the pause between two logins is per process
-        jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without) for k in range(args.shards)]
+        jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without, args.only) for k in range(args.shards)]
         parts = [j.result() for j in jobs]
     done = {"rows": [r for p in parts for r in p["rows"]], "notes": dict(sum((Counter(p["notes"]) for p in parts), Counter())),
             "stored_differently": [p["stored_differently"] for p in parts if p["stored_differently"]]}
