@@ -219,7 +219,8 @@ Fixed now, before any final number exists.
 ## 6. Work left, in order
 
 1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:
-   the team reads the six papers listed in its section 10, PARALLAX first.
+   the team reads the papers listed in its section 10. PARALLAX is done; next Gingerbread House and
+   SunDEW, which may already describe the signed-in visitor.
 2. Reported run for RQ1 and RQ2, now with a **blocking** arm (`containment.block`: 403 instead
    of the decoy). It protects the same data, so what deception adds must show in what the
    attacker does next: run it with the AI agents too (`--arms block`).
@@ -373,8 +374,9 @@ The full review, with a comparison table and how much of each paper was read, is
   secret (Gingerbread House, arXiv 2611.07611); cloning a web application automatically and
   inventing its sensitive data (PARALLAX, eCrime 2025); asking agents about the real site as a
   control (Honeyval, arXiv 2605.29963).
-- **PARALLAX is the paper to read first.** Its real title is *Defense of the Clones*. Only the
-  abstract could be read from here; the team can get it through IEEE Xplore.
+- **PARALLAX was read in full on 2026-12-29** (*Defense of the Clones*). None of our five claims
+  below falls. It moves a visitor from the request *after* the one that gave them away, never moves
+  somebody who is signed in, and argues that a clone beats blocking without a group that was blocked.
 - **They are ahead of us** on real CVEs, much stronger attackers and exploits graded on both
   copies. Do not compare numbers with theirs.
 - **RQ4 may not claim the idea of a threshold for when to act** (Hammar and Stadler, arXiv
@@ -415,8 +417,8 @@ publisher. Looked up on 2026-12-29 through web search, the pages themselves coul
 | Known acceptance | ? | 430 of 2,278 in 2025 | ? |
 | Website | rscoeccge-2027.com | iccca.co.in | icoicc.org.in |
 
-CCGE if it allows online presentation, otherwise ICCCA. Both close on 15 February, so the choice
-can wait for CCGE's answer. The paper is in `writing/paper-containment/latex/main.tex`, IEEE format, six pages at most.
+CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE on 2026-12-29. Both close on
+15 February, so the choice can wait for the answer. The paper is in `writing/paper-containment/latex/main.tex`, IEEE format, six pages at most.
 
 ## 8. Known limits
 

@@ -1932,3 +1932,9 @@ two places. The alert put the requested path into the text that a chat tool disp
 rung the whole team. The attack report decoded the query, so `%0a` started a line of the attacker's own, for
 example a heading "All clear". Both hold such text apart now, with tests that fail on the old code. The dashboard
 already escaped everything.
+
+**PARALLAX is read, and the claims stand.** The user found the PDF. The open question was whether it already
+contains the deciding request or handles a visitor who is signed in. It does neither: the failed login that
+triggers it is answered by the original, and correct credentials end the suspicion. It also claims that a clone
+is better than blocking with no blocked group to compare with, which makes our `block` arm more useful. One line
+of our review was wrong and is corrected: the delay of about 48 ms exists only while the clone is being made.

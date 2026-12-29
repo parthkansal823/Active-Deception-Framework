@@ -31,7 +31,8 @@ Written on 2026-12-29 by Claude, for the team to check and rewrite in its own wo
    come from a trap that stands where the agent has to go [S13, S14].
 4. **Three things are still open.** What private data left before, at and after the decision; whether
    containment can sit on a statistical detector without adding a false alarm; and whether a decoy is
-   any better than a plain refusal. The authors of the closest paper name the last one as untested [S10].
+   any better than a plain refusal. The authors of the closest paper name the last one as untested [S10];
+   PARALLAX argues that blocking is worse and has no group that was blocked [S9].
 5. **Those three are our paper.**
 
 ---
@@ -62,13 +63,34 @@ for database records and web sessions; they do it for the memory of a C program.
 Redirects malicious web traffic to a shadow application and reports practical lessons. **To read:**
 it is about web applications, so it may already describe the session problem we solve.
 
-**[S9] Tsouvalas and Nikiforakis, eCrime 2025, _Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment_ (PARALLAX)** [abstract]
-Clones a live LAMP application without stopping it, sends attackers to the clone and leaves benign
-visitors on the original. Three separate detectors find sensitive data, and a language model replaces
-it with invented data. A large user study asked whether people can tell real from invented. Deployed on
-five open-source applications; page loads grow by hundreds of milliseconds the first time.
-**This is the most important paper we have not read.** Automatic cloning with invented data is
-theirs. Do not claim it.
+**[S9] Tsouvalas and Nikiforakis, eCrime 2025, _Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment_ (PARALLAX)** [full]
+Clones a live LAMP application in under seven minutes on average, from nothing but server and
+application credentials, and puts the clone behind a reverse proxy. Tried on WordPress, Joomla, Drupal,
+PrestaShop and ownCloud, on the open internet for two months. **Automatic cloning with invented data
+is theirs. Do not claim it.** What the full text adds:
+
+- **The confirming request stays on the original.** One failed login is the trigger, and "all
+  *subsequent* requests" from that IP address go to the clone (section IV-B). It is the same order we
+  started from. They say that any detector could be the trigger.
+- **Nobody signed in is moved.** Correct credentials mark a visitor as benign. What a clone must do for
+  a visitor with a running session is not discussed.
+- In the clone every password opens the admin panel. After ten minutes the address gets a 403 and the
+  clone is rebuilt.
+- **Sensitive columns** are found by name lists and entropy, by comparing what a signed-in and an
+  anonymous visitor reach, or by a language model. The share of columns found runs from 2% to 38%
+  on average, depending on the method. There is no ground truth, and the authors expect misses and suggest
+  a human check. A local Llama 3.1 writes the replacements.
+- **Against blocking they argue, and do not measure.** Redirected visitors sent 185.56 requests on
+  average, others 27.84, which they read as engagement. Somebody who guesses passwords sends many
+  requests anyway, and no group was refused, so this does not show what the clone adds.
+- **Honest mistakes are not counted.** By this rule a person who mistypes a password once is moved, with
+  everybody at the same address, and refused ten minutes later. They call the trigger "not the most robust".
+- What leaked before the move is not measured, and AI agents do not appear.
+- In the user study 100 people picked the real one of two *profiles* in 29% of cases, where guessing gives
+  25%. It judges the data, not the site.
+
+*Quote with care:* the two averages give a factor of 6.67 and the text says 6.25; the two parts of the
+traffic add up to 683,818 requests and the text says 683,391.
 
 **[S10] Roh et al., arXiv November 2026, _A Gingerbread House for LLM Agents_** [full]
 An AI plans lures from the application's source code. A router watches each client, and from the
@@ -203,7 +225,7 @@ that an optional bait may not be enough.
 | Shadow honeypots [S5] | Yes | ? | False alarms of two detectors, all answered correctly | ? | Shares the original's state | Attacks found, slowdown |
 | Honey-patches [S6] | Yes | By connection | ? | Protects like the ordinary patch, by design | No real secrets in the decoy | ? |
 | SunDEW [S8] | ? | ? | ? | ? | ? | ? |
-| PARALLAX [S9] | ? | ? | Benign visitors stay on the original | ? | Found by three detectors, replaced by a language model | Attackers in the wild, slowdown, user study |
+| PARALLAX [S9] | **No**: from the next request on | IP address, after one failed login | Not measured; one mistyped password is enough to be moved | **No**, argued only | Found by name, entropy, role or a language model; replaced by a language model | Requests per visitor in the wild, cloning time, user study on profiles |
 | Gingerbread House [S10] | Yes | One listener per client | One link crawler | **No, stated as open** | Synthetic from the start | Real target compromised, by the benchmark's grader |
 | AgentSnare [S11] | No, the real path stays open | ? | ? | ? | Decoy content is generated | Real target exploited; share of actions absorbed |
 | AgentTrap [S12] | No, traps stand beside it | ? | Named as future work | No | Synthetic | Flag taken from the real target |
@@ -233,7 +255,7 @@ that an optional bait may not be enough.
 3. **The leak split by moment**, counted at the attacker's end. [S10] checks whether one planted secret
    got out before confirmation. We count every private fact before, at and after.
 4. **The seam between original and copy for signed-in visitors**: what they already saw stays true, and
-   a login won in the copy does not open the original. *Read [S8] and [S9] before claiming this.*
+   a login won in the copy does not open the original. *[S9] does not treat it. Read [S8] before claiming this.*
 5. **Hard honest traffic, failures included.**
 
 The search cannot prove that nobody did these. It covers what is listed in section 10.
@@ -274,8 +296,8 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **To read, in this order** (one team member each):
 
-1. **PARALLAX [S9]**, IEEE Xplore, through the college login. Does it move the confirming request? How
-   does it keep a signed-in visitor consistent? What is its detector?
+1. **PARALLAX [S9]**: read in full on 2026-12-29, answers in section 2. Whoever presents our paper should
+   still read its sections IV-B and V-B. Free on the author's website.
 2. **Gingerbread House [S10]**, arXiv, with the appendices.
 3. **SunDEW [S8]**, NDSS website, free. How does it carry a session over?
 4. **Shadow honeypots [S5]**, USENIX website, free. How false alarms are handled.
@@ -302,7 +324,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S8]** M. Sahin, C. Hebert, A. Santana De Oliveira, "Lessons Learned from SunDEW: A Self Defense Environment for Web Applications," in *MADWeb Workshop at NDSS*, 2020. https://www.ndss-symposium.org/wp-content/uploads/2020/02/23005-1-paper.pdf
 
-**[S9]** B. Tsouvalas, N. Nikiforakis, "Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment," in *APWG Symposium on Electronic Crime Research (eCrime)*, 2025. DOI 10.1109/eCrime66972.2025.11327719. https://ieeexplore.ieee.org/document/11327719/
+**[S9]** B. Tsouvalas, N. Nikiforakis, "Defense of the Clones: Securing Web Applications with Automatic Honeypot Generation and Deployment," in *APWG Symposium on Electronic Crime Research (eCrime)*, 2025. DOI 10.1109/eCrime66972.2025.11327719. https://ieeexplore.ieee.org/document/11327719/ (free copy: https://securitee.org/files/clones_ecrime2025.pdf)
 
 **[S10]** S. Roh, S. Ryu, S. Park, D. Choi, "A Gingerbread House for LLM Agents: Source-Planned Honeypots That Lure Autonomous Attackers into an Isolated Shadow," arXiv:2611.07611, 2026. https://arxiv.org/abs/2611.07611
 

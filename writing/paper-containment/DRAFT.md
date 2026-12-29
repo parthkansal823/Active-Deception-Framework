@@ -32,7 +32,7 @@ proved the attack was therefore always answered by the real application.
 
 Sending a confirmed attacker to an isolated copy of the application is an established
 idea. Shadow honeypots [Anagnostakis et al. 2005] [CHECK] and honey-patches [Araujo et al.
-2014] [CHECK] did it for software exploits. PARALLAX [Tsouvalas and Nikiforakis 2025] [CHECK]
+2014] [CHECK] did it for software exploits. PARALLAX [Tsouvalas and Nikiforakis 2025]
 clones a live web application and replaces its sensitive data. Recent work does it for autonomous
 language-model attackers, including the confirming request itself [Gingerbread House,
 2026]. We do not claim that arrangement. We ask four questions it leaves open:
@@ -49,7 +49,7 @@ the decision. (ii) Two containment mechanisms and a proof that, together, they c
 answers a request and never who is diverted. (iii) A comparison of the copy with a refusal
 that makes the same decisions, against autonomous agents. (iv) A treatment of the signed-in visitor
 who is moved: what they have already seen stays true, and a login won in the copy does not work on
-the original [CHECK against PARALLAX and SunDEW]. (v) An evaluation on two
+the original [CHECK against SunDEW]. (v) An evaluation on two
 applications with honest traffic chosen to be difficult, including the cases we get wrong.
 
 ## 2 Threat Model
@@ -138,7 +138,7 @@ account, consistent across tables, and a password hash that is the hash of a wea
 password, so that whoever cracks and uses it identifies themselves. An independent check
 then searches the finished file for any surviving private value. Inventing the data of a clone is
 not new: PARALLAX finds sensitive values with three detectors and has a language model replace
-them [CHECK]. We start from the schema instead and use no model.
+them. We start from the schema instead and use no model.
 
 The result is a proposal that a person reviews. We considered treating whatever an
 anonymous visitor can fetch as public and rejected it: one public endpoint of our second
@@ -199,7 +199,7 @@ contain against block]`
 shares the application's state [CHECK]. A request flagged by mistake is still answered correctly,
 only later; our copy does not offer that. Honey-patches move whoever triggers a patched bug into an
 unpatched decoy, and later work removes other users' secrets from the process first [CHECK]. SunDEW
-[CHECK] and PARALLAX [CHECK] bring the idea to web applications; PARALLAX clones a live one and
+[CHECK] and PARALLAX bring the idea to web applications; PARALLAX clones a live one and
 replaces its sensitive data. Gingerbread House plans lures
 from source code and routes a confirmed client to a clone. Its authors name client
 attribution as their most exposed assumption, use one link crawler as honest traffic, and

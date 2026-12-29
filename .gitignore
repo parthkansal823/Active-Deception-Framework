@@ -147,3 +147,6 @@ data/eval/agent_containment/work/
 kaggle/*.zip
 kaggle/token.txt
 kaggle/kaggle.json
+
+# Other people's papers: IEEE holds the copyright, so they stay on this computer.
+/clones_ecrime2025.pdf

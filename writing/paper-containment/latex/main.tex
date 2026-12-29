@@ -75,8 +75,8 @@ help~\cite{fang2024websites,zhu2025cvebench}, and one answer can be all they nee
 Moving a confirmed attacker to an isolated copy of the application is an established idea. Shadow
 honeypots~\cite{anagnostakis2005shadow}\CHECK{} and
 honey-patches~\cite{araujo2014honeypatches}\CHECK{} did it for software exploits.
-PARALLAX~\cite{tsouvalas2025parallax}\CHECK{} clones a live web application and replaces its
-sensitive data. Gingerbread House~\cite{roh2026gingerbread} does it for language-model agents and
+PARALLAX~\cite{tsouvalas2025parallax} clones a live web application, replaces its sensitive data and
+moves a visitor from the request after the suspicious one. Gingerbread House~\cite{roh2026gingerbread} does it for language-model agents and
 includes the confirming request itself. We do not claim that arrangement. We ask what it leaves open:
 
 \begin{enumerate}
@@ -192,8 +192,9 @@ through another personal table. Keys, references, dates and flags stay. Every ot
 personal table is replaced by one of the same shape. Each account becomes one invented person, the
 same in every table, with a password hash that can be cracked, so that whoever uses the password
 identifies themselves. An independent check searches the finished file for surviving private values, and
-a person reviews the proposal. PARALLAX also invents the data of a clone, with three detectors and a
-language model~\cite{tsouvalas2025parallax}.\CHECK{} We use the schema and no model.
+a person reviews the proposal. PARALLAX also invents the data of a clone. It finds sensitive columns by
+name, entropy, role or a language model, and a language model writes the
+replacements~\cite{tsouvalas2025parallax}. We use the schema and no model.
 
 \subsection{Moving a Signed-In Visitor}
 A visitor who is moved in mid-session knows some real facts already, at least their own account.
@@ -345,7 +346,10 @@ many agents shown the bait tried it, and whether bait caught more}
 \section{Related Work}
 \textbf{Moving the attacker.} After shadow honeypots and honey-patches, the secrets of other users were
 removed from a process before the attacker was moved into its clone~\cite{araujo2015redaction}.\CHECK{}
-SunDEW~\cite{sahin2020sundew}\CHECK{} and PARALLAX bring the idea to web applications. Gingerbread House
+SunDEW~\cite{sahin2020sundew}\CHECK{} and PARALLAX bring the idea to web applications. PARALLAX moves an IP
+address after one failed login, which the original still answers, and treats whoever signs in correctly as
+benign. Over two months in the wild, moved visitors sent 186 requests on average and others 28. No
+group was refused, so this does not show what the clone adds. Gingerbread House
 plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
 three gaps: clients were never told apart, honest traffic was one link crawler, and there was no
 comparison with blocking. We address all three, on easier attacks.
