@@ -48,10 +48,15 @@ BAITS = ("B-IDOR-2",)
 #: B-IDOR-1, a bare field that says nothing about its use: 40 agents saw it and none took it
 #: (docs/SEM8_PLAN.md, section 6).
 JSON_NOTES = ("B-IDOR-2",)
-#: Pages whose personal values Juice Shop shows to anybody, and pages with random contents that a
-#: later request must name (adf/proxy/ownview.py, only with containment.own_view).
-PUBLIC_PAGES = "/api/Feedbacks, /rest/products/{1-49}/reviews"
-PAIRED_PAGES = "/rest/captcha, /rest/captcha/, /rest/products/*/reviews"
+#: All that has to be said about Juice Shop for containment.own_view (adf/proxy/ownview.py).
+OWN_VIEW = {
+    "ADF_DECOY__PUBLIC_PAGES": "/api/Feedbacks, /rest/products/{1-49}/reviews, =/rest/products/reviews, /, "
+                               "/rest/admin/application-configuration, /assets/i18n/en.json",
+    "ADF_DECOY__PAIRED_PAGES": "/rest/captcha, /rest/captcha/, /rest/products/*/reviews",
+    "ADF_DECOY__DRAWN_FIELDS": "orderConfirmation, /api/SecurityAnswers:answer",     # the second: a digest of what they typed
+    "ADF_DECOY__CHANGING_GETS": "/rest/user/change-password, /rest/saveLoginIp",
+    "ADF_DECOY__NAME_PAGES": "/rest/user/security-question, /rest/user/reset-password",
+}
 #: The stars of a customer review are public and name nobody.
 OVERRIDES = {"Feedbacks.rating": "keep"}
 CERTIFICATES = "config/bait_certificates_juiceshop.json"
@@ -173,10 +178,12 @@ def one_copy(port: int, *, name: str):
 
 
 @contextlib.contextmanager
-def two_copies(folder: Path, port: int, *, name: str = "adf-twin"):
-    """The real application on `port`, its twin on `port` + 1. Yields ((real, twin), plan)."""
-    started = []
+def two_copies(folder: Path, port: int, *, name: str = "adf-twin", view_port: int = 0):
+    """The real application on `port`, its twin on `port` + 1. Yields ((real, twin), plan). With
+    `view_port` a second, separate twin there (decoy.view_upstream)."""
+    started, spare = [], None
     try:
+        spare = start_copy(f"{name}-view", view_port) if view_port else None
         for i, which in enumerate(("real", "decoy")):
             started.append(start_copy(f"{name}-{which}", port + i))
         for i in range(2):
@@ -188,9 +195,12 @@ def two_copies(folder: Path, port: int, *, name: str = "adf-twin"):
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")
         started[1].load(folder / "load.sql")
+        if spare:
+            wait(f"http://127.0.0.1:{view_port}/rest/products/search?q=")
+            spare.load(folder / "load.sql")
         yield tuple(started), plan
     finally:
-        for copy in started:
+        for copy in (*started, *([spare] if spare else [])):
             copy.stop()
 
 
@@ -200,7 +210,7 @@ def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:
         **ALL_ON, **DIALECT, "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false",
         "ADF_BAIT__ENABLED": str(Path(CERTIFICATES).exists()).lower(), "ADF_BAIT__CERTIFICATES": CERTIFICATES,
         "ADF_BAIT__JSON_NOTES": ",".join(JSON_NOTES),
-        "ADF_DECOY__PUBLIC_PAGES": PUBLIC_PAGES, "ADF_DECOY__PAIRED_PAGES": PAIRED_PAGES,
+        **OWN_VIEW,
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_SESSION__APP_COOKIE_NAME": APP_COOKIE,
         "ADF_NETWORK__PROXY_PORT": str(port),
         "ADF_NETWORK__TARGET_UPSTREAM": f"http://127.0.0.1:{app_port}",

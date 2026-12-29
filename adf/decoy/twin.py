@@ -186,7 +186,7 @@ def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
 class _Faker:
     """Every fake value is a keyed function of the real one, so equal stays equal."""
 
-    def __init__(self, seed: int, domain: str) -> None:
+    def __init__(self, seed: int | str, domain: str) -> None:
         self.seed, self.domain = seed, domain
 
     def rng(self, *parts) -> random.Random:
@@ -218,6 +218,8 @@ class _Faker:
         if kind in ("phone", "card"):
             out = "".join(str(rng.randint(0, 9)) if ch.isdigit() else ch for ch in text)
             out = re.sub(r"\d", str(rng.randint(1, 9)), out, count=1)       # never a leading zero
+            if isinstance(real, int) and out[0] == "9" and len(out) == 16:
+                out = "8" + out[1:]             # above 2**53 a program in JavaScript rounds the last digit
             if kind == "card" and out.isdigit():
                 out = _luhn(out)
             return int(out) if isinstance(real, int) else out
@@ -373,9 +375,29 @@ def load_script(twin: Path, plan: Plan) -> str:
         conn.close()
 
 
-#: A value shown in part: some stars, and what the application lets through.
-_MASKED = re.compile(r"\*{4,}[^\s\"'<>*,]{1,8}")
+#: A value shown in part: stars, and what the application lets through.
+_MASKED = re.compile(r"(?=[^\s\"'<>,:]{5})[^\s\"'<>,:*]*\*[^\s\"'<>,:]*")
 _JWT = re.compile(r"\beyJ[\w-]+\.([\w-]+)\.[\w-]*")
+
+
+class Own:
+    """What one person may see of themselves, and how they prove who they are. A value is the real one,
+    or (key, real) for a value somebody typed in after the twin was made."""
+
+    _next = 0
+
+    def __init__(self, key: int | None = None) -> None:
+        if key is None:
+            Own._next += 1
+        self.key = Own._next if key is None else key
+        self.values: set = set()
+        self.names: dict[str, str] = {}             # what they sign in with -> what the twin calls it
+        self.passwords: dict[str, str] = {}         # stored form of the real one -> the twin's
+        self.twin_password = ""
+
+    def take(self, other: Own) -> None:
+        self.values |= other.values
+        self.passwords |= other.passwords
 
 
 class Overlay:
@@ -399,23 +421,20 @@ class Overlay:
         try:
             public = public_text(real, plan)
             private = {v for v in private_values(real, plan) if v not in public}
-            self._faker = _Faker(seed, _common_domain(real, plan))
-            self._seed = seed
+            self._seed, self._domain = seed, _common_domain(real, plan)
             pairs: dict[str, str] = {}
+            self._kinds: dict[str, str] = {}
             owners: dict[str, set[str]] = {}
             self._password: dict[str, str] = {}          # real hash -> decoy password
             self.honey: set[str] = set()
             #: Never "public", wherever the application shows them.
             self._secret: set[str] = set()
-            #: What each account may see of itself, and the names and stored password proving it.
+            #: What each account may see of itself.
             belongs = _owners(real, plan)
-            own: dict[object, set[str]] = {}
-            names: dict[object, set[str]] = {}
-            stored: dict[object, str] = {}
-            #: Private values only their owner's view translates, because the text is common or
-            #: short, or was typed in since the copy was made: real -> invented.
-            self.typed: dict[str, str] = {}
-            self._typed_fakes: set[str] = set()
+            people: dict[object, Own] = {}
+            #: Private values only their owner's view translates, because they are short, or the
+            #: public tables contain the same word: real -> invented.
+            self._plain: dict[str, str] = {}
             self._kept: set[str] = set()            # shared by many, so it identifies nobody
             for t in plan.tables.values():
                 cols = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
@@ -430,22 +449,25 @@ class Overlay:
                         if t.kinds[c] in ("password", "token", "card"):
                             self._secret.add(_in_json(a))
                         if t.name == plan.identity and a and t.kinds[c] in ("email", "username"):
-                            names.setdefault(person, set()).add(str(a))
+                            people.setdefault(person, Own()).names[str(a)] = str(b)
                         if str(a) in private and str(a) != str(b):
                             a, b = _in_json(a), _in_json(b)
                             pairs.setdefault(a, b)
+                            self._kinds.setdefault(a, t.kinds[c])
                             owners.setdefault(b, set()).add(a)
                             if t.kinds[c] != "password":
-                                own.setdefault(person, set()).add(a)
+                                people.setdefault(person, Own()).values.add(a)
                         elif str(a) == str(b):
                             self._kept.add(str(a))
                         elif a and t.kinds[c] not in ("password", "number", "path"):
-                            self.typed.setdefault(str(a), str(b))
-                            own.setdefault(person, set()).add(str(a))
+                            self._plain.setdefault(str(a), str(b))
+                            people.setdefault(person, Own()).values.add(str(a))
                         if t.kinds[c] == "password" and t.name == plan.identity and a:
                             self._password[str(a)] = honey_password(seed, person)
                             self.honey.add(self._password[str(a)])
-                            stored[person] = str(a)
+                            mine = people.setdefault(person, Own())
+                            mine.values.add(str(a))
+                            mine.twin_password = mine.passwords[str(a)] = self._password[str(a)]
         finally:
             real.close(), fake.close()
         self.fake_of = pairs
@@ -455,8 +477,13 @@ class Overlay:
         self._both = _any_of([*pairs, *self.real_of])
         self._fake = _any_of(b for b in self.real_of if len(b) >= 8)
         self._algorithms = {a for a in (_HASHES.get(len(h)) for h in self._password) if a}
-        self._accounts = {(name, h): own.setdefault(person, set()) for person, h in stored.items()
-                          for name in names.get(person, ())}
+        self._accounts: dict[str, list[Own]] = {}
+        for own in people.values():
+            for name in own.names:
+                self._accounts.setdefault(name, []).append(own)
+        #: Private values typed in since the copy was made: (who typed it, real) -> invented.
+        self.typed: dict[tuple[int, str], str] = {}
+        self._typed_fakes: set[str] = set()
         self._typed_kinds = {c.lower(): k for t in plan.tables.values() if t.personal for c, k in t.kinds.items()
                              if k not in ("keep", "number", "path")}
 
@@ -470,86 +497,205 @@ class Overlay:
         """A login the real application accepted: this visitor knows that password."""
         seen.update(h for v in _strings(body) for h in self._hashes(v) if h in self._password)
 
-    # -- a decoy for everybody (containment.own_view) --
+    # -- what one visitor may see, and what the twin may be told --
+
+    def notice_public(self, public: Own, *texts: str) -> None:
+        """Add what the site itself shows to a visitor nobody knows. A password, token or card
+        number is never public, even where the application does show it to everybody."""
+        self.notice(public.values, *texts)
+        public.values.update(k for k in self.typed for text in texts if _bounded(_in_json(k[1])).search(text))
+        public.values -= self._secret
+
+    def proven(self, body: str) -> Own | None:
+        """Whose correct name and password is this? Decided here and not by the application, which
+        an injection can talk into letting anybody in."""
+        said = _strings(body)
+        hashes = {h for v in said for h in self._hashes(v)}
+        return next((own for name in said for own in self._accounts.get(name, ()) if hashes & own.passwords.keys()), None)
+
+    def named(self, *texts: str) -> Own:
+        """The accounts whose name or address was typed here in full."""
+        out = Own()
+        for name in (v for text in texts for v in _strings(text)):
+            for own in self._accounts.get(name, ()):
+                out.names[name] = own.names[name]
+        return out
 
     def _kind_of_field(self, name: str) -> str | None:
         """What a visitor types into a field of this name. A form need not call it what the
         database does: `password` may be stored in a column `pwd`."""
         return self._typed_kinds.get(name.lower()) or next((k for k, p in _FIELDS if p.search(name)), None)
 
-    def notice_public(self, public: set[str], *texts: str) -> None:
-        """Add what the site itself shows to a visitor nobody knows. A password, token or card
-        number is never public, even where the application does show it to everybody."""
-        self.notice(public, *texts)
-        public.update(v for v in self.typed for text in texts if _bounded(_in_json(v)).search(text))
-        public -= self._secret
+    def learn(self, own: Own, body: str) -> Own:
+        """Invent a counterpart for every private value this visitor is now typing in, or the twin
+        would hold the real one and show it to others. Which fields are private follows from the
+        schema: a field is matched to a column by its name. Returns what was new in this request.
 
-    def proven(self, body: str) -> tuple[set[str], set[str]] | None:
-        """Whose correct name and password is this? (what they may see of themselves, the stored
-        password), or None. Decided here and not by the application, which an injection can talk into
-        letting anybody in."""
-        said = _strings(body)
-        for h in (h for v in said for h in self._hashes(v) if h in self._password):
-            for name in said:
-                if (name, h) in self._accounts:
-                    return self._accounts[name, h], {h}
-        return None
-
-    def learn(self, own: set[str], body: str) -> None:
-        """Invent a counterpart for every private value this visitor is now typing in, or the
-        twin would hold the real one and show it to others. Which fields are private follows
-        from the schema: a field is matched to a column by its name."""
-        for name, value in _fields(body):
-            kind, v = self._kind_of_field(name), str(value)
-            if kind is None or not v.strip() or v in self._kept or _in_json(v) in self.fake_of or v in self.real_of:
+        The counterpart is this visitor's alone, even if another person typed or has the same value.
+        Otherwise somebody could type a guess and see it appear in a stranger's row."""
+        new = Own(own.key)
+        fields = [(self._kind_of_field(n), n, v) for n, v in _fields(body)]
+        times = Counter(str(v) for kind, _, v in fields if kind is None)
+        for kind, _, value in fields:
+            v = str(value)
+            if kind is None and times[v] == 2 and len(v) >= 5:
+                kind = "password"               # asked for twice, to be sure: `new` and `repeat`
+            if kind is None or not v.strip() or v in self._kept or {v, _in_json(v)} & own.values:
                 continue
             if kind == "password":
                 for h in self._hashes(v):
-                    if h not in self._password:
-                        self._password[h] = honey_password(self._seed, int(h[:7], 16))
-                        self.honey.add(self._password[h])
-                    own.add(h)
-            else:
-                if v not in self.typed:
-                    fake = str(self._faker.value(kind, value, None, 0, 0))
-                    if kind in ("email", "username"):       # must not be somebody's already
-                        n = int(hashlib.sha256(v.encode()).hexdigest()[:6], 16)
-                        fake = fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}"
-                    self.typed[v] = fake
-                    self._typed_fakes.add(fake)
-                own.add(v)
+                    if h in own.passwords:
+                        continue
+                    invented = honey_password(self._seed, int(h[:7], 16))
+                    self.honey.add(invented)
+                    new.passwords[h] = invented
+                    self._pair(new, h, next(x for x in self._hashes(invented) if len(x) == len(h)))
+            elif (own.key, v) not in self.typed:
+                fake, taken = "", {self.typed.get(k) for k in own.values | new.values}
+                for attempt in range(20):       # a town and a state must not get one name, or neither can be turned back
+                    fake = str(_Faker(f"{self._seed}:{own.key}:{attempt}", self._domain).value(kind, value, None, 0, 0))
+                    if fake not in taken and fake != v:
+                        break
+                else:
+                    fake = f"{fake} {len(taken)}"
+                if kind in ("email", "username"):       # must not be somebody's already
+                    n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
+                    fake = fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}"
+                self._pair(new, v, fake)
+                if kind in ("email", "username"):
+                    new.names[v] = fake
+        own.take(new)
+        return new
 
-    def enrol(self, own: set[str], body: str) -> None:
-        """The application accepted these fields. If they are a new account, or a new password,
-        its owner can prove who they are from now on."""
-        fields = [(self._kind_of_field(n), str(v)) for n, v in _fields(body)]
-        for kind, name in fields:
-            for other, password in fields:
-                if kind in ("email", "username") and other == "password":
-                    for h in self._hashes(password):
-                        self._accounts.setdefault((name, h), own)
+    def as_typed(self, own: Own, known: Own, *texts: str) -> None:
+        """A stranger's real value in a request stays what the visitor typed, for them, and the twin gets
+        something that stands for nobody. Sent on as it was, it came back as its invented
+        counterpart: type an administrator's address into any form, and see which row is theirs
+        and that this is a decoy (2026-12-29)."""
+        mine = known.values | known.names.keys() | {k[1] for k in known.values if isinstance(k, tuple)}
+        # as written, and as the application will read it: a letter may be escaped
+        for v in {v for text in texts for t in (text, *_strings(text)) for v in self._real.findall(t)}:
+            if v not in mine:
+                kind = self._kinds[v]
+                fake = str(_Faker(f"{self._seed}:{own.key}:typed", self._domain).value(kind, v, None, 0, 0))
+                n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
+                self._pair(own, v, fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}" if kind == "username" else fake)
 
-    def body_for_twin(self, known: set[str], body: str) -> str:
-        """Like `for_twin`, value by value, so that no way of writing a value in JSON (an escaped
-        letter, a number) lets the real one through."""
+    def seen_before(self, seen: set[str], own: Own) -> Own:
+        """What a visitor may see who was moved here after reading the real application."""
+        out = Own(own.key)
+        out.take(own)
+        out.values |= seen
+        out.passwords |= {h: self._password[h] for h in seen if h in self._password}
+        return out
+
+    def _pair(self, own: Own, real: str, invented: str) -> None:
+        self.typed[own.key, real] = invented
+        self._typed_fakes.add(invented)
+        own.values.add((own.key, real))
+
+    def accepted(self, own: Own | None, new: Own, *, by_twin: bool) -> None:
+        """The application took these values. `own` is the account signed in, if any. If they are a
+        new account, a new name or a new password, their owner can prove who they are from now on."""
+        if own is None and new.names and new.passwords:                 # somebody joins
+            for name in new.names:
+                self._accounts.setdefault(name, []).append(new)
+            new.twin_password = next(iter(new.passwords.values()))
+            return
+        if own is None:
+            return
+        for name, invented in new.names.items():
+            if name not in own.names:
+                own.names[name] = invented
+                self._accounts.setdefault(name, []).append(own)
+        for h, invented in new.passwords.items():
+            # the twin cannot check everything the application can, for example the answer to a
+            # security question: then its password for this account stays the one it was
+            own.passwords[h] = invented if by_twin else own.twin_password
+            own.twin_password = own.passwords[h]
+
+    def account(self, name: str) -> Own | None:
+        return next(iter(self._accounts.get(name, ())), None)
+
+    def _pairs(self, known: Own) -> list[tuple[str, str]]:
+        """(real, invented), the longest first."""
+        out = [(k[1], self.typed[k]) if isinstance(k, tuple) else (k, self.fake_of.get(k) or self._plain.get(k, ""))
+               for k in known.values]
+        return sorted((p for p in out if p[1]), key=lambda p: (-len(p[0]), p))
+
+    def into_twin(self, known: Own, value: str, field: str = "") -> str:
+        """One value from this visitor, as the twin must read it. Somebody whose name is also their
+        password is understood by the field it stands in."""
+        password = next((known.passwords[h] for h in self._hashes(value) if h in known.passwords), None)
+        if password and (value not in known.names or self._kind_of_field(field) == "password"):
+            return password
+        if value in known.names:
+            return known.names[value]
+        return _swap(value, [(real, invented) for real, invented in self._pairs(known) if real in value])
+
+    def fields_into_twin(self, known: Own, fields: str) -> str:
+        """A query string or a form, field by field."""
+        sent = urllib.parse.parse_qsl(fields, keep_blank_values=True)
+        changed = [(n, self.into_twin(known, v, n)) for n, v in sent]
+        return fields if changed == sent else urllib.parse.urlencode(changed)
+
+    def body_into_twin(self, known: Own, body: str) -> str:
+        """A body, value by value, so that no way of writing a value (an escaped letter, a plus for a
+        space, a number) lets the real one through."""
         try:
             sent = json.loads(body)
         except ValueError:
-            return self.for_twin(known, body)
+            return self.fields_into_twin(known, body) if "=" in body else self.into_twin(known, body)
 
-        def one(x):
+        def one(x, field=""):
             if isinstance(x, dict):
-                return {k: one(v) for k, v in x.items()}
+                return {k: one(v, k) for k, v in x.items()}
             if isinstance(x, list):
-                return [one(v) for v in x]
+                return [one(v, field) for v in x]
             if isinstance(x, str):
-                password = next((self._password[h] for h in self._hashes(x) if h in known and h in self._password), None)
-                return password or self.for_twin(known, x)
+                return self.into_twin(known, x, field)
             if isinstance(x, int) and not isinstance(x, bool):
-                fake = self.for_twin(known, str(x))
+                fake = self.into_twin(known, str(x), field)
                 return int(fake) if fake.isdigit() else x
             return x
         return json.dumps(one(sent), ensure_ascii=False)
+
+    def for_owner(self, known: Own, text: str) -> str:
+        """A response from the twin, as this visitor must see it: `for_visitor`, and also values typed
+        in since the copy was made, values shown in part (************0601), and the plain digest of
+        an address, which picks its picture on Gravatar. Everything here is computed from the
+        twin's answer and from what this visitor may know, never from the real answer."""
+        text = self.for_visitor(known.values, text)
+        pairs = self._pairs(known)
+        back = [(invented, real) if real in self.fake_of else (_in_json(invented), _in_json(real)) for real, invented in pairs
+                if self.real_of.get(invented) != real]
+        for real, invented in pairs if self._holds_a_digest(text) else ():
+            if "@" in real:
+                back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
+        text = _swap(text, [(a, b) for a, b in back if a in text])
+
+        def unmask(m: re.Match) -> str:
+            hidden = m.group(0)
+            mine = (_same_mask(hidden, invented, real) for real, invented in pairs)
+            # what the application keeps outside its database is real in the twin too, also when shown in part
+            other = (_same_mask(hidden, real, invented) for real, invented in self.fake_of.items() if real not in known.values)
+            return next((r for r in (*mine, *other) if r), hidden) if len(hidden.replace("*", "")) > 3 else hidden
+        return _MASKED.sub(unmask, text) if "*" in text else text
+
+    @staticmethod
+    def _holds_a_digest(text: str) -> bool:
+        return re.search(r"\b(?:[0-9a-f]{32}|[0-9a-f]{64})\b", text) is not None
+
+    def speaks_only_of(self, known: Own, token: str) -> bool:
+        """Does a signed token hold nobody's private data but this visitor's?"""
+        for payload in _JWT.findall(token):
+            try:
+                text = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8", "replace")
+            except ValueError:
+                return False
+            if set(self._real.findall(text)) - known.values:
+                return False
+        return True
 
     def _hashes(self, value: str) -> list[str]:
         return [hashlib.new(a, value.encode()).hexdigest() for a in self._algorithms]
@@ -562,42 +708,6 @@ class Overlay:
                 return v if v in seen else self.fake_of[v]
             return self.real_of[v] if self.real_of[v] in seen else v
         return self._both.sub(one, text)
-
-    def for_owner(self, known: set[str], text: str) -> str:
-        """`for_visitor`, and two things more: values typed in since the copy was made, and values
-        the application shows in part, such as ************0601. Everything here is computed
-        from the twin's answer and from what this visitor may know, never from the real answer."""
-        text = self.for_visitor(known, text)
-        for v in sorted(known, key=lambda v: (-len(v), v)):
-            fake = self.fake_of.get(v) or _in_json(self.typed.get(v, ""))
-            if fake and self.real_of.get(fake) != v:
-                text = _bounded(fake).sub(lambda m, v=v: v if v in self.fake_of else _in_json(v), text)
-
-        def unmask(m: re.Match) -> str:
-            hidden = m.group(0)
-            for v in known:
-                fake = self.fake_of.get(v) or self.typed.get(v) or ""
-                if len(fake) == len(v) == len(hidden) and all(h in ("*", f) for h, f in zip(hidden, fake, strict=True)):
-                    return "".join("*" if h == "*" else r for h, r in zip(hidden, v, strict=True))
-            return hidden
-        return _MASKED.sub(unmask, text)
-
-    def for_twin(self, seen: set[str], text: str, *, quoted: bool = False) -> str:
-        """A request from this visitor, as the twin must read it. A real value they have
-        NOT seen stays as typed, so the twin never confirms that it exists."""
-        for v in sorted(seen, key=len, reverse=True):
-            if v in self.typed:
-                text = _bounded(urllib.parse.quote_plus(v) if quoted else v).sub(
-                    lambda m, f=self.typed[v]: urllib.parse.quote_plus(f) if quoted else f, text)
-            elif v in self.fake_of:
-                fake = self.fake_of[v]
-                text = text.replace(urllib.parse.quote_plus(v), urllib.parse.quote_plus(fake))
-                text = text.replace(v, urllib.parse.quote_plus(fake) if quoted else fake)
-        for v in set(_strings(text)):
-            known = next((h for h in self._hashes(v) if h in seen and h in self._password), None)
-            if known and len(v) >= 4:
-                text = text.replace(v, self._password[known])
-        return text
 
     def issued_by_twin(self, token: str) -> bool:
         """Is this a signed token whose contents exist only in the twin? Both copies of
@@ -658,12 +768,37 @@ def _fields(body: str) -> list[tuple[str, object]]:
     return out
 
 
+def _same_mask(hidden: str, invented: str, real: str) -> str | None:
+    """`hidden` shows `invented` with stars in some places: `real`, shown the same way."""
+    if len(hidden) != len(invented) or any(h not in ("*", f) for h, f in zip(hidden, invented, strict=True)):
+        return None
+    starred = {f.lower() for h, f in zip(hidden, invented, strict=True) if h == "*" and f != "*"}
+    shown = {f.lower() for h, f in zip(hidden, invented, strict=True) if h != "*"}
+    if starred and not starred & shown and len(shown) > 4:              # certain letters are hidden, wherever they are
+        if starred <= set("aeiou"):
+            starred = set("aeiou")
+        return "".join("*" if r.lower() in starred else r for r in real)
+    if len(real) != len(hidden):
+        return None
+    return "".join("*" if h == "*" else r for h, r in zip(hidden, real, strict=True))
+
+
 def _in_json(value) -> str:
     return json.dumps(str(value), ensure_ascii=False)[1:-1]
 
 
 def _bounded(value: str) -> re.Pattern:
     return re.compile(r"(?<![^\W_])" + re.escape(value) + r"(?![^\W_])")
+
+
+def _swap(text: str, pairs: list[tuple[str, str]]) -> str:
+    """Every first by its second, in one pass: one after the other, a piece of what was just put in could
+    be replaced again."""
+    new = dict(reversed(pairs))                 # the first of two with the same text counts
+    if not new:
+        return text
+    ways = "|".join(map(re.escape, sorted(new, key=lambda v: (-len(v), v))))
+    return re.sub(rf"(?<![^\W_])(?:{ways})(?![^\W_])", lambda m: new[m.group(0)], text)
 
 
 def _any_of(values) -> re.Pattern:

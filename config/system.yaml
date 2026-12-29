@@ -173,13 +173,17 @@ decoy:
   # personal data. The folder comes from tools/twin_stack.py and holds REAL private data:
   # protect it like the application's own database. Needs containment.link_sessions.
   twin_dir: ""
-  # With containment.own_view: pages whose personal values the site shows to anybody, such as
-  # customer reviews. Comma-separated, a range of numbers as {1-49}. A person decides this.
+  # The rest is for containment.own_view; adf/proxy/ownview.py says what each one is for. Lists are
+  # comma-separated. In public_pages {1-49} is a range, and =/path is not read, only allowed to show.
+  # The twin everybody reads from. Empty = the decoy itself; a third copy keeps honest visitors
+  # apart from what caught ones change.
+  view_upstream: ""
   public_pages: ""
   public_seconds: 300            # how often they are read again
-  # Pages holding something each copy draws for itself and expects back, such as a captcha.
-  # Comma-separated, * stands for anything.
-  paired_pages: ""
+  paired_pages: ""               # * stands for anything
+  drawn_fields: ""
+  changing_gets: ""
+  name_pages: ""
 
 # -----------------------------------------------------------------------------
 # Logging (spec §6.11, NFR-13).

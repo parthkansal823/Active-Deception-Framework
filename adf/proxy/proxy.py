@@ -51,6 +51,7 @@ from adf.meter import DualMeter
 from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
+from adf.decoy.twin import Own
 from adf.proxy import etag
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.containment import divert_is_certain
@@ -163,13 +164,17 @@ class SessionState:
     #: application (adf/decoy/twin.py). They stay true after the move.
     seen_values: set = field(default_factory=set)
 
-    #: With containment.own_view (adf/proxy/ownview.py): what each account this session proved to be
-    #: may see of itself, and the application's session tokens -> the twin's for the same login.
+    #: What this visitor typed that the twin must not be told.
+    own: Own = field(default_factory=Own)
+    #: With containment.own_view (adf/proxy/ownview.py): what each account they proved to be may see of
+    #: itself, and for each copy the application's session tokens -> its own.
     accounts: list = field(default_factory=list)
     twin_tokens: dict = field(default_factory=dict)
-    #: What the two copies drew or counted differently: the twin's value -> the real one.
+    #: What the copies drew or counted differently, for every copy but the one the visitor reads from:
+    #: the value the visitor knows -> the one of that copy. And the page each value was read on.
     paired_paths: dict = field(default_factory=dict)
     paired_values: dict = field(default_factory=dict)
+    paired_on: dict = field(default_factory=dict)
 
     #: Has the capture been written down and announced (adf/proxy/remember.py, alerts.py)?
     announced: bool = False
@@ -277,9 +282,7 @@ class Proxy:
         if self._containment("own_view"):
             if self.twin is None or self.block:
                 raise ValueError("containment.own_view needs decoy.twin_dir, and excludes containment.block")
-            self.own_view = OwnView(self, str(self.cfg.get("decoy.public_pages", "") or ""),
-                                    float(self.cfg.get("decoy.public_seconds", 300)),
-                                    str(self.cfg.get("decoy.paired_pages", "") or ""))
+            self.own_view = OwnView(self, lambda name, default: self.cfg.get(f"decoy.{name}", default))
         self._state: dict[str, SessionState] = {}
         # Both off by default: who was caught survives a restart, and somebody is told.
         self.store = None
@@ -789,27 +792,29 @@ class Proxy:
         nothing of this proxy, so it gets no X-ADF headers; the visitor's values are
         translated here instead."""
         path, query = request.url.path, request.url.query
-        inside = upstream == self.decoy_upstream
-        known = self.own_view.known(state, path) if self.own_view is not None else state.seen_values
+        view = self.own_view
+        inside = upstream == self.decoy_upstream or (view is not None and upstream == view.upstream)
+        text = body.decode("utf-8", "surrogateescape") if body and _is_text(request) else ""
         if inside:
-            path = self.twin.for_twin(known, path)
-            query = self.twin.for_twin(known, query, quoted=True)
-            if body and _is_text(request):
-                into = self.twin.body_for_twin if self.own_view is not None else self.twin.for_twin
-                body = into(known, body.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
-            for real, invented in state.twin_tokens.items():
+            known = view.known(request, state, text) if view is not None else self.twin.seen_before(state.seen_values, state.own)
+            self.twin.as_typed(state.own, known, path, urllib.parse.unquote_plus(query), text)
+            known.values |= state.own.values        # not the passwords: an account's own come last and count
+            path, query = self.twin.into_twin(known, path), self.twin.fields_into_twin(known, query)
+            body = self.twin.body_into_twin(known, text).encode("utf-8", "surrogateescape") if text else body
+            if view is not None:
+                path, body = view.for_copy(state, upstream, path, body)
+            for real, invented in state.twin_tokens.get(upstream, {}).items():
                 headers = {k: v.replace(real, invented) for k, v in headers.items()}
         else:
             headers = self._without_twin_tokens(headers)
-            if self.own_view is not None:
-                path, body = self.own_view.for_real(state, path, body)
+            if view is not None:
+                path, body = view.for_copy(state, upstream, path, body)
         answer = await self._client.request(
             request.method, upstream.rstrip("/") + path + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
         if not inside or not _is_text(answer):
             return answer
-        show = self.twin.for_owner if self.own_view is not None else self.twin.for_visitor
-        content = show(known, answer.text).encode("utf-8")
+        content = self.twin.for_owner(known, answer.text).encode("utf-8")
         kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]

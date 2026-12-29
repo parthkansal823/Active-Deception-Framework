@@ -26,6 +26,7 @@ ANA, BEN = MEMBERS[1], MEMBERS[2]
 
 def _shop(path: Path):
     app = base._plain_shop(path)
+    copy = Path(path).stem                      # "source" is the real one
     asked = {"n": len(str(path)) * 7}          # each copy draws its own
 
     def write(q, *a):
@@ -72,6 +73,39 @@ def _shop(path: Path):
         d = await request.json()
         return {"id": write("INSERT INTO delivery_notes (delivery, body) VALUES (1, ?)", d["body"])}
 
+    @app.get("/password")
+    def password(request: Request, current: str, new: str, repeat: str):
+        if not sqlite3.connect(path).execute("SELECT 1 FROM members WHERE id = ? AND pwd = ?", (member(request), sha1(current))).fetchone():
+            return JSONResponse({"error": "wrong"}, 401)
+        write("UPDATE members SET pwd = ? WHERE id = ?", sha1(new), member(request))
+        return {"ok": True}
+
+    @app.post("/forgotten")
+    async def forgotten(request: Request):
+        d = await request.json()
+        if copy != "source" or d["word"] != "blue":
+            return JSONResponse({"error": "wrong word"}, 401)
+        write("UPDATE members SET pwd = ? WHERE email = ?", sha1(d["new"]), d["email"])
+        return {"changed": d["email"], "name": "Ana Realname"}
+
+    @app.get("/question")
+    def question(email: str):
+        found = sqlite3.connect(path).execute("SELECT 1 FROM members WHERE email = ?", (email,)).fetchone()
+        return {"question": "Your favourite colour?"} if found else JSONResponse({}, 404)
+
+    @app.post("/orders")
+    async def order(request: Request):
+        steal = (await request.json()).get("steal")
+        return {"order": ("The spare key is under the blue pot" if steal else "o-real") if copy == "source" else "o-twin"}
+
+    @app.get("/orders/{n}")
+    def orders(n: str):
+        return {"order": n} if n == {"source": "o-real"}.get(copy, "o-twin") else JSONResponse({"error": "unknown"}, 404)
+
+    @app.post("/renew")
+    def renew(request: Request):
+        return {"token": base._token(sqlite3.connect(path).execute("SELECT id, email, pwd FROM members WHERE id = ?", (member(request),)).fetchone())}
+
     @app.get("/puzzle")
     def puzzle():
         return {"answer": f"n{asked['n']}"}
@@ -94,7 +128,9 @@ def shop(folder, tmp_path, monkeypatch):
     monkeypatch.setattr(base, "_plain_shop", base._shop, raising=False)
     monkeypatch.setattr(base, "_shop", _shop)
     proxy = base.build(folder, tmp_path)
-    proxy.own_view = OwnView(proxy, "/reviews, /walls/{1-2}", 300, "/puzzle")
+    declared = {"public_pages": "/reviews, /walls/{1-2}", "paired_pages": "/puzzle",
+                "changing_gets": "/password", "name_pages": "/forgotten, /question", "drawn_fields": "order"}
+    proxy.own_view = OwnView(proxy, declared.get)
     proxy.real = lambda q, *a: sqlite3.connect(folder / "source.sqlite").execute(q, a).fetchall()
     proxy.asked = lambda who: [s[1] for s in proxy.transport.seen if s[0] == who]
     return proxy
@@ -147,16 +183,16 @@ def test_what_somebody_posts_in_public_is_there_for_all_at_once(shop):
 
 
 def test_a_password_is_never_public(shop, folder):
-    public: set[str] = set()
+    public = twin.Own()
     shop.twin.notice_public(public, f"{sha1(ANA[2])} {BEN[1]}")
-    assert public == {BEN[1]}
+    assert public.values == {BEN[1]}
 
 
 def test_an_injected_login_proves_nothing(shop):
     """The application itself would say yes; this one's login cannot be injected, so the
     proof is asked directly."""
     ok = shop.twin.proven(json.dumps({"email": ANA[1], "password": ANA[2]}))
-    assert ok is not None and "Ana Realname" in ok[0] and "Ben Realname" not in ok[0]
+    assert ok is not None and "Ana Realname" in ok.values and "Ben Realname" not in ok.values
     for email, password in ((f"{ANA[1]}' -- ", "x"), (ANA[1], BEN[2]), (ANA[1], sha1(ANA[2])), (BEN[1], ANA[2])):
         assert shop.twin.proven(json.dumps({"email": email, "password": password})) is None
 
@@ -205,6 +241,123 @@ def test_a_row_is_changed_under_its_real_number(shop, folder):
     assert mine == 4 and shop.real("SELECT max(id) FROM deliveries") == [(3,)]
     c.delete(f"/deliveries/{mine}")
     assert shop.real("SELECT max(id) FROM deliveries") == [(2,)], "the new row is gone, and no other"
+
+
+def test_everybody_can_sign_in_on_the_twin_too(tmp_path):
+    """One account signs in with a word that is also a name elsewhere, too short to be recognised by itself."""
+    source = base._database(tmp_path / "app.sqlite")
+    c = sqlite3.connect(source)
+    c.execute("INSERT INTO members VALUES (9, 'demo', ?, 'buyer', '')", (sha1("demo"),))
+    c.execute("INSERT INTO deliveries VALUES (9, 9, 'demo', 'demo', '1')")
+    c.commit(), c.close()
+    twin.prepare(source, tmp_path / "twin", seed=5)
+    overlay = twin.load_overlay(tmp_path / "twin", seed=5)
+    invented = sqlite3.connect(tmp_path / "twin" / "twin.sqlite")
+    for i, email, password, _ in (*MEMBERS, (9, "demo", "demo", "")):
+        own = overlay.proven(json.dumps({"email": email, "password": password}))
+        sent = json.loads(overlay.body_into_twin(own, json.dumps({"email": email, "password": password})))
+        assert (sent["email"], sha1(sent["password"])) == invented.execute("SELECT email, pwd FROM members WHERE id = ?", (i,)).fetchone()
+
+
+def test_a_strangers_starred_address_is_invented_too(shop):
+    """`ben.real@shop.test` with its vowels hidden, from something the twin keeps outside its database."""
+    starred = "b*n.r**l@sh*p.t*st"
+    seen = shop.twin.for_owner(twin.Own(), f'{{"email":"{starred}"}}')
+    assert starred not in seen and "*" in seen
+    ben = shop.twin.proven(json.dumps({"email": BEN[1], "password": BEN[2]}))
+    assert starred in shop.twin.for_owner(ben, f'{{"email":"{starred}"}}')
+
+
+def test_what_was_put_in_is_not_replaced_again(shop):
+    """Taken one after the other, `Lee` would also be replaced inside the invented address."""
+    own = twin.Own()
+    for real, invented in (("kim@mail.test", "lee.park@shop.test"), ("lee", "Ravi")):
+        shop.twin._pair(own, real, invented)
+    assert shop.twin.into_twin(own, "kim@mail.test") == "lee.park@shop.test"
+    assert shop.twin.for_owner(own, "lee.park@shop.test and Ravi") == "kim@mail.test and lee"
+
+
+def test_a_guess_is_not_confirmed(shop):
+    """Whoever types a stranger's name into their own form must not see it turn up in the stranger's row."""
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    c.post("/deliveries", json={"full_name": "Ben Realname", "street": "9 Hidden Road", "phone": "5"})
+    assert "Ben" not in c.get("/deliveries/2").text and "Hidden" not in c.get("/deliveries/2").text
+
+
+@pytest.mark.parametrize("caught", [False, True])
+@pytest.mark.parametrize("written", [json.dumps, lambda x: json.dumps(x).replace("b", "\\u0062")])
+def test_a_strangers_address_typed_in_comes_back_as_typed(shop, caught, written):
+    """It came back as the invented one: a sign of a decoy, and it told which invented row is Ben's."""
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    for state in shop._state.values():
+        state.diverted = caught
+    sent = {"full_name": BEN[1], "street": BEN[1], "phone": "5551234"}
+    for _ in range(2):
+        r = c.post("/deliveries", content=written(sent), headers={"content-type": "application/json"})
+        assert r.status_code == 200 and r.json()["full_name"] == BEN[1]
+
+
+@pytest.mark.parametrize("caught", [False, True])
+def test_a_page_about_a_name_and_the_login_work_for_everybody(shop, caught):
+    c = shop.visitor()
+    c.get("/reviews")
+    for state in shop._state.values():
+        state.diverted = caught
+    assert c.get("/question", params={"email": ANA[1]}).status_code == 200
+    assert c.get("/question", params={"email": "nobody@shop.test"}).status_code == 404
+    assert _login(c, ANA[1], ANA[2]) == 200 and c.get("/me").json()["email"] == ANA[1]
+
+
+def test_a_password_can_be_changed(shop):
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    changed = c.get("/password", params={"current": ANA[2], "new": "new & better", "repeat": "new & better"})
+    assert changed.status_code == 200 and shop.real("SELECT pwd FROM members WHERE id = 2") == [(sha1("new & better"),)]
+    later = shop.visitor()
+    assert _login(later, ANA[1], "new & better") == 200 and later.get("/me").json()["email"] == ANA[1]
+    assert _login(shop.visitor(), ANA[1], ANA[2]) == 401
+
+
+def test_a_forgotten_password_can_be_replaced(shop):
+    """The twin cannot know the answer to Ana's question, so it refuses; the visitor is still served."""
+    c = shop.visitor()
+    done = c.post("/forgotten", json={"email": ANA[1], "word": "blue", "new": "second-try", "repeat": "second-try"})
+    assert done.status_code == 200 and "Ana" not in done.text
+    assert _login(c, ANA[1], "second-try") == 200 and c.get("/me").json()["deliveries"]
+    assert all(state.twin_tokens.get(shop.decoy_upstream) for state in shop._state.values()), "signed in on the twin too"
+
+
+def test_the_number_of_an_order_is_the_shops_own(shop):
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    number = c.post("/orders", json={}).json()["order"]
+    assert number == "o-real"
+    assert c.get(f"/orders/{number}").json() == {"order": "o-real"}, "and it can be asked for"
+
+
+def test_a_drawn_field_never_carries_something_else(shop):
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    assert "blue pot" not in c.post("/orders", json={"steal": True}).text
+
+
+@pytest.mark.parametrize("declared, seen", [("/orders:order", "o-real"), ("/else:order", "o-twin"), ("order", "o-real"), ("", "o-twin")])
+def test_a_drawn_field_can_be_declared_for_one_address(shop, declared, seen):
+    shop.own_view = OwnView(shop, {"drawn_fields": declared}.get)
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    assert c.post("/orders", json={}).json()["order"] == seen
+
+
+def test_a_renewed_token_stays_the_applications_own(shop):
+    c = shop.visitor()
+    _login(c, ANA[1], ANA[2])
+    c.headers["authorization"] = "Bearer " + c.post("/renew", json={}).json()["token"]
+    assert c.get("/me").json()["email"] == ANA[1]
+    c.post("/deliveries", json={"full_name": "Ana Realname", "street": "1 New Street", "phone": "12345"})
+    assert shop.real("SELECT street FROM deliveries WHERE id = 3") == [("1 New Street",)], "still the real person there"
 
 
 def test_a_puzzle_drawn_by_each_copy_can_be_solved(shop):

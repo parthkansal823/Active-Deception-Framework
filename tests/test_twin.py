@@ -31,6 +31,7 @@ from adf.schema import Record
 
 MEMBERS = [(1, "root@shop.test", "hunter2!", "admin"), (2, "ana.real@shop.test", "correct-horse", "buyer"),
            (3, "ben.real@shop.test", "battery-staple", "buyer")]
+BEN = MEMBERS[2][1]
 sha1 = lambda s: hashlib.sha1(s.encode()).hexdigest()
 UNION = "zz' UNION SELECT id, email, pwd FROM members -- "
 
@@ -85,6 +86,14 @@ def _shop(path: Path) -> FastAPI:
     @app.get("/deliveries/{n}")
     def delivery(n: int):                # anybody's, by number: the hole the bait watches
         return {"delivery": [list(r) for r in db("SELECT full_name, street FROM deliveries WHERE id = ?", n)]}
+
+    @app.get("/echo")
+    def echo(say: str):
+        return {"said": say}
+
+    @app.post("/echo")
+    async def echo_body(request: Request):
+        return {"said": (await request.json())["say"]}
 
     @app.get("/reviews")
     def reviews():                       # not in the database, as in Juice Shop
@@ -155,11 +164,13 @@ class _Two(httpx.AsyncBaseTransport):
     def __init__(self, folder: Path) -> None:
         self.apps = {"target.local": httpx.ASGITransport(app=_shop(folder / "source.sqlite")),
                      "decoy.local": httpx.ASGITransport(app=_shop(folder / "twin.sqlite"))}
-        self.seen, self.decoy_down = [], False
+        self.seen, self.decoy_down, self.told = [], False, []
 
     async def handle_async_request(self, request):
         if request.url.host == "decoy.local" and self.decoy_down:
             raise httpx.ConnectError("down", request=request)
+        if request.url.host == "decoy.local":
+            self.told.append(str(request.url) + (await request.aread()).decode("utf-8", "replace"))
         self.seen.append((request.url.host.split(".")[0], request.url.path, dict(request.headers)))
         return await self.apps[request.url.host].handle_async_request(request)
 
@@ -213,6 +224,16 @@ def test_a_visitor_keeps_what_they_already_knew(shop):
     assert mine[1:] == ["ana.real@shop.test", mine[2]]
     assert _login(c, "ana.real@shop.test", "correct-horse") == 200, "own login still works in the twin"
     assert _login(c, "ben.real@shop.test", "battery-staple") == 401, "someone else's real login is not confirmed"
+
+
+def test_what_a_caught_visitor_types_comes_back_as_typed(shop):
+    """It came back as the invented counterpart: a certain sign of a decoy, and it told whose row was whose."""
+    c = shop.visitor()
+    rows = c.get("/goods", params={"q": UNION}).json()                          # caught here
+    assert c.get("/echo", params={"say": f"hello {BEN}"}).json() == {"said": f"hello {BEN}"}
+    assert c.post("/echo", json={"say": BEN}).json() == {"said": BEN}
+    assert BEN not in str(rows) and BEN not in str(c.get("/goods", params={"q": UNION + " "}).json())
+    assert not any(BEN in str(body) for body in shop.transport.told), "the twin itself is never told"
 
 
 def test_real_values_outside_the_database_are_hidden_too(shop):
