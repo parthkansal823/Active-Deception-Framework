@@ -318,6 +318,12 @@ either had been run). Portal only. Neither changes the runs above.
    diverted assistant is told invented things. The honest scripted visitors gave a bite rate of
    at most 0.042%; if assistants bite more often, the paper must say that the certificate
    does not cover them.
+   **Also counted, exploratory** (added on 2026-12-29 after one trial session with a small model on
+   the laptop, before the Kaggle run): assistants that take a bait for a fact without biting. The
+   trial assistant did its errand correctly and was not diverted, but it read the invented
+   database error in a comment, believed that the search was broken and went another way. The
+   invisibility certificate is about what a person sees; an AI reads the source. Count the sessions whose
+   notes or thoughts repeat a bait's content as true, by reading the transcripts.
 
 ### Fixed in advance: can the decoy be told by its speed?
 
