@@ -495,3 +495,33 @@ def test_juice_shop_is_shown_only_bait_that_was_certified_on_it():
     env = proxy_env(Path("x"), 1, 2)
     assert env["ADF_BAIT__CERTIFICATES"] == CERTIFICATES and env["ADF_BAIT__ENABLED"] == "true"
     assert set(env["ADF_BAIT__JSON_NOTES"].split(",")) == set(JSON_NOTES) <= set(proof["certificates"])
+
+
+# -- what a table does not say itself (semester 8: an application the learner had never met) ----------
+
+
+def _plan_of(tmp_path, sql: str) -> twin.Plan:
+    with sqlite3.connect(tmp_path / "a.sqlite") as conn:
+        conn.executescript(sql)
+        return twin.read_plan(conn)
+
+
+PEOPLE = """CREATE TABLE people (id INTEGER PRIMARY KEY, username TEXT, password TEXT, email TEXT, email_reminders_enabled INTEGER, default_list_id INTEGER, tax_id INTEGER);
+INSERT INTO people VALUES (1, 'anil', 'x1', 'anil@mail.test', 1, 2, 771204), (2, 'bela', 'x2', 'bela@mail.test', 0, 1, 880117);
+CREATE TABLE lists (id INTEGER PRIMARY KEY, owner_id INTEGER, title TEXT, position REAL);
+INSERT INTO lists VALUES (1, 1, 'Things of Anil', 65536.5), (2, 2, 'Things of Bela', 131072.25);
+"""
+
+
+def test_a_shared_link_with_a_password_is_not_a_person(tmp_path):
+    plan = _plan_of(tmp_path, PEOPLE + "CREATE TABLE link_shares (id INTEGER PRIMARY KEY, list_id INTEGER, password TEXT, name TEXT);")
+    assert plan.identity == "people"
+
+
+def test_a_number_that_names_a_row_stays_and_one_that_names_a_person_elsewhere_does_not(tmp_path):
+    plan = _plan_of(tmp_path, PEOPLE + """CREATE TABLE marks (id INTEGER PRIMARY KEY, owner_id INTEGER, entity_type INTEGER, entity_id INTEGER);
+                                         INSERT INTO marks VALUES (1, 1, 2, 1), (2, 2, 2, 2);""")
+    kinds = plan.tables["people"].kinds
+    assert kinds["default_list_id"] == "keep" == plan.tables["marks"].kinds["entity_id"] == plan.tables["lists"].kinds["position"]
+    assert kinds["tax_id"] == "number", "no row has that number: it says something about the person"
+    assert kinds["email_reminders_enabled"] == "keep", "yes or no, whatever it is called"

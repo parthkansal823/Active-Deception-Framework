@@ -29,6 +29,7 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
                    may show public values, but is no page to learn them from; `{id}` in it stands for any part
   closed_pages     addresses that `{id}` or `{name}` must not stand for: /users/_export is no person
   shared_rows      rows people have opened to everybody or to members, by the column that says so (adf/proxy/shared.py)
+  member_rows      tables that say whom somebody has let into something of theirs: projects_users.user_id>project_id (adf/decoy/let_in.py)
   paired_pages     pages holding something each copy draws for itself, such as a captcha
   drawn_fields     fields of an answer in which each copy writes a value of its own that belongs to
                    this visitor, such as an order number; `/path:field` for one address only
@@ -75,7 +76,7 @@ from fastapi import Request
 from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
 from adf.proxy import graphql, multipart
-from adf.proxy.shared import Shared
+from adf.proxy.shared import Members, Shared
 
 _READS = {"GET", "HEAD", "OPTIONS"}
 _MOST_PAIRS = 2000
@@ -149,6 +150,7 @@ class OwnView:
         self.shared = Shared(str(get("live_database", "") or ""), str(get("shared_rows", "") or ""), proxy.twin)
         if self.shared.due():
             self.shared.read()
+        self.members = Members(str(get("live_database", "") or ""), str(get("member_rows", "") or ""), proxy.twin)
         self.keys, self.asked = [k.lower() for k in _list(str(get("key_fields", "") or ""))], _list(str(get("reading_posts", "") or ""))
         self._about = [re.compile("([^/]+)".join(map(re.escape, p.split("{name}")))) for p in self._shows if p.count("{name}") == 1]
         # "=/path": its answers may show public values, but it is not a page to read them from
@@ -203,7 +205,7 @@ class OwnView:
         if not closed and not self.is_about_somebody(path):         # there it is shown of that person only, below
             public = [*public, *self.shared.on(path, bool(state.accounts), path in self._open or form)]
         about = [p.twin.shown_of(m[1], self._everything(path, bool(state.accounts))) for x in self._about if not closed and (m := x.fullmatch(path))]
-        for own in (state.own, *state.accounts, *public, *about, getattr(request.state, "adf_taken", Own(0))):
+        for own in (state.own, *state.accounts, *map(self.members.of, state.accounts), *public, *about, getattr(request.state, "adf_taken", Own(0))):
             out.take(own)
         if named is not None:       # to be understood by the twin; their data is not opened by this
             out.passwords |= named.passwords
@@ -273,6 +275,8 @@ class OwnView:
         await self._refresh()
         if self.shared.due():
             await asyncio.to_thread(self.shared.read)
+        if self.members.rules and state.accounts:
+            await asyncio.to_thread(self.members.look, list(state.accounts))
         text = multipart.typed_text(request, body)
         changes = (request.method not in _READS and not self._asks(request, text)) or path in self.changing
         if not changes:
@@ -371,6 +375,7 @@ class OwnView:
             self._second_step(state, answers)
         if real.status_code < 400:
             self.shared.soon()
+            self.members.soon()
             named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
             joins = account is None and named is None and bool(new.names) and bool(new.passwords)
             p.twin.accepted(account or named, new, by_twin=by_twin)

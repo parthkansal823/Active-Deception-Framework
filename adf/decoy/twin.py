@@ -36,6 +36,7 @@ where the application stores it outside its database.
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import html
 import hmac
@@ -61,6 +62,10 @@ _REFERS_TO_A_PERSON = re.compile(
 
 #: A reference to something, whoever it is: `creator_id`, `createdBy`, `assignee`.
 _REFERS = re.compile(r"^(?P<what>\w+?)(_ids?|Ids?|ID)$|^\w+(_by|By)$|^(owner|author|creator|sender|recipient|receiver|assignee)$")
+#: Where something stands in a list. The twin has the same rows, and in another order every list would look wrong.
+_PLACE = re.compile(r"^(position|index|sort(_?order)?|order(_?index)?|rank|seq(uence)?)$", re.I)
+#: Columns with a word of the program's own in them. Asked only where nobody has written anything yet: otherwise what is in them decides.
+_SETTING = re.compile(r"^key$|(^|_)(kind|type|mode|method|lang(uage)?|locale|theme|colou?r|time_?zone|currency|status|provider|permissions?|hash|mime)$", re.I)
 #: Seconds or thousandths since 1970, in a column that says so.
 _MOMENT = re.compile(r"(^|_)(ts|time|timestamp|date|created|updated|modified|expires?|on|at)$|(Ts|Time|Date|At|On)$|^(created|updated|modified)", re.I)
 
@@ -151,6 +156,9 @@ def read_plan(conn: sqlite3.Connection, *, identity: str | None = None,
 
     if identity is None:
         named = [t.name for t in tables.values() if any(_BY_NAME[0][1].match(c) for c in t.columns)]
+        if len(named) > 1:                          # a shared link may have a password too, but nobody's name
+            called = [n for n in named if any(p.match(c) for c in tables[n].columns for k, p in _BY_NAME if k in ("email", "username"))]
+            named = called if len(called) == 1 else named
         if len(named) != 1:
             raise ValueError(f"expected exactly one table with a password column, found {named}; "
                              "pass identity= to choose")
@@ -208,6 +216,29 @@ def _several_each(conn: sqlite3.Connection, t: Table) -> bool:
     return any(conn.execute(f"SELECT 1 FROM {_q(t.name)} WHERE {_q(c)} IS NOT NULL GROUP BY {_q(c)} HAVING count(*) > 1 LIMIT 1").fetchone() for c in t.refs)
 
 
+def _yes_or_no(conn: sqlite3.Connection, t: Table, column: str) -> bool:
+    """`email_reminders_enabled` is no address, although it is called like one."""
+    values = {v for (v,) in conn.execute(f"SELECT DISTINCT {_q(column)} FROM {_q(t.name)} LIMIT 4") if v not in (None, "")}
+    return bool(values) and all(isinstance(v, int) for v in values) and values <= {0, 1}
+
+
+def _names_a_row(conn: sqlite3.Connection, t: Table, column: str) -> bool:
+    """A number that says which row is meant, in a table the plan did not find: `default_project_id`, `ancestor_id` in a table about projects, `entity_id` beside
+    `entity_type`. Rows keep their numbers in the twin, so this one must stay too. Only if there is such a row for every one of them: `tax_id` has none."""
+    m = _REFERS.match(column)
+    if not m or not m["what"]:
+        return False
+    values = {v for (v,) in conn.execute(f"SELECT DISTINCT {_q(column)} FROM {_q(t.name)}") if v not in (None, "", 0)}
+    if not values or not all(isinstance(v, int) for v in values):
+        return False
+    names = [n for (n,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+    plain = lambda name: name.replace("_", "").lower()
+    called = [n for n in names if any(plain(m["what"]).endswith(one) for one in {plain(n), re.sub("s$", "", plain(n)), re.sub("ies$", "y", plain(n))} if len(one) > 2)]
+    beside = {c.lower() for c in t.columns} & {f"{m['what']}_type".lower(), f"{m['what']}type".lower()}
+    keys = lambda tables: {v for n in tables for (v,) in conn.execute(f"SELECT rowid FROM {_q(n)}")}
+    return any(values <= keys([n]) for n in {*called, *t.refs.values()}) or bool(beside) and values <= keys(names)
+
+
 def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
     declared = t.columns[column]
     if column == t.key or column in t.refs or column in _enumerated(conn, t.name):
@@ -216,6 +247,8 @@ def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
         return "keep"
     if column.lower() == "state" and any(re.search(r"city|street", c, re.I) for c in t.columns):
         return "city"                   # part of an address, not the state of a job
+    if _PLACE.match(column) or _names_a_row(conn, t, column) or _yes_or_no(conn, t, column):
+        return "keep"
     for kind, pattern in _BY_NAME:
         if pattern.search(column):
             if column.lower() == "name" and _several_each(conn, t):
@@ -227,11 +260,88 @@ def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
     if all(isinstance(v, (int, float)) or re.fullmatch(r"-?\d+(\.\d+)?", str(v)) for v in values):
         moments = _MOMENT.search(column) and all(1e9 <= float(v) < 2.5e9 or 1e12 <= float(v) < 2.5e12 for v in values)
         return "keep" if moments else "number"
+    if any(_json_in(v) is not None for v in values) and all(v == "null" or _json_in(v) is not None for v in values):
+        return "json"
     if all(re.fullmatch(r"[\w./-]+/[\w.-]+\.\w{2,4}", str(v)) for v in values):
         return "path"
     if len(values) > 1 and len(set(map(len, map(str, values)))) == 1 and all(re.fullmatch(r"(?=\D*\d)[\w-]{20,}", str(v)) for v in values):
         return "token"                  # all of one length, no spaces, digits in each: a machine made them
     return "text"
+
+
+def _json_in(value):
+    """What a column holds that keeps JSON in a text, None for any other text."""
+    if not isinstance(value, str) or value[:1] not in ("{", "["):
+        return None
+    try:
+        return json.loads(value)
+    except ValueError:
+        return None
+
+
+def _each_leaf(x, change, name: str = ""):
+    """The same object with every text and number in it changed by `change(the name it stands under, itself)`."""
+    if isinstance(x, dict):
+        return {k: _each_leaf(v, change, k) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_each_leaf(v, change, name) for v in x]
+    return x if x is None or isinstance(x, bool) else change(name, x)
+
+
+_IN_JSON = re.compile(r'"(?:[^"\\]|\\.)*"(\s*:)?|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?')
+
+
+def _changed_json(text: str, change) -> str:
+    """`text` with its leaves changed, and everything else as it was written: spaces, order, the way a character is escaped."""
+    old, new = [], []
+    _each_leaf(json.loads(text), lambda name, v: (old.append(v), new.append(change(name, v))))
+    todo = iter(zip(old, new, strict=True))
+
+    def one(m: re.Match) -> str:
+        if m[1]:
+            return m[0]             # a name
+        a, b = next(todo)
+        return m[0] if a == b else json.dumps(b, ensure_ascii=False)
+    try:
+        out = _IN_JSON.sub(one, text)
+        if next(todo, None) is None and json.loads(out) == _each_leaf(json.loads(text), change):
+            return out
+    except (StopIteration, ValueError, RuntimeError):
+        pass                        # the same name twice in one object
+    return json.dumps(_each_leaf(json.loads(text), change), ensure_ascii=False)
+
+
+class _Leaves:
+    """What is private in a column that holds JSON: settings, a saved search, the parts of a form. Its structure stays, or the application could not read it.
+    A text that several rows have is the application's own, except for the names of people in it: `assignee = anil70`."""
+
+    def __init__(self, conn: sqlite3.Connection, plan: Plan, table: str, column: str) -> None:
+        me = plan.tables[plan.identity]
+        self.called = {str(v) for c, k in me.kinds.items() if k in ("username", "email", "name") for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(me.name)}")
+                       if v and len(str(v)) >= 4}
+        self.pattern = re.compile(rf"(?<!\w)(?:{_any_of(self.called).pattern})(?!\w)") if self.called else re.compile(r"$^")
+        self.text = {r: v for r, v in conn.execute(f"SELECT rowid, {_q(column)} FROM {_q(table)}") if _json_in(v) is not None}
+        self.rows = [(r, _json_in(v)) for r, v in self.text.items()]
+        self.often: Counter = Counter()
+        for _, x in self.rows:
+            mine: set = set()
+            _each_leaf(x, lambda name, v, mine=mine: mine.add((name, self.pattern.sub("\0", v) if isinstance(v, str) else v)))
+            self.often.update(mine)
+
+    def kind(self, name: str, v) -> str:
+        if isinstance(v, (int, float)):
+            return "keep" if abs(v) < 1000 or _PLACE.match(name) or _MOMENT.search(name) or _REFERS.match(name) or self.often[name, v] > 1 else "number"
+        if not v or re.fullmatch(r"\d{4}-\d\d-\d\d([T ][\d:.]+\S{0,6})?", v):
+            return "keep"
+        kind = next((k for k, p in _BY_NAME if p.search(name)), "text")
+        if kind in ("keep", "text") and self.often[name, self.pattern.sub("\0", v)] > 1:
+            return "named" if self.pattern.search(v) else "keep"
+        return "text" if kind == "keep" else kind
+
+    def leaves(self, x) -> list[tuple[str, object, str]]:
+        out: list = []
+        _each_leaf(x, lambda name, v: out.append((name, v, self.kind(name, v))))
+        return out
 
 
 class _Faker:
@@ -319,6 +429,19 @@ class _Faker:
             out = again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real)
         return out
 
+    def leaf(self, about: _Leaves, called: dict[str, str], uid: int | None):
+        """What stands for one text or number in a column that holds JSON."""
+        def change(name: str, v):
+            kind = about.kind(name, v)
+            if kind == "keep":
+                return v
+            if kind == "named":
+                return about.pattern.sub(lambda m: called.get(m[0], m[0]), v)
+            if kind == "number":
+                return type(v)(self.value("phone", int(abs(v)), None, 0, 0)) * (1 if v > 0 else -1)
+            return self.shape(self.rng("leaf", name, v), v) if kind == "text" and " " not in v and len(v) < 24 else str(self.other(kind, v, uid, 0, 0))
+        return change
+
     @staticmethod
     def shape(rng: random.Random, text: str) -> str:
         """Random characters of the same classes in the same places."""
@@ -361,7 +484,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
         plan = read_plan(conn, identity=identity, overrides=overrides)
         faker, once = _Faker(seed, _common_domain(conn, plan)), _unique_columns(source, plan)
         for t in plan.tables.values():
-            columns = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
+            columns = [c for c, k in t.kinds.items() if k not in ("keep", "json")] if t.personal else []
             if not columns:
                 continue
             person = t.key if t.name == plan.identity else next(
@@ -395,11 +518,34 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                         taken[c].add(new[-1])
                 conn.execute(f"UPDATE {_q(t.name)} SET {', '.join(f'{_q(c)} = ?' for c in columns)} "
                              "WHERE rowid = ?", (*new, row[0]))
+        _write_json(source, conn, plan, faker)
         conn.commit()
         conn.execute("VACUUM")          # or the real values stay readable in freed pages
     finally:
         conn.close()
     return plan
+
+
+def _write_json(source: Path, conn: sqlite3.Connection, plan: Plan, faker: _Faker) -> None:
+    """Columns that hold JSON, when it is known what everybody is called now."""
+    where = [(t, c) for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k == "json"]
+    if not where:
+        return
+    real = sqlite3.connect(source)
+    try:
+        me = plan.tables[plan.identity]
+        names = [c for c, k in me.kinds.items() if k in ("username", "email", "name")]
+        select = f"SELECT rowid, {', '.join(map(_q, names))} FROM {_q(me.name)}" if names else "SELECT 0 WHERE 0"
+        now = {r[0]: r[1:] for r in conn.execute(select)}
+        called = {str(a): str(b) for r in real.execute(select) for a, b in zip(r[1:], now[r[0]], strict=True) if a}
+        belongs = _owners(real, plan)
+        for t, c in where:
+            about = _Leaves(real, plan, t.name, c)
+            for row, text in about.text.items():
+                invented = _changed_json(text, faker.leaf(about, called, belongs.get(t.name, {}).get(row)))
+                conn.execute(f"UPDATE {_q(t.name)} SET {_q(c)} = ? WHERE rowid = ?", (invented, row))
+    finally:
+        real.close()
 
 
 def _common_domain(conn: sqlite3.Connection, plan: Plan) -> str:
@@ -423,6 +569,11 @@ def private_values(conn: sqlite3.Connection, plan: Plan) -> dict[str, str]:
     for t in plan.tables.values():
         for c, kind in t.kinds.items() if t.personal else ():
             if kind == "keep":
+                continue
+            if kind == "json":
+                about = _Leaves(conn, plan, t.name, c)
+                for v in {str(v) for _, x in about.rows for _, v, k in about.leaves(x) if k != "keep" and len(str(v)) >= 5}:
+                    out.setdefault(v, f"{t.name}.{c}")
                 continue
             values = Counter(str(v) for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}")
                              if v not in (None, "") and not isinstance(v, bytes))
@@ -572,10 +723,33 @@ class Overlay:
             self._kept: set[str] = set()            # shared by many, so it identifies nobody
             #: Files kept in the database, and files uploaded since: digest of the invented one -> (whose, digest of the real one).
             self.files: dict[str, tuple[object, str]] = {}
+            self._in_json_kinds: dict[str, str] = {}        # names under which something private stands in a column with JSON
             #: What an account can be entered with instead of a password: the value of a column of tokens -> whose.
             self._entries: dict[str, Own] = {}
             for t in plan.tables.values():
-                cols = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
+                cols = [c for c, k in t.kinds.items() if k not in ("keep", "json")] if t.personal else []
+                for c in [c for c, k in t.kinds.items() if k == "json"] if t.personal else ():
+                    about, theirs = _Leaves(real, plan, t.name, c), dict(fake.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)}"))
+                    for rowid, x in about.rows:
+                        invented_, whose = [], belongs.get(t.name, {}).get(rowid)
+                        _each_leaf(_json_in(theirs.get(rowid)), lambda _, v, to=invented_: to.append(v))
+                        for (name, a, k), b in zip(about.leaves(x), invented_, strict=False):
+                            if k == "keep" or a == b:
+                                continue
+                            self._in_json_kinds.setdefault(name.lower(), "text" if k == "named" else k)
+                            if k == "number":
+                                of(whose).numbers[_plain(name), str(b)] = str(a)
+                                continue
+                            if k in ("password", "token", "card"):
+                                self._secret.add(_in_json(a))
+                            a, b, known = _in_json(a), _in_json(b), a in private
+                            if known:
+                                pairs.setdefault(a, b)
+                                self._kinds.setdefault(a, "text" if k == "named" else k)
+                                owners.setdefault(b, set()).add(a)
+                            else:
+                                self._plain.setdefault(a, b)
+                            of(whose).values.add(a)
                 if not cols:
                     continue
                 select = f"SELECT rowid, {', '.join(map(_q, cols))} FROM {_q(t.name)}"
@@ -618,6 +792,7 @@ class Overlay:
                             mine.salted = str(a) if stored_password.is_salted(str(a)) else ""
         finally:
             real.close(), fake.close()
+        self.plan = plan
         #: Table -> its columns that hold something private and can be read as text.
         self.replaced = {t.name: [c for c, k in t.kinds.items() if k not in ("keep", "password", "token", "card")] for t in plan.tables.values() if t.personal}
         self.fake_of = pairs
@@ -656,8 +831,8 @@ class Overlay:
         #: Private values typed in since the copy was made: (who typed it, real) -> invented.
         self.typed: dict[tuple[int, str], str] = {}
         self._typed_fakes: set[str] = set()
-        self._typed_kinds = {c.lower(): k for t in plan.tables.values() if t.personal for c, k in t.kinds.items()
-                             if k not in ("keep", "number", "path")}
+        self._typed_kinds = self._in_json_kinds | self._not_used_yet(source, plan) | {
+            c.lower(): k for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k not in ("keep", "number", "path", "json")}
 
     def notice(self, seen: set[str], *texts: str) -> None:
         """Add the real values in `texts`, which this visitor sent to or got from the
@@ -680,10 +855,28 @@ class Overlay:
         public.values.update(k for k in self.typed for text in texts for v in {k[1], _in_json(k[1])} if _bounded(v).search(text))
         public.values -= self._secret
 
+    @staticmethod
+    def _not_used_yet(source: Path, plan: Plan) -> dict[str, str]:
+        """Columns for text in which nobody has written anything so far. The plan leaves them as they are, there being nothing to replace. But whoever is the
+        first to describe a task writes something private, and it went to the twin word for word, for others to find (2026-12-29)."""
+        with contextlib.closing(sqlite3.connect(source)) as conn:
+            out = {}
+            for t in plan.tables.values() if plan.tables else ():
+                for c, kind in t.kinds.items() if t.personal else ():
+                    if kind == "keep" and c != t.key and c not in t.refs and c not in _enumerated(conn, t.name) and not (_PLACE.match(c) or _REFERS.match(c) or _MOMENT.search(c) or _SETTING.search(c)) \
+                            and re.match(r"TEXT|N?(VAR)?CHAR|CLOB|LONGTEXT|MEDIUMTEXT|STRING", t.columns[c]) and \
+                            not conn.execute(f"SELECT 1 FROM {_q(t.name)} WHERE {_q(c)} IS NOT NULL AND {_q(c)} != '' LIMIT 1").fetchone():
+                        out[c.lower()] = next((k for k, p in _BY_NAME if k != "keep" and p.search(c)), "text")
+            return out
+
     def keys_of(self, value) -> set:
         """A value from the application's own database, as `Own.values` holds it: one that was there when the copy was made, or one typed since."""
         if value in (None, "") or isinstance(value, bytes):
             return set()
+        if (x := _json_in(value)) is not None:
+            leaves: list = []
+            _each_leaf(x, lambda _, v: leaves.append(v))
+            return set().union(*(self.keys_of(v) for v in leaves if isinstance(v, str)))
         v = str(value)
         out = {k for k in (_in_json(v), v) if k in self.fake_of or k in self._plain} | ({self._stored[v]} if v in self._stored else set())
         return out - self._secret

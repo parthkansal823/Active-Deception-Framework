@@ -186,8 +186,10 @@ decoy:
   view_upstream: ""
   public_pages: ""
   public_seconds: 300            # how often they are read again
-  live_database: ""              # the file the application writes, read for shared_rows only
+  live_database: ""              # the file the application writes, read for shared_rows and member_rows only
   shared_rows: ""                # memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members, user.nickname
+  member_rows: ""                # users_projects.user_id>project_id: whoever stands there sees the project and what is in it
+  closed_pages: ""               # addresses that {id} or {name} in public_pages does not stand for
   key_fields: ""                 # names under which an API key is sent instead of signing in
   reading_posts: ""              # addresses where a POST only asks something, such as /graphql
   paired_pages: ""               # * stands for anything

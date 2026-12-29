@@ -49,6 +49,8 @@ def test_it_finds_out_how_the_website_works(learnt):
     assert said["ADF_SESSION__APP_TOKEN_FIELDS"] == "sessionKey"
     assert said["ADF_DECOY__SHARED_ROWS"] == "post[audience=PUBLIC], post[audience=TEAM]:members", "the column says in words what is open"
     assert said["ADF_DECOY__KEY_FIELDS"] == said["ADF_DECOY__DRAWN_FIELDS"] == "apiKey" and said["ADF_DECOY__READING_POSTS"] == "/graphql"
+    assert said["ADF_DECOY__MEMBER_ROWS"] == "room_person.account_id>room_id", "tried with people who stand in that table"
+    assert "/api/v2/rooms/{id}" in out.pages and not any(p.startswith("/rooms") for p in out.pages), "written as /rooms with a base before it"
     assert said["ADF_DECOY__NAME_PAGES"] == "/api/accounts" and not out.missing, "the login does not say which names there are; joining does"
 
 
@@ -133,7 +135,7 @@ def test_numbers_in_an_address_are_one_form():
 
 
 #: Names, paths and fields of the three applications it was tried on. In adf/ they may stand in a remark, never in the code.
-OF_THE_THREE = re.compile(r"juice|vampi|\bmemos?\b|owasp|/rest/(?!of\b)|/users/v1|/books/v1|/api/memo|openid|open_id|creatorId|auth_token|securityquestion|feedbacks|deluxe|book_title", re.I)
+OF_THE_THREE = re.compile(r"vikunja|juice|vampi|\bmemos?\b|owasp|/rest/(?!of\b)|/users/v1|/books/v1|/api/memo|openid|open_id|creatorId|auth_token|securityquestion|feedbacks|deluxe|book_title", re.I)
 
 
 def test_the_general_code_knows_none_of_the_three_applications():

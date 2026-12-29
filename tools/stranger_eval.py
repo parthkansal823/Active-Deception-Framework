@@ -24,6 +24,7 @@ import httpx
 
 from adf.protect.check import Trial
 from adf.protect.learn import Learner, make_twin
+from adf.protect import serve
 from adf.protect.serve import protected
 from adf.protect.site import Copy, Site, free_ports
 
@@ -31,6 +32,15 @@ API = "/api/v1"
 _FIRST = ["anjali", "bhavesh", "chitra", "deepak", "esther", "farhan", "gauri", "harpreet", "ishaan", "jyoti", "kabir", "lavanya"]
 _THINGS = ["lighthouse", "monsoon", "ferryman", "tamarind", "clockmaker", "banyan", "postcard", "railway"]
 _TIMES = re.compile(r'"\d{4}-\d\d-\d\dT[^"]*"|"token":"[^"]*"|"(?:exp|iat)":\d+')
+
+
+class _Noted(Copy):
+    """The copies behind the protection, so that one can look into them afterwards."""
+    made: list[Path] = []
+
+    def __init__(self, *a, **k) -> None:
+        super().__init__(*a, **k)
+        self.made.append(self.database)
 
 
 class Person:
@@ -107,15 +117,17 @@ def reads(p: Person, shares: Person) -> list[str]:
             f"/tasks/{p.task_ids[0]}/comments", f"/tasks/{p.task_ids[0]}/labels", f"/projects/{shares.project_id}", f"/tasks/{shares.task_ids[1]}", "/info"]
 
 
-def compare(at: str, plain: str, real: Path, people: list[Person], forms: list[str], out: dict) -> None:
+def compare(at: str, plain: str, real: Path, twins: list[Path], people: list[Person], forms: list[str], out: dict) -> None:
     typed = {x: p for p in people for x in p.private()}
     honest, leaks, changes = [], [], Counter()
 
     def foreign(text: str, *known: Person) -> list[str]:
         return [x for x, whose in typed.items() if whose not in known and x in text]
+    inside = []
     for n, p in enumerate(people[:6]):
         shares = people[n - 1]
         a, b = Client(at), Client(plain)
+        inside.append(a)
         x, y = a.enter(p.name, p.password), b.enter(p.name, p.password)
         honest.append({"who": n, "path": "/login", "same": x.status_code == y.status_code, "status": [x.status_code, y.status_code]})
         for path in reads(p, shares):
@@ -125,12 +137,8 @@ def compare(at: str, plain: str, real: Path, people: list[Person], forms: list[s
             honest.append({"who": n, "path": re.sub(r"\d+", "N", path), "same": same, "status": [x.status_code, y.status_code],
                            **({} if same else {"got": clean(x)[max(0, i - 60):i + 80], "instead_of": clean(y)[max(0, i - 60):i + 80]})})
             leaks += [[path, v] for v in foreign(x.text, p, shares)]
-        # and every address the program found, with the numbers of others
-        for who, seen in ((a, (p, shares)), (Client(at), ())):
-            for form in forms:
-                for path in {form.replace("{id}", str(i)) for i in (people[n + 6].id, people[n + 6].project_id, people[n + 6].task_ids[2])}:
-                    leaks += [[path, v] for v in foreign(who.http.get(at + path).text, *seen)]
-        # changes
+    for n, p in enumerate(people[:6]):              # changes, after all the reading: what one changes, another reads
+        a = inside[n]
         real_db = lambda q, *z: sqlite3.connect(real, timeout=10).execute(q, z).fetchall()
         title, other, new = f"A new thing {n} 4711", f"Another title {n} 4712", f"newcomer{n}x"
         r = a("PUT", f"/projects/{p.project_id}/tasks", json={"title": title})
@@ -143,11 +151,34 @@ def compare(at: str, plain: str, real: Path, people: list[Person], forms: list[s
         c("POST", "/register", json={"username": new, "email": f"{new}@mail.test", "password": "Quilt-7731-x"})
         changes["a new account can sign in and sees itself"] += c.enter(new, "Quilt-7731-x").status_code == 200 and f"{new}@mail.test" in c("GET", "/user").text
         changes["a new account is in the application"] += bool(real_db("SELECT 1 FROM users WHERE username = ?", new))
+        # what only one person may know, written where nobody had written anything before; and does the one who was let in see the change?
+        secret = f"Nobody else may read this {n} 4713"
+        a("POST", f"/tasks/{p.task_ids[1]}", json={"title": other, "description": secret})
+        seen = inside[n + 1]("GET", f"/tasks/{p.task_ids[1]}").text if n < 5 else a("GET", f"/tasks/{p.task_ids[1]}").text
+        changes["who was let in sees the changed text"] += secret in seen
+        typed[secret] = p
+        a("POST", f"/projects/{p.project_id}", json={"title": p.project, "description": f"{secret} project"})
+        changes["what stood empty is seen again by its owner"] += f"{secret} project" in a("GET", f"/projects/{p.project_id}").text
+        typed[f"{secret} project"] = p
+    for n, p in enumerate(people[:6]):              # every address the program found, with the numbers of others. Whoever walks like this may be caught: with a session of its own
+        walker = Client(at)
+        walker.enter(p.name, p.password)
+        for who, seen in ((walker, (p, people[n - 1])), (Client(at), ())):
+            for form in forms:
+                for i in (people[n + 6].id, people[n + 6].project_id, people[n + 6].task_ids[2], people[(n + 1) % 6].project_id, people[(n + 1) % 6].task_ids[1]):
+                    path = form.replace("{id}", str(i))
+                    leaks += [[path, v] for v in foreign(who.http.get(at + path).text, *seen)]
+                    if path == form:
+                        break
+    for copy in twins:                              # and nothing anybody typed may stand in the copies, where a statement for the database would find it
+        text = b"".join(f.read_bytes() for f in copy.parent.glob(copy.name + "*"))
+        leaks += [["in the copy", v] for v in typed if v.encode() in text]
     out |= {"honest_unchanged": f"{sum(h['same'] for h in honest)}/{len(honest)}", "foreign": len(leaks), "leaks": leaks[:20], "changes_of_6": dict(changes),
             "differences": [h for h in honest if not h["same"]]}
 
 
 def main() -> None:
+    serve.Copy = _Noted
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=950_001)
@@ -174,8 +205,9 @@ def main() -> None:
                 plan, _ = make_twin(database, folder / "twin", args.seed + 2, learnt.overrides)
                 copies = [Copy(site, database, plan, port) for port in free_ports(2)]
                 try:
+                    _Noted.made.clear()
                     with protected(site, learnt.finish(), folder / "twin", plan, real=copies[0].url, live=str(copies[0].database), logs=Path(logs)) as at:
-                        compare(at, copies[1].url, copies[0].database, people, sorted(learnt.pages), out)
+                        compare(at, copies[1].url, copies[0].database, list(_Noted.made), people, sorted(learnt.pages), out)
                 finally:
                     for c in copies:
                         c.stop()

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import httpx
 
-from adf.decoy import twin
+from adf.decoy import let_in, twin
 from adf.decoy.credential import honey_password
 from adf.decoy.twin import Plan, _any_of, _enumerated, _fields, _in_json, _plain, _q
 from adf.protect.pages import Page, Pages, discover
@@ -30,12 +30,13 @@ from adf.protect.site import Copy, Site, free_ports
 
 _LOGIN = re.compile(r"log[-_]?in|sign[-_]?in|session|authenticate|/auth\b|token", re.I)
 _JOIN = re.compile(r"sign[-_]?up|register|registration|join|/users?$|/accounts?$", re.I)
-_DANGEROUS = re.compile(r"log[-_]?out|sign[-_]?out|delete|remove|destroy|reset|createdb|drop|purge|vacuum|shutdown", re.I)
+_DANGEROUS = re.compile(r"log[-_]?out|sign[-_]?out|delete(?!d)|remove(?!d)|destroy(?!ed)|reset|createdb|drop(?!p|down)|purge(?!d)|vacuum|shutdown", re.I)
 #: A column with this name, or a word in it with this meaning, says that a row is open.
 _OPEN = re.compile(r"^(public|published|everyone|everybody|anyone|open|world)$", re.I)
 _OPEN_COLUMN = re.compile(r"^(is_?)?(public|published|visible)$", re.I)
 _MEMBERS = re.compile(r"^(protected|members?|internal|team|workspace|organi[sz]ation|company|shared|logged_?in|users)$", re.I)
 _NEVER = ("password", "token", "card")
+_THIS_COMPUTER = {"127.0.0.1", "::1", "localhost", "0.0.0.0"}           # as the address of a visitor: nobody's
 _ASK = ("email", "phone", "ip", "street")
 _JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
 _LATE = re.compile(r"\b1[789]\d{8}(\d{3})?\b|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\dZ+:]*|\w{3}, \d\d \w{3} \d{4} [\d:]+ [+\w]+")
@@ -63,11 +64,13 @@ class Learnt:
 
     def finish(self) -> dict[str, str]:
         """The settings, with the answers a person has given."""
-        rules = [r for r in self.settings.get("ADF_DECOY__SHARED_ROWS", "").split(", ") if r] + [r for q in self.questions if q.yes for r in q.rule.split(", ")]
+        yes = [r for q in self.questions if q.yes for r in q.rule.split(", ")]
+        rules = [r for r in self.settings.get("ADF_DECOY__SHARED_ROWS", "").split(", ") if r] + [r for r in yes if ">" not in r]
+        member = [r for r in self.settings.get("ADF_DECOY__MEMBER_ROWS", "").split(", ") if r] + [r for r in yes if ">" in r]
         # to look for real values in an answer lets somebody confirm a guess: only where something is to be hidden
         search = [page for page, places in self.outside.items() if not all(place in rules or f"{place}@{page}" in rules for place in places)]
         search += self.home if "/" in search else []
-        return {**self.settings, "ADF_DECOY__SHARED_ROWS": ", ".join(dict.fromkeys(rules)), "ADF_DECOY__OUTSIDE_PAGES": ", ".join(p.replace("{id}", "*") for p in search)}
+        return {**self.settings, "ADF_DECOY__MEMBER_ROWS": ", ".join(dict.fromkeys(member)), "ADF_DECOY__SHARED_ROWS": ", ".join(dict.fromkeys(rules)), "ADF_DECOY__OUTSIDE_PAGES": ", ".join(p.replace("{id}", "*") for p in search)}
 
     def save(self, path: Path) -> None:
         path.write_text(json.dumps({**vars(self), "questions": [vars(q) for q in self.questions]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -83,6 +86,7 @@ class Browser:
 
     def __init__(self, base: str) -> None:
         self.http, self.cookies, self.token = httpx.Client(base_url=base, timeout=20, trust_env=False), {}, ""
+        self.own = base.partition("//")[2].encode()             # where this copy happens to run: another one says something else there, and it means nothing
 
     def __call__(self, method: str, path: str, **kw) -> httpx.Response:
         self.http.cookies.clear()
@@ -91,6 +95,9 @@ class Browser:
         for line in r.headers.get_list("set-cookie"):
             name, value = line.partition(";")[0].partition("=")[::2]
             self.cookies[name.strip()] = value
+        if self.own in r.content:
+            r = httpx.Response(r.status_code, headers=[(k, v) for k, v in r.headers.multi_items() if k not in ("content-encoding", "content-length", "transfer-encoding")],
+                               content=r.content.replace(self.own, b"this-site"), request=r.request)
         return r
 
     def close(self) -> None:
@@ -157,6 +164,14 @@ class People:
         for c, kind in t.kinds.items() if t.personal else ():
             if kind in ("keep", "number"):
                 continue
+            if kind == "json":
+                about = twin._Leaves(conn, self.plan, t.name, c)
+                for r, x in about.rows:
+                    for _, v, k in about.leaves(x):
+                        if k not in ("keep", "number") and len(v) >= 5:
+                            self.of_value.setdefault(_in_json(v), []).append((t.name, c, r))
+                            self.rows.setdefault(f"{t.name}.{c}", set()).add(r)
+                continue
             found = [(r, str(v)) for r, v in conn.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)}") if v not in (None, "") and not isinstance(v, bytes)]
             for r, v in conn.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)} WHERE typeof({_q(c)}) = 'blob' AND length({_q(c)}) > 0"):
                 self.files[v] = t.name, c, r
@@ -215,7 +230,7 @@ class Learner:
             self.site.snapshot(folder / "now.sqlite")
             self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
             self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
-            self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value
+            self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value and v not in _THIS_COMPUTER
                          and any(self.people.kind(f"{t}.{c}") not in ("text", "path") or len(v) >= 12 for t, c, _ in places)}
             self.real_pattern = _any_of(self.real)
             if len(self.people.everybody) < 2:
@@ -240,6 +255,7 @@ class Learner:
                           "The same for everybody: " + (", ".join(sorted(t.name for t in self.plan.tables.values() if not t.personal)) or "nothing") + "."]
 
     def _run(self) -> None:
+        self.untried, self.unclear = [], []
         self.pages: Pages = discover(Browser(self.a.url).http, self.log)
         self.out.said.append(f"{len(self.pages)} addresses found in its pages, scripts and descriptions.")
         # a second ordinary person: what two of them see, and only that, may be meant for all members
@@ -248,6 +264,7 @@ class Learner:
             self.out.missing.append("How to sign in. Without it nobody would see their own data: give it by hand (ADF_APPLICATION__LOGIN_PATH and USERNAME_FIELD).")
             return
         self._visit()
+        self._who_is_let_in()
         self._what_is_public()
         self._outside()
         self._names_asked()
@@ -437,6 +454,53 @@ class Learner:
 
     # -- what is meant to be seen --------------------------------------------------
 
+    def _who_is_let_in(self) -> None:
+        """A project shared with somebody stands in a table that names both. Is it such a table? The application says so: people who stand there see just these
+        projects of others and no more. Three of them are asked, since the two who are asked everything may have been let into nothing."""
+        self.let_in: dict[str, set] = {}
+        tables, me = {t.name: t for t in self.plan.tables.values() if t.personal}, self.plan.identity
+        ways: dict[str, list[tuple[str, str, str]]] = {}        # thing -> the tables that may let somebody in
+        for t in tables.values():
+            for who, to in t.refs.items():
+                for what, thing in t.refs.items():
+                    if to == me and thing in tables and thing != me:
+                        ways.setdefault(thing, []).append((t.name, who, what))
+        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as conn:
+            for thing, rules in sorted(ways.items()):
+                key = dict(conn.execute(f"SELECT {_q(tables[thing].key)}, rowid FROM {_q(thing)}"))
+                public = {r for by in self.shown.values() for place, rows in by.get("nobody", {}).items() if place.startswith(thing + ".") for r in rows}
+                others = lambda rows, p: {r for r in rows if self.people.whose(thing, r) not in (None, p.key)} - public
+                let = {rule: {p.key: others({key.get(k) for k in let_in.things(conn, self.plan, rule, p.key)} - {None}, p) for p in self.people.everybody} for rule in rules}
+                if not any(any(by.values()) for by in let.values()):
+                    # nobody has let anybody in. Said only of a table that is there for nothing else
+                    self.untried += [r for r in rules if not any(k != "keep" for k in tables[r[0]].kinds.values()) and len(tables[r[0]].refs) == 2]
+                    continue
+                forms = sorted((f for f, by in self.shown.items() if any(place.startswith(thing + ".") for who in by.values() for place in who)), key=len)[:6]
+                asked = sorted(self.people.everybody, key=lambda p: -sum(bool(by[p.key]) for by in let.values()))[:3]
+                seen: dict[object, set] = {}
+                for p in asked:
+                    b = self.signed_in(self.a, p)
+                    for path in dict.fromkeys(path for f in forms for path in self.concrete(f, b)):
+                        for place, rows in self.people.seen_in(b("GET", path)).items():
+                            if place.startswith(thing + "."):
+                                seen.setdefault(p.key, set()).update(others(rows, p))
+                good = [rule for rule in rules if any(let[rule][p.key] & seen.get(p.key, set()) for p in asked)]
+                if not good:
+                    continue                # they stand there, and see nothing for it
+                names = ", ".join(f"{t}.{who}>{what}" for t, who, what in good)
+                if all(seen.get(p.key, set()) <= set().union(*(let[rule][p.key] for rule in good)) for p in asked):
+                    self.out.settings["ADF_DECOY__MEMBER_ROWS"] = ", ".join(filter(None, (self.out.settings.get("ADF_DECOY__MEMBER_ROWS", ""), names)))
+                    self.out.said.append(f"Whoever stands in {' or '.join(f'`{r[0]}`' for r in good)} has been let into a row of `{thing}`, and sees it and what is in it. The site shows them just these.")
+                    for p in (self.one, self.two):
+                        for (table, column), rows in let_in.rows(conn, self.plan, good, p.key).items():
+                            self.let_in.setdefault(f"{table}.{column}", set()).update(rows)
+                else:
+                    self.unclear.append((names, thing, sorted(forms)))
+        for table, _, what in self.untried:
+            self.out.said.append(f"Nobody has been let into anything by `{table}` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.")
+        for names, thing, forms in self.unclear:
+            self._ask(names, f"People who stand in {names.split('.')[0]} see rows of `{thing}`, but they see others as well. Do they see the first because they have been let in there?", forms)
+
     def _what_is_public(self) -> None:
         rules: dict[str, list[str]] = {}
         own = {"nobody": None, "one": self.one.key, "two": self.two.key}
@@ -451,7 +515,7 @@ class Learner:
             for place in by.get("one", {}).keys() & by.get("two", {}).keys():
                 # what both of them see, and is neither's own
                 rows = {r for r in by["one"][place] & by["two"][place] if self.people.whose(place, r) not in (self.one.key, self.two.key)}
-                rows -= everybody.get(place, set())
+                rows -= everybody.get(place, set()) | self.let_in.get(place, set())
                 if rows:
                     members.setdefault(place, set()).update(rows)
         for shown, suffix in ((everybody, ""), (members, ":members")):
@@ -461,7 +525,7 @@ class Learner:
         for rule, why in rules.items():
             self.out.said.append(f"Meant to be seen: {rule} ({', '.join(sorted(why))}).")
         # a page may show them only if it does so by itself
-        allowed = [*rules, *(q.rule for q in self.out.questions)]
+        allowed = [*rules, *(q.rule for q in self.out.questions if ">" not in q.rule)]
         tables = {re.match(r"\w+", r)[0] for r in allowed}
         open_pages = sorted(form for form, by in self.shown.items() if form not in self.leaky and any(p.partition(".")[0] in tables for who in by.values() for p in who))
         # a page that takes the name of a person, and no number, is about that person

@@ -17,6 +17,7 @@ from __future__ import annotations
 import contextlib
 import json
 import re
+import sqlite3
 import tempfile
 import urllib.parse
 from collections import Counter
@@ -26,6 +27,7 @@ from pathlib import Path
 
 import httpx
 
+from adf.decoy import let_in
 from adf.decoy.twin import words_of
 from adf.protect.learn import Browser, Learner, Learnt, People, _LATE, make_twin
 from adf.protect.serve import protected
@@ -128,6 +130,10 @@ class Trial(Learner):
         here.url = address
         a, b, c = (self.signed_in(x, person) if person else Browser(x.url) for x in (here, plain, self.stand_in))
         own = {v for v, places in self.people.of_value.items() if person and any(self.people.whose(f"{t}.{c}", r) == person.key for t, c, r in places)}
+        if person and (rules := let_in.rules(settings.get("ADF_DECOY__MEMBER_ROWS", ""), self.plan)):
+            with contextlib.closing(sqlite3.connect(plain.database, timeout=10)) as conn:
+                opened = let_in.rows(conn, self.plan, rules, person.key)
+            own |= {v for v, places in self.people.of_value.items() if any(r in opened.get((t, c), ()) for t, c, r in places)}
         for form in sorted(self.out.pages):
             rest = set(self.people.of_value) - own
             allowed: dict[str, set] = {}
@@ -204,7 +210,7 @@ class Trial(Learner):
     @staticmethod
     def _clean(r: httpx.Response) -> str:
         text = re.sub(r"/tmp/adf-copy-\w+", "D", r.text)
-        text = re.sub(r"(127\.0\.0\.1:|localhost:|\"port\":\s*)\d+", "P", text)
+        text = re.sub(r"(127\.0\.0\.1:|localhost:|\"port\":\s*)\d+|this-site", "P", text)
         if "json" in r.headers.get("content-type", ""):
             with contextlib.suppress(ValueError):
                 text = json.dumps(json.loads(text), sort_keys=True, ensure_ascii=False)

@@ -1,6 +1,6 @@
 """
 A small website as they are built now, for the tests: one page drawn by a script, a JSON API behind it, a token that says nothing, keys for other programs,
-files, GraphQL. People decide who sees a post. It has one hole, of a kind found in real ones: the page of posts believes the address.
+files, GraphQL. People decide who sees a post, and let others into their rooms. It has one hole, of a kind found in real ones: the page of posts believes the address.
 
     python tests/modern_app.py PORT FOLDER      (its database is FOLDER/board.db)
 """
@@ -23,12 +23,17 @@ CREATE TABLE account (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, mail 
                       rank TEXT NOT NULL CHECK (rank IN ('OWNER', 'PLAIN')), api_key TEXT NOT NULL UNIQUE);
 CREATE TABLE post (id INTEGER PRIMARY KEY, author_id INTEGER NOT NULL, body TEXT, audience TEXT NOT NULL CHECK (audience IN ('PUBLIC', 'TEAM', 'SECRET')));
 CREATE TABLE label (name TEXT NOT NULL, author_id INTEGER NOT NULL, UNIQUE (name, author_id));
+CREATE TABLE room (id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL, title TEXT, about TEXT, looks TEXT);
+CREATE TABLE room_person (account_id INTEGER NOT NULL, room_id INTEGER NOT NULL, UNIQUE (account_id, room_id));
+CREATE TABLE card (id INTEGER PRIMARY KEY, room_id INTEGER NOT NULL, position INTEGER, body TEXT);
+CREATE TABLE link (id INTEGER PRIMARY KEY, room_id INTEGER NOT NULL, password TEXT);
 CREATE TABLE upload (id INTEGER PRIMARY KEY, author_id INTEGER NOT NULL, filename TEXT, content BLOB);
 """
 SCRIPT = """const api={get:u=>fetch(u),post:(u,b)=>fetch(u,{method:"POST",body:JSON.stringify(b)})};
 const enter=(h,p)=>api.post("/api/enter",{handle:h,pass:p}), join=(h,m,p)=>api.post("/api/accounts",{handle:h,mail:m,pass:p});
 const me=()=>api.get("/api/me"), wall=()=>api.get("/api/posts"), one=e=>api.get(`/api/posts/${e}`), who=e=>api.get(`/api/accounts/${e}`);
 const say=(b,a)=>api.post("/api/posts",{body:b,audience:a}), team=()=>api.get("/api/members"), file=e=>api.get(`/api/uploads/${e}`), ask=q=>api.post("/graphql",{query:q});
+const v2=client({baseUrl:"/api/v2"}), rooms=()=>v2.get({url:"/rooms"}), room=e=>v2.get({headers:{accept:"json"},url:`/rooms/${e}`}), about=(e,t)=>v2.put({url:`/rooms/${e}`,body:{about:t}});
 const routes=["/","/login","/wall","/settings"];"""
 
 
@@ -51,6 +56,10 @@ def fill(path: Path) -> Path:
             for audience in ("PUBLIC", "TEAM", "SECRET"):
                 conn.execute("INSERT INTO post (author_id, body, audience) VALUES (?, ?, ?)", (n + 1, f"Real {audience.lower()} words written by {NAMES[n]}", audience))
             conn.executemany("INSERT INTO label VALUES (?, ?)", [("money", n + 1), ("health", n + 1)])
+            conn.execute("INSERT INTO room (owner_id, title, looks) VALUES (?, ?, ?)", (n + 1, f"Real room of {NAMES[n]}",
+                                                                                        f'{{"sort": "asc", "only": "by {p["handle"]}", "pinned": "Real pin of {NAMES[n]}", "open":true}}'))
+            conn.execute("INSERT INTO room_person VALUES (?, ?)", ((n + 1) % len(NAMES) + 1, n + 1))        # everybody has let the next one in
+            conn.executemany("INSERT INTO card (room_id, position, body) VALUES (?, ?, ?)", [(n + 1, i, f"Real card {i} in the room of {NAMES[n]}") for i in (1, 2)])
             conn.execute("INSERT INTO upload (author_id, filename, content) VALUES (?, ?, ?)", (n + 1, f"letter-of-{NAMES[n]}.txt", f"A real letter of {NAMES[n]}, not for you".encode()))
     conn.close()
     return path
@@ -136,6 +145,27 @@ def make(path: Path) -> FastAPI:
             return no
         db("INSERT INTO post (author_id, body, audience) VALUES (?, ?, ?)", who, said["body"], said.get("audience", "SECRET"))
         return {"said": said["body"]}
+
+    def room_of(n: int) -> dict:
+        i, owner, title, about, looks = db("SELECT r.id, a.handle, r.title, r.about, r.looks FROM room r JOIN account a ON a.id = r.owner_id WHERE r.id = ?", n)[0]
+        return {"id": i, "owner": owner, "title": title, "about": about, "looks": json.loads(looks) if looks else None, "cards": [b for (b,) in db("SELECT body FROM card WHERE room_id = ?", n)]}
+
+    @app.get("/api/v2/rooms")
+    def rooms(r: Request):
+        who = visitor(r)
+        return no if who is None else [room_of(n) for (n,) in db("SELECT id FROM room WHERE owner_id = ? OR id IN (SELECT room_id FROM room_person WHERE account_id = ?) ORDER BY id", who, who)]
+
+    @app.get("/api/v2/rooms/{n}")
+    def one_room(n: int, r: Request):
+        may = visitor(r) and db("SELECT 1 FROM room WHERE id = ? AND owner_id = ? UNION SELECT 1 FROM room_person WHERE room_id = ? AND account_id = ?", n, visitor(r), n, visitor(r))
+        return room_of(n) if may or r.query_params.get("preview") and db("SELECT 1 FROM room WHERE id = ?", n) else JSONResponse({}, 404)       # a second hole
+
+    @app.put("/api/v2/rooms/{n}")
+    async def about(n: int, r: Request):
+        if not db("SELECT 1 FROM room WHERE id = ? AND owner_id = ?", n, visitor(r)):
+            return JSONResponse({}, 404)
+        db("UPDATE room SET about = ? WHERE id = ?", (await r.json())["about"], n)
+        return room_of(n)
 
     @app.post("/api/uploads")
     async def upload(r: Request):

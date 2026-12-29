@@ -22,6 +22,7 @@ import threading
 import time
 from pathlib import Path
 
+from adf.decoy import let_in
 from adf.decoy.twin import Own, _q
 
 _RULE = re.compile(r"(\w+)(?:\[(\w+)=([^\]]*)\])?(?:\.(\w+))?(:members)?(?:@(/\S*))?")
@@ -83,3 +84,57 @@ class Shared:
         return [own for (page, members), own in self._found.items() if (signed_in or not members) and
                 (everywhere if page is None else re.fullmatch("[^/]+".join(map(re.escape, page.split("{id}"))), path) is not None)]
 
+
+class Members:
+    """What others have let a visitor into (`decoy.member_rows`, adf/decoy/let_in.py), looked up when the application has written something since."""
+
+    def __init__(self, database: str, rules: str, twin) -> None:
+        self._twin, self._lock, self.rules = twin, threading.Lock(), let_in.rules(rules, twin.plan)
+        if self.rules and not Path(database).is_file():
+            raise ValueError(f"decoy.member_rows needs decoy.live_database, and {database!r} is no file")
+        self._db = sqlite3.connect(f"{Path(database).resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False, timeout=2) if self.rules else None
+        #: whose -> (the state of the database it was read in, what is open to them)
+        self._found: dict[object, tuple[int, Own]] = {}
+        self._due: dict[object, float] = {}
+
+    def soon(self) -> None:
+        """Somebody has just changed something here."""
+        self._due.clear()
+
+    def of(self, own: Own) -> Own:
+        """As it was at the last look."""
+        return self._found.get(own.key, (0, Own(0)))[1]
+
+    def look(self, accounts: list[Own]) -> None:
+        """May take a while: call it in a thread."""
+        with self._lock:
+            for own in accounts:
+                if time.monotonic() < self._due.get(own.key, 0.0):
+                    continue
+                self._due[own.key] = time.monotonic() + 0.5
+                try:
+                    version = self._db.execute("PRAGMA data_version").fetchone()[0]
+                    if self._found.get(own.key, (None, None))[0] != version:
+                        self._found[own.key] = version, self._read(own)
+                except sqlite3.Error:       # being rebuilt: what was known stays, and it is tried again
+                    continue
+
+    def _read(self, own: Own) -> Own:
+        out, person = Own(0), self._row(own)
+        if person is not None:
+            for (table, column), rows in let_in.rows(self._db, self._twin.plan, self.rules, person).items():
+                for (v,) in let_in._of(self._db, table, [column], "rowid", rows):
+                    out.values |= self._twin.keys_of(v)
+        return out
+
+    def _row(self, own: Own):
+        """Which row of the table of people is this account? Somebody who joined later has no number here, only what they sign in with, and all of it must
+        lead to one row: a name given up may be somebody else's by now."""
+        t = self._twin.plan.tables[self._twin.plan.identity]
+        if own.ref.startswith("p"):
+            found = {k for (k,) in self._db.execute(f"SELECT {_q(t.key)} FROM {_q(t.name)} WHERE CAST({_q(t.key)} AS TEXT) = ?", (own.ref[1:],))}
+        else:
+            columns = [c for c, kind in t.kinds.items() if kind in ("username", "email")]
+            each = [{k for c in columns for (k,) in self._db.execute(f"SELECT {_q(t.key)} FROM {_q(t.name)} WHERE {_q(c)} = ?", (name,))} for name in own.names]
+            found = set.union(*each) if each and all(each) else set()
+        return next(iter(found)) if len(found) == 1 else None

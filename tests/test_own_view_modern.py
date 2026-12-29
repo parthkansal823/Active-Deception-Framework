@@ -146,6 +146,69 @@ def test_a_page_with_a_changing_part_never_says_what_is_public(folder, tmp_path,
         _proxy(folder, tmp_path, monkeypatch, public_pages="/api/accounts/{id}")
 
 
+# -- rooms: whom somebody has let in ---------------------------------------------
+
+ROOMS = {"member_rows": "room_person.account_id>room_id"}
+
+
+def test_whoever_was_let_in_sees_the_room_and_nobody_else(folder, tmp_path, monkeypatch):
+    board = _proxy(folder, tmp_path, monkeypatch, **ROOMS)
+    bela, chand, stranger = board.visitor(), board.visitor(), board.visitor()
+    assert _enter(bela, BELA) == _enter(chand, CHAND) == 200
+    mine = bela.get("/api/v2/rooms/2").json()
+    assert mine["title"] == "Real room of bela" and mine["looks"] == {"sort": "asc", "only": "by bela71", "pinned": "Real pin of bela", "open": True}
+    assert chand.get("/api/v2/rooms/2").json() == mine, "Bela has let Chand in: with the cards, the settings and the name of whose it is"
+    assert [r["title"] for r in chand.get("/api/v2/rooms").json()] == ["Real room of bela", "Real room of chand"]
+    for who in (chand, stranger):
+        hidden = who.get("/api/v2/rooms/7?preview=1")
+        assert hidden.status_code == 200 and "Real" not in hidden.text and "gita" not in hidden.text, "the application would show it to anybody"
+    assert "bela.real1@mail.test" not in chand.get("/api/accounts/2").text, "let into a room, not into an address"
+
+
+def test_without_the_rule_even_a_friend_sees_an_invented_room(board):
+    chand = board.visitor()
+    _enter(chand, CHAND)
+    assert [r["title"].startswith("Real") for r in chand.get("/api/v2/rooms").json()] == [False, True]
+
+
+def test_whoever_is_shown_out_sees_it_no_longer_and_a_newcomer_can_be_let_in(folder, tmp_path, monkeypatch):
+    board = _proxy(folder, tmp_path, monkeypatch, **ROOMS)
+    chand, new = board.visitor(), board.visitor()
+    _enter(chand, CHAND)
+    new.post("/api/accounts", json={"handle": "omar_new", "mail": "omar@mail.test", "pass": "Sail-boat-77"})
+    assert new.post("/api/enter", json={"handle": "omar_new", "pass": "Sail-boat-77"}).status_code == 200
+    _enter(new, {"handle": "omar_new", "password": "Sail-boat-77"})
+    assert "Real" in chand.get("/api/v2/rooms/2").text and "Real" not in new.get("/api/v2/rooms/2?preview=1").text
+    for at in ("source.sqlite", "twin.sqlite"):
+        with sqlite3.connect(folder / at) as conn:
+            conn.execute("DELETE FROM room_person WHERE room_id = 2")
+            conn.execute("INSERT INTO room_person VALUES (11, 2)")
+    board.own_view.members.soon()
+    assert "Real" not in chand.get("/api/v2/rooms/2?preview=1").text and new.get("/api/v2/rooms/2").json()["title"] == "Real room of bela"
+
+
+@pytest.mark.parametrize("rule", ["room_person", "room_person.room_id>account_id", "room.owner_id>title", "nowhere.account_id>room_id"])
+def test_a_rule_about_rooms_that_makes_no_sense_stops_the_proxy(folder, tmp_path, monkeypatch, rule):
+    with pytest.raises(ValueError, match="member_rows"):
+        _proxy(folder, tmp_path, monkeypatch, member_rows=rule)
+
+
+def test_what_is_written_where_nothing_stood_does_not_reach_the_copy(board, folder):
+    bela, words = board.visitor(), "Only Bela may ever read this"
+    _enter(bela, BELA)
+    assert bela.put("/api/v2/rooms/2", json={"about": words}).json()["about"] == words == bela.get("/api/v2/rooms/2").json()["about"]
+    assert board.real("SELECT about FROM room WHERE id = 2") == [(words,)]
+    assert board.invented("SELECT about FROM room WHERE id = 2") not in ([(words,)], [(None,)]), "the column was empty when the copy was made, and the words went there as they were"
+
+
+def test_settings_kept_as_json_stay_readable(folder):
+    with sqlite3.connect(folder / "source.sqlite") as a, sqlite3.connect(folder / "twin.sqlite") as b:
+        (real,), (fake,), (name,) = (x.execute(q).fetchone() for x, q in ((a, "SELECT looks FROM room WHERE id = 2"), (b, "SELECT looks FROM room WHERE id = 2"), (b, "SELECT handle FROM account WHERE id = 2")))
+    now = json.loads(fake)
+    assert now["sort"] == "asc" and now["open"] is True and now["only"] == f"by {name}" and "bela" not in fake
+    assert re.sub(r'"(only|pinned)": "[^"]*"', "", fake) == re.sub(r'"(only|pinned)": "[^"]*"', "", real), "also the spaces"
+
+
 # -- other ways in --------------------------------------------------------------
 
 
