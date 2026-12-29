@@ -783,6 +783,33 @@ the demo account; the filter that has since been removed changed it there. Juice
 The repairs and three faults found on the way are in DECISIONS.md, 2026-12-29 (night). **The paper must report 44.1% and the 180 values
 next to the final numbers.**
 
+### Fixed in advance: a real application, and settings that nobody writes
+
+Written on 2026-12-29, before own view met this application and before the program that finds the settings existed.
+
+**Why.** Juice Shop and VAmPI were made vulnerable on purpose, and both are for practice. And for each of them a person had to write
+down what own view must know: 5 lists for Juice Shop, 8 addresses for VAmPI. Whoever protects a third site would have to do so again, and a list with a gap leaks or breaks.
+
+**The application.** memos 0.9.0 (MIT licence, the program from the image its makers published). People keep private notes in it. React in the browser,
+an API in JSON, Go, bcrypt, a signed cookie, an API key. Its hole is a mistake of its makers: `GET /api/memo/all?visibility=PRIVATE` returns everybody's
+private notes to anybody, with no sign-in and nothing in it that looks like an attack. It was read in the source of 0.9.0 and tried; the same lines stand in every version looked at up to 0.13.0.
+No CVE number is claimed for it: the advisories for 0.9.0 name another repair.
+
+**Part 1, by hand.** `adf/` is not changed. The declarations are written from the routes and the tables (`tools/memos_stack.py`), 16 kinds of honest visitor and
+8 kinds of attack are committed first (`tools/own_view_memos.py`), tried only between untouched copies. What is private is listed from what people typed in,
+**not from the plan**. First run: 12 sessions per kind, development seeds 900_000 (1_000_000 kept aside), reported as it comes out.
+
+*Known before the run, from reading:* the plan does not see that a note belongs to somebody, because the column is called `creator_id`. It would copy all notes as they are. And notes
+for members only are shown to people who are signed in; public pages are read by somebody who is not, so honest members will see invented ones.
+
+**Part 2, by itself.** A program gets three things: how to start the application, where its database is, and a copy of the database. Everything else it must find out, on copies
+filled with invented people, never on the real site. Rules:
+
+1. It may not contain a word that is there only for one of the three applications, and a test looks for their names and paths in `adf/`.
+2. **When in doubt it hides.** What it cannot decide becomes a yes-or-no question whose default is no, and the number of questions is reported.
+3. It is judged by the same tests as the settings written by hand, on all three applications: foreign values must be **0**, and the honest answers unchanged are reported next to those by hand, whatever they are.
+4. The settings written by hand stay what the reported run uses for Juice Shop and VAmPI. The twins of these two must stay byte for byte what they are.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
