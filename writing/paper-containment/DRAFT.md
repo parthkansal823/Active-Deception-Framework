@@ -30,9 +30,10 @@ The cause is an ordering that is easy to miss. The proxy forwarded the request, 
 together with the answer, and used the score to route the *next* request. The request that
 proved the attack was therefore always answered by the real application.
 
-Sending a confirmed attacker to an isolated copy of the application is an established
-idea. Shadow honeypots [Anagnostakis et al. 2005] [CHECK] and honey-patches [Araujo et al.
-2014] [CHECK] did it for software exploits. PARALLAX [Tsouvalas and Nikiforakis 2025]
+Answering an attacker from a copy of the application is an established
+idea. Shadow honeypots [Anagnostakis et al. 2005] run suspicious requests on an instrumented copy that shares the
+application's state; honey-patches [Araujo et al. 2014] move whoever triggers a patched bug into an isolated decoy, the
+exploiting request included. PARALLAX [Tsouvalas and Nikiforakis 2025]
 clones a live web application and replaces its sensitive data. Recent work does it for autonomous
 language-model attackers, including the confirming request itself [Gingerbread House,
 2026]. We do not claim that arrangement. We ask four questions it leaves open:
@@ -211,9 +212,10 @@ contain against block]`
 *Sources and how far each was read: `docs/LITERATURE_REVIEW_SEM8.md`. BibTeX: `refs.bib` here.*
 
 *Moving the attacker.* Shadow honeypots run traffic that an anomaly detector flags on a copy that
-shares the application's state [CHECK]. A request flagged by mistake is still answered correctly,
+shares the application's state. A request flagged by mistake is still answered correctly,
 only later; our copy does not offer that. Honey-patches move whoever triggers a patched bug into an
-unpatched decoy, and later work removes other users' secrets from the process first [CHECK]. SunDEW
+unpatched decoy, replace other users' data in the process's memory and keep the attacker's own session; later work finds
+that data by tracking its flow. SunDEW
 and PARALLAX bring the idea to web applications. SunDEW names the problems of a visitor who is moved in mid-session and leaves them
 open: its prototype gave both copies one database. PARALLAX clones a live one and
 replaces its sensitive data. Gingerbread House plans lures

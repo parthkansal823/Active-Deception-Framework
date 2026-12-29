@@ -714,8 +714,8 @@ The full review, with a comparison table and how much of each paper was read, is
 [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md) (2026-12-29). In short:
 
 - **Not ours:** moving an attacker to a copy (shadow honeypots 2005, honey-patches 2014);
-  including the request that confirms the attacker, and holding back an answer with a known
-  secret (Gingerbread House, arXiv 2611.07611); cloning a web application automatically and
+  including the request that confirms the attacker (honey-patches for a known bug; Gingerbread House, arXiv 2611.07611), and
+  holding back an answer with a known secret (Gingerbread House); cloning a web application automatically and
   inventing its sensitive data (PARALLAX, eCrime 2025); asking agents about the real site as a
   control (Honeyval, arXiv 2605.29963).
 - **PARALLAX was read in full on 2026-12-29** (*Defense of the Clones*). None of our five claims

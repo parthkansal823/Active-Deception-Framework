@@ -74,9 +74,9 @@ attack was therefore always answered by the real application. For a human attack
 little. Autonomous agents now find and exploit web weaknesses without
 help~\cite{fang2024websites,zhu2025cvebench}, and one answer can be all they need.
 
-Moving a confirmed attacker to an isolated copy of the application is an established idea. Shadow
-honeypots~\cite{anagnostakis2005shadow}\CHECK{} and
-honey-patches~\cite{araujo2014honeypatches}\CHECK{} did it for software exploits.
+Answering an attacker from a copy of the application is an established idea. Shadow
+honeypots~\cite{anagnostakis2005shadow} run suspicious requests on an instrumented copy that shares the application's state.
+Honey-patches~\cite{araujo2014honeypatches} move whoever triggers a patched bug into an isolated decoy, the exploiting request included.
 PARALLAX~\cite{tsouvalas2025parallax} clones a live web application, replaces its sensitive data and
 moves a visitor from the request after the suspicious one. Gingerbread House~\cite{roh2026gingerbread} does it for language-model agents and
 includes the confirming request itself. We do not claim that arrangement. We ask what it leaves open:
@@ -180,7 +180,7 @@ that decision is to divert.
 The premise holds in our system, where timing features carry no weight, and must be checked for
 another detector. The proposition is no statement about the detector's own errors. An honest visitor
 whom it diverts is still diverted. Shadow honeypots go further here: a request flagged by mistake is
-still answered correctly~\cite{anagnostakis2005shadow}.\CHECK{}
+still answered correctly, only later~\cite{anagnostakis2005shadow}.
 
 One mechanism lies outside the proposition. A session is also followed by the application's own
 login token, so that deleting the proxy's cookie does not free a caught attacker. This can divert a
@@ -417,8 +417,9 @@ depend on being believed. That matters, because agents told what gives a honeypo
 that advice~\cite{cordeiro2026rouxii}.
 
 \section{Related Work}
-\textbf{Moving the attacker.} After shadow honeypots and honey-patches, the secrets of other users were
-removed from a process before the attacker was moved into its clone~\cite{araujo2015redaction}.\CHECK{}
+\textbf{Moving the attacker.} Honey-patches replace other users' data in the memory of the cloned process and keep the
+attacker's own session~\cite{araujo2014honeypatches}; later work finds that data by tracking its flow~\cite{araujo2015redaction}. A
+patch decides exactly, for one known bug. Our detector is statistical, and the data is in a database.
 SunDEW~\cite{sahin2020sundew} and PARALLAX bring the idea to web applications. SunDEW redirects the requests that follow a sprung trap and
 follows the session cookie through logins. Deleting that cookie is a way out there, as deleting every credential is here. It was tried in a
 contest, without measuring honest visitors or a refusal. PARALLAX moves an IP

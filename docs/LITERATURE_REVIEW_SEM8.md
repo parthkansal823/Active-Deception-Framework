@@ -23,7 +23,7 @@ Written on 2026-12-29 by Claude, for the team to check and rewrite in its own wo
    has been reported in real intrusions [S4]. They act in seconds, so "detect now, react to the next
    request" is too slow.
 2. **Moving an attacker to a copy is an old idea.** Shadow honeypots did it in 2005 [S5] and
-   honey-patches in 2014 [S6]. In 2025 PARALLAX generated the copy automatically [S9], and in 2026
+   honey-patches in 2014 [S6], the exploiting request included. In 2025 PARALLAX generated the copy automatically [S9], and in 2026
    Gingerbread House did it against AI agents, starting with the request that confirms the
    attacker [S10]. **We did not invent this arrangement.**
 3. **Most other work puts decoys next to the real path.** Agents have been seen to walk past them
@@ -41,21 +41,31 @@ Written on 2026-12-29 by Claude, for the team to check and rewrite in its own wo
 
 These are our closest relatives. Everything we claim must be checked against them.
 
-**[S5] Anagnostakis et al., USENIX Security 2005, _Detecting Targeted Attacks Using Shadow Honeypots_** [abstract]
+**[S5] Anagnostakis et al., USENIX Security 2005, _Detecting Targeted Attacks Using Shadow Honeypots_** [parts: design, limits; read on 2026-12-29]
 An anomaly detector flags traffic, and flagged traffic runs on an instrumented copy that shares the
 application's state. If it was an attack, it is caught and its changes are discarded. If the detector
 was wrong, the request is still answered correctly, only more slowly. **Why it matters:** this is a
 better answer to false alarms than ours. Our containment adds no false alarm, but an honest visitor
-whom the detector gets wrong still ends up in the decoy. The paper must say so.
+whom the detector gets wrong still ends up in the decoy. The paper must say so. It is *not* an isolated copy, as our draft had it: "the shadow and the regular
+application fully share state", so that no attack can use a difference between the two. An attack has its changes undone and later ones are blocked; nobody is
+deceived. It covers memory errors in C programs, and costs Apache about 20%.
 
-**[S6] Araujo et al., ACM CCS 2014, _From Patches to Honey-Patches_** [abstract]
+**[S6] Araujo et al., ACM CCS 2014, _From Patches to Honey-Patches_** [parts: all but the implementation and part of the evaluation; read on 2026-12-29]
 A security patch is rewritten so that whoever triggers the fixed bug is moved to an unpatched decoy
 and believes that the exploit worked. **Difference:** it needs a known bug and its patch. We need a
 detector.
 
-**[S7] Araujo and Hamlen, USENIX Security 2015, _Compiler-instrumented, Dynamic Secret-Redaction of Legacy Processes for Attacker Deception_** [abstract]
-Removes secrets from a running Apache process before the attacker is moved into its clone. According
-to later descriptions it keeps the attacker's own session data and removes other users'. **Why it
+- **The exploiting request itself is answered by the decoy**: the process is copied in the middle of it and goes on there. We had credited this to [S10] (2026) alone.
+- **It already keeps the attacker's own session and replaces everybody else's data** ("redacted from all session-specific structures except the attacker's"), in the
+  memory of the web server. We had credited that to [S7]. A database is not treated.
+- A patch decides exactly, so there is no question of false alarms. Our Rule 1 and 2 answer that question for a detector that can be wrong.
+- The copy takes time: about 0.40 s for a malicious request, 0.15 s without the redaction. The authors name it as a way to find out. Ours is tested for this
+  ("Can the decoy be told by its speed").
+- That deceiving is better than refusing is argued, not measured.
+
+**[S7] Araujo and Hamlen, USENIX Security 2015, _Compiler-instrumented, Dynamic Secret-Redaction of Legacy Processes for Attacker Deception_** [parts: introduction, approach; read on 2026-12-29]
+Finds the secrets that [S6] removes by following their flow through the program, with annotated C types instead of a list of structures. "Preserves
+attacker session data without preserving data owned by other users." **Why it
 matters:** "keep what the visitor already knows, replace the rest" is not a new thought. We do it
 for database records and web sessions; they do it for the memory of a C program.
 
@@ -236,8 +246,8 @@ that an optional bait may not be enough.
 
 | | Is the confirming request itself moved? | How are visitors told apart? | Honest traffic in the test | Compared with a refusal? | Private data in the copy | What is counted |
 |---|---|---|---|---|---|---|
-| Shadow honeypots [S5] | Yes | ? | False alarms of two detectors, all answered correctly | ? | Shares the original's state | Attacks found, slowdown |
-| Honey-patches [S6] | Yes | By connection | ? | Protects like the ordinary patch, by design | No real secrets in the decoy | ? |
+| Shadow honeypots [S5] | Yes | Not at all: each request by itself | False alarms of two detectors, all answered correctly | No; a found attack is dropped and later ones filtered | Shares the original's state | Attacks found, slowdown |
+| Honey-patches [S6] | Yes | By connection | Speed only: a patch decides exactly | Protects like the ordinary patch, by design; the gain is argued | Other users' data in memory replaced, the attacker's own kept | Slowdown |
 | SunDEW [S8] | "All the subsequent requests"; the first is not stated | Session cookie, followed through logins; deleting it is a way out | Not measured | **No**, argued only | Invented data proposed; the prototype shared one database | Who sets off which trap, a survey |
 | PARALLAX [S9] | **No**: from the next request on | IP address, after one failed login | Not measured; one mistyped password is enough to be moved | **No**, argued only | Found by name, entropy, role or a language model; replaced by a language model | Requests per visitor in the wild, cloning time, user study on profiles |
 | Gingerbread House [S10] | Yes | One listener per client | One link crawler | **No, stated as open** | Synthetic from the start | Real target compromised, by the benchmark's grader |
@@ -255,10 +265,10 @@ that an optional bait may not be enough.
 | Idea | Whose it is |
 |---|---|
 | Sending an attacker to a copy of the application | [S5], [S6] |
-| Including the request that confirms the attacker | [S10] |
+| Including the request that confirms the attacker | [S6] for a known bug, [S10] for a web application |
 | Holding back an answer that carries a secret | [S10], for one known string |
 | Cloning a web application automatically and inventing its sensitive data | [S9] |
-| Keeping the attacker's own data while removing other people's | [S7], for process memory |
+| Keeping the attacker's own data while removing other people's | [S6] and [S7], for process memory |
 | Asking agents about the real site as a control | [S20] |
 
 **Ours, as far as this search found.** In order of strength. Each still needs the reported run.
@@ -363,8 +373,8 @@ The search cannot prove that nobody did these. It covers what is listed in secti
    `writing/paper-containment/reading/`, on this computer only, because the publishers hold the copyright.
 2. **Gingerbread House [S10]**, arXiv, with the appendices.
 3. **SunDEW [S8]**: read on 2026-12-29, answers in section 2. It does not carry a session over; it says that somebody should.
-4. **Shadow honeypots [S5]**, USENIX website, free. How false alarms are handled.
-5. **Honey-patches [S6] and secret redaction [S7]**.
+4. **Shadow honeypots [S5]**, **honey-patches [S6]** and **secret redaction [S7]**: read in part on 2026-12-29, answers in section 2.
+5. *Secure multi-execution* [S30] (KU Leuven's website): the last source the paper cites that nobody has opened.
 6. **_Delay, Detect, or Mislead?_ [S14]**, arXiv, for the way it measures.
 
 ---

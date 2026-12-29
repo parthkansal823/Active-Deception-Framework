@@ -2184,3 +2184,14 @@ That a login won in the clone must not open the original is not in it.
   next one, 4 of 4 forms; only the exact text is replaced. Two attackers can as well simply tell each other, and no proxy prevents that. A limit, written in the paper.
 - Multiverse databases (HotOS 2019) read too. For reading they promise more than own view does, if the database is replaced. Written so in the review.
 - *Lesson:* read the closest paper before writing the claim. The claim had been in the draft with a "check this" beside it.
+
+## 2026-12-29 (night): the three oldest relatives read in their own words
+
+Shadow honeypots (2005), honey-patches (2014) and secret redaction (2015) had been cited from abstracts. Two sentences of ours were wrong, the second one in our favour:
+
+- **Shadow honeypots do not move anybody to an isolated copy.** The copy shares the application's state on purpose, and a found attack is undone and blocked. Corrected in the introduction.
+- **Honey-patches already answered the exploiting request from the decoy, and kept the attacker's own session while replacing other users' data.** We had given the first to Gingerbread
+  House alone and the second to the 2015 paper. What remains different: they need a known bug and its patch, which decides exactly, and they treat the memory of a process. We have a
+  detector that can be wrong, and a database.
+
+None of our numbered contributions was one of these. One source is left unread, secure multi-execution (2010); its sentence keeps its mark.
