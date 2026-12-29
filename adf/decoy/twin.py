@@ -836,7 +836,6 @@ class Overlay:
         `kind`: the content type. The twin holds "Ines Duarte" where somebody typed `<img onerror=...>`, so the
         application had nothing to escape: written into a web page as it is, it would run (2026-12-29)."""
         write = _writer(kind)
-        text = self.for_visitor(known.values, text, write)
         pairs = [*known.said.items(), *self._pairs(known)]      # an error page repeats the address, password and all
         back = [(write(invented), write(real)) for real, invented in pairs
                 if self.real_of.get(_in_json(invented)) != _in_json(real) or _in_json(real) not in known.values]
@@ -846,7 +845,7 @@ class Overlay:
         for real, invented in pairs if self._holds_a_digest(text) else ():
             if "@" in real:
                 back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
-        text = _swap(text, [(a, b) for a, b in back if a in text])
+        text = self.for_visitor(known.values, text, write, [(a, b) for a, b in back if a in text])
 
         def unmask(m: re.Match) -> str:
             hidden = m.group(0)
@@ -885,8 +884,12 @@ class Overlay:
         return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, value.encode()).hexdigest()
                 for a in self._algorithms]
 
-    def for_visitor(self, seen: set[str], text: str, write=None) -> str:
-        """A response from the twin, as this visitor must see it. `write`: how this kind of page writes a word."""
+    def for_visitor(self, seen: set[str], text: str, write=None, typed: list[tuple[str, str]] = ()) -> str:
+        """A response from the twin, as this visitor must see it. `write`: how this kind of page writes a word.
+        `typed`: (what stands there, what to write) for the values this visitor has typed.
+
+        Both kinds in one pass, and the longer word counts: "Carlton" may stand for their town and "Carlton 15" for
+        something they typed. One after the other, the first replaced half of the second (2026-12-29)."""
         write = write or _in_json
         def one(m: re.Match) -> str:
             v = m.group(0)
@@ -895,7 +898,19 @@ class Overlay:
             if v in self.fake_of:
                 return v if v in seen else self.fake_of[v]
             return write(_out_of_json(self.real_of[v])) if self.real_of[v] in seen else v
-        return self._both.sub(one, text)
+        if not typed:
+            return self._both.sub(one, text)
+        new = dict(reversed(typed))                 # the first of two with the same text counts
+        ways, out, at = _any_way(new), [], 0
+        mine, stored = ways.search(text), self._both.search(text)
+        while mine or stored:
+            # the first in the text, then the longer; what was typed goes before what is stored
+            m = min((x for x in (mine, stored) if x), key=lambda x: (x.start(), -x.end()))
+            out += text[at:m.start()], new[m[0]] if m is mine else one(m)
+            at = m.end()
+            mine = ways.search(text, at) if mine and mine.start() < at else mine
+            stored = self._both.search(text, at) if stored and stored.start() < at else stored
+        return "".join(out) + text[at:]
 
     def issued_by_twin(self, token: str) -> bool:
         """Is this a signed token whose contents exist only in the twin? Both copies of
@@ -1043,11 +1058,14 @@ def _swap(text: str, pairs: list[tuple[str, str]]) -> str:
     """Every first by its second, in one pass: one after the other, a piece of what was just put in could
     be replaced again."""
     new = dict(reversed(pairs))                 # the first of two with the same text counts
-    if not new:
-        return text
-    ways = "|".join(map(re.escape, sorted(new, key=lambda v: (-len(v), v))))
+    return _any_way(new).sub(lambda m: new[m.group(0)], text) if new else text
+
+
+def _any_way(words) -> re.Pattern:
+    """Any of these few words where it stands alone, the longest first."""
+    ways = "|".join(map(re.escape, sorted(words, key=lambda v: (-len(v), v))))
     # `%2Fname`: the F belongs to the sign before the name
-    return re.sub(rf"(?:(?<![^\W_])|(?<=%[0-9A-Fa-f]{{2}}))(?:{ways})(?![^\W_])", lambda m: new[m.group(0)], text)
+    return re.compile(rf"(?:(?<![^\W_])|(?<=%[0-9A-Fa-f]{{2}}))(?:{ways})(?![^\W_])")
 
 
 def _any_of(values) -> re.Pattern:
