@@ -211,7 +211,7 @@ Put the software in front of a website it has never seen. It needs the command t
 to be described by hand.
 
 ```bash
-# learn: seconds to a minute. {port} and {data} are filled in; everything happens on copies with invented people
+# learn: about two minutes, the trial included. {port} and {data} are filled in; everything happens on copies with invented people
 python -m adf.protect learn --start "./board --port {port} --data {data}" --database /var/board/board.db --out site
 
 # serve: visitors go to port 8080, the real site stays where it is
