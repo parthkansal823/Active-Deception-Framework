@@ -3,7 +3,7 @@ The reported run of the second paper, all of it that needs no GPU, in one comman
 
 The kept-aside seeds can be used once. So the whole chain is rehearsed first, on development seeds and small:
 
-    python -m tools.reported_run --rehearse       # about seven minutes on an otherwise idle machine; ends with the paper's tables and
+    python -m tools.reported_run --rehearse       # about ten minutes on an otherwise idle machine; ends with the paper's tables and
                                                   # sentences, marked as drafts
     git tag sem8-eval
     python -m tools.reported_run --check          # says what is missing, runs nothing
@@ -58,8 +58,9 @@ STEPS = [
     Step("Hiding values instead", "redaction.json", _OWN + " --redact", _OWN_SMALL + " --redact", "juiceshop"),
     Step("Two identities", "two_identities.json", "tools.two_identities --shards 2 --fresh-seeds --out {out}",
          "tools.two_identities --shards 1 --place address --out {out}", "juiceshop"),
+    # the times in full in the rehearsal too: with ten pairs the interval was 0.78 to 1.37, which says nothing
     Step("Two worlds", "two_worlds.json", "tools.two_worlds --each 60 --pairs 150 --fresh-seeds --out {out}",
-         "tools.two_worlds --each 6 --pairs 10 --out {out}", "juiceshop"),
+         "tools.two_worlds --each 6 --pairs 150 --out {out}", "juiceshop"),
     Step("Own view, VAmPI", "own_view_vampi.json", "tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds --out {out}",
          "tools.own_view_vampi --sessions 2 --shards 2 --out {out}", "vampi"),
     Step("Own view, VAmPI, nobody moved", "own_view_vampi_nobody_moved.json",

@@ -2220,4 +2220,6 @@ SEM8_PLAN and were committed before own view ran in it).
   none of its towns is one of the six; in another application it could.
 - **The test had two faults of its own.** The shop cuts a search at 200 characters. That turned a part of one family into errors, and also the slow query that shows what a time can tell.
   Nothing it said was wrong, but it had looked at less than we thought. Every query fits now, and a unit test holds that.
+- The whole reported run was rehearsed again with this step in it: 14 of 14 steps. With ten pairs its times said nothing (0.78 to 1.37), so the rehearsal measures them in full, like the other
+  two tests of time: 0.93 to 1.04.
 - *Lesson:* test the sentence, not a list of ways in which it might fail. And a control that comes out weak (1.24 where 3 was expected) is a fault of the test until shown otherwise.

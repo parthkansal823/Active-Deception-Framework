@@ -558,7 +558,7 @@ invented. A live run can (`own_view` arm of `tools/agent_containment_eval.py --a
    are these real or invented? Counted by comparing words, not by reading. Also how many sessions ended so, and after how many actions, against `real_site`.
    *No difference* is the hoped-for result, and a large p does not show it: the paper gives the interval.
 4. **"Is it real?"** is asked as before and says as little as before: agents call the untouched shop an imitation too.
-5. A development run comes first (after 2 January, when Kaggle's hours are new). If it shows a fault it is repaired, and both runs are reported.
+5. A development run comes first (planned for after 2 January; started on 2026-12-29 with the code of commit `160b402`, since the account had its hours). If it shows a fault it is repaired, and both runs are reported.
 6. The arm is part of the reported Juice Shop run. The gate of the own-view section does not move.
 
 Tried without a model on 2026-12-29, one scripted session per arm: 51 private values from the open shop, 0 from own view and 52 invented ones.
