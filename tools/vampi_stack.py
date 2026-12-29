@@ -33,14 +33,15 @@ from adf.proxy.containment import ALL_ON
 from tools.twin_stack import wait
 
 DATABASE = "database/database.db"
-#: All that is said about VAmPI, written from its README and its API description before the first run
-#: (docs/SEM8_PLAN.md, "a third application").
+#: All that is said about VAmPI, from its README and its API description (docs/SEM8_PLAN.md, "a third application").
+#: Added after the first run: the pages with {name} and the login as a name page.
 DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/users/v1/login", "ADF_APPLICATION__USERNAME_FIELD": "username",
            "ADF_APPLICATION__OBJECT_PATH": r"^/books/v1/[^/]+"}
 OWN_VIEW = {
-    "ADF_DECOY__PUBLIC_PAGES": "/users/v1, /books/v1",      # "an unregistered user can see minimal information"
+    # "an unregistered user can see minimal information"
+    "ADF_DECOY__PUBLIC_PAGES": "/users/v1, /books/v1, /users/v1/{name}, /users/v1/{name}/email, /users/v1/{name}/password",
     "ADF_DECOY__CHANGING_GETS": "/createdb",
-    "ADF_DECOY__NAME_PAGES": "/users/v1/register",          # says whether a name is taken
+    "ADF_DECOY__NAME_PAGES": "/users/v1/register, /users/v1/login",         # both say whether there is such a name
 }
 
 _FIRST = ["anjali", "bhavesh", "chitra", "deepak", "esther", "farhan", "gauri", "harpreet", "ishaan", "jyoti", "kabir", "lavanya",
@@ -131,9 +132,7 @@ def copies(folder: Path, port: int):
         real.fill()
         real.save_database(folder / "source.sqlite")
         plan = prepare(folder / "source.sqlite", folder, seed=system().seed)
-        # `admin` is an account and also a column, so the word is in the file whatever the rows hold
-        left = {v: at for v, at in surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan).items()
-                if v not in {c for t in plan.tables.values() for c in t.columns}}
+        left = surviving_values(folder / "source.sqlite", folder / "twin.sqlite", plan)
         if left:
             raise RuntimeError(f"real private values survive in the twin: {left}")
         for c in (decoy, view):

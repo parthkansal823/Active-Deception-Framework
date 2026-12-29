@@ -414,6 +414,8 @@ class Proxy:
         state._last_bite = None      # type: ignore[attr-defined]
         state._last_vector = None    # type: ignore[attr-defined]
 
+        if self.own_view is not None:
+            await self.own_view.recognise(request, body)
         contained = self._contain_early(request, body, state, session_id)
         if contained:
             state.diverted = True
@@ -465,6 +467,8 @@ class Proxy:
             if own_view is not None and not decoy_fallback:
                 upstream_response, aside = await own_view.answer(request, body, state)
             else:
+                if self.own_view is not None and state.diverted:
+                    await self.own_view.confirm(request, body, state)
                 upstream_response = await self._forward(request, body, upstream, state)
         except httpx.HTTPError as exc:
             # A DIVERTED session whose decoy is unreachable must never be served
@@ -801,9 +805,11 @@ class Proxy:
         text, kind = multipart.typed_text(request, body), request.headers.get("content-type", "")
         if inside:
             known = view.known(request, state, text) if view is not None else self.twin.seen_before(state.seen_values, state.own)
-            self.twin.as_typed(state.own, known, path, urllib.parse.unquote_plus(query), text)
+            leave = frozenset() if view is not None and view.is_about_somebody(path) else self.twin.names_in_address(path)
+            self.twin.as_typed(state.own, known, path, leave=leave)
+            self.twin.as_typed(state.own, known, urllib.parse.unquote_plus(query), text)
             known.values |= state.own.values        # not the passwords: an account's own come last and count
-            there, query = self.twin.into_twin(known, path), self.twin.fields_into_twin(known, query)
+            there, query = self.twin.into_twin(known, path, leave=leave), self.twin.fields_into_twin(known, query)
             if there != path:
                 raw = urllib.parse.quote(there, safe="/:@!$&'()*+,;=~-._")
             if "multipart/form-data" in kind.lower():
@@ -1176,7 +1182,8 @@ def create_app(proxy: Proxy | None = None) -> FastAPI:
             if p is not None:
                 await p.aclose()
 
-    app = FastAPI(title="ADF reverse proxy", docs_url=None, redoc_url=None, lifespan=lifespan)
+    # no page of its own, or /openapi.json tells everybody that there is a proxy (it did until 2026-12-29)
+    app = FastAPI(title="ADF reverse proxy", openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
 
     if proxy is not None:
         app.state.proxy = proxy

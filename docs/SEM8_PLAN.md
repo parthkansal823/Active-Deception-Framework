@@ -204,8 +204,10 @@ Fixed now, before any final number exists.
    | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
    | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
    | Juice Shop, AI agents | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
+   | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved` into another file | needs Docker or `JUICESHOP_DIR` |
+   | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved` | needs `VAMPI_DIR` |
 
-   The first two refuse to overwrite a reported run. The agent runs refuse to continue a
+   The first two and the last two refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
    Then `python -m tools.paper_tables` writes the tables of the paper from the result files. It refuses
@@ -441,6 +443,21 @@ of a column. The exception is in `tools/vampi_stack.py`.
 
 *Not measured:* guessing a weak password. Whoever has the right name and password is that person, with and without us.
 
+**First run** (`data/eval/own_view_vampi_first_run.json`, `adf/` as it was):
+
+- **Honest answers unchanged: 392 of 888 (44.1%).** Nobody who already had an account could sign in, because the proxy only
+  recognised a password kept as a digest.
+- **It leaked.** No value of anybody who was there when the twin was made got out (10,952 without a defence). But **180 values of people who
+  joined later did**: their passwords, for the same reason. "0 foreign values" was true for Juice Shop and not in general.
+
+**After general repairs** (`own_view_vampi_dev.json`): **876 of 888 (98.6%), no foreign value** in 108 attack sessions of 9 kinds, 11,119
+without a defence. The same with nobody moved. The 12 left are one page, the API's own manual, whose example is the password of
+the demo account; own view never shows a password as public. Juice Shop is unchanged by the repairs: 1,401 of 1,413 and 0 of 5,091.
+
+**What was said about the application:** four addresses and its login before the first run, four more after it.
+The repairs and three faults found on the way are in DECISIONS.md, 2026-12-29 (night). **The paper must report 44.1% and the 180 values
+next to the final numbers.**
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
@@ -532,15 +549,15 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - `pragma_database_list` in the live decoy shows an empty file name.
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.
-- All traffic so far is scripted, against two applications.
+- All traffic so far is scripted, against three applications (the third for own view only).
 - **An honest search with an apostrophe can be diverted early in a session.** On the
   portal, signing in and searching `O'Brien` straight away gives p = 0.99, and after two
   pages 0.95. After five pages it is 0.16. The application really does answer with a
   database error, and one error in three requests looks like probing. Semester 7
   reported no such diversions because its honest visitors browse more first. The number
   was measured correctly; the claim must say so. Fixing it means refitting the meter.
-- The generated twin covers SQLite only, and recognises a submitted password only if the
-  application stores it as plain MD5, SHA-1 or SHA-256.
+- The generated twin covers SQLite only. It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
+  or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still
   works there, but signing in again does not.
 - All diverted visitors share one twin, so one can see what another changes.

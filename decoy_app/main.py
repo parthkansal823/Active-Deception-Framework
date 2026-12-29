@@ -99,7 +99,7 @@ notebook = FactNotebook(cfg.get("databases.fact_notebook_dsn", "sqlite:///data/d
                         seed=SEED)
 CRED = planted_credential(SEED)
 
-app = FastAPI(title="Northbridge Staff Portal", docs_url=None, redoc_url=None)
+app = FastAPI(title="Northbridge Staff Portal", openapi_url=None, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=TARGET_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=str(TARGET_DIR / "templates"))
 decoy_log = LogStore(default_log_path("decoy-access", cfg.log_dir))

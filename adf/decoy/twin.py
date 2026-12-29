@@ -39,6 +39,7 @@ import hmac
 import json
 import random
 import re
+import secrets
 import shutil
 import sqlite3
 import urllib.parse
@@ -46,6 +47,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from adf.decoy import stored_password
 from adf.decoy.credential import honey_password
 from adf.decoy.world import _FIRST, _LAST
 
@@ -70,8 +72,11 @@ _BY_NAME = [
 #: The same for form fields that match no column. Only what is private in any application.
 _FIELDS = [("password", re.compile(r"pass(word|wd|phrase)?|pwd", re.I)),
            *((k, p) for k, p in _BY_NAME if k in ("email", "card", "phone", "token"))]
+#: What the application can be expected to accept. Nothing: only the letters are changed.
+_ORDINARY = {"email": re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"), "password": re.compile(r"(?!)"), "username": re.compile(r"(?!)")}
 _PASSING = re.compile(r"\d{4,8}|eyJ[\w-]+\.[\w-]+\.[\w-]*")
-_HASHES = {32: "md5", 40: "sha1", 64: "sha256"}
+_HASHES = {32: "md5", 40: "sha1", 64: "sha256", 96: "sha384", 128: "sha512"}
+_DIGEST = re.compile(r"[0-9a-fA-F]{32,}")
 _STREETS = ["Harbour Lane", "Mill Road", "Station Street", "Orchard Way", "Bridge Street", "Elm Grove"]
 _CITIES = ["Ashford", "Brookfield", "Carlton", "Denham", "Eastleigh", "Fairview"]
 _TEXTS = ["Submitted for review.", "No further action needed.", "Please confirm the details.",
@@ -214,15 +219,24 @@ class _Faker:
             return f"{first}.{last}@{self.domain}".lower()
         if kind == "password":
             password = honey_password(self.seed, uid if uid is not None else 0)
+            if stored_password.is_salted(text):
+                salt = self.shape(rng, stored_password.salt_of(text))
+                return stored_password.stored_like(text, password, salt) or self.shape(rng, text)
+            if not _DIGEST.fullmatch(text):
+                return password                 # this application keeps it as it is
             algorithm = _HASHES.get(len(text)) if re.fullmatch(r"[0-9a-f]+", text) else None
             return hashlib.new(algorithm, password.encode()).hexdigest() if algorithm else self.shape(rng, text)
         if kind in ("phone", "card"):
             out = "".join(str(rng.randint(0, 9)) if ch.isdigit() else ch for ch in text)
-            out = re.sub(r"\d", str(rng.randint(1, 9)), out, count=1)       # never a leading zero
+            out = re.sub(r"\d", str(rng.randint(1, 9)) if not re.match(r"\D*0", text) else "0", out, count=1)
             if isinstance(real, int) and out[0] == "9" and len(out) == 16:
                 out = "8" + out[1:]             # above 2**53 a program in JavaScript rounds the last digit
             if kind == "card" and out.isdigit():
-                out = _luhn(out)
+                right = _luhn(out)
+                if _luhn(text) == text:
+                    out = right
+                elif out == right:              # a wrong number stays wrong
+                    out = out[:-1] + str((int(out[-1]) + 1) % 10)
             return int(out) if isinstance(real, int) else out
         if kind == "ip":
             return f"10.{rng.randint(0, 255)}.{rng.randint(0, 255)}.{rng.randint(1, 254)}"
@@ -350,6 +364,8 @@ def surviving_values(source: Path, twin: Path, plan: Plan) -> dict[str, str]:
     # integers are stored in binary, so they are compared through SQL instead
     check = sqlite3.connect(twin)
     try:
+        for (sql,) in check.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL"):
+            raw = raw.replace(sql.encode(), b"")        # an account may be called like a column: `admin`
         numbers = {str(v) for t in plan.tables.values() if t.personal for c in t.columns
                    for (v,) in check.execute(f"SELECT {_q(c)} FROM {_q(t.name)}") if isinstance(v, int)}
     finally:
@@ -378,6 +394,7 @@ def load_script(twin: Path, plan: Plan) -> str:
 
 #: A value shown in part: stars, and what the application lets through.
 _MASKED = re.compile(r"(?=[^\s\"'<>,:]{5})[^\s\"'<>,:*]*\*[^\s\"'<>,:]*")
+_KEY = re.compile(r'"\s*:')
 _JWT = re.compile(r"\beyJ[\w-]+\.([\w-]+)\.[\w-]*")
 
 
@@ -395,6 +412,8 @@ class Own:
         self.names: dict[str, str] = {}             # what they sign in with -> what the twin calls it
         self.passwords: dict[str, str] = {}         # stored form of the real one -> the twin's
         self.twin_password = ""
+        self.salted = ""                            # the real one, where a password cannot be looked up
+        self.refused: set[str] = set()              # tried and wrong, or every look would cost the slow function again
 
     def take(self, other: Own) -> None:
         self.values |= other.values
@@ -469,6 +488,7 @@ class Overlay:
                             mine = people.setdefault(person, Own())
                             mine.values.add(str(a))
                             mine.twin_password = mine.passwords[str(a)] = self._password[str(a)]
+                            mine.salted = str(a) if stored_password.is_salted(str(a)) else ""
         finally:
             real.close(), fake.close()
         self.fake_of = pairs
@@ -477,7 +497,22 @@ class Overlay:
         self._real = _any_of(pairs)
         self._both = _any_of([*pairs, *self.real_of])
         self._fake = _any_of(b for b in self.real_of if len(b) >= 8)
-        self._algorithms = {a for a in (_HASHES.get(len(h)) for h in self._password) if a}
+        salted = [h for h in self._password if stored_password.is_salted(h)]
+        #: Stored in a form this proxy cannot compute: nobody with one could be recognised.
+        self.unreadable = sorted({h[:12] for h in salted if not stored_password.is_known(h)}
+                                 | {h[:12] for h in self._password if _DIGEST.fullmatch(h) and len(h) not in _HASHES})
+        self._any_salted, self._key = next(iter(salted), ""), secrets.token_bytes(16)
+        #: How this application stores a password: names of digests, "" for as it is, and "salted" for one that was
+        #: tried once and is remembered here under a digest of our own.
+        self._algorithms = sorted({_HASHES[len(h)] if _DIGEST.fullmatch(h) else "" for h in self._password
+                                   if h not in salted and (len(h) in _HASHES or not _DIGEST.fullmatch(h))}
+                                  | ({"salted"} if salted else set()))
+        #: Private values that are also the name of a column, and so of a field in many answers.
+        self._words = {c for t in plan.tables.values() for c in t.columns} & pairs.keys()
+        self._usernames = {a for a, k in self._kinds.items() if k == "username"}
+        #: Columns that hold each value once only: the application tells everybody whether one is taken.
+        self._once = {c.lower() for c in _unique_columns(source, plan)}
+        self._stored: dict[str, tuple[int, str]] = {}           # typed in since, and accepted -> its key in `typed`
         self._accounts: dict[str, list[Own]] = {}
         for own in people.values():
             for name in own.names:
@@ -496,6 +531,8 @@ class Overlay:
 
     def notice_password(self, seen: set[str], body: str) -> None:
         """A login the real application accepted: this visitor knows that password."""
+        for own, _, _, _, password in self.proof(body) if self._any_salted else ():
+            self._password[self._quick(password)] = own.twin_password
         seen.update(h for v in _strings(body) for h in self._hashes(v) if h in self._password)
 
     # -- what one visitor may see, and what the twin may be told --
@@ -509,10 +546,41 @@ class Overlay:
 
     def proven(self, body: str) -> Own | None:
         """Whose correct name and password is this? Decided here and not by the application, which
-        an injection can talk into letting anybody in."""
-        said = _strings(body)
-        hashes = {h for v in said for h in self._hashes(v)}
-        return next((own for name in said for own in self._accounts.get(name, ()) if hashes & own.passwords.keys()), None)
+        an injection can talk into letting anybody in. Theirs, if the application agrees: the password
+        may be an old one, or not enough."""
+        return next((own for own, *_ in self.proof(body)), None)
+
+    def proof(self, body: str):
+        """(whose, field of the name, name, field of the password, password), for each way to read it. The two
+        must stand in two fields: for an account called like its password, the name alone proved it (2026-12-29)."""
+        said = [(n, str(v)) for n, v in _fields(body)]
+        for i, (name_field, name) in enumerate(said):
+            for own in self._accounts.get(name, ()):
+                for j, (field_, v) in enumerate(said):
+                    if j != i and (any(h in own.passwords for h in self._hashes(v))
+                                   or (self._kind_of_field(field_) == "password" and self._opens(own, v))):
+                        yield own, name_field, name, field_, v
+
+    def _opens(self, own: Own, password: str) -> bool:
+        """The slow way, once for each password."""
+        quick = self._quick(password)
+        if not own.salted or quick in own.refused:
+            return False
+        if stored_password.opens(own.salted, password):
+            own.passwords[quick] = own.twin_password
+            return True
+        if len(own.refused) < 1000:
+            own.refused.add(quick)
+        return False
+
+    def _quick(self, password: str) -> str:
+        return hmac.new(self._key, password.encode(), hashlib.sha256).hexdigest()
+
+    def recognise(self, body: str) -> None:
+        """`proof`, for a thread of its own: everything slow in it is remembered. An unknown name takes as
+        long as a wrong password, or the time would tell which names exist."""
+        if self._any_salted and next(self.proof(body), None) is None and not any(s in self._accounts for s in _strings(body)):
+            stored_password.opens(self._any_salted, "nobody")
 
     def named(self, *texts: str) -> Own:
         """The accounts whose name or address was typed here in full."""
@@ -521,6 +589,19 @@ class Overlay:
             for own in self._accounts.get(name, ()):
                 out.names[name] = own.names[name]
         return out
+
+    def taken(self, mine: list[Own], body: str) -> tuple[Own, set[tuple[str, str]]]:
+        """Values typed into a field that allows each of them once, and somebody else already has. The
+        application will refuse, and the twin must too, or it holds a row more from then on. So for
+        this one request the twin is told their counterparts. Returns them, and (field, value)."""
+        out, given = Own(0), set()
+        theirs_already = {k[1] if isinstance(k, tuple) else k for own in mine for k in (*own.values, *own.names)}
+        for name, v in ((n, str(v)) for n, v in _fields(body) if n.lower() in self._once):
+            theirs = v if v in self.fake_of else self._stored.get(v)
+            if theirs is not None and v not in theirs_already:
+                out.values.add(theirs)
+                given.add((name, v))
+        return out, given
 
     def _kind_of_field(self, name: str, value: object = "") -> str | None:
         """What a visitor types into a field of this name. A form need not call it what the
@@ -549,35 +630,49 @@ class Overlay:
             if (name, v) in given or kind is None or not v.strip() or v in self._kept or {v, _in_json(v)} & own.values:
                 continue
             if kind == "password":
-                for h in self._hashes(v):
+                invented = self._unused(own.values | new.values, own.key, kind, v)
+                for h, theirs in zip(self._hashes(v), self._hashes(invented), strict=True):
                     if h in own.passwords:
                         continue
-                    invented = honey_password(self._seed, int(h[:7], 16))
-                    self.honey.add(invented)
+                    if len(invented) >= 8 and not invented.isdigit():       # shorter, somebody else may type it by chance
+                        self.honey.add(invented)
                     new.passwords[h] = invented
-                    self._pair(new, h, next(x for x in self._hashes(invented) if len(x) == len(h)))
+                    if h != self._quick(v):         # that one exists only here
+                        self._pair(new, h, theirs)
             elif (own.key, v) not in self.typed:
                 fake = self._unused(own.values | new.values, own.key, kind, value)
-                if kind in ("email", "username"):       # must not be somebody's already
+                if kind == "email" and _ORDINARY["email"].fullmatch(v):         # must not be somebody's already
                     n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
-                    fake = fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}"
+                    fake = fake.replace("@", f"{n}@")
                 self._pair(new, v, fake)
                 if kind in ("email", "username"):
                     new.names[v] = fake
+                if kind == "username":
+                    self._usernames.add(v)
         own.take(new)
         return new
 
     def _unused(self, values: set, key, kind: str, value: object) -> str:
         """An invented value that stands for nothing else this visitor knows, typed or stored: a town and
-        a state that both became Carlton could not be told apart on the way back."""
+        a state that both became Carlton could not be told apart on the way back.
+
+        What the application will refuse, the twin must refuse too, or they run apart for everybody. So a password or
+        a name to sign in with keeps its length and the kind of every letter, and so does anything that is not
+        an ordinary value of its kind: "not an address" must not become an address."""
         taken, fake = {self.typed.get(k) or self.fake_of.get(k) for k in values}, ""
         for attempt in range(20):
-            fake = str(_Faker(f"{self._seed}:{key}:{attempt}", self._domain).value(kind, value, None, 0, 0))
-            if fake not in taken and fake != str(value):
+            faker = _Faker(f"{self._seed}:{key}:{attempt}", self._domain)
+            if (_ORDINARY[kind].fullmatch(str(value)) if kind in _ORDINARY else 2 < len(str(value)) < 60):
+                fake = str(faker.value(kind, value, None, 0, 0))
+            else:
+                fake = faker.shape(faker.rng(kind, value), str(value))
+            if fake not in taken and fake != str(value) and fake not in self._typed_fakes and fake not in self.real_of:
                 return fake
+        if kind == "password":
+            return honey_password(self._seed, _number(f"{key}:{value}"))
         return f"{fake} {len(taken)}"
 
-    def as_typed(self, own: Own, known: Own, *texts: str) -> None:
+    def as_typed(self, own: Own, known: Own, *texts: str, leave: frozenset[str] = frozenset()) -> None:
         """A stranger's real value in a request stays what the visitor typed, for them, and the twin gets
         something that stands for nobody. Sent on as it was, it came back as its invented
         counterpart: type an administrator's address into any form, and see which row is theirs
@@ -585,11 +680,11 @@ class Overlay:
         mine = known.values | known.names.keys() | {k[1] for k in known.values if isinstance(k, tuple)}
         # as written, and as the application will read it: a letter may be escaped
         for v in {v for text in texts for t in (text, *_strings(text)) for v in self._real.findall(t)}:
-            if v not in mine:
+            if v not in mine and v not in leave:
                 kind = self._kinds[v]
                 fake = self._unused(known.values | own.values, f"{own.key}:typed", kind, v)
                 n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
-                self._pair(own, v, fake.replace("@", f"{n}@") if "@" in fake else f"{fake}{n}" if kind == "username" else fake)
+                self._pair(own, v, fake.replace("@", f"{n}@"))
 
     def seen_before(self, seen: set[str], own: Own) -> Own:
         """What a visitor may see who was moved here after reading the real application."""
@@ -607,6 +702,9 @@ class Overlay:
     def accepted(self, own: Own | None, new: Own, *, by_twin: bool) -> None:
         """The application took these values. `own` is the account signed in, if any. If they are a
         new account, a new name or a new password, their owner can prove who they are from now on."""
+        for k in new.values:
+            if isinstance(k, tuple):
+                self._stored.setdefault(k[1], k)
         if own is None and new.names and new.passwords:                 # somebody joins
             for name in new.names:
                 self._accounts.setdefault(name, []).append(new)
@@ -627,21 +725,33 @@ class Overlay:
     def account(self, name: str) -> Own | None:
         return next(iter(self._accounts.get(name, ())), None)
 
+    def names_in_address(self, path: str) -> frozenset[str]:
+        """Parts of an address that somebody is also called. `/admin/` is a page of most applications and `admin` an
+        account of many: only a page declared to be about the person named in it is translated there."""
+        return frozenset(p for p in path.split("/") if p in self._usernames)
+
+    def shown_of(self, name: str, public: Own) -> Own:
+        """What the site shows to anybody of the person called `name`."""
+        out = Own()
+        for own in self._accounts.get(name, ()):
+            out.values |= own.values & public.values
+        return out
+
     def _pairs(self, known: Own) -> list[tuple[str, str]]:
         """(real, invented), the longest first."""
         out = [(k[1], self.typed[k]) if isinstance(k, tuple) else (k, self.fake_of.get(k) or self._plain.get(k, ""))
                for k in known.values]
         return sorted((p for p in out if p[1]), key=lambda p: (-len(p[0]), p))
 
-    def into_twin(self, known: Own, value: str, field: str = "") -> str:
-        """One value from this visitor, as the twin must read it. Somebody whose name is also their
-        password is understood by the field it stands in."""
+    def into_twin(self, known: Own, value: str, field: str = "", leave: frozenset[str] = frozenset()) -> str:
+        """One value from this visitor, as the twin must read it, except the words in `leave`. Somebody
+        whose name is also their password is understood by the field it stands in."""
         password = next((known.passwords[h] for h in self._hashes(value) if h in known.passwords), None)
         if password and (value not in known.names or self._kind_of_field(field) == "password"):
             return password
         if value in known.names:
             return known.names[value]
-        return _swap(value, [(real, invented) for real, invented in self._pairs(known) if real in value])
+        return _swap(value, [(real, invented) for real, invented in self._pairs(known) if real in value and real not in leave])
 
     def fields_into_twin(self, known: Own, fields: str) -> str:
         """A query string or a form, field by field."""
@@ -717,12 +827,16 @@ class Overlay:
         return not said.isdisjoint(own.names)
 
     def _hashes(self, value: str) -> list[str]:
-        return [hashlib.new(a, value.encode()).hexdigest() for a in self._algorithms]
+        """A password in every form this application stores one in."""
+        return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, value.encode()).hexdigest()
+                for a in self._algorithms]
 
     def for_visitor(self, seen: set[str], text: str) -> str:
         """A response from the twin, as this visitor must see it."""
         def one(m: re.Match) -> str:
             v = m.group(0)
+            if v in self._words and text[m.start() - 1:m.start()] == '"' and _KEY.match(text, m.end()):
+                return v                        # the name of a field, not a person
             if v in self.fake_of:
                 return v if v in seen else self.fake_of[v]
             return self.real_of[v] if self.real_of[v] in seen else v
@@ -745,6 +859,20 @@ class Overlay:
     def carries_honey(self, body: str) -> bool:
         """A password that could only have been cracked from the twin's own table."""
         return any(v in self.honey for v in _strings(body))
+
+
+def _unique_columns(database: Path, plan: Plan) -> set[str]:
+    conn = sqlite3.connect(database)
+    try:
+        out = set()
+        for t in plan.tables.values():
+            for _, index, unique, *_ in conn.execute(f"PRAGMA index_list({_q(t.name)})").fetchall() if t.personal else ():
+                cols = [c for _, _, c in conn.execute(f"PRAGMA index_info({_q(index)})")]
+                if unique and len(cols) == 1 and t.kinds.get(cols[0], "keep") != "keep":
+                    out.add(cols[0])
+        return out
+    finally:
+        conn.close()
 
 
 def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
@@ -800,6 +928,10 @@ def _same_mask(hidden: str, invented: str, real: str) -> str | None:
     if len(real) != len(hidden):
         return None
     return "".join("*" if h == "*" else r for h, r in zip(hidden, real, strict=True))
+
+
+def _number(value: str) -> int:
+    return int(hashlib.sha256(value.encode()).hexdigest()[:7], 16)
 
 
 def _in_json(value) -> str:

@@ -177,7 +177,8 @@ decoy:
   # protect it like the application's own database. Needs containment.link_sessions.
   twin_dir: ""
   # The rest is for containment.own_view; adf/proxy/ownview.py says what each one is for. Lists are
-  # comma-separated. In public_pages {1-49} is a range, and =/path is not read, only allowed to show.
+  # comma-separated. In public_pages {1-49} is a range, =/path is not read, only allowed to show, and
+  # /people/{name} is about the person named in it.
   # The twin everybody reads from. Empty = the decoy itself; a third copy keeps honest visitors
   # apart from what caught ones change.
   view_upstream: ""

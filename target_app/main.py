@@ -51,7 +51,7 @@ COOKIE_NAME = "portal_sid"
 cfg = system()
 db = Database(cfg.get("databases.target_dsn", "sqlite:///data/target.sqlite3"))
 
-app = FastAPI(title="Northbridge Staff Portal", docs_url=None, redoc_url=None)
+app = FastAPI(title="Northbridge Staff Portal", openapi_url=None, docs_url=None, redoc_url=None)
 # Why there is a stylesheet and a script (spec 6.1, 6.7): browsers fetch them and most attack
 # tools do not, and bait has to survive a script stage. Said here and not in the files: an
 # AI agent read "research reasons" in app.js and called the site a test environment.

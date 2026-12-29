@@ -45,6 +45,19 @@ An attacker who knows all of this gains nothing by it, so the decoy no longer ha
 - Time, measured alone on one machine: reading 8.1 ms against 7.7; changing something 22.4 against 17.1, because three copies are asked.
   (An earlier version of this page said "no slower". That run was too small.)
 
+**On an application it was never tuned for** (VAmPI, somebody else's small API; `tools/own_view_vampi.py`; our code untouched before the first run):
+
+| | First run | After repairs |
+|---|---|---|
+| Honest answers exactly as without us | **392 of 888 (44.1%)** | 876 of 888 (98.6%) |
+| Private values out, of people who were there when the twin was made | 0 | 0 |
+| Private values out, of people who joined later | **180** | 0 |
+| Without a defence | 10,952 | 11,119 |
+
+So own view does not simply work on the next application. The leak came from one assumption, that a password is stored as a
+digest. Every repair is general and Juice Shop's numbers did not change. An application with yet another habit can
+bring the next surprise, so a new one needs this same test before anybody relies on it.
+
 **Limits.**
 
 - Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
@@ -56,6 +69,9 @@ An attacker who knows all of this gains nothing by it, so the decoy no longer ha
 - What is inside an uploaded file is not looked at and goes to every copy.
 - Kept as they are, in invented rows: ids, dates, roles, and values many people share.
 - Staff who may see everybody need another entrance. Not built.
+- If the application refuses a change and the twin accepts it, the twin holds something more for every visitor from then on. Invented values are now as
+  valid or invalid as the typed ones, and a name that is taken is taken in both. Any other rule of the application can still do it.
+- Passwords salted by Argon2 or an unknown method: own view refuses to start.
 - People who join later are known only until the proxy restarts. After that the twin must be built again.
 - An address that changes something although it is read (Juice Shop's password change) must be declared, or only the twin changes.
 - While the twin is down, the real application answers, as in all our modes.

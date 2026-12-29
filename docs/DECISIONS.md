@@ -1997,3 +1997,38 @@ by default, as before; the paper should show both.
 **What our own tests had missed.** The test for a forgotten password passed while the twin refused the new password, because it only
 looked at the page. It now also asks whether the twin signed the visitor in. And the clash of two invented towns was visible only with
 suspects *not* moved: a mode that hides a fault is not a mode without it.
+
+## 2026-12-29 (night) — Own view on an application nobody had tuned it for
+
+**Why a third application.** Declarations and repairs were all made while looking at Juice Shop. We took VAmPI, wrote the
+visitors, attacks and declarations first, and did not touch `adf/` before the first run. It gave 44.1% unchanged answers and
+180 leaked values. That is the most useful number we have on own view, and it stays in the paper.
+
+**Repairs, none of which mentions VAmPI:**
+
+1. *Passwords stored as they are.* The proxy looked for digests only. So nobody could sign in, and a newcomer's password was
+   passed to the twin as typed. This was the leak.
+2. *Salted passwords* (Werkzeug, Django, bcrypt). Neither application needed it, most real ones do. The slow check runs once
+   per password, outside the event loop, and an unknown name takes as long as a wrong password. With any other form own
+   view does not start, because it could recognise nobody.
+3. *A field called like a person.* An account `admin` and a field `admin` in every answer: the field was renamed. The name of a
+   column is now left alone where it stands as a field, and part of an address (`/admin/`) is not taken for an account.
+4. *Pages about a person by name*: `/people/{name}` in `public_pages`. It shows what the other public pages show of that one person. An
+   injection in the address is not a name, so it gets nothing.
+5. *What is taken is taken in both.* For a column that allows each value once, the twin is told the counterpart. Otherwise it accepted
+   what the application refused and held a row more.
+6. *What is refused is refused in both.* "Not an address" used to become a proper invented address. A typed password or name now
+   keeps its length and the kind of every letter.
+7. *A list changes with what is below it.* After a change to `/people/join`, `/people` is read again at once.
+
+**Three faults in our own proof of who somebody is.** None was seen by an evaluation; they were found by reading the code again, and each
+has a test that fails without the repair.
+
+- Somebody already caught needed only the password. The second factor was never asked for, and an old, changed password still
+  worked. The application itself is now asked, with two fields and nothing else the visitor sent.
+- For an account whose name is also its password, the name alone was enough. The two must now stand in two fields.
+- The proxy answered `/openapi.json` itself, with the title "ADF reverse proxy". Anybody could see that something stood in front.
+  It was so from the first commit on (August 2026), in semester 7 too. Requests for that page were not logged either.
+
+**What this says about our method.** Our own attacks on Juice Shop gave 0 before and after these faults were repaired. An
+evaluation with 0 leaks shows that these attacks fail, not that none can work. The paper has to say it that way.

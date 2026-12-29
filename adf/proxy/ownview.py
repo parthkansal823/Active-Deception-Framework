@@ -24,12 +24,14 @@ That one is told of every change too, so nothing disappears for a visitor who is
 
 WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.yaml:
   public_pages     pages whose personal values the site shows to anybody; `/path:field` if only that
-                   field of the answer is meant to be public
+                   field of the answer is meant to be public. `/people/{name}` is a page about the person
+                   named in it: true for that person is what the other pages show of them
   paired_pages     pages holding something each copy draws for itself, such as a captcha
   drawn_fields     fields of an answer in which each copy writes a value of its own that belongs to
                    this visitor, such as an order number; `/path:field` for one address only
   changing_gets    addresses that change something although they are read
-  name_pages       addresses where somebody not signed in types a name or address in full
+  name_pages       addresses where somebody not signed in types a name or address in full. The login
+                   too, if it tells a wrong password from an unknown name
 
 WHAT IT DOES NOT COVER.
   * A request that changes something has to reach the real application, and whether that accepted
@@ -109,14 +111,18 @@ class OwnView:
     def __init__(self, proxy, get) -> None:
         """`get(name, default)` reads one setting of the `decoy:` section."""
         self.proxy = proxy
+        if proxy.twin.unreadable:
+            raise ValueError("containment.own_view must recognise people by their password, and cannot with those stored as "
+                             f"{', '.join(proxy.twin.unreadable)}... (adf/decoy/stored_password.py)")
         self.upstream = str(get("view_upstream", "") or "") or proxy.decoy_upstream
         self.seconds = float(get("public_seconds", 300))
         self._shows: dict[str, set[str]] = {}               # page -> the fields that are public, none named: all
         for page in expand(str(get("public_pages", "") or "")):
             at, _, name = page.rpartition(":")
             self._shows.setdefault(at or page, set()).update([name] if at else [])
+        self._about = [re.compile("([^/]+)".join(map(re.escape, p.split("{name}")))) for p in self._shows if p.count("{name}") == 1]
         # "=/path": its answers may show public values, but it is not a page to read them from
-        self.pages = [p for p in self._shows if not p.startswith("=")]
+        self.pages = [p for p in self._shows if not p.startswith("=") and "{name}" not in p]
         self._open = {p.removeprefix("=") for p in self._shows}
         #: What each page shows to anybody. A page may show its own only, one with "=" those of all.
         self._public: dict[str, Own] = {p: Own() for p in self.pages}
@@ -125,26 +131,65 @@ class OwnView:
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
         self._due, self._first, self._later = 0.0, asyncio.Lock(), None
 
+    async def recognise(self, request: Request, body: bytes) -> None:
+        """Checking a salted password takes a tenth of a second or more. Not while everybody waits."""
+        if request.url.path == self.proxy.dialect.login_path:
+            await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
+
     def known(self, request: Request, state, text: str = "") -> Own:
         """Everything real that this visitor may see on this page. A public name stays invented
         elsewhere, or a dump would tell which row, role and date belong to it. This holds for
-        somebody who was caught as well: their own password still opens their own account."""
+        somebody who was caught as well: their own password still opens their own account (`confirm`)."""
         p, path = self.proxy, request.url.path
         if not hasattr(request.state, "adf_named"):
-            if path == p.dialect.login_path:
-                own = request.state.adf_named = p.twin.proven(text)
-                if own is not None and not any(own is a for a in state.accounts):
-                    state.accounts.append(own)
-            else:
-                request.state.adf_named = p.twin.named(request.url.query, text) if path in self.names else None
+            own = p.twin.proven(text) if path == p.dialect.login_path else None
+            request.state.adf_named = own or (p.twin.named(request.url.query, text) if path in self.names else None)
         out = Own(state.own.key)
         named = getattr(request.state, "adf_named", None)
         public = self._public.values() if f"={path}" in self._shows else [self._public[path]] if path in self._public else []
-        for own in (state.own, *state.accounts, named, *public):
-            if own is not None:
-                out.take(own)
-        out.names = named.names if named is not None else {}
+        about = [p.twin.shown_of(m[1], self._everything()) for x in self._about if (m := x.fullmatch(path))]
+        for own in (state.own, *state.accounts, *public, *about, getattr(request.state, "adf_taken", Own(0))):
+            out.take(own)
+        if named is not None:       # to be understood by the twin; their data is not opened by this
+            out.passwords |= named.passwords
+            out.names = named.names
         return out
+
+    def is_about_somebody(self, path: str) -> bool:
+        return any(x.fullmatch(path) for x in self._about)
+
+    def _everything(self) -> Own:
+        out = Own()
+        for own in self._public.values():
+            out.take(own)
+        return out
+
+    async def confirm(self, request: Request, body: bytes, state) -> None:
+        """Somebody caught signs in with the right name and password. Their account is opened only if the
+        application itself would do so: the password may have been changed since, or not be enough. It is
+        asked in our words, two fields and nothing else the visitor sent."""
+        p, text = self.proxy, multipart.typed_text(request, body)
+        if not p.dialect.login_path or request.url.path != p.dialect.login_path:
+            return
+        found = next(((own, name, field, password) for own, at, name, field, password in p.twin.proof(text)
+                      if at == p.dialect.username_field and re.fullmatch(r"\w+", field)), None)
+        if found is None or any(found[0] is a for a in state.accounts):
+            return
+        own, name, field, password = found
+        as_json = "json" in request.headers.get("content-type", "")
+        try:
+            real = await p._client.post(p.target_upstream.rstrip("/") + p.dialect.login_path, follow_redirects=False,
+                                        **{"json" if as_json else "data": {p.dialect.username_field: name, field: password}})
+        except httpx.HTTPError:
+            return
+        if self._signed_in(real):
+            state.accounts.append(own)
+
+    def _signed_in(self, answer: httpx.Response) -> bool:
+        """Did the application let them in? Some say no with 200, so a session must come with it, or
+        the way to the next page."""
+        return (answer.status_code < 400 and
+                (300 <= answer.status_code or bool(self.proxy.sessions.issued(answer.headers.get_list("set-cookie"), answer.content))))
 
     async def answer(self, request: Request, body: bytes, state) -> tuple[httpx.Response, str]:
         """(what the visitor gets, a remark for the log)"""
@@ -166,7 +211,9 @@ class OwnView:
     async def _change(self, request, body, state, text: str) -> tuple[httpx.Response, str]:
         p, at = self.proxy, request.url.path.rstrip("/")
         account = state.accounts[-1] if state.accounts else None
-        new, answers = p.twin.learn(account or state.own, text, {(name, v) for v, (_, name) in state.paired_on.items()}), []
+        request.state.adf_taken, given = p.twin.taken([state.own, *state.accounts], text)
+        given |= {(name, v) for v, (_, name) in state.paired_on.items()}
+        new, answers = p.twin.learn(account or state.own, text, given), []
         real, twin = await self._everywhere(request, body, state, answers)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
@@ -176,8 +223,9 @@ class OwnView:
         if real.status_code < 400:
             named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
             p.twin.accepted(account or named, new, by_twin=by_twin)
-            # a new review, or a change to one: public from this moment on
-            touched = {request.url.path, *(page for value, (page, _) in state.paired_on.items() if value in text)}
+            # a new review, or a change to one: public from this moment on. A change to /people/7 changes the list /people
+            above = {at[:i] for i, c in enumerate(at) if c == "/" and i}
+            touched = {request.url.path, *above, *(page for value, (page, _) in state.paired_on.items() if value in text)}
             if touched & self._open:
                 await self._read([page for page in self.pages if page in touched])
         if isinstance(twin, httpx.HTTPError):
@@ -266,7 +314,7 @@ class OwnView:
         real, twin = await self._everywhere(request, body, state, upstreams)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
-        if real.status_code >= 400:
+        if not self._signed_in(real):
             state.half_in = own
             return real, "the application wants more than the right password"
         if not any(own is a for a in state.accounts):

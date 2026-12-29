@@ -383,14 +383,17 @@ def run(first: int, sessions: int, seed: int, port: int, moves: bool, rehearse: 
                 proxy.terminate()
                 proxy.wait(10)
         actions: dict[str, set[str]] = {}
+        why: dict[str, str] = {}
         notes: Counter = Counter()
         for f in Path(logs).glob("proxy.*.jsonl"):
             for line in f.open(encoding="utf-8"):
                 r = json.loads(line)
                 actions.setdefault(r["session"]["session_id"], set()).add(r["decision"]["action"])
-                notes[re.sub(r"[\w.-]+ != |'.*'", "", r["run"]["notes"])] += 1
+                notes[r["run"]["notes"]] += 1
+                if "contained" in r["run"]["notes"]:
+                    why.setdefault(r["session"]["session_id"], r["run"]["notes"])
         for r in rows:
-            r["diverted"] = "divert" in actions.get(r.pop("sid"), ())
+            r["why"], r["diverted"] = why.get(r["sid"], ""), "divert" in actions.get(r.pop("sid"), ())
         return {"rows": rows, "notes": dict(notes)}
 
 
@@ -405,6 +408,8 @@ def summarise(rows: list[dict]) -> dict:
                 s[name] = sum(len({f for q in r["requests"] for f in q[name]}) for r in mine)
         else:
             s["unchanged"] = f"{sum(q['same'] for q in asked)}/{len(asked)}"
+        if reasons := Counter(r["why"] for r in mine if r["why"]):
+            s["why"] = dict(reasons)
         for what in {w for r in mine for w in r["kept"]}:
             s[what] = f"{sum(r['kept'].get(what, False) for r in mine)}/{len(mine)}"
         if any("read" in r for r in mine):
