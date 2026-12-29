@@ -810,6 +810,27 @@ filled with invented people, never on the real site. Rules:
 3. It is judged by the same tests as the settings written by hand, on all three applications: foreign values must be **0**, and the honest answers unchanged are reported next to those by hand, whatever they are.
 4. The settings written by hand stay what the reported run uses for Juice Shop and VAmPI. The twins of these two must stay byte for byte what they are.
 
+### Fixed in advance: an application it has never met
+
+Written on 2026-12-29, after the program worked on the three applications it was written with, and before it was started on this one.
+
+**Why.** A program that finds the settings of three known applications may have been fitted to them without anybody wanting it. Only an application that played no part can tell.
+
+**The application.** Vikunja, a to-do list for teams (Go, a page drawn by a script, an API in JSON), the official image as it is today. Chosen for being modern, in use, and able to keep its data in
+SQLite. Nothing of its source, tables or answers had been looked at here. Only its description of its API will be read, to write the script that fills it.
+
+**The test.** 12 people join through its API. Each makes a project with a private name, 4 tasks with a private title and text, a comment and a label, and shares one project with another person. Then
+`python -m adf.protect learn`, as it stands in commit 5b026b4, gets the start command and the database. No question is answered. Reported as it comes out:
+
+1. Does it find how one signs in, and does its own trial pass?
+2. With the protection in front of the real one: what each of 6 people reads of their own (themselves, projects, tasks, the shared project), compared with an untouched copy.
+3. What anybody gets of the texts other people typed in, over every address the program found. It must be 0.
+4. A new task, a changed title and a new account: do they reach the real application, and does the person see them again?
+
+**What this cannot show.** No hole of this version is known to us, so the untouched application gives little away either. This is a test of whether it fits, and of what it costs, not of how well it protects.
+
+If it fails, that is the result of the first run. Whatever is repaired afterwards is reported beside it.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
