@@ -28,6 +28,9 @@ help runs the notebook from their own account, with other models.
 Cut off half way? Add that `agent_results.zip` as a second input and run again: finished
 sessions are not repeated.
 
+What it means: `python -m tools.agent_containment_analysis <unpacked>/*`, one folder per model. On 2026-12-29 the notebook's last command was tried from a fresh zip with a
+stand-in for the model (own view, stopped and continued, analysed), so that no GPU time is lost to a slip.
+
 Do not mix sessions from this machine with sessions from another in one result: the speed
 differs. Each model's exact file (digest), and how much of it fitted on the GPUs, is in its
 `model.json`.

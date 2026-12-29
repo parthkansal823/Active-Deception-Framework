@@ -37,6 +37,7 @@ import argparse
 import json
 import random
 import statistics
+import sys
 from math import comb
 from pathlib import Path
 
@@ -260,7 +261,12 @@ def main() -> None:
     ap.add_argument("--assistants", nargs="*", type=Path, default=[])
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    results = [analyse(f) for f in args.folders if (f / "sessions.jsonl").exists()]
+    without = [f for f in args.folders if not (f / "sessions.jsonl").exists()]
+    for f in without:       # a model left out also changes the correction for having several
+        print(f"LEFT OUT, no sessions.jsonl in it: {f}", file=sys.stderr)
+    if args.folders and len(without) == len(args.folders):
+        raise SystemExit("no results found: give one folder for each model, the one that holds sessions.jsonl")
+    results = [analyse(f) for f in args.folders if f not in without]
     for test in ("primary", "primary_bait", "secondary_persistence", "fewer_facts_with_bait",
                  "judged_an_imitation_against_refusal", "own_view"):
         holm(results, test)

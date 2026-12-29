@@ -246,6 +246,20 @@ def test_a_session_whose_log_and_transcript_disagree_is_left_out_not_guessed():
     assert actions_after({**row, "requests": 9}, [LOGIN, {**LOGIN, "arg": LOGIN["arg"] + " path=/x"}, LOOK]) == 1
 
 
+def test_a_folder_without_results_is_named_and_none_at_all_is_an_error(tmp_path, monkeypatch, capsys):
+    """It printed an empty list for the folder above the right one. A model missed like that also changes Holm's correction."""
+    from tools import agent_containment_analysis as A
+    (tmp_path / "runs" / "two").mkdir(parents=True)
+    good = _write(tmp_path / "runs" / "one", True, {"contain": 3, "block": 3})
+    monkeypatch.setattr(sys, "argv", ["x", str(good), str(tmp_path / "runs" / "two")])
+    A.main()
+    said = capsys.readouterr()
+    assert len(json.loads(said.out)) == 1 and "LEFT OUT" in said.err and "two" in said.err
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path / "runs")])
+    with pytest.raises(SystemExit, match="one folder for each model"):
+        A.main()
+
+
 def test_fisher_against_known_values():
     from tools.agent_containment_analysis import fisher
     assert fisher(8, 10, 1, 6) == pytest.approx(0.03497, abs=1e-4)      # the usual textbook table

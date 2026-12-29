@@ -2195,3 +2195,11 @@ Shadow honeypots (2005), honey-patches (2014) and secret redaction (2015) had be
   detector that can be wrong, and a database.
 
 None of our numbered contributions was one of these. One source is left unread, secure multi-execution (2010); its sentence keeps its mark.
+
+## 2026-12-29 (night): January's GPU run tried without a GPU
+
+The last command of `kaggle/adf_agent_own_view.ipynb` was run from a fresh zip of the committed code, with a stand-in that answers with a fixed list of moves: own view against the
+open site on Juice Shop, 3 sessions each, then continued to 4, then analysed. It works from end to end. **The stand-in's numbers mean nothing about agents.**
+
+- `tools/agent_containment_analysis.py` printed an empty list for a wrong folder and passed over a folder without results in silence. With several models that also changes Holm's
+  correction. It names what it leaves out now, and stops if nothing is left. The analysis itself is as it was fixed in advance: the same output, byte for byte, on three stored runs.
