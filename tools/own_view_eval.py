@@ -523,7 +523,7 @@ def public_values(address: str, facts: dict[str, str]) -> dict[str, set[str]]:
 
 
 @contextlib.contextmanager
-def stack(port: int, own_view: bool = True, moves: bool = True):
+def stack(port: int, own_view: bool = True, moves: bool = True, app: str = "adf.proxy:app"):
     """The proxy on `port` + 3 with its copies, and the untouched copy on `port` + 2, from the same database."""
     start = time.time()
     plain = start_copy(f"adf-ownview-{port}-plain", port + 2)       # first, so that all three start at once
@@ -541,14 +541,14 @@ def stack(port: int, own_view: bool = True, moves: bool = True):
                             ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
                             ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}")
             s = SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts, own=own,
-                                public=public, process=start_proxy(env), proxy=f"http://127.0.0.1:{port + 3}",
+                                public=public, process=start_proxy(env, app), proxy=f"http://127.0.0.1:{port + 3}",
                                 beside=f"http://127.0.0.1:{port + 2}", shop=f"http://127.0.0.1:{port}")
 
             def restart() -> None:
                 """The copies go on; the proxy starts from what it wrote down."""
                 s.process.terminate()
                 s.process.wait(10)
-                s.process = start_proxy(env)
+                s.process = start_proxy(env, app)
             s.restart = restart
             print(f"copies up after {time.time() - start:.0f}s", flush=True)
             try:
@@ -575,10 +575,11 @@ def decided(s: SimpleNamespace) -> tuple[dict[str, set[str]], Counter]:
 
 
 def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None,
-        moves: bool = True, unseen_only: bool = False, restart_every: int = 0) -> dict:
+        moves: bool = True, unseen_only: bool = False, restart_every: int = 0,
+        app: str = "adf.proxy:app") -> dict:
     rows: list[dict] = []
     asked = itertools.count(1)
-    with stack(port, own_view, moves) as s:
+    with stack(port, own_view, moves, app) as s:
         conn = sqlite3.connect(s.folder / "source.sqlite")
         stored = dict(conn.execute("SELECT id, password FROM Users"))
         invented = dict(sqlite3.connect(s.folder / "twin.sqlite").execute("SELECT id, password FROM Users"))
@@ -670,6 +671,8 @@ def main() -> None:
     ap.add_argument("--third-set", action="store_true", help="of the honest visitors, those of the third set alone")
     ap.add_argument("--nobody-moved", action="store_true", help="the meter's verdict is logged and moves nobody")
     ap.add_argument("--restart-every", type=int, default=0, metavar="N", help="stop the proxy and start it again before every N-th request")
+    ap.add_argument("--redact", action="store_true",
+                    help="for comparison: the real answer with other people's values blacked out (tools/redacting_proxy.py). Nobody is moved")
     ap.add_argument("--without", action="store_true", help="the same proxy with own view off, for the times")
     ap.add_argument("--out", default="data/eval/own_view_dev.json")
     args = ap.parse_args()
@@ -683,11 +686,13 @@ def main() -> None:
     each = args.sessions // args.shards
     with ProcessPoolExecutor(args.shards) as pool:      # processes: the pause between two logins is per process
         jobs = [pool.submit(run, k * each, each, args.seed, args.port + 10 * k, not args.without, args.only,
-                            not args.nobody_moved, args.third_set, args.restart_every) for k in range(args.shards)]
+                            not (args.nobody_moved or args.redact), args.third_set, args.restart_every,
+                            "tools.redacting_proxy:app" if args.redact else "adf.proxy:app") for k in range(args.shards)]
         parts = [j.result() for j in jobs]
     done = {"rows": [r for p in parts for r in p["rows"]], "notes": dict(sum((Counter(p["notes"]) for p in parts), Counter())),
             "stored_differently": [p["stored_differently"] for p in parts if p["stored_differently"]]}
-    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without, "suspects_moved": not args.nobody_moved, "proxy_restarted_every": args.restart_every,
+    result = {"seed": args.seed, "sessions_per_kind": args.sessions, "own_view": not args.without, "redaction_instead": args.redact, "suspects_moved": not (args.nobody_moved or args.redact),
+              "proxy_restarted_every": args.restart_every,
               "summary": summarise(done["rows"]),
               "stored_differently_after_honest_visitors": done["stored_differently"], "notes": done["notes"], "rows": done["rows"]}
     for q in (q for r in result["rows"] for q in r["requests"]):

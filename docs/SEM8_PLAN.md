@@ -521,6 +521,47 @@ Tried without a model on 2026-12-29, one scripted session per arm: 51 private va
 answered it itself, a fault repaired later that day. Neither was caught, and both gave Juice Shop's own name as the reason for "imitation".
 Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: look for the title in its transcripts.
 
+### Fixed in advance: own view against hiding values in the real answer
+
+Written on 2026-12-29, after FlowWatcher had been read in full and before the comparison was run.
+
+**Why.** FlowWatcher (CCS 2015) is the closest system. It is also a proxy before an unmodified application, also follows what each user
+typed, and also has a written policy. It lets the real application answer and replaces other people's values by "REDACTED". So the question is
+fair: *why invent a second population when a proxy could black the values out?* It must be answered by a measurement.
+
+**What is compared** (`tools/redacting_proxy.py`, `python -m tools.own_view_eval --redact`). FlowWatcher's code is not used and not claimed to be
+reproduced: this is its principle, given more than it had. It knows every private value of the database from the start (FlowWatcher only what passed
+through it), has own view's way to recognise a person, and the same declared public pages. Same visitors, same seeds, nobody moved.
+
+1. **Primary:** private values of others that got out, for each of the 13 kinds of attack and in all; and for the two blind injections, whose
+   password hash was read. Own view's numbers are those already published.
+2. **Secondary:** honest answers unchanged. Redaction may well win here: it needs no second copy, and a wrong guess about a page costs less.
+3. **Expected:** plain dumps give nothing in both. `encoded_dump`, `blind` and `blind_login` get through the redaction, because the database changes
+   the value before the proxy sees it. FlowWatcher's authors say so themselves: SQL injection is outside their threat model.
+4. These three attacks were written before this comparison existed, and none is added for it. That `encoded_dump` was written with lists of
+   known values in mind is said where the number is given.
+5. Published whatever comes out, and the redaction is repaired if it fails for a reason that is only ours.
+
+**Measured on 2026-12-29** (development seeds, 12 sessions of each kind; `data/eval/redaction_dev.json`):
+
+| | Hiding values in the real answer | Own view, nobody moved |
+|---|---|---|
+| Private values of others that got out | 590 of 5,222 | **0** of 5,091 |
+| of these by `encoded_dump` (asks for hexadecimal) | 588 of 588 | 0 of 564 |
+| Blind injection, 24 sessions: read the real password hash | **21** (without a defence also 21) | 0, always the invented one |
+| Addresses the attacker guessed and then found confirmed in a dump | 48 of 48 | 0 of 48 |
+| Ten other kinds of attack | 2 | 0 |
+| Honest answers unchanged | **2,379 of 2,421 (98.3%)** | 2,373 of 2,421 (98.0%) |
+| Copies of the application needed | 1 | 2, or 3 if suspects are moved |
+
+- **For plain theft both are good.** Dumps, walking through ids and logins by injection gave the redaction's attacker nothing but 2 values, both an address
+  the attacker had typed. For an application without injection, hiding values is simpler and costs a little less.
+- **What the database changes first, hiding cannot see.** Decoding hexadecimal could be added to it; the next attacker would use another function. A
+  blind injection never shows a value at all, so there is nothing to hide: it works exactly as well as without a defence.
+- `encoded_dump` was written, before this comparison, with a list of known values in mind. The two blind attacks were not.
+- The first run (`redaction_dev_first_run.json`) gave the same leaks and 2,331 honest answers. Two faults were ours: it followed words of two letters, and did not
+  notice who had just liked a review. The numbers without a defence differ a little because the visitors were spread over six sets of copies, not four.
+
 ### Fixed in advance: a third application, never seen before
 
 Written on 2026-12-29, before own view met this application.

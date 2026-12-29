@@ -228,9 +228,9 @@ def proxy_env(folder: Path, app_port: int, port: int, **extra: str) -> dict:
         "NO_PROXY": "*", "no_proxy": "*", **extra})
 
 
-def start_proxy(env: dict) -> subprocess.Popen:
+def start_proxy(env: dict, app: str = "adf.proxy:app") -> subprocess.Popen:
     port = env["ADF_NETWORK__PROXY_PORT"]
-    proxy = subprocess.Popen([sys.executable, "-m", "uvicorn", "adf.proxy:app", "--host", "127.0.0.1",
+    proxy = subprocess.Popen([sys.executable, "-m", "uvicorn", app, "--host", "127.0.0.1",
                               "--port", port, "--log-level", "warning"], env=env)
     try:
         wait(f"http://127.0.0.1:{port}/robots.txt", 30)

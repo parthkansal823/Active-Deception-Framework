@@ -275,8 +275,29 @@ What the three we could get say (method, attack model and related work read on 2
 - *WebMaze* [S32] also fills a decoy database with invented records, but only visitors who follow a trap reach it. Everybody else reads the
   real application, so an attacker who avoids the traps is not affected.
 
-Still known from summaries only: [S29], [S30], [S31]. **FlowWatcher [S31] must be read before the paper claims anything here**, because it
-too sits in a proxy before an unmodified application. Two more searches on 2026-12-29 for a system that answers everybody from
+**FlowWatcher [S31] is the closest system. Read in full on 2026-12-29; the paper must compare with it by name.**
+
+| | FlowWatcher (2015) | Own view |
+|---|---|---|
+| Where | A reverse proxy before an unmodified application | The same |
+| Who is asking | Watches the login, ties the session token to the user | The same, and the proxy itself must see the right password |
+| What it follows | Values typed into forms, longer than a few letters, assumed unique | The same, and every private value already in the database |
+| What a person must write | A policy: users, groups, objects, who may read what. 9 to 43 lines for seven applications | Lists of public pages and special fields. No groups: a value is one person's or public |
+| Who answers a reading request | **The real application.** Other people's values are replaced by "REDACTED" and the administrator is told | **The invented copy.** The visitor's own values are put in. The real one is not asked |
+| What passes if it knows too little | The real value | An invented value |
+| A value the application or database changed first | Passes. "It does not detect data disclosure when the application modifies the data" | Was invented before it was changed |
+| SQL injection | Outside its threat model, "in which the attacker can obfuscate the data leaked" | The main attack we test, blind reading included |
+| What the attacker sees | That something was hidden | A page like any other |
+| Damage to data | Outside its threat model | Not prevented either |
+| Tested on | Nine published faults in seven real applications; no cost in time that could be measured | Two training applications, scripted visitors; every change is sent to three copies |
+
+So these are **not ours**: a proxy that knows who asks, following typed values, a policy beside an unmodified application, and updating it only after a
+change was accepted. What is left, as far as we found, is *turning the direction round*: not removing what is foreign from the real answer, but adding what
+is one's own to an invented one. It is also weaker in places. FlowWatcher handles groups and sharing, which own view cannot express, needs no second copy, and
+was tried on real applications with real faults.
+A redacting proxy was built to measure the difference ([SEM8_PLAN.md](SEM8_PLAN.md), "own view against hiding values in the real answer").
+
+Still known from summaries only: [S29], [S30]. Two more searches on 2026-12-29 for a system that answers everybody from
 an invented copy found none.
 
 The search cannot prove that nobody did these. It covers what is listed in section 10.
@@ -390,7 +411,7 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 
 **[S30]** D. Devriese, F. Piessens, "Noninterference Through Secure Multi-Execution," in *IEEE Symposium on Security and Privacy*, 2010 [abstract]. https://lirias.kuleuven.be/server/api/core/bitstreams/dae8f13d-7257-49ef-9e5d-1d91360d577b/content
 
-**[S31]** D. Muthukumaran et al., "FlowWatcher: Defending against Data Disclosure Vulnerabilities in Web Applications," in *ACM CCS*, 2015, pp. 603–615 [abstract]. https://spiral.imperial.ac.uk/entities/publication/aa05a2af-26f8-4f05-97a5-873663790fb1
+**[S31]** D. Muthukumaran et al., "FlowWatcher: Defending against Data Disclosure Vulnerabilities in Web Applications," in *ACM CCS*, 2015, pp. 603–615 [read in full]. doi:10.1145/2810103.2813639. https://spiral.imperial.ac.uk/entities/publication/aa05a2af-26f8-4f05-97a5-873663790fb1
 
 **[S32]** "WebMaze: Defending Against LLM-Powered Web Scanners with Functionality-Coupled Deception," arXiv:2610.38524, 2026 [read in part]. Decoy pages with invented records beside the real site, against scanners. https://arxiv.org/abs/2610.38524
 

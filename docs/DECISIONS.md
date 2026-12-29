@@ -2092,3 +2092,24 @@ tests. Not read: XML-RPC, where the name of a field stands in a neighbouring ele
 
 **A live test of own view with AI agents is prepared** (`own_view` arm of `tools/agent_containment_eval.py`); its rules are in SEM8_PLAN and were
 written before any agent had seen an answer of own view.
+
+## 2026-12-29 (late evening): FlowWatcher read, and what comparing with it turned up
+
+**FlowWatcher was read in full** (LITERATURE_REVIEW_SEM8, section 8). It is closer to own view than its abstract says: a proxy before an unmodified
+application, which knows who asks and follows what they typed. The claim of the paper is therefore narrower: not "a view per user at a proxy", but
+*putting one's own values into an invented answer instead of taking foreign ones out of the real answer.*
+
+**A comparison was built** (`tools/redacting_proxy.py`), because "why not simply black the values out?" is the first question anybody will ask. Rules and
+numbers are in SEM8_PLAN: 590 values out against 0, the real password hash read by 21 of 24 blind injections against 0, and slightly *more* honest answers
+unchanged than own view (2,379 against 2,373 of 2,421). Its first run was held back by two faults of our own making, and they were repaired before the second: it hid the
+two letters `KA` because somebody lives in a state called that, and the name of somebody who had just liked a review. Both runs are kept.
+
+**It also found a fault in own view.** Reading the two results side by side showed one line that differed between own view's two modes: *what was typed came back
+as typed*, 12 of 12 with suspects moved and 0 of 12 without. The twin's page was translated in two passes, first the values stored in the
+database, then those typed since. Invented towns come from a list of six, so the seventh is called "Carlton 15". If "Carlton" stood for the visitor's own
+town, the first pass replaced half of it: on Juice Shop somebody read "Testilvania 15" where they had written something else, and an honest visitor
+with a few towns could too.
+
+- It is one pass now, and the longer value counts. `tests/test_own_view_overlap.py` fails on the old code.
+- The fault came with the repairs of `bb70fe3` the same day. The evaluation had printed it ever since, in a line nobody looked at, because the short
+  report used while working shows only leaks and changed honest answers. No number published here depended on it.

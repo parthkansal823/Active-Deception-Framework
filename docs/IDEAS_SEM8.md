@@ -89,11 +89,17 @@ against 2,558, and 1,188 of 1,212 honest answers unchanged. The 24 differ withou
 - While the twin is down, the real application answers, as in all our modes.
 - A person must list the public pages. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.
 
+**Why not simply hide other people's values in the real answer?** That was measured too (a proxy on FlowWatcher's principle, given more than it had;
+[SEM8_PLAN.md](SEM8_PLAN.md)). It stops plain dumps as well as own view does and changes slightly fewer honest answers (98.3% against 98.0% unchanged). But 588
+values left in hexadecimal, and a blind injection read the real password hash in 21 of 24 sessions, as often as without a defence. Own view: 0 and 0.
+
 **Whose idea is it?** The parts are old and must be cited. *Cover stories* in military databases (1990s) give a false
 value to a reader without clearance. Jacqueline (PLDI 2016) and multiverse databases (HotOS 2019) give every user their own view, if the
 application or its database is rewritten and a policy written for it. Secure multi-execution (2010) runs a program
-once per secrecy level. FlowWatcher (CCS 2015) works at a proxy with an unmodified application, follows
-unique values, and stops what a policy forbids. Not found: this for an unmodified web application, with a generated
+once per secrecy level. FlowWatcher (CCS 2015, read in full) is the closest: a proxy before an unmodified
+application that knows who asks, follows what they typed, and blacks out other people's values in the real answer. It leaves SQL injection out, because a
+value the database has changed passes it. Own view turns this round: it adds one's own values to an invented answer. The comparison table is in
+[LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md). Not found: this for an unmodified web application, with a generated
 second copy full of invented people, and nobody detected. The search cannot prove that nobody did it.
 
 
