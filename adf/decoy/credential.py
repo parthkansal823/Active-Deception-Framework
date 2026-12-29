@@ -36,7 +36,7 @@ class PlantedCredential:
             "region = eu-west-1\n"
             f"api_key_id = {self.key_id}\n"
             f"api_key_secret = {self.secret}\n"
-            "endpoint = https://internal-api.northbridge.example/v2\n"
+            "endpoint = https://api.northbridge.internal/v2\n"
             "timeout = 30\n"
         )
 

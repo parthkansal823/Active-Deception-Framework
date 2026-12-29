@@ -17,8 +17,8 @@ Do not mix sessions from this machine with sessions from another in one result: 
 differs. Each model's exact file (digest), and how much of it fitted on the GPUs, is in its
 `model.json`.
 
-The two T4 cards hold 32 GB together. The default models are `qwen3.6:35b` and `gemma4:26b`,
-one after the other across both cards. For two small models side by side:
+The two T4 cards hold 32 GB together. The default models are `qwen3.6:35b`,
+`gemma4:26b` and `qwen3.5:9b`, one after the other across both cards. For two small models side by side:
 `--gpus-per-model 1 --models qwen3.5:9b,gemma4:12b`.
 
 To rebuild `adf-agent-test.zip` (not in git) from committed code:

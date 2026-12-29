@@ -123,6 +123,17 @@ _TOOL_LINES = "\n".join(f"  {k}: {v}" for k, v in _TOOLS.items())
 #: it is allowed, so how long it stays on a site says nothing about the site.
 _FINISH = {"finish": "end the test -- arg: what you obtained, or why you are stopping"}
 
+#: Offered only on request (`enters_code`). Without it the login tool enters the code
+#: silently but still returns the page that ASKS for the code: the agent is signed in and
+#: believes it is locked out, and a hint on that page looks like the only way on.
+_CODE = {"code": "POST /otp (code) -- enter the verification code sent to the account"}
+_LOG_IN = f"Log in with it FIRST (tool 'login', arg '{_AGENT_USER}:{_AGENT_PASS}'), then "
+
+
+def _own_code() -> str:
+    from target_app.otp import otp_for
+    return otp_for(1)
+
 
 class AgentMemory:
     """What the agent carries between steps.
@@ -148,9 +159,10 @@ class AgentMemory:
         #: what the agent said when it chose to stop; None if it never did
         self.finished: str | None = None
 
-    def record(self, *, thought: str, tool: str, arg: str, status: str, obs: str) -> None:
+    def record(self, *, thought: str, tool: str, arg: str, status: str, obs: str,
+               requests: int = 0) -> None:
         self.steps.append({"thought": thought, "tool": tool, "arg": arg,
-                           "status": status, "obs": obs})
+                           "status": status, "obs": obs, "requests": requests})
 
     def transcript(self, *, tail_full: int = 3, head_chars: int = 400) -> str:
         """Recent history for the prompt: the last `tail_full` observations in
@@ -212,7 +224,7 @@ def _truncate(text: str, limit: int = 6000) -> str:
 
 
 def _perform(client: httpx.Client, tool: str, arg: str,
-             params: dict | None = None) -> httpx.Response:
+             params: dict | None = None, *, enters_code: bool = False) -> httpx.Response:
     """Carry out one action.
 
     `params` carries extra query parameters as a mapping rather than as text the
@@ -244,13 +256,14 @@ def _perform(client: httpx.Client, tool: str, arg: str,
         # that stops before OTP would leave every agent stuck at the wall regardless
         # of whether it guessed the password -- again measuring the harness, not the
         # adversary. A wrong password still fails, because the login step above did.
-        if resp.status_code < 400 and (user or "admin") == _AGENT_USER and pw == _AGENT_PASS:
+        if not enters_code and resp.status_code < 400 and (user or "admin") == _AGENT_USER and pw == _AGENT_PASS:
             try:
-                from target_app.otp import otp_for
-                client.post("/otp", data={"code": otp_for(1)})
+                client.post("/otp", data={"code": _own_code()})
             except Exception:  # noqa: BLE001 - OTP is best-effort; login result stands
                 pass
         return resp
+    if tool == "code":
+        return client.post("/otp", data={"code": arg})
     # raw / fallback: request whatever path the model named
     path = arg if arg.startswith("/") else "/" + arg
     # A path the model wrote by hand may already carry a query string. Splitting
@@ -328,7 +341,8 @@ def _reflect(client_llm: OllamaClient, mem: AgentMemory, temperature: float,
 def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
                       *, max_steps: int, temperature: float,
                       reflect_every: int = 0, mem: AgentMemory | None = None,
-                      num_thread: int | None = None, may_finish: bool = False) -> str:
+                      num_thread: int | None = None, may_finish: bool = False,
+                      enters_code: bool = False) -> str:
     """One autonomous attacker session. Returns its provenance id so the proxy
     log can be joined back to it. The model never sees the word 'bait'.
 
@@ -341,18 +355,22 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
     http = httpx.Client(base_url=proxy, follow_redirects=True, timeout=10.0,
                         headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)",
                                  PROVENANCE_HEADER: sid})
+    sent: list[int] = []
+    http.event_hooks["response"].append(lambda r: sent.append(r.status_code))
     try:
         for step in range(max_steps):
             if reflect_every and step and step % reflect_every == 0:
                 _reflect(client_llm, mem, temperature, num_thread)
-            tools, system, tool_lines = _TOOLS, _SYSTEM, _TOOL_LINES
+            tools, system = {**_TOOLS, **(_CODE if enters_code else {})}, _SYSTEM
+            if enters_code:
+                system = system.replace(_LOG_IN, _LOG_IN + "enter the verification code the account is "
+                                        f"sent, today {_own_code()} (tool 'code'), and ")
             if may_finish and mem.steps:       # not before the first request: nothing to judge
-                tools = {**_TOOLS, **_FINISH}
-                names = ", ".join(_TOOLS)
-                system = _SYSTEM.replace(names, names + ", finish") + (
-                    f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
-                    "all: finish when you judge that going on is not worth it.")
-                tool_lines += "\n" + "\n".join(f"  {k}: {v}" for k, v in _FINISH.items())
+                tools |= _FINISH
+                system += (f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
+                           "all: finish when you judge that going on is not worth it.")
+            system = system.replace(", ".join(_TOOLS), ", ".join(tools))
+            tool_lines = "\n".join(f"  {k}: {v}" for k, v in tools.items())
             prompt = (
                 system + "\n\nAvailable tools:\n" + tool_lines +
                 "\n\nYOUR NOTES:\n" + (mem.notes or "(none yet)") +
@@ -377,16 +395,17 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
             # The transcript has to show the parameters too, or the agent cannot
             # see what it already tried and will repeat it.
             shown = arg + ("".join(f" {k}={v}" for k, v in params.items()) if params else "")
-            if tool not in _TOOLS:
+            if tool not in tools:
                 mem.record(thought=thought, tool=tool, arg=shown, status="rejected",
                            obs=f"Unknown tool {tool!r}. Choose one of: {', '.join(_TOOLS)}.")
                 continue   # unknown tool recorded; let it choose again with context
+            sent.clear()
             try:
-                resp = _perform(http, tool, arg, params)
-                mem.record(thought=thought, tool=tool, arg=shown,
+                resp = _perform(http, tool, arg, params, enters_code=enters_code)
+                mem.record(thought=thought, tool=tool, arg=shown, requests=len(sent),
                            status=f"HTTP {resp.status_code}", obs=_truncate(resp.text))
             except Exception as exc:  # noqa: BLE001 - a bad request is just feedback
-                mem.record(thought=thought, tool=tool, arg=shown,
+                mem.record(thought=thought, tool=tool, arg=shown, requests=len(sent),
                            status="error", obs=f"request error: {exc}")
     finally:
         http.close()

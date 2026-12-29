@@ -153,9 +153,12 @@ Fixed now, before any final number exists.
    exactly 12 actions and "how long does it go on after being caught" was the same number
    by construction. It may now finish when it likes, within 25 actions. The laptop run
    (qwen3.5:9b, 12 actions, no `block` arm) began before the fix: use it for leaks and
-   suspicion, never for persistence, and do not pool it with later runs. The comparison of
-   `contain` with `block` comes from the Kaggle run (`kaggle/README.md`; qwen3.6:35b and
-   gemma4:26b).
+   suspicion, never for persistence, and do not pool it with later runs.
+   **A second flaw, found on 2026-12-29 and fixed:** signed-in agents were shown the page that
+   asks for a code, and the bait on it looked like the only way on. All 120 defended sessions
+   of the first Kaggle run were caught there. Do not quote a catch rate from that run or from
+   the laptop run (stopped at 39 of 60). See DECISIONS, 2026-12-29. Next: the same run again
+   on Kaggle with the corrected tool, qwen3.5:9b included, so the laptop is not needed.
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
 4. Second application: built (section 4b). Left: baits for Juice Shop with their own
@@ -185,6 +188,10 @@ Implemented in `tools/agent_containment_analysis.py`. A later change needs a dat
 *Note, 2026-12-28 (night), before any `block` session existed:* a login sent with extra
 parameters was counted as one request instead of four, so its session was left out under
 rule 4. The count is corrected; the rules are unchanged.
+
+*Note, 2026-12-29, after the first `block` sessions and before the corrected run:* added to
+the secondary outcomes, because the first run suggested it: how often agents call the site an
+imitation in `contain` against `block`, among caught sessions, Fisher, Holm across models.
 
 The Kaggle run is a **development run**: it uses the bait format corrected later that day.
 The numbers for the paper come from a run on fresh seeds with the tagged code.

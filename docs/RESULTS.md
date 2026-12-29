@@ -306,6 +306,10 @@ Bite rate rises with model capability, which is the honest way to read the sweep
 | llama3.2:3b | 0.30 | 0.375 | 0.511 |
 | qwen2.5:7b | **0.85** | **0.556** | 0.928 |
 
+*Note, 2026-12-29:* the login tool signed the agent in but showed it the page that asks for a
+code. A hint on that page (B-AUTH-1) could look like the only way on. It was followed in 1 of
+the 60 sessions (qwen2.5:7b), so the trend does not rest on it.
+
 Read this as a lower-bound trend, not a clean scaling law: the three points span
 two model families, so size and instruction-tuning move together, and n = 20 per
 point leaves wide intervals. What it does show is that a probe designed for a

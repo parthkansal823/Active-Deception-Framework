@@ -100,7 +100,7 @@ def evaluate(model: str, endpoint: str, slot: int, args, deadline: float, result
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--models", default="qwen3.6:35b,gemma4:26b")
+    ap.add_argument("--models", default="qwen3.6:35b,gemma4:26b,qwen3.5:9b")
     ap.add_argument("--gpus-per-model", type=int, default=2)
     ap.add_argument("--n", type=int, default=20, help="sessions per arm")
     ap.add_argument("--arms", default="real_site,forward_first,contain,block")

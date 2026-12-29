@@ -110,7 +110,7 @@ class World:
                 first, _, last = seen["full_name"].partition(" ")
                 user["username"] = f"{first[:1]}.{last}".lower().replace("'", "").replace(" ", "")
         if "email" not in seen:
-            user["email"] = f"{user['username']}@northbridge-internal.example"
+            user["email"] = f"{user['username']}@northbridge.internal"
         return user
 
     def password(self, uid: int) -> str:

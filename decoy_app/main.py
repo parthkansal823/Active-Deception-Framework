@@ -72,7 +72,7 @@ from target_app.seed import USERS as _TARGET_USERS
 _CREDS = {u[0]: (i, u[1]) for i, u in enumerate(_TARGET_USERS, start=1)}  # username -> (uid, password)
 _SEED_IDENTITY = {
     i: {"username": u[0], "full_name": u[3],
-        "email": f"{u[0]}@northbridge-internal.example", "department": u[4]}
+        "email": f"{u[0]}@northbridge.internal", "department": u[4]}
     for i, u in enumerate(_TARGET_USERS, start=1)
 }
 

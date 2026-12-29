@@ -17,6 +17,7 @@ against a correct paper. Hence this file.
 | `calibration/`, `calibration_v2/` | held-out draws for fitting the calibration maps. Seeds are far below the evaluation range by construction, so nothing fitted here can reach a reported number. | Section 9.8 |
 | `waf/`, `waf_v2/` | OWASP CRS replay baselines. | Section 8.4 |
 | `llm_sweep/` | autonomous language-model attacker sessions. | Section 9.6 |
+| `agent_containment_dev/` | semester 8 AI-agent development runs: `kaggle/` (qwen3.6:35b, gemma4:26b) and `laptop/` (qwen3.5:9b, stopped at 39 of 60). The login tool misled the agents (DECISIONS, 2026-12-29): never quote a catch rate from here. | nothing |
 
 **Rule of thumb:** if a tool's default points at a directory not marked
 *canonical* above, that is a bug, not a preference.

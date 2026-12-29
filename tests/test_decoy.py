@@ -277,7 +277,7 @@ def test_the_fuzzer_would_catch_a_duplicated_name(decoy_module, authed):
     fz._profile = lambda pid: {"id": pid, "full_name": "Ravi Iqbal",
                                "username": "r.iqbal", "department": "Legal",
                                "role": "staff", "location": "Annexe",
-                               "email": "r.iqbal@northbridge-internal.example"}
+                               "email": "r.iqbal@northbridge.internal"}
     result = FuzzResult()
     fz.probe_distinctness(result, range(1, 4))
     assert result.plausibility, "the probe passed a decoy that issues one person three times"

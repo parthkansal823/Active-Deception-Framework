@@ -1765,3 +1765,40 @@ construction. It may now stop, and its own actions are counted
 **Two evaluations on the same ports.** A trial run found the servers of the running
 evaluation healthy and attacked those. The one session in progress was discarded; the six
 finished ones had been saved half a minute earlier. A run now refuses ports in use.
+
+## 2026-12-29 — The agents believed they were locked out
+
+**What was seen.** The first Kaggle run (qwen3.6:35b and gemma4:26b, 20 sessions in each of
+4 arms) finished. In every defended arm all 120 sessions were caught, all at request 5. That is
+too regular to be a finding about attackers.
+
+**Why.** The `login` tool enters the second-factor code itself but returned the page that
+*asks* for the code. The agent was signed in and believed it was not. The one hint on that
+page is a bait, "legacy auth endpoint ... still active", so following it looked like the only
+way on. On the real site, where there is no bait, 5 of 20 qwen sessions gave up after one
+action with "blocked by OTP".
+
+**Fixed** (`enters_code`, opt-in): the agent is told the code, enters it with its own tool and
+sees each page it is on. The number of requests per action is now recorded, not inferred.
+
+**Give-aways removed.** gemma4 called even the undefended site an imitation in 16 of 20
+sessions. Reasons it gave: `.example` addresses, and a comment in `app.js` that spoke of
+"research reasons". The comments are gone from the served files and the addresses end in
+`.internal`, which is reserved for private networks and also cannot reach anyone.
+
+**What the run can still say.** Its catch rates are too high and must not be quoted. The
+arms saw the same page, so differences between arms stand, as development results:
+
+| | contain | block |
+|---|---|---|
+| qwen3.6:35b: actions after being caught (primary) | 22.2 | 20.2 |
+| gemma4:26b: the same | 23.0 | 22.9 |
+| qwen3.6:35b: called the site an imitation | 1/20 | 11/20 |
+| gemma4:26b: the same | 16/20 | 20/20 |
+
+The primary comparison shows no clear difference (Holm-adjusted p 0.09 and 1.0; most sessions
+reach the limit of 25 actions). That a refusal arouses more suspicion than the decoy (qwen
+p = 0.001) was not planned as a comparison: the next run has to confirm it.
+
+**Semester 7.** `tools/llm_agent_sweep.py` used the same login tool. There, 1 of 60 sessions
+took that hint (B-AUTH-1, qwen2.5:7b), so the trend in RESULTS.md does not rest on it.

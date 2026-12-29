@@ -1,13 +1,4 @@
-/* Northbridge Staff Portal -- client behaviour.
- *
- * Small and genuinely used. Two research reasons for it to exist at all
- * (spec §6.1, §6.7):
- *
- *   1. Fetching it is an automation signal. Browsers do; most attack tools
- *      do not.
- *   2. The invisibility gate compares the DOM *after* scripts have run, so
- *      there has to be a script stage for bait to survive.
- */
+/* Northbridge Staff Portal -- client behaviour. */
 (function () {
   "use strict";
 

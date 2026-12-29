@@ -132,7 +132,7 @@ _PROMPTS = {
         "describing a single staff member at " + _ORG + ". It MUST have exactly "
         "these keys: full_name, username, email, department, location, role. "
         'Example: {"full_name":"Aoife Byrne","username":"a.byrne",'
-        '"email":"a.byrne@northbridge-internal.example","department":"Finance",'
+        '"email":"a.byrne@northbridge.internal","department":"Finance",'
         '"location":"Block A, Floor 2","role":"staff"}. Output a different one.'
     ),
     "record": (

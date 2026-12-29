@@ -1,12 +1,4 @@
-/* Northbridge Staff Portal -- internal styling
- *
- * This file exists for two reasons. The obvious one is that the portal
- * should look like a real internal tool rather than a test fixture. The
- * research reason (spec §6.1) is that a real browser fetches it and a
- * scripted attack tool usually does not, which makes "were the static
- * assets fetched alongside the page?" one of the strongest automation
- * features available to the detector.
- */
+/* Northbridge Staff Portal -- internal styling */
 
 :root {
   --ink: #1c2530;

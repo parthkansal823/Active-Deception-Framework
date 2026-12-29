@@ -145,7 +145,7 @@ def seed(db: Database, *, seed_value: int = 20260813) -> dict[str, int]:
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 uid, uid, full_name,
-                f"{username}@northbridge-internal.example",
+                f"{username}@northbridge.internal",
                 f"+44 20 7946 {rng.randint(1000, 9999)}",
                 department,
                 rng.choice(LOCATIONS),

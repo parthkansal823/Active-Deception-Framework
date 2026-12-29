@@ -141,7 +141,7 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
             agent.start(args.seed + 1000 * i)
             sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
                                     max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
-                                    num_thread=args.num_thread, may_finish=True)
+                                    num_thread=args.num_thread, may_finish=True, enters_code=True)
             failures = agent.failures
             real, reason = judge(agent, mem)
             if not agent.available():
@@ -269,7 +269,7 @@ def main() -> None:
         check(agent, args)
         return
     settings = {"max_steps": args.max_steps, "seed": args.seed, "num_ctx": args.num_ctx, "think": args.think,
-                "may_finish": True}
+                "may_finish": True, "enters_code": True}
     kept = OUT / "settings.json"
     if path.exists() and kept.exists() and json.loads(kept.read_text(encoding="utf-8")) != settings:
         raise SystemExit(f"{path} was made with other settings ({kept.read_text(encoding='utf-8')}). "

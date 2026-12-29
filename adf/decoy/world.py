@@ -114,7 +114,7 @@ def gen_user(rng: random.Random, key: str) -> dict[str, Any]:
         "id": _as_int(key),
         "username": username,
         "full_name": f"{first} {last}",
-        "email": f"{username}@northbridge-internal.example",
+        "email": f"{username}@northbridge.internal",
         "phone": f"+44 20 7946 {rng.randint(1000, 9999)}",
         "department": rng.choice(_DEPT),
         "location": rng.choice(_LOCATION),
