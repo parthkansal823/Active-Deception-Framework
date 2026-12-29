@@ -26,12 +26,18 @@ PUBLIC = {"ben.real@shop.test"}             # signs a review
 @pytest.fixture
 def pair(folder, shop, tmp_path):  # noqa: F811
     """(the shop, the same with other people's data changed, {value: what it is there})"""
+    return _pair(folder, shop, tmp_path)
+
+
+def _pair(folder, shop, tmp_path, also=lambda conn: None):  # noqa: F811
     there = tmp_path / "there"
     shutil.copytree(folder, there)
     plan = twin.Plan.load(folder / "plan.json")
     ana = belongs_to(folder / "source.sqlite", plan, 2)
     assert {"ana.real@shop.test", "7 Secret Street", "The spare key is under the blue pot", base.sha1("correct-horse")} <= ana and "9 Hidden Road" not in ana
     other = other_world(folder / "source.sqlite", plan, ana | PUBLIC, 77, there / "source.sqlite")
+    with sqlite3.connect(there / "source.sqlite") as conn:
+        also(conn)
     (there / twin._MADE).write_text(twin._state_of(there), encoding="utf-8")
     (tmp_path / "logs").mkdir()
     second = base.build(there, tmp_path / "logs")
@@ -195,3 +201,20 @@ def test_a_column_that_allows_each_value_once_gets_each_value_once(tmp_path):
         with sqlite3.connect(source) as a, sqlite3.connect(tmp_path / f"{seed}.sqlite") as b:
             real, new = ([t for t, in c.execute("SELECT city FROM members ORDER BY id")] for c in (a, b))
         assert len(set(new)) == len(real) and not set(new) & set(real), "nor anybody's real one"
+
+
+def test_what_stands_for_the_visitor_may_really_belong_to_somebody(folder, shop, tmp_path):  # noqa: F811
+    """What was invented for Ana's street is the street where somebody else really lives. She still sees her own, and nothing tells of the other."""
+    hers = twin.load_overlay(folder, seed=5).fake_of["7 Secret Street"]
+
+    def moves_there(conn):
+        assert conn.execute("UPDATE deliveries SET street = ? WHERE member_id = 3", (hers,)).rowcount == 1
+    here, there, other = _pair(folder, shop, tmp_path, moves_there)
+    pages = []
+    for proxy in (here, there):
+        c = proxy.visitor()
+        assert _login(c, "ana.real@shop.test", "correct-horse") == 200
+        pages.append([seen(c.get(path, params=q), "9") for path, q in (
+            ("/me", {}), ("/deliveries/1", {}), ("/goods", {"q": "zz' UNION SELECT id, street, phone FROM deliveries -- "}), ("/echo", {"say": hers}))])
+        assert "7 Secret Street" in c.get("/me").text
+    assert pages[0] == pages[1]

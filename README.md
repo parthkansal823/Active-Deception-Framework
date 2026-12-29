@@ -72,7 +72,7 @@ semester 7 number can still be reproduced.
 | Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
 | Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on two applications done |
 | An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
-| Own view's proposition as a test: two databases that differ only in others' data | Development run done: 0 of 1,440 answers differ (302 without a defence) |
+| Own view's proposition as a test: two databases that differ only in others' data | Development runs done: 0 of 1,440 answers differ on each of two applications (302 and 326 without a defence) |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Not done.** No semester 8 number is final yet. `python -m tools.reported_run` does the part without a GPU; its rehearsal passes |
 
@@ -145,7 +145,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 819 tests
+pytest                                    # 823 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -263,7 +263,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              819 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              823 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

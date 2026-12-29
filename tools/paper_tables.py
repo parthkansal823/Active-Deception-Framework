@@ -5,7 +5,7 @@ copied by hand.
     python -m tools.paper_tables --portal data/eval/containment/summary.json \\
         --shop data/eval/twin_juiceshop.json --agents <folder per model> --shop-agents <folder per model> \\
         --own-view data/eval/own_view_nobody_moved.json data/eval/redaction.json data/eval/two_identities.json \\
-        data/eval/own_view_vampi_nobody_moved.json data/eval/two_worlds.json
+        data/eval/own_view_vampi_nobody_moved.json data/eval/two_worlds.json data/eval/two_worlds_vampi.json
 
 It accepts only the reported run: fresh seeds, nothing failed, every session there. To see how the
 tables look before that run exists, use `--draft --out <folder outside writing/>`; each table then
@@ -26,7 +26,7 @@ from tools import own_view_eval as ownview
 from tools import own_view_vampi as second
 from tools import twin_eval as shop
 from tools import two_identities as identities
-from tools import two_worlds
+from tools import two_worlds, two_worlds_vampi
 from tools.agent_containment_analysis import analyse, holm
 
 PAPER = Path("writing/paper-containment/latex/results")
@@ -90,11 +90,11 @@ def shop_table(path: Path, draft: bool) -> str:
         row("Injections run", "injections_on_real_app"), row("Honest diverted", "benign_diverted")], draft)
 
 
-def ownview_table(own: Path, hiding: Path, pair: Path, vampi: Path, worlds: Path, draft: bool) -> str:
+def ownview_table(own: Path, hiding: Path, pair: Path, vampi: Path, worlds: Path, worlds2: Path, draft: bool) -> str:
     """Own view with nobody moved, against no defence and against hiding values in the real answer."""
-    ours, hidden, two, other, both = (json.loads(p.read_text(encoding="utf-8")) for p in (own, hiding, pair, vampi, worlds))
+    ours, hidden, two, other, both, both2 = (json.loads(p.read_text(encoding="utf-8")) for p in (own, hiding, pair, vampi, worlds, worlds2))
     for path, d, seed in ((own, ours, ownview.FRESH_SEED), (hiding, hidden, ownview.FRESH_SEED), (pair, two, identities.FRESH_SEED),
-                          (vampi, other, second.FRESH_SEED), (worlds, both, two_worlds.FRESH_SEED)):
+                          (vampi, other, second.FRESH_SEED), (worlds, both, two_worlds.FRESH_SEED), (worlds2, both2, two_worlds_vampi.SEEDS[1])):
         require(d["seed"] == seed, f"{path} used development seeds", draft)
     if hidden.get("redaction_instead") is not True or ours.get("redaction_instead") or ours["suspects_moved"]:
         raise NotReportable("own view with nobody moved goes first, the run with --redact second")
@@ -111,8 +111,11 @@ def ownview_table(own: Path, hiding: Path, pair: Path, vampi: Path, worlds: Path
     def guessed(arm: str) -> str:
         x = two["summary"].get(arm)
         return f"{x['confirmed']}/{x['stored_by_the_untouched_shop']}" if x else "--"
-    def depends(arm: str) -> str:
-        x = both["answers"][arm]["reading and login"]
+    if "by_title" in both["answers"]["none"] or "by_title" not in both2["answers"]["none"]:
+        raise NotReportable("two_worlds goes before two_worlds_vampi")
+
+    def depends(arm: str, d: dict = both) -> str:
+        x = d["answers"][arm]["reading and login"]
         return f"{x['differ']}/{x['requests']}"
     honest = lambda key: [d["summary"][key] for d in (hidden, ours)]
     small = other["summary"]
@@ -126,6 +129,7 @@ def ownview_table(own: Path, hiding: Path, pair: Path, vampi: Path, worlds: Path
         [r"\quad third set", "--", *honest("honest_unchanged_third_set")],
         ["VAmPI"],
         ["Strangers' values out", str(small["foreign_undefended"]), "--", str(small["foreign"])],
+        ["Depend on others' data", depends("none", both2), "--", depends("own_view", both2)],
         ["Honest answers unchanged", "--", "--", small["honest_unchanged"]]], draft)
 
 
@@ -180,8 +184,8 @@ def main() -> None:
     ap.add_argument("--shop", type=Path)
     ap.add_argument("--agents", type=Path, nargs="*", default=[], help="portal runs, one folder per model")
     ap.add_argument("--shop-agents", type=Path, nargs="*", default=[], help="Juice Shop runs, one folder per model")
-    ap.add_argument("--own-view", type=Path, nargs=5, metavar=("OWN", "HIDING", "PAIR", "VAMPI", "WORLDS"),
-                    help="own view with nobody moved, --redact, two_identities, own_view_vampi, two_worlds")
+    ap.add_argument("--own-view", type=Path, nargs=6, metavar=("OWN", "HIDING", "PAIR", "VAMPI", "WORLDS", "WORLDS2"),
+                    help="own view with nobody moved, --redact, two_identities, own_view_vampi, two_worlds, two_worlds_vampi")
     ap.add_argument("--n", type=int, default=20, help="agent sessions expected per arm")
     ap.add_argument("--out", type=Path, default=PAPER)
     ap.add_argument("--draft", action="store_true", help="accept development runs; never for the paper")

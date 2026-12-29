@@ -16,7 +16,7 @@ import json
 import statistics
 from pathlib import Path
 
-from tools import apostrophe_portal, own_view_eval, two_worlds
+from tools import apostrophe_portal, own_view_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
 from tools.paper_tables import require
@@ -39,7 +39,7 @@ def facts(into: Path, draft: bool, roles: Path | None = None) -> str:
     quick = read("apostrophe_portal.json", apostrophe_portal.FRESH_SEED)
     own, without = (read(f"own_view_times{x}.json", own_view_eval.FRESH_SEED) for x in ("", "_without"))
     require(own["own_view"] and not without["own_view"], "the two runs for the times are swapped", False)
-    worlds = read("two_worlds.json", two_worlds.FRESH_SEED)
+    worlds = {"Juice Shop": read("two_worlds.json", two_worlds.FRESH_SEED), "VAmPI": read("two_worlds_vampi.json", two_worlds_vampi.SEEDS[1])}
     timing = {name: read(f"timing_{name}.json") for name in ("portal", "juiceshop")}
     arms, versus = p["arms"], p["versus_forward_first"].values()
     out = ["DEVELOPMENT NUMBERS, NOT FOR THE PAPER" if draft else "From the reported run", ""]
@@ -71,12 +71,13 @@ def facts(into: Path, draft: bool, roles: Path | None = None) -> str:
         + "; ".join(f"{n}: {x}" for n, x in quick["moved_by_pages_read_before_the_search"].items()),
         "median ms of the deciding request, portal: " + ", ".join(f"{a} {x['median_ms_deciding_request']}" for a, x in arms.items()))
     say("A decoy for everybody: does an answer depend on others' data?",
-        *(f"{a}: {x['reading and login']['differ']} of {x['reading and login']['requests']} requests differ between the two worlds; beside it: account page "
-          f"{x['name_page']['differ']}/{x['name_page']['requests']}, after a change {x['after_a_change']['differ']}/{x['after_a_change']['requests']}"
-          for a, x in worlds["answers"].items()),
-        *(f"{a}, time of a right guess to a wrong one: {min(x['interval_90'][0] for x in t.values()):.2f} to {max(x['interval_90'][1] for x in t.values()):.2f} "
+        *(f"{app}, {a}: {x['reading and login']['differ']} of {x['reading and login']['requests']} requests differ between the two worlds; beside it: "
+          + (f"account page {x['name_page']['differ']}/{x['name_page']['requests']}, " if "name_page" in x else "")
+          + f"after a change {x['after_a_change']['differ']}/{x['after_a_change']['requests']}"
+          for app, d in worlds.items() for a, x in d["answers"].items()),
+        *(f"{app}, {a}, time of a right guess to a wrong one: {min(x['interval_90'][0] for x in t.values()):.2f} to {max(x['interval_90'][1] for x in t.values()):.2f} "
           f"(90% intervals of all requests), {'all within the limits' if all(x['equivalent'] for x in t.values()) else 'NOT ALL WITHIN 0.80 TO 1.25'}; "
-          f"told from one request, worst: {max(x['told_from_one_request'] for x in t.values()):.2f}" for a, t in worlds["times"].items()))
+          f"told from one request, worst: {max(x['told_from_one_request'] for x in t.values()):.2f}" for app, d in worlds.items() for a, t in d["times"].items()))
     say("A decoy for everybody: the price",
         *(f"median ms, {what}: {_median(own, reading):.1f} with own view, {_median(without, reading):.1f} without"
           for what, reading in (("GET", True), ("other requests", False))))

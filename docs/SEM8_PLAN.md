@@ -212,6 +212,7 @@ Fixed now, before any final number exists.
    | Hiding values instead | the same with `--redact` |
    | Two identities | `tools.two_identities --shards 2 --fresh-seeds` |
    | Two worlds, answers and times | `tools.two_worlds --each 60 --pairs 150 --fresh-seeds` |
+   | Two worlds, VAmPI | `tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds` |
    | Own view, VAmPI; and with `--nobody-moved` | `tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds` |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
@@ -727,6 +728,21 @@ Not asked for in either: a login with somebody's name and their right password. 
 
 *Known before the run:* tried on the undefended application only. While making world `b` the invented copy could not be built for some seeds: two titles came out the same, and the column allows each once (9 of 300 seeds).
 Repaired before this test; Juice Shop's copy is the same, byte for byte, for the five seeds compared.
+
+**Measured on 2026-12-29** (development seeds; `data/eval/two_worlds_vampi_first_run.json`, `..._before.json`, `..._dev.json`). The first run passed and nothing was repaired after it:
+
+| | No defence | Own view | the same, suspects moved | Own view before the filter was removed |
+|---|---|---|---|---|
+| Reading and login, of 1440 | 326 | **0** | **0** | 89 |
+| After a change, of 144 | 72 | **0** | **0** | 0 |
+| A slow query if the guess is right, ratio of times | **12.2** (10.9 to 13.8) | 1.03 (1.01 to 1.05) | | |
+| Three other kinds of request, all intervals | 0.95 to 1.03 | 0.98 to 1.04 | | |
+
+- 88 of the 89 of the old version are a guess said back by the database, the fault that two identities had shown on Juice Shop. So the filter was not a problem of one application.
+- The times are from `..._dev.json`. The slow query's interval lies within the limits but not around 1, so it was measured three more times: 1.01 (0.98 to 1.03) with 150 pairs, 1.010 (1.002 to 1.018) with 900 and
+  0.996 (0.990 to 1.002) with 2000 new ones. The functions of the proxy take the same time for a right and a wrong guess. Taken together there is no sign of a difference above one per cent.
+- `..._dev.json` counts 325 instead of 326 without a defence: VAmPI names its first three books at random at every start.
+- Both applications are vulnerable on purpose and use SQLite. Nothing here speaks of other databases.
 
 ### Fixed in advance: a third application, never seen before
 

@@ -379,11 +379,11 @@ the proposition, since the answer then depended on whether a text \emph{is} some
 a guess, or with a second account that reads what the first has typed, a right guess could be told from a wrong one. None of
 our attacks had tried either. The filter is gone.
 
-\textbf{The proposition as a test.} Counting the values that come out finds only what somebody thought of counting. So we also ran the shop twice,
-with its own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, among them right and wrong
+\textbf{The proposition as a test.} Counting the values that come out finds only what somebody thought of counting. So we also ran both applications twice,
+with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, among them right and wrong
 guesses, and the answers were compared byte for byte (Table~\ref{tab:ownview}). \R{own view: answers that differ, of all; time of a right guess to a wrong one}
-On development runs this found the filter, with 126 of 1440 answers, and then something the proposition leaves out: after a change, the stand-in drawn for a typed value depended on
-a count over the values of others (72 of 192 answers). No value of theirs was in it, and it is repaired.
+On development runs this found the filter, with 126 and 89 of 1440 answers, and then something the proposition leaves out: after a change, the stand-in drawn for a typed value depended on
+a count over the values of others (72 of 192 answers on Juice Shop). No value of theirs was in it, and it is repaired.
 
 \subsection{Is Hiding Not Enough?}
 FlowWatcher~\cite{muthukumaran2015flowwatcher} is the closest system: a proxy before an unmodified
@@ -412,6 +412,7 @@ Honest answers unchanged & -- & \R{} & \R{} \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{VAmPI}} \\
 Strangers' values out & \R{} & -- & \R{} \\
+Depend on others' data & \R{} & -- & \R{} \\
 Honest answers unchanged & -- & -- & \R{} \\
 \bottomrule
 \end{tabular}}

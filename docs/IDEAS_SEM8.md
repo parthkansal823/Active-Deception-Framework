@@ -64,7 +64,7 @@ the real ones. It also found a sign of the decoy that our own scripts had missed
 It is a replay: the agents did not see own view's answers. A live run is prepared, its rules are fixed ([SEM8_PLAN.md](SEM8_PLAN.md)).
 
 **Two databases that differ only in others' private data** (`tools/two_worlds.py`): the same 1,440 requests get the same answers, byte for byte, 0 differ. Without a defence 302 do, with hiding 384. And a right guess takes as long as a wrong one,
-where the undefended shop can be made 3.9 times slower. This tests what the paper proves, and not a list of attacks.
+where the undefended shop can be made 3.9 times slower. This tests what the paper proves, and not a list of attacks. On VAmPI the same: 0 of 1,440, without a defence 326 (`tools/two_worlds_vampi.py`).
 
 **After a restart of the proxy** (before every 40th request, in the middle of sessions; `data/eval/own_view_dev_restarts.json`): 0 private values of others
 against 2,528, and 1,182 of 1,212 honest answers unchanged. 24 of the 30 differ without a restart too; the other 6 are a percentage on the list of languages

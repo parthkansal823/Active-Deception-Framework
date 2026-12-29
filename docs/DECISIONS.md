@@ -2223,3 +2223,12 @@ SEM8_PLAN and were committed before own view ran in it).
 - The whole reported run was rehearsed again with this step in it: 14 of 14 steps. With ten pairs its times said nothing (0.78 to 1.37), so the rehearsal measures them in full, like the other
   two tests of time: 0.93 to 1.04.
 - *Lesson:* test the sentence, not a list of ways in which it might fail. And a control that comes out weak (1.24 where 3 was expected) is a fault of the test until shown otherwise.
+
+## 2026-12-29 (late night): the same test on VAmPI, which own view was not built on
+
+0 of 1440 answers differ in the first run, 0 of 144 after a change, and nothing had to be repaired for it (326 and 72 without a defence, 89 with the old filter). Rules and tool were committed before.
+
+- **Making the second world found a fault in making copies.** With 9 of 300 seeds two books got the same invented title, the column allows each once, and there was no copy at all. For an application with such a
+  column own view would not have started, with a bad seed. A value for a column of this kind is now drawn until it is nobody else's, invented or real.
+- Looked for and not found: a visitor whose invented street is where somebody else really lives still sees their own. A test keeps it so.
+- *Lesson:* a second application costs an evening and finds what the first cannot show. Juice Shop has one column of this kind that is replaced, the e-mail address, and those are drawn so that they do not meet.

@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities, two_worlds
+from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import reported_run as R
 from tools import twin_eval as shop
@@ -105,6 +105,8 @@ def _results(folder, seeds_ok=True):
         "two_worlds.json": {"seed": two_worlds.FRESH_SEED, "answers": {"own_view": {
             "reading and login": {"differ": 3, "requests": 1440}, "name_page": {"differ": 71, "requests": 180}, "after_a_change": {"differ": 5, "requests": 192}}},
             "times": {"own_view": {q: {"interval_90": [lo, hi], "equivalent": hi < 1.25, "told_from_one_request": g} for q, lo, hi, g in (("x", .93, 1.06, .52), ("y", .97, 1.11, .57))}}},
+        "two_worlds_vampi.json": {"seed": two_worlds_vampi.SEEDS[1], "answers": {"own_view": {"reading and login": {"differ": 1, "requests": 1441}, "after_a_change": {"differ": 6, "requests": 144}}},
+                                  "times": {"own_view": {"x": {"interval_90": [.96, 1.03], "equivalent": True, "told_from_one_request": .51}}}},
         "timing_portal.json": {k: {"equivalent": True, "pages": {"/a": page(.91, 1.02, .55), "/b": page(.88, .97, .64)}} for k in ("new", "read_before")},
         "timing_juiceshop.json": {k: {"equivalent": k == "new", "pages": {"/a": page(.99, 1.31, .61)}} for k in ("new", "read_before")}}
     for name, d in files.items():
@@ -119,8 +121,9 @@ def test_the_sentences_get_their_numbers(tmp_path):
                  "0 of 131 paired sessions", "decided at another request: 2", "apostrophe 11/12", "before it: 0: 20/20; 5: 3/20",
                  "GET: 8.1 with own view, 7.7 without", "other requests: 22.4 with own view, 17.1 without", "portal, new: ratio of times 0.88 to 1.02",
                  "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64",
-                 "own_view: 3 of 1440 requests differ between the two worlds; beside it: account page 71/180, after a change 5/192",
-                 "own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57"):
+                 "Juice Shop, own_view: 3 of 1440 requests differ between the two worlds; beside it: account page 71/180, after a change 5/192",
+                 "VAmPI, own_view: 1 of 1441 requests differ between the two worlds; beside it: after a change 6/144", "VAmPI, own_view, time of a right guess to a wrong one: 0.96 to 1.03",
+                 "Juice Shop, own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57"):
         assert part in text, part
     assert "DEVELOPMENT" not in text
 
