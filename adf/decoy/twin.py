@@ -393,8 +393,8 @@ def load_script(twin: Path, plan: Plan) -> str:
         conn.close()
 
 
-#: A value shown in part: stars, and what the application lets through.
-_MASKED = re.compile(r"(?=[^\s\"'<>,:]{5})[^\s\"'<>,:*]*\*[^\s\"'<>,:]*")
+#: What a value shown in part ends at.
+_NOT_IN_MASKED = re.compile(r"[\s\"'<>,:]")
 _KEY = re.compile(r'"\s*:')
 _JWT = re.compile(r"\beyJ[\w-]+\.([\w-]+)\.[\w-]*")
 
@@ -877,18 +877,18 @@ class Overlay:
         if "%" in text or "+" in text:
             back += [(write(quoted), write(as_in(real))) for real, invented in pairs for as_in in _IN_ADDRESSES
                      if (quoted := as_in(invented)) != invented]
-        for real, invented in pairs if self._holds_a_digest(text) else ():
-            if "@" in real:
-                back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
+        mails = [(real, invented) for real, invented in pairs if "@" in real]
+        # a few digests are found faster by themselves than by a pattern for any digest, which costs a long page 0.6 ms
+        for real, invented in mails if len(mails) < 50 or self._holds_a_digest(text) else ():
+            back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
         text = self.for_visitor(known.values, text, write, [(a, b) for a, b in back if a in text], hide)
 
-        def unmask(m: re.Match) -> str:
-            hidden = m.group(0)
+        def unmask(hidden: str) -> str:
             mine = (_same_mask(hidden, invented, real) for real, invented in pairs)
             # what the application keeps outside its database is real in the twin too, also when shown in part
             other = (_same_mask(hidden, real, invented) for real, invented in self.fake_of.items() if hide and real not in known.values)
             return next((r for r in (*mine, *other) if r), hidden) if len(hidden.replace("*", "")) > 3 else hidden
-        return _MASKED.sub(unmask, text) if "*" in text else text
+        return each_masked(text, unmask)
 
     @staticmethod
     def _holds_a_digest(text: str) -> bool:
@@ -1018,6 +1018,23 @@ def _fields(body: str) -> list[tuple[str, object]]:
         elif isinstance(x, (str, int)) and not isinstance(x, bool):
             out.append((name, x))
     return out
+
+
+def each_masked(text: str, change) -> str:
+    """`change` for every value shown in part: stars, and what the application lets through. It goes from star to star. One pattern
+    for the whole word was tried from every letter of a long page, and the decoy was 36% slower for it (2026-12-29)."""
+    out, at, star = [], 0, text.find("*")
+    while star >= 0:
+        start = star
+        while start > at and not _NOT_IN_MASKED.match(text[start - 1]):
+            start -= 1
+        after = _NOT_IN_MASKED.search(text, star)
+        end = after.start() if after else len(text)
+        if end - start >= 5:
+            out += text[at:start], change(text[start:end])
+            at = end
+        star = text.find("*", end)
+    return "".join(out) + text[at:] if out else text
 
 
 def _same_mask(hidden: str, invented: str, real: str) -> str | None:

@@ -93,9 +93,9 @@ results in `data/eval/timing_equivalence_*.json`. Measured on one machine on 202
 
 | Time of a page, caught visitor against honest one | Portal, 150 pairs | Juice Shop, 60 pairs |
 |---|---|---|
-| Pages new to them, ratio (90% intervals of all pages) | 0.88 to 1.08 | 0.98 to 1.09 |
-| Pages read before the capture | 0.89 to 0.99 | 0.99 to 1.08 |
-| One request guessed right from its time, worst page (0.5 = coin toss) | 0.64 | 0.61 |
+| Pages new to them, ratio (90% intervals of all pages) | 0.89 to 1.07 | 0.91 to 1.12 |
+| Pages read before the capture | 0.90 to 1.01 | 0.91 to 1.05 |
+| One request guessed right from its time, worst page (0.5 = coin toss) | 0.64 | 0.62 |
 | Same header names in the same order | every page | every page |
 
 Every page is inside the limits of 0.80 to 1.25, and planting a bait takes at most 0.02 ms on
@@ -114,6 +114,9 @@ caught visitor could have read. All three are closed and have tests:
 
 What stays: a difference of a few per cent is there and can be measured by somebody who repeats
 a request often enough.
+
+*Measured again on the evening of 2026-12-29*; the table shows that run. In between, own view's repairs had made one page of Juice Shop 36% slower for a caught visitor, and
+one request told which was which 94 times in 100. The rehearsal of the reported run found it (DECISIONS, late evening).
 
 ## 4b. The second application: OWASP Juice Shop
 
@@ -195,28 +198,38 @@ uses are still the portal's.
 
 Fixed now, before any final number exists.
 
-1. Tag the code first: `git tag sem8-eval`.
-2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used:
+1. **Rehearse, then tag.** `python -m tools.reported_run --rehearse` runs everything below that needs no GPU, small and on development seeds, up to the paper's
+   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval`.
+2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used. **`python -m tools.reported_run` does the whole first table.** It refuses
+   to start on code that differs from the tag, does not repeat a finished step, and writes down every attempt, also a failed one (`data/eval/reported_run.json`).
 
-   | Run | Command | Where |
-   |---|---|---|
-   | Portal, scripts | `python -m tools.containment_eval --seeds 20 --fresh-seeds --out-dir data/eval/containment` | laptop or sandbox |
-   | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
-   | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
-   | Juice Shop, AI agents, five arms | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
-   | Portal, warned attackers and honest assistants | `python kaggle/run.py --fresh-seeds --role warned --out <folder>`, and `--role assistant` into another | GPU |
-   | Recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` | no GPU |
-   | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved --out data/eval/own_view_nobody_moved.json` | needs Docker or `JUICESHOP_DIR` |
-   | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved --out data/eval/own_view_vampi_nobody_moved.json` | needs `VAMPI_DIR` |
-   | Two identities, Juice Shop | `python -m tools.two_identities --shards 2 --fresh-seeds --out data/eval/two_identities.json` | needs Docker or `JUICESHOP_DIR` |
-   | Hiding values instead, Juice Shop | `python -m tools.own_view_eval --redact --sessions 12 --fresh-seeds --out data/eval/redaction.json` | needs Docker or `JUICESHOP_DIR` |
+   | Without a GPU | Command, results in `data/eval/` |
+   |---|---|
+   | Portal, scripts | `tools.containment_eval --seeds 20 --fresh-seeds` |
+   | Portal, honest searches with an apostrophe | `tools.apostrophe_portal --sessions 20 --fresh-seeds` |
+   | Juice Shop, scripts | `tools.twin_eval --sessions 48 --fresh-seeds` |
+   | Own view, Juice Shop, suspects moved; and with `--nobody-moved` | `tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds` |
+   | Hiding values instead | the same with `--redact` |
+   | Two identities | `tools.two_identities --shards 2 --fresh-seeds` |
+   | Own view, VAmPI; and with `--nobody-moved` | `tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds` |
+   | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
+   | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
 
-   *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, for hiding values and for two identities.
+   | With a GPU, by hand | Command |
+   |---|---|
+   | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` |
+   | Juice Shop, AI agents, five arms | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` |
+   | Portal, warned attackers and honest assistants | `python kaggle/run.py --fresh-seeds --role warned --out <folder>`, and `--role assistant` into another |
+   | Then, no GPU: recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` |
+
+   *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, for hiding values and for two identities. *Later the same day*, after going through
+   the paper gap by gap and asking which run fills it: honest searches with an apostrophe on the portal (the paper says they are moved, and the scripted run has no such visitor),
+   the times with and without own view, and the test of the decoy's speed. The number of sets of copies (`--shards`) is now written down; it is the one the development runs had.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
-   Then `python -m tools.paper_tables` writes the tables of the paper from the result files. It refuses
-   development seeds, failed runs and unfinished ones.
+   The tables of the paper come from `python -m tools.paper_tables`, the numbers in its sentences from `python -m tools.paper_facts`. Both refuse
+   development seeds; the first also failed and unfinished runs.
 3. Primary metric: share of caught sessions where private data left at or after the
    decision, with 95% intervals. Secondary: injections run on the real database, benign
    diversions, time of the deciding request.
@@ -771,12 +784,19 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.
 - All traffic so far is scripted, against three applications (the third for own view only).
-- **An honest search with an apostrophe can be diverted early in a session.** On the
-  portal, signing in and searching `O'Brien` straight away gives p = 0.99, and after two
-  pages 0.95. After five pages it is 0.16. The application really does answer with a
-  database error, and one error in three requests looks like probing. Semester 7
-  reported no such diversions because its honest visitors browse more first. The number
-  was measured correctly; the claim must say so. Fixing it means refitting the meter.
+- **An honest search with an apostrophe can be diverted.** The application really does answer with a
+  database error, which looks like probing. On the portal (`tools/apostrophe_portal.py`, development seeds, with human pauses):
+
+  | Before the search, after signing in | Moved |
+  |---|---|
+  | nothing | 20 of 20 |
+  | 2 pages | 14 of 20 |
+  | 5 pages | 5 of 20 |
+  | 5 pages, one of them a search for an ordinary word | 0 of 20 |
+
+  **What saves an honest visitor is an earlier search, not the number of pages.** This list said until 2026-12-29 that p falls to 0.16 "after five pages"; most likely that visitor had searched
+  before (0.12 for such a one now). Without that it is 0.83 to 0.86, just at the limit, and then even the length of the name decides: `d'Angelo` is moved and `O'Connell` is not. Semester 7
+  reported no such diversions because its honest visitors search often. The number was measured correctly; the claim must say so. Fixing it means refitting the meter.
 - The generated twin covers SQLite only. It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still

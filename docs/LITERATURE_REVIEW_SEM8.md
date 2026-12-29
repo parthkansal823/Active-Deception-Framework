@@ -171,7 +171,7 @@ agent calls the *real* application a honeypot. **Our `real_site` control is the 
 it.** Differences: their agents are told to watch for honeypots, ours are not; their honeypots are
 simulated, ours is a second copy of the program.
 
-**[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [abstract]
+**[S21] Cordeiro et al., arXiv September 2026, _Rouxii_** [read in part]
 Adding advice about honeypots to the prompt raised correct recognition from 19% to 97%, with 0.7% false
 alarms on the real service. **Why it matters:** our agents get no such advice. With one general
 warning, 20 of 20 still took the bait (SEM8_PLAN, section 5); how to recognise a honeypot they were not told.
@@ -190,7 +190,7 @@ The attacker's side: how an agent should divide its budget when some targets may
 
 This question has the least written about it, and we can answer it with data.
 
-- **[S24] Soosahabi and Namsani, ACSAC 2026, _Analyzing Defensive Misdirection_** [abstract]. A model of
+- **[S24] Soosahabi and Namsani, ACSAC 2026, _Analyzing Defensive Misdirection_** [read in part]. A model of
   automated attacks on AI systems: a predictable refusal tells the attacker what to change, so with
   enough attempts the attack succeeds. A misleading answer does not give that help. It concerns
   jailbreaks of language models, not web applications.
@@ -270,9 +270,10 @@ What the three we could get say (method, attack model and related work read on 2
 - *Jacqueline* [S28] is the closest in aim: each viewer gets their own version of every page, a stand-in value where the policy
   forbids the real one, and the untrusted user is the attacker. But the application is written for its framework and reaches
   the database only through its API, and the programmer writes the policy for every field. It never mentions injection.
-  Ours leaves the application alone and needs a list of pages and fields instead. It has a proof and we do not.
+  Ours leaves the application alone and needs a list of pages and fields instead. It has a proof for a language; we have one short argument
+  for reading requests (SEM8_PLAN, "two identities"; Proposition 2 of the paper).
 - *Cover stories* [S27] are written by a person, one by one, for people with a lower clearance. The word "lie" for data
-  protection is theirs, not ours.
+  protection is theirs, not ours. Checked in the text on 2026-12-29: "a lie inserted in a multilevel database", by the security administrator.
 - *WebMaze* [S32] also fills a decoy database with invented records, but only visitors who follow a trap reach it. Everybody else reads the
   real application, so an attacker who avoids the traps is not affected.
 

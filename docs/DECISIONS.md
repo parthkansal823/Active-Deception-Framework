@@ -2152,3 +2152,21 @@ committed first (`ba4a631`), then the attack ran.
   **Not caused by this change:** the code before it gives the same 1,182 and the same 6 when the visitors are spread over three sets of copies, as they were now. The likely
   reason is the shop itself. It computes the percentage from its translation files, and its translation library writes to those files while it runs, so each copy's number depends on what it was asked.
 - *Lesson:* 156 attack sessions of single visitors, and a gate that counts values, had passed. A gate can only fail on what it counts.
+
+## 2026-12-29 (late evening): one command for the reported run, and what the paper would have been missing
+
+The kept-aside seeds can be used once. So the paper was read gap by gap, asking for each number which run fills it and whether that run writes it down. Three had no source:
+the honest search with an apostrophe on the portal, own view's time for reading and for changing, and the test of the decoy's speed.
+
+- **`tools/reported_run.py`** runs all thirteen steps that need no GPU, then makes the tables and the numbers for the sentences (`tools/paper_facts.py`). It starts only on the tagged code, does not
+  repeat a finished step, and records every attempt with its commit, so a repeated step cannot be hidden. `--rehearse` does the same, small, on development seeds.
+  A test makes sure that no rehearsal can touch the kept-aside seeds.
+- **The claim about the apostrophe was wrong in its reason.** SEM8_PLAN said the risk is gone "after five pages" (p = 0.16). Measured with a visitor of its own (`tools/apostrophe_portal.py`):
+  5 of 20 are moved after five pages, and 0 of 20 if one of the five was an ordinary search. How the earlier trial was made is not on record; most likely it had searched before (p is 0.12 for such a visitor now).
+  In the frozen meter `mal_param_mutation` weighs -3.7 for it. All 5 had typed `d'Angelo`: one apostrophe in 8 letters is a larger share than one in 9. The meter stays as it is.
+- Human pauses between the pages change nothing: the same 20, 14, 5 and 0 of 20.
+- **The first rehearsal found a sign of the decoy.** On Juice Shop's configuration page a caught visitor waited 36% longer than an honest one, and one request told
+  which was which 94 times in 100. The test had passed that noon (1.06). Since then own view's repairs had widened the pattern for values shown in part (`********0601`), which was
+  tried from every letter as soon as a page held one star, and this page of 36,000 characters holds two. It goes from star to star now, and a few digests are looked for
+  by themselves. Measured again: 1.08, and 63 in 100. The result of the translation is the same as before on 20,000 random texts (`tests/test_twin_speed.py`).
+- *Lesson:* the speed test was run once, passed, and was then forgotten while the code under it changed eight times. It is part of the rehearsal now, in full size.

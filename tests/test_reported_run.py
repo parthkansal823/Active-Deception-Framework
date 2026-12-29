@@ -1,0 +1,129 @@
+"""The reported run can be made once. A rehearsal must never touch its seeds, and it must not start on code that is not tagged."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+
+import pytest
+
+from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities
+from tools import containment_eval as portal
+from tools import reported_run as R
+from tools import twin_eval as shop
+
+BY_NAME = {s.name: s for s in R.STEPS}
+
+
+@pytest.mark.parametrize("step", R.STEPS, ids=lambda s: s.out)
+def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
+    assert "fresh" not in step.rehearsal
+    if "timing_equivalence" not in step.command:        # that one measures time; it has no seeds of traffic
+        assert "--fresh-seeds" in step.command.split()
+    assert step.command.split()[0] == step.rehearsal.split()[0], "the same tool"
+    switches = lambda c: {w for w in c.split() if w in ("--nobody-moved", "--redact", "--without", "--only", "--application")}
+    assert switches(step.command) == switches(step.rehearsal), "and the same mode"
+
+
+def test_seeds_do_not_meet():
+    dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED}
+    fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,
+             apostrophe_portal.FRESH_SEED}
+    assert len(dev) == len(fresh) == 6 and all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
+
+
+def test_every_file_is_written_once():
+    assert len({s.out for s in R.STEPS}) == len(BY_NAME) == len(R.STEPS)
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    run = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+    run("init", "-q")
+    (tmp_path / "adf").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "adf/x.py").write_text("1\n")
+    (tmp_path / "docs/x.md").write_text("1\n")
+    run("add", "."), run("commit", "-qm", "x")
+    return tmp_path, run
+
+
+def test_only_the_tagged_code_may_run(repo):
+    folder, run = repo
+    assert "no tag" in R.code_is_tagged()
+    run("tag", R.TAG)
+    assert R.code_is_tagged() == ""
+    (folder / "docs/x.md").write_text("2\n")
+    assert R.code_is_tagged() == "", "a text may change"
+    (folder / "adf/new.py").write_text("1\n")
+    assert "adf/new.py" in R.code_is_tagged()
+    (folder / "adf/new.py").unlink()
+    (folder / "adf/x.py").write_text("2\n")
+    assert "adf/x.py" in R.code_is_tagged()
+    run("commit", "-qam", "changed after the tag")
+    assert "adf/x.py" in R.code_is_tagged()
+
+
+def test_every_attempt_is_on_record_and_only_a_finished_step_is_done(tmp_path, monkeypatch):
+    step, codes = R.Step("a", "deep/a.json", "tool --fresh-seeds --out {out}", "tool --out {out}"), [1, 0]
+
+    def run(command, **_):
+        if command[0] == "git":
+            return subprocess.CompletedProcess(command, 0, stdout="c0ffee\n")
+        assert ("--fresh-seeds" in command) and command[-1] == str(tmp_path / "deep/a.json")
+        assert R.attempts(tmp_path / "reported_run.json")[-1]["exit"] is None, "written before it starts"
+        (tmp_path / "deep/a.json").write_text("{}")
+        return subprocess.CompletedProcess(command, codes.pop(0))
+    monkeypatch.setattr(R.subprocess, "run", run)
+    assert R.perform(step, tmp_path, rehearse=False) == 1
+    assert not R.is_done(step, tmp_path), "there is a file, but the step failed"
+    assert R.perform(step, tmp_path, rehearse=False) == 0
+    assert R.is_done(step, tmp_path)
+    assert [(a["exit"], a["commit"], a["rehearsal"]) for a in R.attempts(tmp_path / "reported_run.json")] == [(1, "c0ffee", False), (0, "c0ffee", False)]
+
+
+def _results(folder, seeds_ok=True):
+    """Small files with the fields the sentences need; every number is another one."""
+    arm = lambda k: {"attack_sessions": 90, "benign_sessions": 41, "caught": 80 + k, "caught_but_leaked_at_or_after_decision": k, "private_facts_after_decision": 100 + k,
+                     "private_facts_before_decision": 200 + k, "private_facts_never_caught": 300 + k, "benign_diverted": k, "median_ms_deciding_request": 7.5 + k}
+    page = lambda lo, hi, g: {"interval_90": [lo, hi], "guessed_from_one_request": g}
+    asked = lambda get, post: [{"requests": [{"method": "GET", "ms": get}, {"method": "POST", "ms": post}]}]
+    fresh = lambda module: module.FRESH_SEED if seeds_ok else module.DEV_SEED
+    files = {
+        "containment/summary.json": {"seed_base": portal.FRESH_BASE, "arms": {"forward_first": arm(4), "contain": arm(0)},
+                                     "versus_forward_first": {"contain": {"compared": 131, "caught_changed": 0, "decided_at_changed": 2}}},
+        "twin_juiceshop.json": {"seed": shop.FRESH_SEED, "arms": {"contain": {"summary": {
+            "caught_but_leaked": "0/22", "facts_at_or_after_decision": 0, "facts_by_attackers_never_caught": 946,
+            "benign_diverted_by_kind": {"browse": "0/12", "apostrophe": "11/12"}}}}},
+        "apostrophe_portal.json": {"seed": fresh(apostrophe_portal), "moved_by_pages_read_before_the_search": {"0": "20/20", "5": "3/20"}},
+        "own_view_times.json": {"seed": own_view_eval.FRESH_SEED, "own_view": True, "rows": asked(8.1, 22.4)},
+        "own_view_times_without.json": {"seed": own_view_eval.FRESH_SEED, "own_view": False, "rows": asked(7.7, 17.1)},
+        "timing_portal.json": {k: {"equivalent": True, "pages": {"/a": page(.91, 1.02, .55), "/b": page(.88, .97, .64)}} for k in ("new", "read_before")},
+        "timing_juiceshop.json": {k: {"equivalent": k == "new", "pages": {"/a": page(.99, 1.31, .61)}} for k in ("new", "read_before")}}
+    for name, d in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(json.dumps(d))
+
+
+def test_the_sentences_get_their_numbers(tmp_path):
+    _results(tmp_path)
+    text = paper_facts.facts(tmp_path, draft=False)
+    for part in ("90 attack, 41 honest", "forward_first: leaked at or after the decision 4 of 84 caught; private facts 104 after, 204 before, 304 to",
+                 "0 of 131 paired sessions", "decided at another request: 2", "apostrophe 11/12", "before it: 0: 20/20; 5: 3/20",
+                 "GET: 8.1 with own view, 7.7 without", "other requests: 22.4 with own view, 17.1 without", "portal, new: ratio of times 0.88 to 1.02",
+                 "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64"):
+        assert part in text, part
+    assert "DEVELOPMENT" not in text
+
+
+def test_the_sentences_refuse_development_seeds_and_swapped_files(tmp_path):
+    _results(tmp_path, seeds_ok=False)
+    with pytest.raises(paper_tables.NotReportable):
+        paper_facts.facts(tmp_path, draft=False)
+    assert paper_facts.facts(tmp_path, draft=True).startswith("DEVELOPMENT NUMBERS")
+    a, b = tmp_path / "own_view_times.json", tmp_path / "own_view_times_without.json"
+    one, two = a.read_text(), b.read_text()
+    a.write_text(two), b.write_text(one)
+    with pytest.raises(paper_tables.NotReportable):
+        paper_facts.facts(tmp_path, draft=True)

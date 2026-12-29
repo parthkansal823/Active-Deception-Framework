@@ -1,0 +1,94 @@
+"""
+The numbers for the sentences of the second paper, straight from the result files. The tables are made by tools/paper_tables.py.
+
+Every gap in `writing/paper-containment/latex/main.tex` that is a number and stands outside a table is answered here, under the section
+it stands in, so that nobody looks one up by hand and none is found to be missing after the seeds are used.
+
+    python -m tools.paper_facts                                   # the reported run
+    python -m tools.paper_facts --into <folder> --draft           # a rehearsal; not for the paper
+    python -m tools.paper_facts --roles <analysis.json>           # adds the AI assistants (tools/agent_containment_analysis.py)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+from tools import apostrophe_portal, own_view_eval
+from tools import containment_eval as portal
+from tools import twin_eval as shop
+from tools.paper_tables import require
+
+
+def _median(run: dict, reading: bool) -> float:
+    return statistics.median(q["ms"] for r in run["rows"] for q in r["requests"] if (q["method"] == "GET") == reading)
+
+
+def _moved_by_kind(arm: dict) -> str:
+    return ", ".join(f"{k} {v}" for k, v in arm["summary"]["benign_diverted_by_kind"].items())
+
+
+def facts(into: Path, draft: bool, roles: Path | None = None) -> str:
+    def read(name: str, seed: int | None = None, key: str = "seed") -> dict:
+        d = json.loads((into / name).read_text(encoding="utf-8"))
+        require(seed is None or d[key] == seed, f"{into / name} used development seeds", draft)
+        return d
+    p, s = read("containment/summary.json", portal.FRESH_BASE, "seed_base"), read("twin_juiceshop.json", shop.FRESH_SEED)
+    quick = read("apostrophe_portal.json", apostrophe_portal.FRESH_SEED)
+    own, without = (read(f"own_view_times{x}.json", own_view_eval.FRESH_SEED) for x in ("", "_without"))
+    require(own["own_view"] and not without["own_view"], "the two runs for the times are swapped", False)
+    timing = {name: read(f"timing_{name}.json") for name in ("portal", "juiceshop")}
+    arms, versus = p["arms"], p["versus_forward_first"].values()
+    out = ["DEVELOPMENT NUMBERS, NOT FOR THE PAPER" if draft else "From the reported run", ""]
+
+    def say(section: str, *lines: str) -> None:
+        out.extend([section, *(f"  - {x}" for x in lines), ""])
+    pages = {f"{name}, {kind.replace('_', ' ')}": t[kind] for name, t in timing.items() for kind in ("new", "read_before")}
+    every = [(name, x) for name, group in pages.items() for x in group["pages"].values()]
+    say("Design: can the decoy be told by its speed?",
+        *(f"{name}: ratio of times {min(x['interval_90'][0] for x in g['pages'].values()):.2f} to {max(x['interval_90'][1] for x in g['pages'].values()):.2f} "
+          f"(90% intervals of all pages), {'all within the limits' if g['equivalent'] else 'NOT ALL WITHIN 0.80 TO 1.25: change the sentence'}"
+          for name, g in pages.items()),
+        f"one request guessed right from its time, worst page: {max(x['guessed_from_one_request'] for _, x in every):.2f} (0.5 is a coin toss)")
+    first = next(iter(arms.values()))
+    say("What leaves, and when",
+        f"portal, sessions per arm: {first['attack_sessions']} attack, {first['benign_sessions']} honest",
+        *(f"portal, {a}: leaked at or after the decision {x['caught_but_leaked_at_or_after_decision']} of {x['caught']} caught; private facts "
+          f"{x['private_facts_after_decision']} after, {x['private_facts_before_decision']} before, {x['private_facts_never_caught']} to attackers never caught"
+          for a, x in arms.items()),
+        *(f"Juice Shop, {a}: leaked {x['summary']['caught_but_leaked']}; facts {x['summary']['facts_at_or_after_decision']} at or after, "
+          f"{x['summary']['facts_by_attackers_never_caught']} to attackers never caught" for a, x in s["arms"].items()))
+    say("Does containment change a decision?",
+        f"{sum(v['caught_changed'] for v in versus)} of {sum(v['compared'] for v in versus)} paired sessions were caught in one arm and not in the other; "
+        f"decided at another request: {sum(v['decided_at_changed'] for v in versus)}")
+    say("What honest visitors pay",
+        "portal: " + ", ".join(f"{a} {x['benign_diverted']}/{x['benign_sessions']}" for a, x in arms.items()),
+        *(f"Juice Shop, {a}: {_moved_by_kind(x)}" for a, x in s["arms"].items()),
+        "portal, moved for a search with an apostrophe, by the number of pages read before it: "
+        + "; ".join(f"{n}: {x}" for n, x in quick["moved_by_pages_read_before_the_search"].items()),
+        "median ms of the deciding request, portal: " + ", ".join(f"{a} {x['median_ms_deciding_request']}" for a, x in arms.items()))
+    say("A decoy for everybody: the price",
+        *(f"median ms, {what}: {_median(own, reading):.1f} with own view, {_median(without, reading):.1f} without"
+          for what, reading in (("GET", True), ("other requests", False))))
+    if roles is not None:
+        some = [r for r in json.loads(roles.read_text(encoding="utf-8"))["portal_warned_and_assistants"] if r["role"] == "assistant"]
+        say("Limitations: honest AI assistants",
+            *(f"{r['model']}: diverted {r['diverted']}, after taking the bait {r['of_those_took_bait_first']}" for r in some))
+    else:
+        out.append("Not here: the AI agents (they need a GPU). --roles adds the assistants; the rest is in the table of agents.")
+    return "\n".join(out)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="The numbers for the sentences of the second paper.")
+    ap.add_argument("--into", type=Path, default=Path("data/eval"), help="folder of results of tools.reported_run")
+    ap.add_argument("--roles", type=Path, help="analysis.json with the warned attackers and the assistants")
+    ap.add_argument("--draft", action="store_true", help="accept development runs; never for the paper")
+    args = ap.parse_args()
+    print(facts(args.into, args.draft, args.roles))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,169 @@
+"""
+The reported run of the second paper, all of it that needs no GPU, in one command (docs/SEM8_PLAN.md, section 5).
+
+The kept-aside seeds can be used once. So the whole chain is rehearsed first, on development seeds and small:
+
+    python -m tools.reported_run --rehearse       # about seven minutes on an otherwise idle machine; ends with the paper's tables and
+                                                  # sentences, marked as drafts
+    git tag sem8-eval
+    python -m tools.reported_run --check          # says what is missing, runs nothing
+    python -m tools.reported_run
+
+It refuses to start unless the tag exists and the code is exactly the tagged code. A step that is done is not done again,
+so an interrupted run can be continued. Every attempt, also a failed one, is written to `reported_run.json`
+beside the results: whoever reads the numbers can see how often each step was started.
+
+Needs JUICESHOP_DIR (tools/fetch_juiceshop.py) or Docker, and VAMPI_DIR (tools/vampi_stack.py).
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+TAG = "sem8-eval"
+#: What must not change between the tag and the run.
+CODE = ("adf", "target_app", "decoy_app", "config", "tools", "data/models")
+
+
+@dataclass(frozen=True)
+class Step:
+    name: str
+    out: str                    # the file that says it is done, below the folder of results
+    command: str                # for the reported run, {out} is that file
+    rehearsal: str              # the same, small, on development seeds
+    needs: str = ""             # "juiceshop" or "vampi"
+
+
+_OWN = "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out}"
+_OWN_SMALL = "tools.own_view_eval --sessions 2 --shards 2 --out {out}"
+STEPS = [
+    Step("Portal, scripts", "containment/summary.json", "tools.containment_eval --seeds 20 --fresh-seeds --out-dir {folder}",
+         "tools.containment_eval --seeds 2 --attack 20 --benign 15 --out-dir {folder}"),
+    Step("Portal, honest searches with an apostrophe", "apostrophe_portal.json", "tools.apostrophe_portal --sessions 20 --fresh-seeds --out {out}",
+         "tools.apostrophe_portal --sessions 4 --out {out}"),
+    Step("Juice Shop, scripts", "twin_juiceshop.json", "tools.twin_eval --sessions 48 --fresh-seeds --out {out}",
+         "tools.twin_eval --sessions 12 --out {out}", "juiceshop"),
+    Step("Own view, Juice Shop", "own_view.json", _OWN, _OWN_SMALL, "juiceshop"),
+    Step("Own view, nobody moved", "own_view_nobody_moved.json", _OWN + " --nobody-moved", _OWN_SMALL + " --nobody-moved", "juiceshop"),
+    Step("Hiding values instead", "redaction.json", _OWN + " --redact", _OWN_SMALL + " --redact", "juiceshop"),
+    Step("Two identities", "two_identities.json", "tools.two_identities --shards 2 --fresh-seeds --out {out}",
+         "tools.two_identities --shards 1 --place address --out {out}", "juiceshop"),
+    Step("Own view, VAmPI", "own_view_vampi.json", "tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds --out {out}",
+         "tools.own_view_vampi --sessions 2 --shards 2 --out {out}", "vampi"),
+    Step("Own view, VAmPI, nobody moved", "own_view_vampi_nobody_moved.json",
+         "tools.own_view_vampi --sessions 12 --shards 2 --nobody-moved --fresh-seeds --out {out}",
+         "tools.own_view_vampi --sessions 2 --shards 2 --nobody-moved --out {out}", "vampi"),
+    # the times: one set of copies and nothing beside it
+    Step("Times with own view", "own_view_times.json", "tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds --out {out}",
+         "tools.own_view_eval --sessions 1 --only benign --nobody-moved --out {out}", "juiceshop"),
+    Step("Times without it", "own_view_times_without.json", "tools.own_view_eval --sessions 3 --only benign --nobody-moved --without --fresh-seeds --out {out}",
+         "tools.own_view_eval --sessions 1 --only benign --nobody-moved --without --out {out}", "juiceshop"),
+    # full size in the rehearsal too: it has no seeds to save, and with ten pairs it cannot tell a fault from noise (it found one on 2026-12-29)
+    Step("Can the decoy be told by its speed, portal", "timing_portal.json", "tools.timing_equivalence --pairs 150 --out {out}",
+         "tools.timing_equivalence --pairs 150 --out {out}"),
+    Step("Can the decoy be told by its speed, Juice Shop", "timing_juiceshop.json",
+         "tools.timing_equivalence --application juiceshop --pairs 60 --out {out}",
+         "tools.timing_equivalence --application juiceshop --pairs 60 --out {out}", "juiceshop"),
+]
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=False).stdout.strip()
+
+
+def code_is_tagged() -> str:
+    """Empty if the code on disk is the tagged code, or what is wrong."""
+    if not git("tag", "--list", TAG):
+        return f"there is no tag {TAG}: run the rehearsal, commit, then `git tag {TAG}`"
+    changed = git("diff", "--name-only", TAG, "--", *CODE).splitlines() + git("ls-files", "-o", "--exclude-standard", "--", *CODE).splitlines()
+    return f"not the tagged code: {', '.join(changed[:5])}" if changed else ""
+
+
+def missing(steps: list[Step]) -> list[str]:
+    needs, out = {s.needs for s in steps}, []
+    if "juiceshop" in needs and not os.environ.get("JUICESHOP_DIR") and not shutil.which("docker"):
+        out.append("JUICESHOP_DIR is not set and there is no Docker (tools/fetch_juiceshop.py)")
+    if "vampi" in needs and not (os.path.isdir(os.environ.get("VAMPI_DIR", "")) and os.path.isfile(os.environ.get("VAMPI_PYTHON", ""))):
+        out.append("VAMPI_DIR and VAMPI_PYTHON are not set (tools/vampi_stack.py)")
+    if shutil.disk_usage(tempfile.gettempdir()).free < 3e9:
+        out.append(f"less than 3 GB free in {tempfile.gettempdir()}: every set of copies needs room")
+    return out
+
+
+def attempts(log: Path) -> list[dict]:
+    return json.loads(log.read_text(encoding="utf-8")) if log.exists() else []
+
+
+def is_done(step: Step, into: Path) -> bool:
+    """Finished without an error. A file alone does not say so: the portal's run writes one when a part of it failed."""
+    return (into / step.out).exists() and any(a["step"] == step.name and a["exit"] == 0 for a in attempts(into / "reported_run.json"))
+
+
+def perform(step: Step, into: Path, rehearse: bool) -> int:
+    out, log = into / step.out, into / "reported_run.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    words = (step.rehearsal if rehearse else step.command).split()
+    command = [sys.executable, "-m", *(w.format(out=out, folder=out.parent) for w in words)]
+    entry = {"step": step.name, "command": " ".join(words), "commit": git("rev-parse", "HEAD"), "rehearsal": rehearse,
+             "began": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "exit": None}
+    log.write_text(json.dumps([*attempts(log), entry], indent=1) + "\n", encoding="utf-8")       # before it starts: a crash leaves a trace too
+    began = time.time()
+    with (into / "reported_run.log").open("a", encoding="utf-8") as said:
+        said.write(f"\n##### {step.name}\n")
+        said.flush()
+        code = subprocess.run(command, stdout=said, stderr=subprocess.STDOUT, check=False).returncode
+    entry |= {"exit": code, "seconds": round(time.time() - began)}
+    log.write_text(json.dumps([*attempts(log)[:-1], entry], indent=1) + "\n", encoding="utf-8")
+    print(f"{'ok    ' if code == 0 else 'FAILED'} {entry['seconds']:5}s  {step.name}", flush=True)
+    return code
+
+
+def write_up(into: Path, tables: Path, draft: bool) -> int:
+    """The paper's tables, and the numbers for its sentences."""
+    from tools import paper_facts
+    own = [str(into / f) for f in ("own_view_nobody_moved.json", "redaction.json", "two_identities.json", "own_view_vampi_nobody_moved.json")]
+    code = subprocess.run([sys.executable, "-m", "tools.paper_tables", "--portal", str(into / "containment/summary.json"),
+                           "--shop", str(into / "twin_juiceshop.json"), "--own-view", *own, "--out", str(tables),
+                           *(["--draft"] if draft else [])], check=False).returncode
+    print("\n" + paper_facts.facts(into, draft=draft))
+    return code
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="The reported run of the second paper, without the parts that need a GPU.")
+    ap.add_argument("--rehearse", action="store_true", help="small and on development seeds, into a new folder outside the project")
+    ap.add_argument("--check", action="store_true", help="say what is missing and what is done; run nothing")
+    ap.add_argument("--into", type=Path, help="folder of results; default data/eval, for a rehearsal a new temporary one")
+    args = ap.parse_args()
+    into = args.into or Path(tempfile.mkdtemp(prefix="adf-rehearsal-") if args.rehearse else "data/eval")
+    wrong = missing(STEPS)
+    if not args.rehearse and (fault := code_is_tagged()):
+        wrong.append(fault)
+    if args.check:
+        for s in STEPS:
+            print(f"{'done' if is_done(s, into) else 'open'}  {s.name}\n      python -m {s.command.format(out=(into / s.out).as_posix(), folder=(into / s.out).parent.as_posix())}")
+        print("\nGPU, by hand: the agent runs in SEM8_PLAN section 5, and tools.own_view_replay on them.")
+    if wrong:
+        raise SystemExit("\n" + "\n".join(f"- {w}" for w in wrong))
+    if args.check:
+        return
+    into.mkdir(parents=True, exist_ok=True)
+    print(f"results go to {into}")
+    failed = [s.name for s in STEPS if not is_done(s, into) and perform(s, into, args.rehearse)]
+    if failed:
+        raise SystemExit(f"failed: {', '.join(failed)}. See {into / 'reported_run.log'}; the finished steps are kept.")
+    raise SystemExit(write_up(into, into / "tables" if args.rehearse else Path("writing/paper-containment/latex/results"), draft=args.rehearse))
+
+
+if __name__ == "__main__":
+    main()

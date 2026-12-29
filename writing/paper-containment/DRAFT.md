@@ -243,8 +243,8 @@ Mantis attacks the agent in return; we do not.
 - What leaves *before* the decision is untouched. Only a faster detector can reduce it.
 - An attacker who deletes every credential and signs in again is a new visitor. Linking by
   account name would also divert the real owner of a stolen account.
-- The detector can divert an honest visitor who searches a name with an apostrophe early in
-  a session, on both applications. Containment does not cause this and does not cure it.
+- The detector can divert an honest visitor whose first search is a name with an apostrophe, on both applications: `[R: n of n]`; after an
+  ordinary search `[R: n of n, portal]`. Containment does not cause this and does not cure it.
 - Attackers who send no payload, such as one who walks through other people's object ids,
   were `[R: caught or not, per application]`.
 - If the decoy is unavailable, requests go to the original: the proxy fails open.

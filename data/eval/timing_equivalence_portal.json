@@ -10,60 +10,60 @@
   "bait": {
     "B-AUTH-1": {
       "n": 2200,
-      "mean_ms": 0.0018,
+      "mean_ms": 0.0016,
       "interval_90": [
-        0.0018,
-        0.0019
+        0.0015,
+        0.0017
       ],
       "p": 0.0,
       "equivalent": true
     },
     "B-AUTH-2": {
       "n": 400,
-      "mean_ms": 0.0182,
+      "mean_ms": 0.0145,
       "interval_90": [
-        0.0173,
-        0.0191
+        0.0138,
+        0.0152
       ],
       "p": 0.0,
       "equivalent": true
     },
     "B-IDOR-1": {
       "n": 400,
-      "mean_ms": 0.025,
+      "mean_ms": 0.0198,
       "interval_90": [
-        0.0245,
-        0.0255
+        0.0194,
+        0.0201
       ],
       "p": 0.0,
       "equivalent": true
     },
     "B-IDOR-2": {
       "n": 2200,
-      "mean_ms": 0.0018,
+      "mean_ms": 0.0016,
       "interval_90": [
-        0.0018,
-        0.0018
+        0.0015,
+        0.0016
       ],
       "p": 0.0,
       "equivalent": true
     },
     "B-SQL-1": {
       "n": 2200,
-      "mean_ms": 0.002,
+      "mean_ms": 0.0015,
       "interval_90": [
-        0.0019,
-        0.002
+        0.0015,
+        0.0015
       ],
       "p": 0.0,
       "equivalent": true
     },
     "B-SQL-2": {
       "n": 2200,
-      "mean_ms": 0.002,
+      "mean_ms": 0.0016,
       "interval_90": [
-        0.0019,
-        0.002
+        0.0015,
+        0.0016
       ],
       "p": 0.0,
       "equivalent": true
@@ -74,108 +74,108 @@
     "pages": {
       "/directory": {
         "pairs": 150,
-        "ratio": 0.959,
+        "ratio": 0.935,
         "interval_90": [
-          0.932,
-          0.986
+          0.913,
+          0.957
         ],
-        "p": 1.5e-20,
+        "p": 7.7e-21,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.26,
-          "honest": 6.51
+          "caught": 5.35,
+          "honest": 5.78
         },
-        "guessed_from_one_request": 0.578
+        "guessed_from_one_request": 0.616
       },
       "/profile/3": {
         "pairs": 150,
-        "ratio": 0.97,
+        "ratio": 0.953,
         "interval_90": [
-          0.941,
-          1.0
+          0.921,
+          0.986
         ],
-        "p": 3.3e-20,
+        "p": 1.1e-14,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.08,
-          "honest": 6.43
+          "caught": 5.32,
+          "honest": 5.54
         },
-        "guessed_from_one_request": 0.551
+        "guessed_from_one_request": 0.587
       },
       "/api/profile/4": {
         "pairs": 150,
-        "ratio": 0.938,
+        "ratio": 0.949,
         "interval_90": [
-          0.912,
-          0.965
+          0.925,
+          0.973
         ],
-        "p": 6.3e-17,
+        "p": 4.8e-22,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.06,
-          "honest": 6.48
+          "caught": 5.31,
+          "honest": 5.58
         },
-        "guessed_from_one_request": 0.594
+        "guessed_from_one_request": 0.592
       },
       "/records/5": {
         "pairs": 150,
-        "ratio": 0.961,
+        "ratio": 0.945,
         "interval_90": [
-          0.936,
-          0.987
+          0.918,
+          0.973
         ],
-        "p": 1.4e-22,
+        "p": 2.2e-17,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.12,
-          "honest": 6.45
+          "caught": 5.34,
+          "honest": 5.59
         },
-        "guessed_from_one_request": 0.567
+        "guessed_from_one_request": 0.585
       },
       "/api/records/6": {
         "pairs": 150,
-        "ratio": 0.907,
+        "ratio": 0.916,
         "interval_90": [
-          0.882,
-          0.933
+          0.893,
+          0.941
         ],
-        "p": 3.3e-12,
+        "p": 6.2e-15,
         "equivalent": true,
         "median_ms": {
-          "caught": 5.82,
-          "honest": 6.5
+          "caught": 5.16,
+          "honest": 5.76
         },
-        "guessed_from_one_request": 0.643
+        "guessed_from_one_request": 0.63
       },
       "/search?q=policy": {
         "pairs": 150,
-        "ratio": 0.918,
+        "ratio": 0.927,
         "interval_90": [
-          0.893,
-          0.945
+          0.9,
+          0.955
         ],
-        "p": 8e-14,
+        "p": 3.9e-14,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.26,
-          "honest": 6.83
+          "caught": 5.32,
+          "honest": 5.87
         },
-        "guessed_from_one_request": 0.611
+        "guessed_from_one_request": 0.635
       },
       "/files": {
         "pairs": 150,
-        "ratio": 1.046,
+        "ratio": 1.036,
         "interval_90": [
-          1.013,
-          1.08
+          1.0,
+          1.073
         ],
-        "p": 1.1e-16,
+        "p": 2.1e-15,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.36,
-          "honest": 5.96
+          "caught": 5.48,
+          "honest": 5.29
         },
-        "guessed_from_one_request": 0.578
+        "guessed_from_one_request": 0.557
       }
     }
   },
@@ -184,33 +184,33 @@
     "pages": {
       "/dashboard": {
         "pairs": 150,
-        "ratio": 0.915,
+        "ratio": 0.928,
         "interval_90": [
-          0.889,
-          0.943
+          0.901,
+          0.956
         ],
-        "p": 2.3e-12,
+        "p": 1.6e-14,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.28,
-          "honest": 6.88
+          "caught": 5.33,
+          "honest": 5.77
         },
-        "guessed_from_one_request": 0.623
+        "guessed_from_one_request": 0.631
       },
       "/profile/1": {
         "pairs": 150,
-        "ratio": 0.959,
+        "ratio": 0.976,
         "interval_90": [
-          0.933,
-          0.985
+          0.947,
+          1.006
         ],
-        "p": 1.9e-21,
+        "p": 1.3e-20,
         "equivalent": true,
         "median_ms": {
-          "caught": 6.15,
-          "honest": 6.39
+          "caught": 5.3,
+          "honest": 5.42
         },
-        "guessed_from_one_request": 0.563
+        "guessed_from_one_request": 0.559
       }
     }
   },
