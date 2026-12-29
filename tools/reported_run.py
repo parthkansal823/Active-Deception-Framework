@@ -68,6 +68,8 @@ STEPS = [
          "tools.own_view_vampi --sessions 2 --shards 2 --nobody-moved --out {out}", "vampi"),
     Step("Two worlds, VAmPI", "two_worlds_vampi.json", "tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds --out {out}",
          "tools.two_worlds_vampi --each 6 --pairs 150 --out {out}", "vampi"),
+    # full size in the rehearsal too: it has no seeds. The arms `..._as_before` show that the attack works if nothing is done about it
+    Step("A decoy that is made slow", "slow_decoy.json", "tools.slow_decoy --out {out}", "tools.slow_decoy --out {out}", "juiceshop"),
     # the times: one set of copies and nothing beside it
     Step("Times with own view", "own_view_times.json", "tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds --out {out}",
          "tools.own_view_eval --sessions 1 --only benign --nobody-moved --out {out}", "juiceshop"),

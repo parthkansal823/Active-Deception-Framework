@@ -12,6 +12,7 @@ import sqlite3
 import urllib.parse
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -170,6 +171,33 @@ def test_nobody_is_caught_and_still_nothing_gets_out(shop):
     assert len(rows) == 3 and not {e for _, e, _, _ in MEMBERS} & {r[1] for r in rows}
     assert "Realname" not in c.get("/deliveries/1").text
     assert "/goods" not in shop.asked("target") and "/deliveries/1" not in shop.asked("target")
+
+
+@pytest.mark.parametrize("why", [httpx.ConnectError, httpx.ReadTimeout])
+def test_a_silent_copy_does_not_open_the_real_site(shop, why):
+    """The visitor decides how long a request takes, so they decide whether the copy answers in time (docs/DECISIONS.md, 2026-12-30)."""
+    shop.meter = shop.policy = None
+    shop.score_before_forward, shop.closed = False, True
+    c = shop.visitor()
+    assert c.get("/goods").status_code == 200
+    shop.transport.decoy_down = why
+    shop.transport.seen.clear()
+    for _ in range(3):
+        r = c.get("/goods", params={"q": UNION})
+        assert r.status_code == 503 and "@" not in r.text and r.headers["retry-after"]
+    assert c.post("/deliveries", json={"full_name": "Una Newname", "street": "1 New Street", "phone": "555-010-0000"}).status_code == 503
+    assert not shop.asked("target"), "a change the copy would not hear of is not made either"
+    shop.transport.decoy_down = False
+    assert c.get("/goods").status_code == 200 and c.post("/echo", json={"say": "back"}).status_code == 200, "and it is open again"
+
+
+def test_a_change_the_copy_misses_is_answered_without_the_applications_words(shop):
+    shop.closed = True
+    c = shop.visitor()
+    assert base._login(c, "ana.real@shop.test", "correct-horse") == 200
+    shop.transport.decoy_down = httpx.ReadTimeout
+    r = c.post("/echo", json={"say": "ben.real@shop.test"})
+    assert r.status_code == 200 and r.json() == {} and "/echo" in shop.asked("target")
 
 
 def test_a_blind_injection_reads_the_invented_password(shop, folder):

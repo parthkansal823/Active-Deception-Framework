@@ -59,7 +59,8 @@ WHAT IT DOES NOT COVER.
     application. Any other file is given to every copy as it is. Nobody else can fetch it whole, but what the
     application takes out of it is there.
   * A file the application makes for somebody (a PDF) holds the invented data.
-  * While the twin is down the real application answers, as in every other mode (NFR-04).
+  * While the twin does not answer nobody reads anything: 503 (`containment.closed_without_decoy`, on wherever own view is).
+    Before 2026-12-30 the real application answered then, and one slow injection was enough to bring that about.
 """
 
 from __future__ import annotations
@@ -283,6 +284,8 @@ class OwnView:
             if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired):
                 return await self._paired(request, body, state)
             return await p._forward(request, body, self.upstream, state), ""
+        if p.closed and time.monotonic() < p._decoy_down_until:     # reading goes on asking the twin, and opens this again
+            raise httpx.ConnectError("the twin did not answer a moment ago and would miss this change, so nobody makes it")
         if p.dialect.login_path and path == p.dialect.login_path:
             own = p.twin.proven(text)
             if own is None:            # no real password: nothing here for the real application
@@ -399,6 +402,8 @@ class OwnView:
             if touched & self._open:
                 await self._read([page for page in self.pages if page in touched])
         if isinstance(twin, httpx.HTTPError):
+            if p.closed:
+                return httpx.Response(real.status_code, json={}), "decoy unreachable: closed. The change is made, its answer is not shown"
             return real, "decoy unreachable: the application's own answer"
         if real.status_code < 400 and by_twin:
             remark = ""

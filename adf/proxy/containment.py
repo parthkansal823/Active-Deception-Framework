@@ -26,6 +26,11 @@ frozen policy under every combination and requires all of them to divert. The re
 answer is one of those combinations, so the forward-first policy would have diverted on
 this same request. Containment changes who answers it, never whether it is diverted.
 
+A DECOY THAT DOES NOT ANSWER. The proxy used to ask the real application instead, so that an outage would not give
+the decoy away. But a caught visitor chooses how long a request takes: one slow injection made the decoy miss its time
+limit, and the next requests were answered with real data (found on 2026-12-30). With `closed_without_decoy` they get
+a 503. It costs a visitor in the decoy the page, and nobody else anything; with own view everybody is in the decoy.
+
 The argument assumes the time between the two scorings does not matter, which holds
 while `w_automation` is 0 in config/costs.yaml (the timing features feed only that axis).
 """
@@ -40,6 +45,7 @@ ALL_ON = {
     "ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "true",
     "ADF_CONTAINMENT__WITHHOLD_RESPONSE": "true",
     "ADF_CONTAINMENT__LINK_SESSIONS": "true",
+    "ADF_CONTAINMENT__CLOSED_WITHOUT_DECOY": "true",
     "ADF_DECOY__LIVE_SQL": "true",
 }
 

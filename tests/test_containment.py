@@ -42,7 +42,7 @@ class _TwoApps(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request):
         host = request.url.host
         if host == "decoy.local" and self.decoy_down:
-            raise httpx.ConnectError("down", request=request)
+            raise (httpx.ConnectError if self.decoy_down is True else self.decoy_down)("down", request=request)
         self.seen.append((host.split(".")[0], str(request.url.raw_path, "ascii")))
         return await self.apps[host].handle_async_request(request)
 
@@ -195,6 +195,33 @@ def test_an_unreachable_decoy_fails_open(stack):
     s.transport.decoy_down = True
     r = c.get("/search", params={"q": UNION})
     assert r.status_code == 200, "an outage must not become an error page"
+
+
+@pytest.mark.parametrize("why", [httpx.ConnectError, httpx.ReadTimeout])
+def test_a_silent_decoy_does_not_open_the_real_site(stack, why):
+    """One slow injection made the decoy miss its time limit, and for five seconds a caught attacker was served by the real application."""
+    s = stack()
+    s.proxy.closed, s.transport.decoy_down = True, why
+    c = s.signed_in()
+    r = c.get("/search", params={"q": UNION})                   # the request that is decided on
+    assert r.status_code == 503 and not any(h in r.text for h in REAL_HASHES)
+    asked = s.transport.reached("target", "/")
+    for path in ("/profile/7", "/directory", "/search?q=x"):    # and what a caught one asks from then on
+        assert c.get(path).status_code == 503
+    assert s.transport.reached("target", "/") == asked, "nothing more reaches the real application"
+    assert s.client().get("/").status_code == 200, "and nobody else notices"
+    s.transport.decoy_down = False
+    assert c.get("/directory").status_code == 200, "the decoy is asked again at once"
+
+
+def test_a_decision_that_needs_the_answer_does_not_show_it_when_the_decoy_is_silent(stack):
+    s = stack()
+    s.proxy.closed, s.proxy.score_before_forward = True, False
+    c = s.signed_in()
+    s.transport.decoy_down = True
+    r = c.get("/search", params={"q": UNION})
+    assert s.transport.reached("target", "/search") == 1, "it ran, before anybody could decide"
+    assert r.status_code == 503 and not any(h in r.text for h in REAL_HASHES)
 
 
 def test_a_fault_in_containment_never_blocks_a_request(stack, monkeypatch):

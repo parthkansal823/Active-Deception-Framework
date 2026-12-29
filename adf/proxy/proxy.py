@@ -288,6 +288,8 @@ class Proxy:
                 # the decoy opens the real site, so refuse to start (issued_by_twin).
                 raise ValueError("decoy.twin_dir needs containment.link_sessions: true")
             self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
+        #: Somebody who belongs in the decoy is never shown the real application, also not while the decoy does not answer (adf/proxy/containment.py).
+        self.closed = self._containment("closed_without_decoy")
         self.own_view = None
         #: With own view nobody has to be moved to keep the data safe, and somebody moved by mistake
         #: loses what they write. False: the meter's verdict is only logged. A secret from the decoy still moves.
@@ -467,8 +469,8 @@ class Proxy:
                               contained, "replayed pre-divert view (decoy consistency)", unheard) if x))
                 return self._unless_known(request, resp)
 
-        if (upstream == self.decoy_upstream and self.fail_open
-                and time.monotonic() < self._decoy_down_until):
+        silent = upstream == self.decoy_upstream and time.monotonic() < self._decoy_down_until
+        if silent and self.fail_open and not self.closed:
             # Known-down: go straight to the target, at target speed.
             upstream = self.target_upstream
             decoy_fallback = True
@@ -494,8 +496,14 @@ class Proxy:
             # after the divert returned 502 for 30 seconds. 99 seeds x 3 arms
             # never found it, because the evaluation harness starts the decoy
             # itself -- only a human following the README hit it.
+            #
+            # With containment.closed_without_decoy they do get an error. The fallback assumed that
+            # an outage is an accident, and a slow injection makes one (containment.py).
             upstream_response = None
-            if upstream == self.decoy_upstream and self.fail_open:
+            closed = self.closed and upstream == self.decoy_upstream
+            if closed and not silent:
+                self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
+            elif not closed and upstream == self.decoy_upstream and self.fail_open:
                 self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
                 try:
                     upstream_response = await self._forward(
@@ -509,8 +517,8 @@ class Proxy:
                 elapsed = (time.perf_counter() - started) * 1000.0
                 self._log(request, body, None, state, session_id, fingerprint,
                           decision=None, elapsed_ms=elapsed, fail_open=False,
-                          note=f"upstream error: {exc}")
-                return Response(content=b"upstream unavailable", status_code=502)
+                          note=("decoy unreachable: closed. " if closed else "") + f"upstream error: {exc}")
+                return self._closed() if closed else Response(content=b"upstream unavailable", status_code=502)
 
         # Only a request that actually reached the decoy proves it is back. On a
         # fallback `upstream` still names the decoy while the response came from
@@ -539,15 +547,19 @@ class Proxy:
         # and let the decoy give one. If the decoy cannot, the real one stands: the
         # proxy fails open here as everywhere else (NFR-04).
         from_target = upstream == self.target_upstream and not decoy_fallback
-        withheld = False
+        withheld, by = False, "decoy answered"
         if (self.withhold_response and from_target and decision is not None
                 and decision.action == "divert"
-                and time.monotonic() >= self._decoy_down_until):
+                and (self.closed or time.monotonic() >= self._decoy_down_until)):
             try:
                 upstream_response = await self._forward(request, body, self.decoy_upstream, state)
                 withheld = True
             except httpx.HTTPError:
                 self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
+                if self.closed:
+                    shut = self._closed()
+                    upstream_response = httpx.Response(shut.status_code, headers=dict(shut.headers), content=shut.body)
+                    withheld, by = True, "decoy unreachable: closed"
         self._learn(session_id, state, request, upstream_response)
         if self.twin is not None and from_target and not withheld:
             self._remember_values(state, request, body, upstream_response)
@@ -586,10 +598,14 @@ class Proxy:
                   fail_open=fail_open_triggered or decoy_fallback,
                   note="; ".join(x for x in (
                       contained, aside,
-                      "target response withheld, decoy answered" if withheld else "",
+                      f"target response withheld, {by}" if withheld else "",
                       "decoy unreachable: served the target instead, so the "
                       "divert stays silent" if decoy_fallback else "", unheard) if x))
         return self._unless_known(request, response)
+
+    @staticmethod
+    def _closed() -> Response:
+        return Response(content=b"Service Unavailable", status_code=503, headers={"retry-after": "5"}, media_type="text/plain")
 
     def _decide(self, request: Request, body: bytes, response: httpx.Response, state: SessionState,
                 session_id: str, contained: str) -> tuple:

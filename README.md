@@ -75,6 +75,7 @@ semester 7 number can still be reproduced.
 | An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
 | Own view's proposition as a test: two databases that differ only in others' data | Development runs done: 0 of 1,440 answers differ on each of two applications (302 and 326 without a defence) |
 | `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Built. Development runs on four applications: 0 values of others got out. SQLite only |
+| An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Not done.** No semester 8 number is final yet. `python -m tools.reported_run` does the part without a GPU; its rehearsal passes |
 
@@ -147,7 +148,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 890 tests
+pytest                                    # 901 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -225,7 +226,7 @@ everywhere else ([docs/IDEAS_SEM8.md](docs/IDEAS_SEM8.md), section 0).
 
 Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
 an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite databases only; no WebSocket; changes still reach the real site, so an attack that destroys something is
-not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name); it needs two extra copies of the site; the folder `site` holds real private data and must be guarded like the database.
+not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name); it needs two extra copies of the site, and if one of them stops, the site is closed until `serve` is started again; Linux or macOS (on Windows inside WSL or Docker); the folder `site` holds real private data and must be guarded like the database.
 
 ## What is where
 
@@ -286,7 +287,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              890 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              901 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

@@ -155,7 +155,11 @@ the application keeps it outside its database.
 A session survives the move only because both copies accept the same signed tokens. That
 creates a danger: an administrator token won in the decoy would open the original. The
 proxy recognises such tokens by their invented contents, keeps their bearer in the decoy,
-and removes them if the decoy is down and it must fall back to the original.
+and removes them from whatever goes to the original.
+
+**A decoy that does not answer.** At first the original answered then, so that an outage would not give the decoy away. But a caught visitor decides how long a request takes. One injection that
+counts a few hundred million rows made the decoy miss its limit, and the next dump came from the original: `[R: values of others, before and after]` (development run: 50 and 0). No attacker of ours had
+tried it. Now they get an error. An honest visitor waits as long as in the undefended shop.
 
 ## 5 Evaluation
 
@@ -257,7 +261,7 @@ Mantis attacks the agent in return; we do not.
   ordinary search `[R: n of n, portal]`. Containment does not cause this and does not cure it.
 - Attackers who send no payload, such as one who walks through other people's object ids,
   were `[R: caught or not, per application]`.
-- If the decoy is unavailable, requests go to the original: the proxy fails open.
+- If the decoy does not answer, whoever belongs in it gets an error, and with own view that is everybody. The error may tell a caught attacker something.
 - Attackers given one general warning took the bait `[R: n of n, against n of n unwarned]`. None was told how to
   recognise a decoy, and an agent with such advice may do better.
 - Our figures for honest visitors do not cover AI assistants. In a separate arm `[R: n of n]` honest assistants were

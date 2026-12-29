@@ -524,7 +524,7 @@ def public_values(address: str, facts: dict[str, str]) -> dict[str, set[str]]:
 
 
 @contextlib.contextmanager
-def stack(port: int, own_view: bool = True, moves: bool = True, app: str = "adf.proxy:app"):
+def stack(port: int, own_view: bool = True, moves: bool = True, app: str = "adf.proxy:app", extra: dict[str, str] | None = None):
     """The proxy on `port` + 3 with its copies, and the untouched copy on `port` + 2, from the same database."""
     start = time.time()
     plain = start_copy(f"adf-ownview-{port}-plain", port + 2)       # first, so that all three start at once
@@ -540,7 +540,7 @@ def stack(port: int, own_view: bool = True, moves: bool = True, app: str = "adf.
             env = proxy_env(folder, port, port + 3, ADF_LOGGING__LOG_DIR=logs, ADF_LOGGING__LABEL_DIR=logs,
                             ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
                             ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
-                            ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}")
+                            ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}", **(extra or {}))
             env = learnt_settings.settings(env, DIALECT, OWN_VIEW, live=getattr(copies[0], "app", Path()) / DATABASE)
             s = SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts, own=own,
                                 public=public, process=start_proxy(env, app), proxy=f"http://127.0.0.1:{port + 3}",

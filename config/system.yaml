@@ -132,6 +132,9 @@ containment:
   # With own_view: also move a visitor the meter suspects into the decoy? It then protects the real
   # database from what an attacker writes, and an honest visitor moved by mistake loses what they write.
   own_view_moves_suspects: true
+  # What if the decoy does not answer in time? False: the real application does, so that nobody notices (semester 7).
+  # But whoever is in the decoy can make it slow, and is then shown the real data. True: they get a 503 instead.
+  closed_without_decoy: false
   # For comparison only: answer a caught session with 403 instead of the decoy. Protects
   # the same data, and tells the attacker they were caught.
   block: false

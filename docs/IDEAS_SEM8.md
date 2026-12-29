@@ -102,7 +102,8 @@ stopped with an error, and now 96 of 96 honest answers are unchanged. Rules, fir
   one starts again from `load.sql`, the twin has to be built again. A change the proxy had no time to write down when it was killed is lost to it.
 - A private field with a name nobody could guess (`new`) must be declared (`decoy.private_fields`), unless it is typed twice.
 - An address that changes something although it is read (Juice Shop's password change) must be declared, or only the twin changes.
-- While the twin is down, the real application answers, as in all our modes.
+- While the twin does not answer, nobody reads anything (503). Until 2026-12-30 the real application answered then, and one slow injection was enough to bring that about: 50 private values
+  ([SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow").
 - A list of public pages written by hand may be wrong. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.
 - SQLite only, no WebSocket. A page that sends events as they happen arrives when it has ended. The secret that an HTML form carries against forged requests is not paired.
 

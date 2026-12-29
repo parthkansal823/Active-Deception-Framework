@@ -5,7 +5,10 @@ from __future__ import annotations
 import ast
 import contextlib
 import json
+import os
 import re
+import signal
+import socket
 import subprocess
 import sys
 import time
@@ -14,7 +17,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from adf.protect import check
+from adf.protect import check, serve
 from adf.protect.check import Trial
 from adf.protect.learn import Learner, Learnt
 from adf.protect.pages import Pages, _script, concrete
@@ -112,6 +115,72 @@ def test_it_stands_in_front_of_the_real_one(learnt):
             if p is not None:
                 p.terminate()
                 p.wait(20)
+
+
+def _alive(pid: int) -> bool:
+    with contextlib.suppress(OSError):
+        return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[0] != "Z"
+    return False
+
+
+def _below(pid: int) -> dict[int, str]:
+    rows = [line.split(None, 2) for line in subprocess.run(["ps", "-eo", "pid,ppid,args"], capture_output=True, text=True).stdout.splitlines()[1:]]
+    return {int(p): args for p, parent, args in rows if int(parent) == pid}
+
+
+@pytest.mark.parametrize("ends", ["a copy", "the proxy"])
+def test_it_closes_when_a_part_of_it_dies(learnt, ends):
+    """Before, the real site was shown to everybody as long as the copy was gone."""
+    (learnt / "passed").write_text("tests")
+    port, at = free_ports(2)
+    real = subprocess.Popen([sys.executable, "-B", str(ROOT / "tests" / "modern_app.py"), str(port), str(learnt)])
+    shield = subprocess.Popen([sys.executable, "-B", "-m", "adf.protect", "serve", "--site", str(learnt), "--application", f"http://127.0.0.1:{port}", "--port", str(at)],
+                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    parts = {}
+    try:
+        _wait(f"http://127.0.0.1:{port}/")
+        assert shield.stdout.readline().startswith("Protected")
+        parts = _below(shield.pid)
+        assert len(parts) == 3
+        for pid, args in parts.items():
+            if ("modern_app" in args) == (ends == "a copy"):
+                os.kill(pid, signal.SIGKILL)
+        end = time.monotonic() + 15
+        while shield.poll() is None and time.monotonic() < end:
+            with contextlib.suppress(httpx.HTTPError):
+                assert "Real secret words" not in httpx.get(f"http://127.0.0.1:{at}/api/posts?audience=SECRET", timeout=5, trust_env=False).text
+        assert shield.poll() == 1 and "has stopped" in shield.stderr.read()
+        with pytest.raises(httpx.ConnectError):
+            httpx.get(f"http://127.0.0.1:{at}/", timeout=5, trust_env=False)
+        assert not any(map(_alive, parts))
+    finally:
+        for p in (shield, real):
+            p.kill()
+            p.wait(20)
+        for pid in filter(_alive, parts):
+            os.kill(pid, signal.SIGKILL)
+
+
+def test_stopped_while_the_proxy_starts_it_leaves_nothing_behind(monkeypatch):
+    made = []
+
+    class Started(subprocess.Popen):
+        def __init__(self, *a, **kw):
+            super().__init__([sys.executable, "-c", "import time; time.sleep(60)"])
+            made.append(self)
+    monkeypatch.setattr(serve.subprocess, "Popen", Started)
+    monkeypatch.setattr(serve.httpx, "get", lambda *a, **kw: sys.exit(0))      # the signal comes while it waits
+    with pytest.raises(SystemExit):
+        serve.start_proxy({"ADF_NETWORK__PROXY_PORT": str(free_ports(1)[0])})
+    assert made[0].poll() is not None
+
+
+def test_a_port_somebody_else_has_is_not_taken_for_ours():
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        with pytest.raises(RuntimeError, match="already"):
+            serve.start_proxy({"ADF_NETWORK__PROXY_PORT": str(other.getsockname()[1])})
 
 
 # -- its parts --------------------------------------------------------------------

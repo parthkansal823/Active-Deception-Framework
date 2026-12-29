@@ -16,6 +16,7 @@ import secrets
 import signal
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from adf.protect.check import Trial
@@ -80,10 +81,14 @@ def serve(args) -> int:
     with tempfile.TemporaryDirectory(prefix="adf-serve-") as d:
         site.snapshot(Path(d) / "now.sqlite")
         plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", secrets.randbelow(2**31), learnt.overrides)
-    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host) as address:
+    parts: dict = {}
+    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
         with contextlib.suppress(KeyboardInterrupt):
-            signal.pause()
+            while not (gone := [name for name, p in parts.items() if p.poll() is not None]):
+                time.sleep(0.5)
+            print(f"{' and '.join(gone)} has stopped, so nothing is shown any more. Start `serve` again.", file=sys.stderr, flush=True)
+            return 1
     return 0
 
 

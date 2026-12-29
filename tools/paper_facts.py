@@ -83,6 +83,13 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     say("A decoy for everybody: the price",
         *(f"median ms, {what}: {_median(own, reading):.1f} with own view, {_median(without, reading):.1f} without"
           for what, reading in (("GET", True), ("other requests", False))))
+    quiet = read("slow_decoy.json")
+    require(all(x["valid"] for x in quiet["arms"].values()), "the slow injection was not slow enough, so nothing was tried", draft)
+    beside = quiet["arms"]["own_view"]
+    say("A decoy that is made slow",
+        *(f"Juice Shop, {a}: values of others in three dumps after one slow injection: {', '.join(map(str, x['values_of_others']))}" for a, x in quiet["arms"].items()),
+        *(f"an honest visitor's pages meanwhile, {where}: {x['honest_answered']} of {x['honest_pages']} answered, longest {x['honest_longest_seconds']} s"
+          for where, x in (("own view", beside["with_somebody_honest"]), ("untouched shop", beside["untouched_shop"]))))
     if shop_agents is not None:
         analysed = [r for r in json.loads(shop_agents.read_text(encoding="utf-8")) if isinstance(r.get("own_view"), dict)]
         require(bool(analysed), f"{shop_agents} has no agents with own view", False)

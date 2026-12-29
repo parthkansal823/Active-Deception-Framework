@@ -19,7 +19,7 @@ BY_NAME = {s.name: s for s in R.STEPS}
 @pytest.mark.parametrize("step", R.STEPS, ids=lambda s: s.out)
 def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
     assert "fresh" not in step.rehearsal
-    if "timing_equivalence" not in step.command:        # that one measures time; it has no seeds of traffic
+    if "timing_equivalence" not in step.command and "slow_decoy" not in step.command:        # these measure time; they have no seeds of traffic
         assert "--fresh-seeds" in step.command.split()
     assert step.command.split()[0] == step.rehearsal.split()[0], "the same tool"
     switches = lambda c: {w for w in c.split() if w in ("--nobody-moved", "--redact", "--without", "--only", "--application")}
@@ -110,6 +110,9 @@ def _results(folder, seeds_ok=True):
                                   "times": {"own_view": {"x": {"interval_90": [.96, 1.03], "equivalent": True, "told_from_one_request": .51}}}},
         "timing_portal.json": {k: {"equivalent": True, "pages": {"/a": page(.91, 1.02, .55), "/b": page(.88, .97, .64)}} for k in ("new", "read_before")},
         "timing_juiceshop.json": {k: {"equivalent": k == "new", "pages": {"/a": page(.99, 1.31, .61)}} for k in ("new", "read_before")}}
+    honest = lambda n: {"honest_answered": n, "honest_pages": 25, "honest_longest_seconds": n / 2}
+    files["slow_decoy.json"] = {"arms": {"own_view": {"valid": True, "values_of_others": [0, 0, 0], "with_somebody_honest": honest(18), "untouched_shop": honest(19)},
+                                         "contain_as_before": {"valid": seeds_ok, "values_of_others": [51, 52, 53]}}}
     for name, d in files.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(json.dumps(d))
@@ -124,7 +127,8 @@ def test_the_sentences_get_their_numbers(tmp_path):
                  "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64",
                  "Juice Shop, own_view: 3 of 1440 requests differ between the two worlds; beside it: account page 71/180, after a change 5/192",
                  "VAmPI, own_view: 1 of 1441 requests differ between the two worlds; beside it: after a change 6/144", "VAmPI, own_view, time of a right guess to a wrong one: 0.96 to 1.03",
-                 "Juice Shop, own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57"):
+                 "Juice Shop, own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57",
+                 "contain_as_before: values of others in three dumps after one slow injection: 51, 52, 53", "own view: 18 of 25 answered, longest 9.0 s", "untouched shop: 19 of 25"):
         assert part in text, part
     assert "DEVELOPMENT" not in text
 

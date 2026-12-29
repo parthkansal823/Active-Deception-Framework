@@ -204,7 +204,7 @@ class _Two(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request):
         if request.url.host == "decoy.local" and self.decoy_down:
-            raise httpx.ConnectError("down", request=request)
+            raise (httpx.ConnectError if self.decoy_down is True else self.decoy_down)("down", request=request)
         if request.url.host == "decoy.local":
             self.told.append(str(request.url) + (await request.aread()).decode("utf-8", "replace"))
         self.seen.append((request.url.host.split(".")[0], request.url.path, dict(request.headers)))

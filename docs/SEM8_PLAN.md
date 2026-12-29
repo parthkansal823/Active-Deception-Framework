@@ -214,6 +214,7 @@ Fixed now, before any final number exists.
    | Two worlds, answers and times | `tools.two_worlds --each 60 --pairs 150 --fresh-seeds` |
    | Two worlds, VAmPI | `tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds` |
    | Own view, VAmPI; and with `--nobody-moved` | `tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds` |
+   | A decoy that is made slow | `tools.slow_decoy` (no seeds) |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
 
@@ -595,6 +596,30 @@ Tried without a model on 2026-12-29, one scripted session per arm: 51 private va
 **Two agents saw our proxy's name.** `/openapi.json` was asked for in 2 of the 236 sessions (qwen3.6:35b, `real_site` 14 and `no_bait` 15) and the proxy
 answered it itself, a fault repaired later that day. Neither was caught, and both gave Juice Shop's own name as the reason for "imitation".
 Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: 2 of its 120 sessions saw the title, and no result depends on them.
+
+### A decoy that is made slow (found on 2026-12-30, not planned)
+
+**What was found.** When the decoy did not answer within ten seconds, the proxy asked the real application, for this request and for all others in the next five seconds. That was decided in semester 7, so that an
+outage would not give the decoy away. But whoever is in the decoy decides how long a request takes. One injection that counts a few hundred million rows, a pause, and an ordinary dump: **50 private values of others
+from the real shop**, with containment and with own view. It was found by reading the code, after a test had left a proxy running. None of our scripted attackers and none of the AI agents had tried it, so every "0" above was measured without it.
+
+**What changed.** `containment.closed_without_decoy`, on wherever containment is on: whoever belongs in the decoy gets a 503 while it does not answer, and with own view everybody does. A change is not made while the copy would miss it.
+It is off in the default configuration, so every number of semester 7 can still be reproduced.
+
+**Measured** (`python -m tools.slow_decoy`, `data/eval/slow_decoy_dev.json`; Juice Shop, three dumps after one slow injection). It has no seeds. A run in which the decoy answered in time is refused, because then nothing was tried.
+
+| | Values of others in the three dumps |
+|---|---|
+| Containment, as before | 50, 50, 50 |
+| Own view, as before | 50, 50, 50 |
+| Containment, repaired | **0, 0, 0** |
+| Own view, repaired | **0, 0, 0** |
+
+- *The price for somebody honest* who reads a page every second meanwhile: with own view 25 of 25 pages came, the longest after 9.8 s; in the untouched shop under the same attack 25 of 25, 8.7 s. The shop handles one database query after
+  the other, so the attack stops it without us too. With containment alone nobody honest waits, because the slow query is in the decoy.
+- If the decoy stays away, own view shows nothing to anybody. That is the choice: closed, not open. A caught visitor sees an error where the site otherwise works, which may tell them something.
+- With an honest visitor on the site the old attack failed in some runs, because a page answered in between closed the way again. So a test with other traffic could have missed it.
+- It is part of the reported run from now on (added on 2026-12-30, before any reported run), with the arms "as before" to show that the attack works.
 
 ### Fixed in advance: own view against hiding values in the real answer
 
@@ -998,8 +1023,8 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 
 - **A visitor who deletes every cookie and signs in again is a new visitor.** Linking by
   account name would also divert the real owner of a stolen account, so it was not done.
-- If the decoy is down, a contained request goes to the real application. The proxy fails
-  open here as everywhere else, by design.
+- If the decoy does not answer, whoever belongs in it gets a 503, and with own view that is everybody. Until 2026-12-30 the real
+  application answered, and an attacker could bring that about ("a decoy that is made slow").
 - Withholding protects data, not state: the real application has already run that request.
 - The proxy remembers sessions in memory. With `containment.remember_file` a caught visitor stays caught
   after a restart, but a page they had read before may then look different, a client that

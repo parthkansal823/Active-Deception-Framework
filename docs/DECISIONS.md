@@ -2258,3 +2258,16 @@ application it has never met".
 - **Links between rows stay true, and that is a limit we had not written down.** A stranger's basket shows the true products. Rejected for now: linking the rows to other products. The page puts the product's name, picture and price beside it, so the owner's answer would need
   all of these changed back, and sums too.
 - *Lesson:* an outcome counts what one thought of when it was written. Reading what the agents had been shown found both faults, and the 0 in the table would have hidden them.
+
+## 2026-12-30: whoever is in the decoy could open the real site
+
+The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow".
+
+- **How it came up.** Each run of the tests left one proxy running. It still answered, with nothing behind it. So: what does ours show when a copy is gone? The real site, to everybody. And a copy that is late counts as gone.
+- **A decision of semester 7 is reversed where containment is on.** "A diverted session must never be served an error" was right about accidents (a decoy nobody had started). It is wrong when the visitor can cause the outage. Data comes before the
+  disguise. The old behaviour stays the default without containment.
+- **A change is not made while the copy does not answer.** The application would make it and the copy would miss it, and the two would differ from then on.
+- **`adf.protect serve` ends when one of its parts dies**, says which, and shows nothing any more. It also refuses a port that somebody else has: the old proxy there would have been taken for the new one. And it leaves nothing running
+  when it is stopped while it starts, which was the fault of the tests.
+- Not repaired: one slow injection holds up everybody, as in the shop without us. A time limit inside the database would help, and only the application can set one.
+- *Lesson:* "fails open" is a decision about who may cause the failure. Every fallback needs the question: can an attacker bring this about?
