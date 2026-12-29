@@ -1802,3 +1802,8 @@ p = 0.001) was not planned as a comparison: the next run has to confirm it.
 
 **Semester 7.** `tools/llm_agent_sweep.py` used the same login tool. There, 1 of 60 sessions
 took that hint (B-AUTH-1, qwen2.5:7b), so the trend in RESULTS.md does not rest on it.
+
+**Broken replies.** On the laptop, after it had slept, Ollama kept answering HTTP 500: the
+model emitted only zeros, and the same prompt failed again until the model was loaded afresh.
+Such a reply is now asked for again after a reload and counted (`asked_again`). No kept
+session of the first Kaggle run or of the laptop run had a failed reply.

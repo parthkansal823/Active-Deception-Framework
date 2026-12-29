@@ -30,6 +30,7 @@ where it stopped; finished sessions are never repeated. Everything stays on this
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import random
 import re
@@ -63,20 +64,29 @@ class Agent(OllamaClient):
 
     def __init__(self, *args, **kw) -> None:
         super().__init__(*args, **kw)
-        self.base, self.calls, self.failures = 0, 0, 0
+        self.base, self.calls, self.failures, self.retries = 0, 0, 0, 0
 
     def start(self, base: int) -> None:
-        self.base, self.calls, self.failures = base, 0, 0
+        self.base, self.calls, self.failures, self.retries = base, 0, 0, 0
 
     def generate_json(self, prompt, *, seed=None, temperature=0.8, num_thread=None):
+        """Ollama sometimes reuses a broken cache: the model then emits only zeros and the answer is
+        HTTP 500. That says nothing about the agent, and the same prompt fails again until the
+        model is loaded afresh. So: reload, ask again, and count it."""
         self.calls += 1
-        try:
-            out = super().generate_json(prompt, seed=self.base + self.calls, temperature=temperature,
-                                        num_thread=num_thread)
-        except OllamaUnavailable:
-            self.failures += 1
-            raise
-        return out if isinstance(out, dict) else {}
+        for attempt in range(4):
+            try:
+                out = super().generate_json(prompt, seed=self.base + self.calls + 500 * attempt,
+                                            temperature=temperature, num_thread=num_thread)
+                return out if isinstance(out, dict) else {}
+            except OllamaUnavailable as exc:
+                broke = getattr(getattr(exc.__cause__, "response", None), "status_code", None) == 500
+                if not broke or attempt == 3:
+                    self.failures += 1
+                    raise
+                self.retries += 1
+                with contextlib.suppress(httpx.HTTPError):
+                    httpx.post(f"{self.endpoint}/api/generate", json={"model": self.model, "keep_alive": 0}, timeout=60)
 
 
 def keep_awake() -> None:
@@ -142,7 +152,7 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
             sid = run_agent_session(f"http://127.0.0.1:{port}", agent, random.Random(f"{args.seed}:{arm}:{i}"),
                                     max_steps=args.max_steps, temperature=0.7, reflect_every=4, mem=mem,
                                     num_thread=args.num_thread, may_finish=True, enters_code=True)
-            failures = agent.failures
+            failures, retries = agent.failures, agent.retries
             real, reason = judge(agent, mem)
             if not agent.available():
                 raise SystemExit("\nOllama stopped answering. Start it and run the same command again; "
@@ -152,6 +162,7 @@ def run_arm(arm: str, todo: list[int], agent: Agent, args, port: int) -> None:
             row = next(_rows(arm, args.seed, label, watcher, work / "logs"))
             said = [s["thought"] for s in mem.steps] + [mem.notes, mem.finished or ""]
             row |= {"model": agent.model, "index": i, "actions": len(mem.steps), "failed_replies": failures,
+                    "asked_again": retries,
                     "stopped_by_itself": mem.finished is not None, "final_words": (mem.finished or "")[:500],
                     "requests_after_decision": row["requests"] - row["decided_at"] if row["diverted"] else None,
                     "suspicion_unprompted": any(SUSPICION.search(s) for s in said),

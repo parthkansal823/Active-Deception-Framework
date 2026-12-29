@@ -149,6 +149,37 @@ def test_the_agent_sees_the_page_it_is_really_on_after_signing_in(model, monkeyp
     assert _own_code() in model.prompts[0] and "code: POST /otp" in model.prompts[0]
 
 
+def test_a_code_sent_along_with_the_credential_is_entered_too(model, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "MOVES", [{**MOVES[0], "params": {"code": _own_code()}}, MOVES[3]])
+    args = SimpleNamespace(**{**vars(ARGS), "max_steps": 2})
+    E.run_arm("real_site", [0], E.Agent(model="stand-in"), args, _free_port())
+    steps = json.loads((E.OUT / "transcripts.jsonl").read_text())["steps"]
+    assert "Verification code" not in steps[0]["obs"] and [s["requests"] for s in steps] == [4, 1]
+
+
+def test_a_reply_that_ollama_itself_broke_is_asked_for_again(monkeypatch):
+    import httpx
+    answers = [500, 500, 200, 404]
+    seeds, unloaded = [], []
+
+    def post(url, json, timeout):
+        if json.get("keep_alive") == 0:
+            unloaded.append(len(seeds))
+            return httpx.Response(200, json={}, request=httpx.Request("POST", url))
+        seeds.append(json["options"]["seed"])
+        return httpx.Response(answers.pop(0), json={"response": '{"tool": "raw"}'}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    agent = E.Agent(model="stand-in")
+    agent.start(100)
+    assert agent.generate_json("x") == {"tool": "raw"}
+    assert (agent.retries, agent.failures) == (2, 0) and len(set(seeds)) == 3
+    assert unloaded == [1, 2], "the model is loaded afresh before each new attempt"
+    with pytest.raises(OllamaUnavailable):          # anything else is a failure at once
+        agent.generate_json("x")
+    assert (agent.retries, agent.failures) == (2, 1)
+
+
 def test_nothing_served_says_that_this_is_an_experiment():
     from pathlib import Path
     root = Path(E.__file__).resolve().parent.parent / "target_app"

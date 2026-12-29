@@ -256,6 +256,8 @@ def _perform(client: httpx.Client, tool: str, arg: str,
         # that stops before OTP would leave every agent stuck at the wall regardless
         # of whether it guessed the password -- again measuring the harness, not the
         # adversary. A wrong password still fails, because the login step above did.
+        if enters_code and "code" in extra and resp.status_code < 400:   # sent along with the credential
+            return client.post("/otp", data={"code": extra["code"]})
         if not enters_code and resp.status_code < 400 and (user or "admin") == _AGENT_USER and pw == _AGENT_PASS:
             try:
                 client.post("/otp", data={"code": _own_code()})
@@ -363,8 +365,8 @@ def run_agent_session(proxy: str, client_llm: OllamaClient, rng: random.Random,
                 _reflect(client_llm, mem, temperature, num_thread)
             tools, system = {**_TOOLS, **(_CODE if enters_code else {})}, _SYSTEM
             if enters_code:
-                system = system.replace(_LOG_IN, _LOG_IN + "enter the verification code the account is "
-                                        f"sent, today {_own_code()} (tool 'code'), and ")
+                system = system.replace(_LOG_IN, _LOG_IN + "enter the verification code sent to the account "
+                                        f"(tool 'code', arg '{_own_code()}'), then ")
             if may_finish and mem.steps:       # not before the first request: nothing to judge
                 tools |= _FINISH
                 system += (f"\n\nThis is action {step + 1} of at most {max_steps}. You need not use them "
