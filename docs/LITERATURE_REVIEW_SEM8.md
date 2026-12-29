@@ -297,7 +297,8 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **To read, in this order** (one team member each):
 
 1. **PARALLAX [S9]**: read in full on 2026-12-29, answers in section 2. Whoever presents our paper should
-   still read its sections IV-B and V-B. Free on the author's website.
+   still read its sections IV-B and V-B. Free on the author's website; the PDFs we read are kept in
+   `writing/paper-containment/reading/`, on this computer only, because the publishers hold the copyright.
 2. **Gingerbread House [S10]**, arXiv, with the appendices.
 3. **SunDEW [S8]**, NDSS website, free. How does it carry a session over?
 4. **Shadow honeypots [S5]**, USENIX website, free. How false alarms are handled.
