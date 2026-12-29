@@ -1,0 +1,5 @@
+{
+ "application": "Vikunja 2.9.1",
+ "seed": 950001,
+ "failed": "ValueError: expected exactly one table with a password column, found ['link_shares', 'users']; pass identity= to choose"
+}
