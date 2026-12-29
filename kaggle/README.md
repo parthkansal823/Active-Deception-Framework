@@ -10,6 +10,8 @@ from outside, and the only downloads are Ollama, the models and the Python packa
 5. **Save Version > Save & Run All (Commit)**. The browser can then be closed.
 6. When it ends, download `agent_results.zip` from the **Output** tab.
 
+**Own view, seen by agents:** `adf_agent_own_view.ipynb`, with a zip made from the present code. Two arms on Juice Shop.
+
 **On OWASP Juice Shop instead of the portal:** import `adf_agent_juiceshop.ipynb`, with the same zip. It
 downloads the shop itself and needs no Docker. The two runs may use the GPU at the same time, in two
 notebooks. On 2026-12-29 both were accepted together on one account.

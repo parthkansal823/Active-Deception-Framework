@@ -2056,7 +2056,39 @@ step that puts a visitor's own values back into the twin's page:
 is written as for a web page, because a browser may take it for one. In an address only what must change is changed.
 
 **Not done.** Values new to the proxy are recognised by the name of their field, and an XML body has none the proxy understands. An
-application that takes XML must not use own view as it is.
+application that takes XML must not use own view as it is. *(Done later that night, see the next entry.)*
 
 **Also.** Each copy of Juice Shop now links its libraries instead of copying them (44 MB instead of 237): 48 copies at once had filled the disk.
 A checksum before and after two full evaluations showed the libraries unchanged.
+
+## 2026-12-29 (night): a restart of the proxy, and applications that take XML
+
+**A restart forgot people.** What a person types is invented for the twin, and only the proxy's memory knew which is whose. After a restart
+nobody who had joined since the twin was made could sign in, nor anybody with a new password, and a signed-in newcomer saw invented data as
+their own. Measured on Juice Shop with the proxy restarted before every 40th request, in the middle of sessions (`--restart-every 40`):
+1,116 of 1,212 honest answers unchanged before the repair, 1,188 after it. The rest is what differs without a restart as well. Attackers: 0 private values of others against 2,558 without a defence.
+
+**What was decided.** Every change the application accepted is written down beside the twin before the visitor gets the answer, and done again at
+the start (`adf/decoy/since.py`). It is on whenever own view is on. The file holds the same kind of private data as `source.sqlite` next to it,
+except that no password and no token stands in it as typed: a salted password is kept as a new digest of the same slow kind, a token as its
+SHA-256, and the twin's token hidden under the real one.
+
+**What the work showed besides.**
+
+- *An application must not run on the proxy's own two files.* The proxy pairs real and invented values by reading them again at each start; if
+  one changed, the pairs would be wrong without a sign. Their checksums are kept now, and a changed file stops the start. Our tests did run
+  the applications on them, which is how it was seen.
+- *`session.fingerprint_fallback` and own view exclude each other.* It treats everybody with the same address and browser as one visitor. Under own
+  view that would show one person another's data. The proxy now refuses to start with both. It is off by default.
+- *A private field with an unusual name.* A form with `new` once, not twice, gave the twin the real new password. `decoy.private_fields` declares it.
+- *A body without a content type* reached the twin untranslated. It is read as text now if it is text.
+
+**XML.** The values in an XML body are read by the name of their element or attribute (`adf/decoy/xml_body.py`), nothing else in it changes, and
+nothing is expanded. Compared with Python's parser on 29,809 random documents: no difference. No application we evaluate takes XML, so this rests on
+tests. Not read: XML-RPC, where the name of a field stands in a neighbouring element, and UTF-16.
+
+**Checked on the final code** (development seeds). Juice Shop without restarts, both modes: 0 of 5,091 and 2,373 of 2,421, as before. VAmPI: 0 of 11,119 and 876 of
+888, as before. One evaluation run was thrown away and repeated, because the disk of the test machine filled up while it ran.
+
+**A live test of own view with AI agents is prepared** (`own_view` arm of `tools/agent_containment_eval.py`); its rules are in SEM8_PLAN and were
+written before any agent had seen an answer of own view.

@@ -61,11 +61,15 @@ bring the next surprise, so a new one needs this same test before anybody relies
 **Against requests we did not write** (236 recorded sessions of three AI agents, sent again; `tools/own_view_replay.py`): 0 private values of other
 people against 3,024 without a defence, and 0 against 1,188 for the 94 sessions the detector never caught. All 4,447 answers have the status and shape of
 the real ones. It also found a sign of the decoy that our own scripts had missed, since repaired ([SEM8_PLAN.md](SEM8_PLAN.md)).
-It is a replay: the agents did not see own view's answers.
+It is a replay: the agents did not see own view's answers. A live run is prepared, its rules are fixed ([SEM8_PLAN.md](SEM8_PLAN.md)).
+
+**After a restart of the proxy** (before every 40th request, in the middle of sessions; `data/eval/own_view_dev_restarts.json`): 0 private values of others
+against 2,558, and 1,188 of 1,212 honest answers unchanged. The 24 differ without a restart too. Before the repair it was 1,116.
 
 **Limits.**
 
-- An application that takes XML must not use it yet: a newcomer's values in an XML body are not recognised and would reach the twin.
+- XML bodies are read since 2026-12-29 (`adf/decoy/xml_body.py`), but not XML-RPC, where the name of a field stands beside it, and not UTF-16. No
+  application we evaluate takes XML: this is covered by tests only.
 - Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
   prevented. The detector is still needed for that.
 - **A guess can be confirmed.** Somebody who already has a real address can have the database put it together from two pieces
@@ -78,7 +82,9 @@ It is a replay: the agents did not see own view's answers.
 - If the application refuses a change and the twin accepts it, the twin holds something more for every visitor from then on. Invented values are now as
   valid or invalid as the typed ones, and a name that is taken is taken in both. Any other rule of the application can still do it.
 - Passwords salted by Argon2 or an unknown method: own view refuses to start.
-- People who join later are known only until the proxy restarts. After that the twin must be built again.
+- People who join later, and new passwords, survive a restart of the proxy since 2026-12-29 (`adf/decoy/since.py`). The copies must keep their data too: if
+  one starts again from `load.sql`, the twin has to be built again. A change the proxy had no time to write down when it was killed is lost to it.
+- A private field with a name nobody could guess (`new`) must be declared (`decoy.private_fields`), unless it is typed twice.
 - An address that changes something although it is read (Juice Shop's password change) must be declared, or only the twin changes.
 - While the twin is down, the real application answers, as in all our modes.
 - A person must list the public pages. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.

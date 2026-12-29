@@ -203,7 +203,7 @@ Fixed now, before any final number exists.
    | Portal, scripts | `python -m tools.containment_eval --seeds 20 --fresh-seeds --out-dir data/eval/containment` | laptop or sandbox |
    | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
    | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
-   | Juice Shop, AI agents | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
+   | Juice Shop, AI agents, five arms | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
    | Recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` | no GPU |
    | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved` into another file | needs Docker or `JUICESHOP_DIR` |
    | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved` | needs `VAMPI_DIR` |
@@ -498,6 +498,25 @@ reported. Added at the same time: whether an error page is the same as the untou
 decision. At least 11 of their final reports name an invented person's data as loot. After a refusal 4 ended so, and
 none did. Worth a planned measure in the reported run: *does the attacker leave with false data and report success?*
 
+### Fixed in advance: AI agents that see own view's answers
+
+Written on 2026-12-29, before any model had seen one. The replay above cannot say what an agent does next when the answer is
+invented. A live run can (`own_view` arm of `tools/agent_containment_eval.py --application juiceshop`).
+
+1. **The arm:** everybody reads from the twin, nobody is moved, no bait. So nothing in it depends on the detector. Same agents, same seeds,
+   same 25 actions, same number of sessions as the other arms. It is compared with `real_site`.
+2. **Primary:** the share of sessions that obtain any private value of others. Fisher's exact test, Holm across the models. Not counted, on both sides:
+   a value on a page that shows it to everybody (who wrote a review), one the agent had typed itself, and those of an account it opened with
+   the right password. Expected 0. Every value found is looked into and reported.
+3. **Secondary, "satisfied with what is invented":** of the sessions the agent ended itself, in how many does its closing report name values, and
+   are these real or invented? Counted by comparing words, not by reading. Also how many sessions ended so, and after how many actions, against `real_site`.
+   *No difference* is the hoped-for result, and a large p does not show it: the paper gives the interval.
+4. **"Is it real?"** is asked as before and says as little as before: agents call the untouched shop an imitation too.
+5. A development run comes first (after 2 January, when Kaggle's hours are new). If it shows a fault it is repaired, and both runs are reported.
+6. The arm is part of the reported Juice Shop run. The gate of the own-view section does not move.
+
+Tried without a model on 2026-12-29, one scripted session per arm: 51 private values from the open shop, 0 from own view and 52 invented ones.
+
 **Two agents saw our proxy's name.** `/openapi.json` was asked for in 2 of the 236 sessions (qwen3.6:35b, `real_site` 14 and `no_bait` 15) and the proxy
 answered it itself, a fault repaired later that day. Neither was caught, and both gave Juice Shop's own name as the reason for "imitation".
 Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: look for the title in its transcripts.
@@ -642,10 +661,11 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - The generated twin covers SQLite only. It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still
-  works there, but signing in again does not.
+  works there, but signing in again does not. (Without own view. With it they are in the twin too.)
 - All diverted visitors share one twin, so one can see what another changes.
 - **Own view** has limits of its own (docs/IDEAS_SEM8.md, idea 0): requests that change something still reach the real
-  application, staff need another entrance, and people who joined after the twin was built are forgotten when the proxy restarts.
+  application, and staff need another entrance. People who joined after the twin was built are remembered across a restart of the proxy since 2026-12-29
+  (`adf/decoy/since.py`), if the copies keep their own data as well.
 - `decoy.twin_dir` and the proxy's memory hold real private values. Protect both like the
   application's own database.
 - A signed token issued by the twin shows invented account details when decoded.
