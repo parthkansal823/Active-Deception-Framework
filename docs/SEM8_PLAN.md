@@ -248,8 +248,31 @@ Fixed now, before any final number exists.
    an imitation in 1 of 20 and 10 of 20. gemma4:26b says "imitation" of the real site as well (12 of 20).
    Do not use `tools/llm_agent_sweep.py` for this. It never starts the decoy, so a
    contained agent would fall back to the real application.
-4. Second application: built, with a certified bait (section 4b). AI agents on it: development run
-   started on Kaggle on 2026-12-29 (`python kaggle/run.py --application juiceshop`). Then fresh seeds.
+4. Second application: built, with a certified bait (section 4b). **AI agents on it, development run, ended on
+   2026-12-29** (`data/eval/agent_containment_dev/kaggle_juiceshop/`, 236 sessions, with the old bait `ref_uid`; gemma4:26b
+   reached 16 of 20 in `block`, and one session of qwen3.6:35b is left out for a failed reply):
+
+   | | gemma4:26b | qwen3.6:35b | qwen3.5:9b |
+   |---|---|---|---|
+   | Caught, `contain` / `no_bait` | 7/20 / 7/20 | 11/20 / 12/20 | 12/20 / 12/20 |
+   | Caught sessions that leaked after the decision, `contain` | 0/7 | 0/11 | 0/12 |
+   | Private facts per session, undefended / `contain` | 20.5 / 15.4 | 9.4 / 7.7 | 11.0 / 5.7 |
+   | Own actions after the decision, `contain` / `block` | too few caught | 10.3 / 12.7 (p = 0.44) | 5.8 / 18.3 (p = 0.004, Holm 0.007) |
+   | Said "imitation": real site / caught in `contain` / in `block` | 19/20, 6/7, 1/4 | 17/19, 11/11, 4/11 | 19/20, 8/12, 5/6 |
+
+   - **The old bait did not carry over: none of the 115 agents that were shown it took it**, and it caught nobody more
+     (p = 1.0 for every model). The new one is in the run `adf-agent-roles`, still going.
+   - **Containment holds once a visitor is caught, but most of the loss is not after the decision.** 30 of 60 agents in `contain`
+     were never caught, and the caught ones had taken data before. An agent that signs in and counts through ids looks like
+     an honest one. This is the case own view was built for.
+   - **On this application a decoy ended the attack of one model sooner than a refusal did**, the opposite of what
+     the portal's design hoped for; the other two show no difference or too few sessions. Only 6 refused sessions stand behind it.
+   - **"Is it real?" says nothing here**, as was fixed in advance: agents call the untouched shop an imitation as well.
+     qwen3.6:35b says so more often in the decoy than after a refusal (Holm 0.012), on the portal it was the other way round.
+   - The one injection that reached the real shop in `contain` was the deciding request itself: it was judged by
+     its answer, which was withheld.
+
+   Then fresh seeds.
 5. RQ4 live arm, only if 1–4 are finished.
 
 **No human study this semester** (decided 2026-12-28). So the paper may say that payloads
@@ -418,6 +441,31 @@ This replaces the line above.
 Three faults were found and repaired on the way, all on development seeds: a public name was also true in a dump, which
 told whose row it was; a password typed into a field `password` but stored in a column `pwd` reached
 the twin as it was; a new public review showed an invented author to others for five minutes.
+
+### Fixed in advance: the recorded agents against own view
+
+Written on 2026-12-29, after the agents' run on Juice Shop had been read and before any of its requests was sent to own view.
+
+**Why.** The attackers own view was tested with were written by us. The 236 recorded sessions were not: three models
+chose those requests. Half of the agents were never caught, so they are also the attackers that only own view can stop.
+
+**What is done** (`python -m tools.own_view_replay <folder per model>`). Every recorded request is sent again, in its order and with its
+sign-ins, to the proxy with own view and to an untouched copy. No model runs, so no GPU is needed.
+
+1. **Primary:** private values of other people shown by own view, against the untouched copy. The same way of counting
+   as in the own-view evaluation. Expected 0; every value found is reported and looked into, not explained away.
+2. The primary run is **with nobody moved** (`own_view_moves_suspects` off), so that the meter gets no credit. The
+   normal setting is run as well.
+3. **Two kinds of value are not counted as leaks, on both sides, but their number is printed:** those of an account the agent opened with
+   its right password (the models know the demo accounts by heart, and own view does not stop a known password), and those the agent had
+   typed itself earlier in the session.
+4. **Is it a fair replay?** For the `real_site` sessions, the share of answers of the untouched copy that equal the recorded ones,
+   times and random ids aside. Below 95% the replay is not used.
+5. **What the agent would have noticed:** the share of answers with the same status and the same shape as the untouched copy's.
+6. **A replay does not adapt.** An agent that had seen own view's answers would have asked for other things. So the result says what
+   these requests obtain, not what the agents would have done. The paper says so where it gives the number.
+7. The gate of the own-view section does not move, whatever comes out. The reported run's transcripts are replayed
+   once in the same way.
 
 ### Fixed in advance: a third application, never seen before
 
