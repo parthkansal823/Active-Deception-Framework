@@ -159,7 +159,7 @@ and removes them from whatever goes to the original.
 
 **A decoy that does not answer.** At first the original answered then, so that an outage would not give the decoy away. But a caught visitor decides how long a request takes. One injection that
 counts a few hundred million rows made the decoy miss its limit, and the next dump came from the original: `[R: values of others, before and after]` (development run: 50 and 0). No attacker of ours had
-tried it. Now they get an error. An honest visitor waits as long as in the undefended shop.
+tried it. Now they get an error. An honest visitor waits about as long as in the undefended shop, and with own view gets an error where the wait passes our limit.
 
 ## 5 Evaluation
 

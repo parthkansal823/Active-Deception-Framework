@@ -2271,3 +2271,6 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow".
   when it is stopped while it starts, which was the fault of the tests.
 - Not repaired: one slow injection holds up everybody, as in the shop without us. A time limit inside the database would help, and only the application can set one.
 - *Lesson:* "fails open" is a decision about who may cause the failure. Every fallback needs the question: can an attacker bring this about?
+- **The reported run was rehearsed again on this code** (`fdc0e8d`, development seeds): 15 of 16 steps. "Two identities" stopped, because one control in it opened the twin with another seed than the proxy, which
+  the twin has refused since `adf.protect` was written. Repaired, with a test that needs no shop; the step was repeated, and then the tables and sentences came out. The full development measurement gives what it gave before: 1 of 179
+  guesses confirmed, by chance. The tool had not been run since that change: the rehearsal is there for this.

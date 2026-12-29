@@ -615,8 +615,9 @@ It is off in the default configuration, so every number of semester 7 can still 
 | Containment, repaired | **0, 0, 0** |
 | Own view, repaired | **0, 0, 0** |
 
-- *The price for somebody honest* who reads a page every second meanwhile: with own view 25 of 25 pages came, the longest after 9.8 s; in the untouched shop under the same attack 25 of 25, 8.7 s. The shop handles one database query after
-  the other, so the attack stops it without us too. With containment alone nobody honest waits, because the slow query is in the decoy.
+- *The price for somebody honest* who reads a page every second meanwhile: with own view 25 of 25 pages came, the longest after 9.8 s; in the untouched shop under the same attack 25 of 25, 8.7 s. In the rehearsal of 2026-12-30
+  it was 24 of 25 with own view and 25 of 25 without: a page that waits longer than our ten seconds becomes an error, where the shop would still have answered. The shop handles one database query after
+  the other, so the attack holds it up without us too. With containment alone nobody honest waits, because the slow query is in the decoy.
 - If the decoy stays away, own view shows nothing to anybody. That is the choice: closed, not open. A caught visitor sees an error where the site otherwise works, which may tell them something.
 - With an honest visitor on the site the old attack failed in some runs, because a page answered in between closed the way again. So a test with other traffic could have missed it.
 - It is part of the reported run from now on (added on 2026-12-30, before any reported run), with the arms "as before" to show that the attack works.

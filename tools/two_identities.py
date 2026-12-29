@@ -27,6 +27,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from adf.config import system
 from adf.decoy.twin import Own, load_overlay
 from tools import twin_eval as T
 from tools.own_view_eval import Compared, _content, stack
@@ -186,7 +187,7 @@ def guesses(s, new, rng: random.Random, places: dict) -> list[dict]:
 def by_chance(s, rng: random.Random, times: int = 1500) -> dict[str, int]:
     """Towns are drawn from a list of six, so what stands for a guess looks like the stranger's own row now and then.
     That tells nothing if it is as frequent for a wrong guess. (Added after the first run, for the one match left.)"""
-    overlay = load_overlay(s.folder, seed=0)
+    overlay = load_overlay(s.folder, seed=system().seed)
     towns, hits = [f for f, c in s.facts.items() if c == "Addresses.city" and f in overlay.fake_of], Counter()
     for _ in range(times):
         right = rng.choice(towns)
