@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import html
 import hmac
 import json
 import random
@@ -414,6 +415,7 @@ class Own:
         self.twin_password = ""
         self.salted = ""                            # the real one, where a password cannot be looked up
         self.refused: set[str] = set()              # tried and wrong, or every look would cost the slow function again
+        self.said: dict[str, str] = {}              # passwords in the request being answered -> what the twin was told
 
     def take(self, other: Own) -> None:
         self.values |= other.values
@@ -541,7 +543,7 @@ class Overlay:
         """Add what the site itself shows to a visitor nobody knows. A password, token or card
         number is never public, even where the application does show it to everybody."""
         self.notice(public.values, *texts)
-        public.values.update(k for k in self.typed for text in texts if _bounded(_in_json(k[1])).search(text))
+        public.values.update(k for k in self.typed for text in texts for v in {k[1], _in_json(k[1])} if _bounded(v).search(text))
         public.values -= self._secret
 
     def proven(self, body: str) -> Own | None:
@@ -679,7 +681,7 @@ class Overlay:
         and that this is a decoy (2026-12-29)."""
         mine = known.values | known.names.keys() | {k[1] for k in known.values if isinstance(k, tuple)}
         # as written, and as the application will read it: a letter may be escaped
-        for v in {v for text in texts for t in (text, *_strings(text)) for v in self._real.findall(t)}:
+        for v in {v for text in texts for t in (text, *_strings(text)) for v in self._real.findall(_both_ways(t))}:
             if v not in mine and v not in leave:
                 kind = self._kinds[v]
                 fake = self._unused(known.values | own.values, f"{own.key}:typed", kind, v)
@@ -738,9 +740,10 @@ class Overlay:
         return out
 
     def _pairs(self, known: Own) -> list[tuple[str, str]]:
-        """(real, invented), the longest first."""
+        """(real, invented) as the words themselves, the longest first."""
         out = [(k[1], self.typed[k]) if isinstance(k, tuple) else (k, self.fake_of.get(k) or self._plain.get(k, ""))
                for k in known.values]
+        out = [(_out_of_json(a), _out_of_json(b)) if a in self.fake_of else (a, b) for a, b in out]
         return sorted((p for p in out if p[1]), key=lambda p: (-len(p[0]), p))
 
     def into_twin(self, known: Own, value: str, field: str = "", leave: frozenset[str] = frozenset()) -> str:
@@ -748,16 +751,22 @@ class Overlay:
         whose name is also their password is understood by the field it stands in."""
         password = next((known.passwords[h] for h in self._hashes(value) if h in known.passwords), None)
         if password and (value not in known.names or self._kind_of_field(field) == "password"):
+            known.said[value] = password
             return password
         if value in known.names:
             return known.names[value]
         return _swap(value, [(real, invented) for real, invented in self._pairs(known) if real in value and real not in leave])
 
     def fields_into_twin(self, known: Own, fields: str) -> str:
-        """A query string or a form, field by field."""
-        sent = urllib.parse.parse_qsl(fields, keep_blank_values=True)
-        changed = [(n, self.into_twin(known, v, n)) for n, v in sent]
-        return fields if changed == sent else urllib.parse.urlencode(changed)
+        """A query string or a form, field by field. Everything else in it stays letter by letter, and what is changed is
+        written in the same way: an error page repeats the whole address, and the visitor knows what they sent."""
+        out = []
+        for piece in fields.split("&"):
+            name, named, raw = piece.partition("=") if "=" in piece else ("", "", piece)
+            value = urllib.parse.unquote_plus(raw)
+            fake = value if not named and value in self._usernames else self.into_twin(known, value, urllib.parse.unquote_plus(name))
+            out.append(piece if fake == value else name + named + _quoted_like(raw, fake))
+        return "&".join(out)
 
     def body_into_twin(self, known: Own, body: str) -> str:
         """A body, value by value, so that no way of writing a value (an escaped letter, a plus for a
@@ -765,7 +774,7 @@ class Overlay:
         try:
             sent = json.loads(body)
         except ValueError:
-            return self.fields_into_twin(known, body) if "=" in body else self.into_twin(known, body)
+            return self.fields_into_twin(known, body) if "=" in body and body.lstrip()[:1] != "<" else self.into_twin(known, body)
 
         def one(x, field=""):
             if isinstance(x, dict):
@@ -780,15 +789,21 @@ class Overlay:
             return x
         return json.dumps(one(sent), ensure_ascii=False)
 
-    def for_owner(self, known: Own, text: str) -> str:
+    def for_owner(self, known: Own, text: str, kind: str = "application/json") -> str:
         """A response from the twin, as this visitor must see it: `for_visitor`, and also values typed
         in since the copy was made, values shown in part (************0601), and the plain digest of
         an address, which picks its picture on Gravatar. Everything here is computed from the
-        twin's answer and from what this visitor may know, never from the real answer."""
-        text = self.for_visitor(known.values, text)
-        pairs = self._pairs(known)
-        back = [(invented, real) if real in self.fake_of else (_in_json(invented), _in_json(real)) for real, invented in pairs
-                if self.real_of.get(invented) != real]
+        twin's answer and from what this visitor may know, never from the real answer.
+
+        `kind`: the content type. The twin holds "Ines Duarte" where somebody typed `<img onerror=...>`, so the
+        application had nothing to escape: written into a web page as it is, it would run (2026-12-29)."""
+        write = _writer(kind)
+        text = self.for_visitor(known.values, text, write)
+        pairs = [*known.said.items(), *self._pairs(known)]      # an error page repeats the address, password and all
+        back = [(write(invented), write(real)) for real, invented in pairs if self.real_of.get(_in_json(invented)) != _in_json(real)]
+        if "%" in text or "+" in text:
+            back += [(write(quoted), write(as_in(real))) for real, invented in pairs for as_in in _IN_ADDRESSES
+                     if (quoted := as_in(invented)) != invented]
         for real, invented in pairs if self._holds_a_digest(text) else ():
             if "@" in real:
                 back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
@@ -831,15 +846,16 @@ class Overlay:
         return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, value.encode()).hexdigest()
                 for a in self._algorithms]
 
-    def for_visitor(self, seen: set[str], text: str) -> str:
-        """A response from the twin, as this visitor must see it."""
+    def for_visitor(self, seen: set[str], text: str, write=None) -> str:
+        """A response from the twin, as this visitor must see it. `write`: how this kind of page writes a word."""
+        write = write or _in_json
         def one(m: re.Match) -> str:
             v = m.group(0)
             if v in self._words and text[m.start() - 1:m.start()] == '"' and _KEY.match(text, m.end()):
                 return v                        # the name of a field, not a person
             if v in self.fake_of:
                 return v if v in seen else self.fake_of[v]
-            return self.real_of[v] if self.real_of[v] in seen else v
+            return write(_out_of_json(self.real_of[v])) if self.real_of[v] in seen else v
         return self._both.sub(one, text)
 
     def issued_by_twin(self, token: str) -> bool:
@@ -938,6 +954,48 @@ def _in_json(value) -> str:
     return json.dumps(str(value), ensure_ascii=False)[1:-1]
 
 
+def _out_of_json(text: str) -> str:
+    return json.loads(f'"{text}"') if "\\" in text else text
+
+
+def _both_ways(text: str) -> str:
+    """Stored values are kept as JSON writes them: a text with a quote in it is given in both ways."""
+    return text + "\n" + text.replace("\\", "\\\\").replace('"', '\\"') if '"' in text or "\\" in text else text
+
+
+def words_of(page) -> str:
+    """A page in which stored values can be found, whatever the page does to a quote or an ampersand."""
+    kind = page.headers.get("content-type", "").lower()
+    return page.text if "json" in kind else _both_ways(html.unescape(page.text) if "html" in kind or "xml" in kind else page.text)
+
+
+def _in_html(value) -> str:
+    return html.escape(str(value)).replace("&#x27;", "&#39;")
+
+
+def _writer(kind: str):
+    """How a page of this content type writes a word, so that the word stays a word."""
+    kind = kind.lower()
+    if "json" in kind or "javascript" in kind:
+        return _in_json
+    if "uri" in kind:                           # a header: a line break in it would start another one
+        return lambda v: urllib.parse.quote(str(v), safe="@:/?=,;!$'()*")
+    if kind.startswith("text/") and not any(x in kind for x in ("html", "xml")):
+        return str
+    return _in_html                             # also where the application names no type, and a browser guesses
+
+
+#: The ways to write a value inside an address, by Python, PHP, a browser and by hand.
+_IN_ADDRESSES = [lambda v, how=how, safe=safe: how(str(v), safe=safe) for how in (urllib.parse.quote_plus, urllib.parse.quote)
+                 for safe in ("", "@", "!'()*")]
+
+
+def _quoted_like(raw: str, value: str) -> str:
+    """`value` for an address, with those signs left as they are that `raw` leaves."""
+    left = "".join(c for c in set(raw) if not c.isalnum() and c not in "%+")
+    return (urllib.parse.quote if "%20" in raw else urllib.parse.quote_plus)(value, safe=left)
+
+
 def _bounded(value: str) -> re.Pattern:
     return re.compile(r"(?<![^\W_])" + re.escape(value) + r"(?![^\W_])")
 
@@ -949,7 +1007,8 @@ def _swap(text: str, pairs: list[tuple[str, str]]) -> str:
     if not new:
         return text
     ways = "|".join(map(re.escape, sorted(new, key=lambda v: (-len(v), v))))
-    return re.sub(rf"(?<![^\W_])(?:{ways})(?![^\W_])", lambda m: new[m.group(0)], text)
+    # `%2Fname`: the F belongs to the sign before the name
+    return re.sub(rf"(?:(?<![^\W_])|(?<=%[0-9A-Fa-f]{{2}}))(?:{ways})(?![^\W_])", lambda m: new[m.group(0)], text)
 
 
 def _any_of(values) -> re.Pattern:

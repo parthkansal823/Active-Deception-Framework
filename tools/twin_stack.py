@@ -114,6 +114,16 @@ class InDocker:
         subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)
 
 
+def _copy(app: Path, to: Path) -> None:
+    """The application writes into its own folder, so each copy needs one. It only reads its libraries, 193 of the 237 MB:
+    those are linked where the file system allows it. `cp`, because copytree needs many times longer."""
+    to.mkdir()
+    for entry in app.iterdir():
+        linked = entry.name == "node_modules" and subprocess.run(["cp", "-rl", str(entry), str(to)], capture_output=True).returncode == 0
+        if not linked:
+            subprocess.run(["cp", "-rf", str(entry), str(to)], check=True)
+
+
 class InFolder:
     """The same files without Docker. They run on the image's own Node and C library, so the
     machine's versions do not matter."""
@@ -125,8 +135,7 @@ class InFolder:
         self.home = Path(tempfile.mkdtemp(prefix="adf-juiceshop-"))
         self.app = self.home / "juice-shop"
         try:
-            # it writes into its own folder. `cp`, because copytree needs many times longer for 18,000 files
-            subprocess.run(["cp", "-r", str(image / "juice-shop"), str(self.app)], check=True)
+            _copy(image / "juice-shop", self.app)
             (self.home / "local.js").write_text(_LOCAL_ONLY)
             with (self.home / "out.log").open("w") as out:
                 self.process = subprocess.Popen([*self.node, "-r", str(self.home / "local.js"), "build/app.js"], cwd=self.app,

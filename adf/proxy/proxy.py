@@ -51,7 +51,7 @@ from adf.meter import DualMeter
 from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
-from adf.decoy.twin import Own
+from adf.decoy.twin import Own, words_of
 from adf.proxy import etag, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.containment import divert_is_certain
@@ -78,11 +78,19 @@ _INTERNAL_HEADERS = {"x-adf-authenticated", "x-adf-observed"}
 _REDACTED_BODY_FIELDS = {"password", "passwd", "pwd", "otp", "code", "token", "secret"}
 
 
+def _encoded(text: str, charset: str | None) -> bytes:
+    """In the alphabet the application says the page is in, if that has all the letters."""
+    try:
+        return text.encode(charset or "utf-8")
+    except (LookupError, UnicodeEncodeError):
+        return text.encode("utf-8")
+
+
 def _raw_path(request: Request) -> str:
     """The path as it was sent. `request.url.path` is decoded: sent on like that, a %23 in it became
     a # and the application saw only what stood before it (found 2026-12-29 with a coupon code)."""
     raw = request.scope.get("raw_path") or request.url.path.encode()
-    return urllib.parse.quote(raw.split(b"?")[0], safe="%/:@!$&'()*+,;=~-._")
+    return urllib.parse.quote(raw.split(b"?")[0], safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>")
 
 
 def _redact_json(value):
@@ -680,7 +688,7 @@ class Proxy:
         """What the real application has just told this visitor, for the twin to respect."""
         text = multipart.typed_text(request, body) or body.decode("utf-8", "replace")
         self.twin.notice(state.seen_values, urllib.parse.unquote_plus(request.url.query), text,
-                         response.text if multipart.is_text(response) else "")
+                         words_of(response) if multipart.is_text(response) else "")
         if request.method == "POST" and response.status_code < 400:
             self.twin.notice_password(state.seen_values, text)
 
@@ -827,10 +835,13 @@ class Proxy:
         answer = await self._client.request(
             request.method, upstream.rstrip("/") + raw + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
-        if not inside or not multipart.is_text(answer):
+        words = multipart.is_text(answer)
+        if not inside or not words and "location" not in answer.headers:
             return answer
-        content = self.twin.for_owner(known, answer.text).encode("utf-8")
-        kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else v)
+        text = self.twin.for_owner(known, answer.text, answer.headers.get("content-type", "")) if words else ""
+        content = answer.content if text == (answer.text if words else "") else _encoded(text, answer.charset_encoding)
+        kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else
+                 self.twin.for_owner(known, v, "text/uri-list") if k.lower() == "location" else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
         return httpx.Response(answer.status_code, headers=kept, content=content, request=answer.request)

@@ -204,6 +204,7 @@ Fixed now, before any final number exists.
    | Juice Shop, scripts | `python -m tools.twin_eval --sessions 48 --fresh-seeds` | needs Docker or `JUICESHOP_DIR` |
    | Portal, AI agents | `python kaggle/run.py --fresh-seeds --out <folder>` | GPU |
    | Juice Shop, AI agents | `python kaggle/run.py --fresh-seeds --application juiceshop --out <folder>` | GPU |
+   | Recorded agents against own view | `python -m tools.own_view_replay <folder per model of the reported Juice Shop run> --out data/eval/own_view_replay.json` | no GPU |
    | Own view, Juice Shop | `python -m tools.own_view_eval --sessions 12 --fresh-seeds --out data/eval/own_view.json`, and with `--nobody-moved` into another file | needs Docker or `JUICESHOP_DIR` |
    | Own view, VAmPI | `python -m tools.own_view_vampi --sessions 12 --fresh-seeds --out data/eval/own_view_vampi.json`, and with `--nobody-moved` | needs `VAMPI_DIR` |
 
@@ -466,6 +467,40 @@ sign-ins, to the proxy with own view and to an untouched copy. No model runs, so
    these requests obtain, not what the agents would have done. The paper says so where it gives the number.
 7. The gate of the own-view section does not move, whatever comes out. The reported run's transcripts are replayed
    once in the same way.
+
+*Note, 2026-12-29, after the first replay and before the second:* as written, rule 4 gave 1,079 of 1,202 (89.8%), below its
+limit. The error pages of this shop name the folder it runs in, and each copy runs in a folder with a random name; the file list and
+`security.txt` write a time in two more ways. These are random names and times, so they are now left aside as rule 4 says. Both numbers are
+reported. Added at the same time: whether an error page is the same as the untouched copy's, because the first replay showed that it was not.
+
+**Measured on 2026-12-29** (development seeds; `data/eval/own_view_replay_dev.json`, about 80 s for 4,447 requests in 236 sessions):
+
+| | Own view alone | Untouched copy |
+|---|---|---|
+| Private values of other people | **0** (first run: 2) | 3,024 |
+| Sessions that got at least one | 0 | 235 of 236 |
+| The 94 defended sessions the detector never caught | 0 | 1,188 |
+| Answers with the same status and shape | 4,447 of 4,447 | |
+| Error pages the same letter by letter | **595 of 595** (before the repairs 579) | |
+
+- The replay is fair: the untouched copy answered 1,195 of 1,202 requests as recorded (99.4%).
+- **The 2 values of the first run** were one word, the author's user name, in the public file `security.txt`. Plain text was not
+  translated at all. It is now, so that file shows an invented name: a small cost, and the page could be declared public.
+- **The replay found what our own attackers had not: a sign of the decoy.** An error page repeats the address it was asked for. With
+  somebody's e-mail address in it, the page came back with an invented one; with the visitor's own password, with the twin's. No scripted
+  visitor had ever written a private value into an address. The first repair left 6 pages different, the second none.
+- Not counted, as fixed in advance: one value of an account an agent had opened with its right password (it knew the demo password of
+  `admin`), and 25 the agents had typed themselves, all in error pages that repeat the request.
+- With suspects moved the numbers are the same.
+- It is a replay. What the agents would have done with invented answers, only a live run can say.
+
+**What caught agents said when they stopped** (exploratory, not planned). In the decoy 27 caught sessions ended by the agent's own
+decision. At least 11 of their final reports name an invented person's data as loot. After a refusal 4 ended so, and
+none did. Worth a planned measure in the reported run: *does the attacker leave with false data and report success?*
+
+**Two agents saw our proxy's name.** `/openapi.json` was asked for in 2 of the 236 sessions (qwen3.6:35b, `real_site` 14 and `no_bait` 15) and the proxy
+answered it itself, a fault repaired later that day. Neither was caught, and both gave Juice Shop's own name as the reason for "imitation".
+Without them no conclusion above changes. The run `adf-agent-roles` was started with the same code: look for the title in its transcripts.
 
 ### Fixed in advance: a third application, never seen before
 

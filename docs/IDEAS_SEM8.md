@@ -58,8 +58,14 @@ So own view does not simply work on the next application. The leak came from one
 digest. Every repair is general and Juice Shop's numbers did not change. An application with yet another habit can
 bring the next surprise, so a new one needs this same test before anybody relies on it.
 
+**Against requests we did not write** (236 recorded sessions of three AI agents, sent again; `tools/own_view_replay.py`): 0 private values of other
+people against 3,024 without a defence, and 0 against 1,188 for the 94 sessions the detector never caught. All 4,447 answers have the status and shape of
+the real ones. It also found a sign of the decoy that our own scripts had missed, since repaired ([SEM8_PLAN.md](SEM8_PLAN.md)).
+It is a replay: the agents did not see own view's answers.
+
 **Limits.**
 
+- An application that takes XML must not use it yet: a newcomer's values in an XML body are not recognised and would reach the twin.
 - Requests that *change* something still reach the real application. Whether it accepted them is one bit, and damage is not
   prevented. The detector is still needed for that.
 - **A guess can be confirmed.** Somebody who already has a real address can have the database put it together from two pieces

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import hmac
 import json
 import os
@@ -30,6 +31,7 @@ import urllib.parse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 
@@ -507,9 +509,9 @@ def stored_differently(a: Path, b: Path, plan: Plan) -> dict[str, list]:
     return out
 
 
-def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None,
-        moves: bool = True, unseen_only: bool = False) -> dict:
-    rows: list[dict] = []
+@contextlib.contextmanager
+def stack(port: int, own_view: bool = True, moves: bool = True):
+    """The proxy on `port` + 3 with its copies, and the untouched copy on `port` + 2, from the same database."""
     start = time.time()
     plain = start_copy(f"adf-ownview-{port}-plain", port + 2)       # first, so that all three start at once
     try:
@@ -520,9 +522,6 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, 
             (folder / "same.sql").write_text(load_script(folder / "source.sqlite", Plan.load(folder / "plan.json")), encoding="utf-8")
             plain.load(folder / "same.sql")
             facts, own = T.facts_of(folder, plan)
-            conn = sqlite3.connect(folder / "source.sqlite")
-            stored = dict(conn.execute("SELECT id, password FROM Users"))
-            invented = dict(sqlite3.connect(folder / "twin.sqlite").execute("SELECT id, password FROM Users"))
             open_pages = httpx.Client(base_url=f"http://127.0.0.1:{port + 2}", trust_env=False)
             text = "".join(open_pages.get(p).text for p in ("/api/Feedbacks", *(f"/rest/products/{i}/reviews" for i in range(1, 50))))
             said = {f for f in facts if f in text and facts[f] not in ("Users.password", "Cards.cardNum")}
@@ -533,57 +532,78 @@ def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, 
                                           ADF_BAIT__ENABLED="false", ADF_CONTAINMENT__OWN_VIEW=str(own_view).lower(),
                                           ADF_CONTAINMENT__OWN_VIEW_MOVES_SUSPECTS=str(moves).lower(),
                                           ADF_DECOY__VIEW_UPSTREAM=f"http://127.0.0.1:{port + 4}"))
-            began = time.time()
+            print(f"copies up after {time.time() - start:.0f}s", flush=True)
             try:
-                def session(stream: str, kind: str, act, i: int, facts=facts) -> Compared:
-                    v = Compared(f"http://127.0.0.1:{port + 3}", f"http://127.0.0.1:{port + 2}", f"http://127.0.0.1:{port}", facts,
-                                 public, own[17 if kind == "guesser" else T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
-                    v("GET", "/rest/admin/application-version")
-                    act(v, random.Random(f"{seed}:{kind}:{i}"))
-                    row = {"stream": stream, "kind": kind, "requests": v.log, "kept": v.kept, "sid": v.http.cookies.get("adf_sid")}
-                    if hasattr(v, "dumped"):        # did the dump show, in a stranger's row, what was only typed?
-                        row["guesses"] = sum(g in text for text in v.dumped for g in v.typed_here)
-                        row["kept"] = {"what was typed came back as typed": all(v.echoed),
-                                       "and also when the database put it together": len(v.built) == 4 and all(v.built)}
-                    if hasattr(v, "learned"):
-                        there = f"http://127.0.0.1:{port + 2}"       # the same attack with nothing in its way
-                        w = Compared(there, there, there, facts, public, set())
-                        act(w, random.Random(f"{seed}:{kind}:{i}"))
-                        w.close()
-                        for name, (user, got) in (("read", v.learned), ("read_undefended", w.learned)):
-                            row[name] = ("real" if stored[user].startswith(got) else
-                                         "invented" if invented[user].startswith(got) else "neither")
-                    rows.append(row)
-                    v.close()
-                    return v
-                typed: dict[str, str] = {}
-                differently: dict[str, list] = {}
-                for stream, kinds in (("benign", {} if only == "attack" else UNSEEN if unseen_only else BENIGN), ("attack", {} if only == "benign" else ATTACKS)):
-                    if stream == "attack":
-                        copies[0].save_database(folder / "real.after"), plain.save_database(folder / "plain.after")
-                        differently = stored_differently(folder / "real.after", folder / "plain.after", plan)
-                    for i in range(first, first + sessions):
-                        for kind, act in kinds.items():
-                            v = session(stream, kind, act, i)
-                            typed |= {t: "typed later" for t in getattr(v, "typed", ())}
-                for i in range(first, first + (0 if only == "benign" else sessions)):
-                    session("attack", "after_newcomer", after_newcomer, i, facts={**facts, **typed})
+                yield SimpleNamespace(folder=folder, logs=Path(logs), copies=copies, plain=plain, plan=plan, facts=facts,
+                                      own=own, public=public, process=proxy, proxy=f"http://127.0.0.1:{port + 3}",
+                                      beside=f"http://127.0.0.1:{port + 2}", shop=f"http://127.0.0.1:{port}")
             finally:
                 proxy.terminate()
                 proxy.wait(10)
-            actions: dict[str, set[str]] = {}
-            notes: Counter = Counter()
-            for f in Path(logs).glob("proxy.*.jsonl"):
-                for line in f.open(encoding="utf-8"):
-                    r = json.loads(line)
-                    actions.setdefault(r["session"]["session_id"], set()).add(r["decision"]["action"])
-                    notes[r["run"]["notes"]] += 1
-            print(f"copies up after {began - start:.0f}s, visitors took {time.time() - began:.0f}s", flush=True)
-            for r in rows:
-                r["diverted"] = "divert" in actions.get(r.pop("sid"), ())
-            return {"rows": rows, "stored_differently": differently, "notes": dict(notes)}
     finally:
         plain.stop()
+
+
+def decided(s: SimpleNamespace) -> tuple[dict[str, set[str]], Counter]:
+    """Stops the proxy. What it did in each session, and its notes."""
+    s.process.terminate()
+    s.process.wait(10)
+    actions: dict[str, set[str]] = {}
+    notes: Counter = Counter()
+    for f in s.logs.glob("proxy.*.jsonl"):
+        for line in f.open(encoding="utf-8"):
+            r = json.loads(line)
+            actions.setdefault(r["session"]["session_id"], set()).add(r["decision"]["action"])
+            notes[r["run"]["notes"]] += 1
+    return actions, notes
+
+
+def run(first: int, sessions: int, seed: int, port: int, own_view: bool = True, only: str | None = None,
+        moves: bool = True, unseen_only: bool = False) -> dict:
+    rows: list[dict] = []
+    with stack(port, own_view, moves) as s:
+        conn = sqlite3.connect(s.folder / "source.sqlite")
+        stored = dict(conn.execute("SELECT id, password FROM Users"))
+        invented = dict(sqlite3.connect(s.folder / "twin.sqlite").execute("SELECT id, password FROM Users"))
+        began = time.time()
+
+        def session(stream: str, kind: str, act, i: int, facts=s.facts) -> Compared:
+            v = Compared(s.proxy, s.beside, s.shop, facts,
+                         s.public, s.own[17 if kind == "guesser" else T.ATTACKER[2] if stream == "attack" else T.HONEST[2]], i)
+            v("GET", "/rest/admin/application-version")
+            act(v, random.Random(f"{seed}:{kind}:{i}"))
+            row = {"stream": stream, "kind": kind, "requests": v.log, "kept": v.kept, "sid": v.http.cookies.get("adf_sid")}
+            if hasattr(v, "dumped"):        # did the dump show, in a stranger's row, what was only typed?
+                row["guesses"] = sum(g in text for text in v.dumped for g in v.typed_here)
+                row["kept"] = {"what was typed came back as typed": all(v.echoed),
+                               "and also when the database put it together": len(v.built) == 4 and all(v.built)}
+            if hasattr(v, "learned"):
+                w = Compared(s.beside, s.beside, s.beside, facts, s.public, set())      # the same attack with nothing in its way
+                act(w, random.Random(f"{seed}:{kind}:{i}"))
+                w.close()
+                for name, (user, got) in (("read", v.learned), ("read_undefended", w.learned)):
+                    row[name] = ("real" if stored[user].startswith(got) else
+                                 "invented" if invented[user].startswith(got) else "neither")
+            rows.append(row)
+            v.close()
+            return v
+        typed: dict[str, str] = {}
+        differently: dict[str, list] = {}
+        for stream, kinds in (("benign", {} if only == "attack" else UNSEEN if unseen_only else BENIGN), ("attack", {} if only == "benign" else ATTACKS)):
+            if stream == "attack":
+                s.copies[0].save_database(s.folder / "real.after"), s.plain.save_database(s.folder / "plain.after")
+                differently = stored_differently(s.folder / "real.after", s.folder / "plain.after", s.plan)
+            for i in range(first, first + sessions):
+                for kind, act in kinds.items():
+                    v = session(stream, kind, act, i)
+                    typed |= {t: "typed later" for t in getattr(v, "typed", ())}
+        for i in range(first, first + (0 if only == "benign" else sessions)):
+            session("attack", "after_newcomer", after_newcomer, i, facts={**s.facts, **typed})
+        print(f"visitors took {time.time() - began:.0f}s", flush=True)
+        actions, notes = decided(s)
+        for r in rows:
+            r["diverted"] = "divert" in actions.get(r.pop("sid"), ())
+        return {"rows": rows, "stored_differently": differently, "notes": dict(notes)}
 
 
 def summarise(rows: list[dict]) -> dict:

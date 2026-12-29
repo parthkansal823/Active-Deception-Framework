@@ -12,6 +12,8 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 
+_TEXT = re.compile(r"json|html|form-urlencoded|text/(?:plain|csv|xml)|application/(?:\S+\+)?xml")
+
 
 @dataclass(frozen=True)
 class Part:
@@ -52,10 +54,9 @@ def as_form(body: bytes, content_type: str) -> str:
 
 
 def is_text(message) -> bool:
-    """JSON, HTML or a form: something whose values the twin overlay may translate.
-    Scripts and styles are the same file on both copies."""
-    kind = message.headers.get("content-type", "").lower()
-    return "json" in kind or "html" in kind or "form-urlencoded" in kind
+    """JSON, a form, a web page, a list or plain text: something whose values the twin overlay may translate.
+    Scripts, styles and pictures are the same file on both copies."""
+    return _TEXT.search(message.headers.get("content-type", "").lower()) is not None
 
 
 def typed_text(request, body: bytes) -> str:

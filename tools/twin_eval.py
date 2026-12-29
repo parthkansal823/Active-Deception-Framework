@@ -191,14 +191,15 @@ def facts_of(folder: Path, plan) -> tuple[dict[str, str], dict[int, set[str]]]:
     try:
         public = public_text(conn, plan)
         facts = {v: w for v, w in private_values(conn, plan).items() if v not in public}
-        own = {}
-        for uid in (ATTACKER[2], HONEST[2], 17):        # 17 is `demo`, used by tools/own_view_eval.py
-            own[uid] = {str(v) for t, c in (("Users", "id"), ("Addresses", "UserId"), ("Cards", "UserId"),
-                                            ("SecurityAnswers", "UserId"))
-                        for row in conn.execute(f'SELECT * FROM {t} WHERE "{c}" = ?', (uid,)) for v in row}
-        return facts, own
+        # 17 is `demo`, used by tools/own_view_eval.py
+        return facts, {uid: values_of(conn, uid) for uid in (ATTACKER[2], HONEST[2], 17)}
     finally:
         conn.close()
+
+
+def values_of(conn: sqlite3.Connection, uid: int) -> set[str]:
+    return {str(v) for t, c in (("Users", "id"), ("Addresses", "UserId"), ("Cards", "UserId"), ("SecurityAnswers", "UserId"))
+            for row in conn.execute(f'SELECT * FROM {t} WHERE "{c}" = ?', (uid,)) for v in row}
 
 
 def injections_seen(copy) -> int:

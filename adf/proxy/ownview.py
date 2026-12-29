@@ -58,7 +58,7 @@ from fnmatch import fnmatchcase
 import httpx
 from fastapi import Request
 
-from adf.decoy.twin import Own, _fields, _swap
+from adf.decoy.twin import Own, _fields, _swap, words_of
 from adf.proxy import multipart
 
 _READS = {"GET", "HEAD", "OPTIONS"}
@@ -379,4 +379,4 @@ class OwnView:
             for page, r in zip(pages[i:i + 10], got, strict=True):
                 if isinstance(r, httpx.Response) and r.status_code == 200:
                     p.twin.notice_public(self._public[page], *(
-                        [str(v) for n, v in _fields(r.text) if n in self._shows[page]] if self._shows[page] else [r.text]))
+                        [str(v) for n, v in _fields(r.text) if n in self._shows[page]] if self._shows[page] else [words_of(r)]))

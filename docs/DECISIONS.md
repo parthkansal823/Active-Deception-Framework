@@ -2029,7 +2029,34 @@ has a test that fails without the repair.
 - For an account whose name is also its password, the name alone was enough. The two must now stand in two fields.
 - The proxy answered `/openapi.json` itself, with the title "ADF reverse proxy". Anybody could see that something stood in front.
   It was so from the first commit on (August 2026), in semester 7 too. Requests for that page were not logged either.
-  No agent transcript or evaluation file in this repository contains the title, so no published number depends on it.
+  *Corrected on 2026-12-29:* this entry first said that no transcript contains the title. The agents' run on Juice Shop, stored
+  later the same day, has it in 2 of 236 sessions (SEM8_PLAN, "the recorded agents against own view"), and the first run on VAmPI had
+  recorded it as a changed answer. No transcript or evaluation file of semester 7 has it.
 
 **What this says about our method.** Our own attacks on Juice Shop gave 0 before and after these faults were repaired. An
 evaluation with 0 leaks shows that these attacks fail, not that none can work. The paper has to say it that way.
+
+## 2026-12-29 (late night): how a word is put back
+
+**What was seen.** The requests of 236 recorded AI agents were sent to own view (`tools/own_view_replay.py`). Error pages that repeat the
+address came back with an invented e-mail address, or with the twin's password. Looking for the cause showed more, all in the
+step that puts a visitor's own values back into the twin's page:
+
+1. **A page could be made to run a script.** Somebody types `<img src=x onerror=...>`. The twin is told "Submitted for review.", so the
+   application has nothing to escape, and the proxy put the typed text back into the web page as it was. An application that escapes correctly
+   became open to this through us. Juice Shop and VAmPI answer in JSON, so no evaluation showed it; a test with a small
+   guest book does. The visitor saw it on their own page. Others would have as soon as public words in web pages were recognised, which they were not (3).
+2. **A value inside an address** (`%40` for `@`, `+` for a space) was not recognised on the way back.
+3. **Public words in a web page** were not recognised if the page has to escape them, so others saw invented ones.
+4. **`Location`, plain text, CSV and XML** were not translated.
+5. **The rest of a query string was written anew** when one field of it changed, and `[` in a path became `%5B`.
+6. **A query without a `=`** (`?somebody@mail.test`) went to the twin untranslated, real address and all.
+
+**What was decided.** A value is written the way that kind of page writes words: JSON, web page, address, plain text. Where the type is unknown it
+is written as for a web page, because a browser may take it for one. In an address only what must change is changed.
+
+**Not done.** Values new to the proxy are recognised by the name of their field, and an XML body has none the proxy understands. An
+application that takes XML must not use own view as it is.
+
+**Also.** Each copy of Juice Shop now links its libraries instead of copying them (44 MB instead of 237): 48 copies at once had filled the disk.
+A checksum before and after two full evaluations showed the libraries unchanged.
