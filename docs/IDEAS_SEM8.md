@@ -64,7 +64,8 @@ the real ones. It also found a sign of the decoy that our own scripts had missed
 It is a replay: the agents did not see own view's answers. A live run is prepared, its rules are fixed ([SEM8_PLAN.md](SEM8_PLAN.md)).
 
 **After a restart of the proxy** (before every 40th request, in the middle of sessions; `data/eval/own_view_dev_restarts.json`): 0 private values of others
-against 2,558, and 1,188 of 1,212 honest answers unchanged. The 24 differ without a restart too. Before the repair it was 1,116.
+against 2,528, and 1,182 of 1,212 honest answers unchanged. 24 of the 30 differ without a restart too; the other 6 are a percentage on the list of languages
+([DECISIONS.md](DECISIONS.md), "two identities"). Before the repair it was 1,116.
 
 **Limits.**
 

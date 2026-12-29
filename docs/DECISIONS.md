@@ -2148,4 +2148,7 @@ committed first (`ba4a631`), then the attack ran.
 - **Checked on the final code** (development seeds). Juice Shop, both modes: 0 of 5,091 and 2,373 of 2,421, as before, and a guess put together by the database now comes back as typed,
   12 of 12, which was a listed limit. VAmPI: 0 of 11,119, and 888 of 888 where it was 876. Replay of the recorded agents: **2 of 3,024 where it was 0**, both the author's user name in
   `security.txt`. Both differences are files the application shows to everybody, which the filter had been changing.
+- With the proxy restarted before every 40th request: 0 of 2,528, and 1,182 of 1,212 honest answers where the stored run had 1,188. The 6 are `/rest/languages`, German 71% instead of 70%.
+  **Not caused by this change:** the code before it gives the same 1,182 and the same 6 when the visitors are spread over three sets of copies, as they were now. The likely
+  reason is the shop itself. It computes the percentage from its translation files, and its translation library writes to those files while it runs, so each copy's number depends on what it was asked.
 - *Lesson:* 156 attack sessions of single visitors, and a gate that counts values, had passed. A gate can only fail on what it counts.
