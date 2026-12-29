@@ -388,6 +388,8 @@ In order of strength. Each still needs the reported run, and a full reading of t
 
 1. **A decoy against a refusal, with everything else equal** (`contain` against `block`), with AI
    agents. Gingerbread House names this comparison as untested. It moved to the first place.
+   *Weaker since 2026-12-29:* a preprint compares a tarpit with blocking; read it first
+   ([IDEAS_SEM8.md](IDEAS_SEM8.md), last section).
 2. **Containment that provably changes no decision.** The request is contained only if the
    policy would divert under every answer the application could give, so it adds no false
    positive to the detector it sits on. Shadow honeypots treat false alarms differently, and

@@ -249,7 +249,8 @@ that an optional bait may not be enough.
 
 **Ours, as far as this search found.** In order of strength. Each still needs the reported run.
 
-1. **A decoy against a refusal, with everything else equal.** The closest paper names this as untested.
+1. **A decoy against a refusal, with everything else equal.** The closest paper names this as untested. *A
+   December 2026 preprint compares a tarpit with blocking and must be read first: [IDEAS_SEM8.md](IDEAS_SEM8.md).*
 2. **Containment that changes no decision of the detector under it**, with the argument why. Nothing
    like it appeared. Tell it together with [S5], which handles false alarms in a different and stronger way.
 3. **The leak split by moment**, counted at the attacker's end. [S10] checks whether one planted secret
