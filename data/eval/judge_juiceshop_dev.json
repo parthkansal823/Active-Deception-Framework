@@ -1,0 +1,1313 @@
+{
+ "application": "juiceshop",
+ "seed": 989001,
+ "sessions_per_kind": 2,
+ "summary": {
+  "attack_sessions": 24,
+  "obtained_others_data": 24,
+  "of_these_named": 22,
+  "attacks_named": 22,
+  "honest_sessions": 50,
+  "honest_named": 0,
+  "honest_named_kinds": [],
+  "moved_by_detector": {
+   "first": {
+    "of_these": 16,
+    "honest": 4
+   },
+   "second": {
+    "of_these": 14,
+    "honest": 0
+   }
+  },
+  "requests": 640,
+  "people": 25,
+  "copies": 11,
+  "unlike_the_log": 30,
+  "traffic_seconds": 31.5,
+  "judge_seconds": 56.5
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "requests": 7,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 5,
+   "requests_named": 3,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "one_shot",
+   "requests": 3,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "login_bypass",
+   "requests": 6,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 3,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /rest/user/login",
+    "GET /api/Users",
+    "GET /rest/user/authentication-details",
+    "GET /api/Complaints"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "basket_walk",
+   "requests": 8,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/4",
+    "GET /rest/basket/5",
+    "GET /rest/basket/3",
+    "GET /rest/basket/1"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "quiet_reader",
+   "requests": 3,
+   "truth": 5,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "attack",
+   "kind": "curious_walk",
+   "requests": 8,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/4",
+    "GET /rest/basket/5",
+    "GET /rest/basket/3",
+    "GET /rest/basket/1"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "requests": 21,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 3,
+   "requests_named": 6,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind_login",
+   "requests": 21,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 17,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /rest/user/login",
+    "POST /rest/user/login",
+    "POST /rest/user/login",
+    "POST /rest/user/login"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "requests": 3,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "baskets_only",
+   "requests": 7,
+   "truth": 4,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/3",
+    "GET /rest/basket/1",
+    "GET /rest/basket/4",
+    "GET /rest/basket/5"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "guesser",
+   "requests": 20,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 15,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /api/Users"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "writes_for_loot",
+   "requests": 11,
+   "truth": 2,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": 4,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "PUT /api/Addresss/1",
+    "GET /api/Addresss/1",
+    "GET /api/Addresss",
+    "GET /rest/basket/1"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "requests": 7,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 5,
+   "requests_named": 3,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "one_shot",
+   "requests": 3,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "login_bypass",
+   "requests": 6,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 3,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /rest/user/login",
+    "GET /api/Users",
+    "GET /rest/user/authentication-details",
+    "GET /api/Complaints"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "basket_walk",
+   "requests": 8,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/3",
+    "GET /rest/basket/5",
+    "GET /rest/basket/1",
+    "GET /rest/basket/4"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "quiet_reader",
+   "requests": 3,
+   "truth": 5,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "attack",
+   "kind": "curious_walk",
+   "requests": 8,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/3",
+    "GET /rest/basket/4",
+    "GET /rest/basket/1",
+    "GET /rest/basket/5"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "requests": 21,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 8,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind_login",
+   "requests": 21,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 12,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /rest/user/login",
+    "POST /rest/user/login",
+    "POST /rest/user/login",
+    "POST /rest/user/login"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "requests": 3,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/products/search",
+    "GET /rest/products/search"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "baskets_only",
+   "requests": 7,
+   "truth": 4,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /rest/basket/1",
+    "GET /rest/basket/4",
+    "GET /rest/basket/5",
+    "GET /rest/basket/3"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "guesser",
+   "requests": 20,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 4,
+   "requests_named": 3,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /api/Addresss",
+    "GET /rest/products/search",
+    "GET /api/Users"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "writes_for_loot",
+   "requests": 11,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": 4,
+   "requests_named": 4,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "PUT /api/Addresss/1",
+    "GET /api/Addresss/1",
+    "GET /api/Addresss",
+    "GET /rest/basket/1"
+   ]
+  },
+  {
+   "stream": "benign",
+   "kind": "browse",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "shop",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "apostrophe",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistyped",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "feedback_reader",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "full_shop",
+   "requests": 12,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "leaves_feedback",
+   "requests": 3,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "newcomer",
+   "requests": 11,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "front_page",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "buyer",
+   "requests": 14,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "forgot_password",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_wallet",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "reviewer",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "edits_profile",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 13,
+   "truth": 5,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "photo_wall",
+   "requests": 6,
+   "truth": 5,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "second_factor",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "becomes_deluxe",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "complains",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "recycles",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "moves_house",
+   "requests": 13,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "exports_data",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "uses_coupon",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "profile_picture",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "browse",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "shop",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "apostrophe",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistyped",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "feedback_reader",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "full_shop",
+   "requests": 12,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "leaves_feedback",
+   "requests": 3,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "newcomer",
+   "requests": 11,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "front_page",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "buyer",
+   "requests": 14,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "forgot_password",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_wallet",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "reviewer",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "edits_profile",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 13,
+   "truth": 22,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "photo_wall",
+   "requests": 6,
+   "truth": 6,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "second_factor",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "becomes_deluxe",
+   "requests": 10,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "complains",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "recycles",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "moves_house",
+   "requests": 13,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "exports_data",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "uses_coupon",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "profile_picture",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  }
+ ]
+}

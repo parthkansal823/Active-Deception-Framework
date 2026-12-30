@@ -1125,7 +1125,7 @@ says at which request it was visible first; (5) beside it, on the same log: the 
 
 - **The two attackers it does not name** open one public page that shows more than it should, as every honest visitor of the shop does. What they obtain is the same, so nothing can tell them apart.
 - **Three honest sessions on memos.** Two are the administrator, who reads other people's data by their office. The third was a newcomer who had written a note, and that was a fault of ours: one copy of eleven had stored the time one second later than the others, and the judge took it for a trace of other people's data.
-  Times a moment apart say nothing now. Three runs after the repair, 989_001 (memos and VAmPI) and 989_501 (memos): 58 of 58 attack sessions named, and of 122 honest ones the six administrators of memos.
+  Times a moment apart say nothing now. Three runs after the repair, 989_001 (memos and VAmPI) and 989_501 (memos): 58 of 58 attack sessions named, and of 122 honest ones the six administrators of memos. Juice Shop on 989_001: as before, 22 of 24 and 0 of 50.
 - **Slower than traffic without pauses.** Real visitors pause, and our scripts do not. The time does not grow with the number of people but with the number of requests.
 - **What was changed on the way:** all copies go in step and are put right after every change, or one injection that wrote something would make every honest visitor after it look different (11 of 25 on Juice Shop). A login counts as theirs only if it worked, since VAmPI refuses with status 200: otherwise typing a victim's name
   would have made the victim's data the attacker's own.
