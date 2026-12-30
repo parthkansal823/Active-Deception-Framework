@@ -214,6 +214,9 @@ Fixed now, before any final number exists.
    | Two worlds, answers and times | `tools.two_worlds --each 60 --pairs 150 --fresh-seeds` |
    | Two worlds, VAmPI | `tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds` |
    | Own view, VAmPI; and with `--nobody-moved` | `tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds` |
+   | Own view, memos, settings by hand | `tools.own_view_memos --sessions 12 --shards 3 --fresh-seeds` |
+   | Settings nobody wrote: memos, VAmPI, Juice Shop | `tools.protect_eval <application> --sessions 12 --shards 3, 2, 4 --fresh-seeds`, into `protect/` |
+   | An application it was not made with: Vikunja | `tools.stranger_eval --fresh-seeds` (one size: 12 people) |
    | A decoy that is made slow | `tools.slow_decoy` (no seeds) |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
@@ -228,6 +231,11 @@ Fixed now, before any final number exists.
    *Added on 2026-12-29, before any reported run:* the rows for warned attackers and assistants, for hiding values and for two identities. *Later the same day*, after going through
    the paper gap by gap and asking which run fills it: honest searches with an apostrophe on the portal (the paper says they are moved, and the scripted run has no such visitor),
    the times with and without own view, and the test of the decoy's speed. *In the evening:* two worlds. The number of sets of copies (`--shards`) is now written down; it is the one the development runs had.
+   *Added on 2026-12-30, before any reported run:* memos, Vikunja, and the settings nobody wrote. The paper has a sentence about them, and until now it could only have been filled with development numbers.
+   Fixed with it: all of them are reported, whatever comes out, also a trial that does not pass and an application that cannot be done; the questions are answered as `tools/protect_eval.py` has them since 2026-12-29; what is
+   compared with the settings by hand is the same visitors. For Vikunja the new seed changes names and texts, not what people do, so it says little more than the run before it.
+   Seeds: 1_000_000 for the visitors of memos, 1_010_000 and 1_020_000 for what `adf.protect` draws. The development runs of Vikunja had 950_001, one beside VAmPI's kept-aside 950_000. That was careless and used nothing up: it is another
+   application, with people drawn in another way.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*

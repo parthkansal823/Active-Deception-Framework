@@ -18,7 +18,7 @@ import statistics
 from pathlib import Path
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, own_view_eval, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, own_view_eval, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
 from tools.paper_tables import require
@@ -30,6 +30,15 @@ def _median(run: dict, reading: bool) -> float:
 
 def _moved_by_kind(arm: dict) -> str:
     return ", ".join(f"{k} {v}" for k, v in arm["summary"]["benign_diverted_by_kind"].items())
+
+
+def _out_and_same(run: dict) -> str:
+    """The evaluations of the three applications name the same things differently."""
+    attacks, honest = run["summary"]["attack"].values(), run["summary"]["benign"].values()
+    first = lambda d, *names: next(d[n] for n in names if n in d)
+    same = [first(x, "unchanged", "answers_unchanged").split("/") for x in honest]
+    return (f"values of others out {sum(first(x, 'foreign', 'foreign_values') for x in attacks)} of {sum(first(x, 'foreign_plain', 'foreign_values_undefended') for x in attacks)}, "
+            f"honest answers unchanged {sum(int(a) for a, _ in same)} of {sum(int(b) for _, b in same)}")
 
 
 def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path | None = None) -> str:
@@ -83,6 +92,22 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     say("A decoy for everybody: the price",
         *(f"median ms, {what}: {_median(own, reading):.1f} with own view, {_median(without, reading):.1f} without"
           for what, reading in (("GET", True), ("other requests", False))))
+    lines = []
+    for app, called, by_hand, evaluation in (("memos", "memos", "own_view_memos.json", own_view_memos), ("vampi", "VAmPI", "own_view_vampi.json", own_view_vampi),
+                                             ("juiceshop", "Juice Shop", "own_view.json", own_view_eval)):
+        lines.append(f"{called}, settings by hand: {_out_and_same(read(by_hand, evaluation.FRESH_SEED))}")
+        lines += [f"{called}, settings nobody wrote, {how}: {_out_and_same(read(f'protect/protect_{app}_{how}.json', evaluation.FRESH_SEED))}" for how in ("unanswered", "answered")]
+        learnt = read(f"protect/protect_{app}_learnt.json", protect_eval.FRESH_SEED)
+        lines.append(f"{called}: learnt in {learnt['seconds_to_learn']:.0f} s, {len(learnt['questions'])} questions, {sum(q['yes'] for q in learnt['questions'])} answered with yes; "
+                     f"its own trial {'passes' if all(t['passed'] for t in learnt['trial'].values()) else 'DOES NOT PASS'}")
+    met = read("stranger.json", stranger_eval.FRESH_SEED)
+    if "honest_unchanged" in met and "failed" not in met:
+        lines.append(f"{met['application']}, no question answered: values of others out {met['foreign']}, honest answers unchanged {met['honest_unchanged'].replace('/', ' of ')}, learnt in "
+                     f"{met['seconds_to_learn']:.0f} s, {len(met['questions'])} questions; its own trial {'passes' if met['trial']['passed'] else 'DOES NOT PASS'}; changes that went well, of 6 people: "
+                     f"{', '.join(map(str, met['changes_of_6'].values()))}")
+    else:
+        lines.append(f"{met['application']}: IT FAILED, and the paper must say so: {met.get('failed') or met.get('missing')}")
+    say("Who writes the settings?", *lines)
     quiet = read("slow_decoy.json")
     require(all(x["valid"] for x in quiet["arms"].values()), "the slow injection was not slow enough, so nothing was tried", draft)
     beside = quiet["arms"]["own_view"]

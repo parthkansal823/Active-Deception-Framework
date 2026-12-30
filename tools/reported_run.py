@@ -3,7 +3,7 @@ The reported run of the second paper, all of it that needs no GPU, in one comman
 
 The kept-aside seeds can be used once. So the whole chain is rehearsed first, on development seeds and small:
 
-    python -m tools.reported_run --rehearse       # about ten minutes on an otherwise idle machine; ends with the paper's tables and
+    python -m tools.reported_run --rehearse       # a quarter of an hour on an otherwise idle machine; ends with the paper's tables and
                                                   # sentences, marked as drafts
     git tag sem8-eval
     python -m tools.reported_run --check          # says what is missing, runs nothing
@@ -13,7 +13,7 @@ It refuses to start unless the tag exists and the code is exactly the tagged cod
 so an interrupted run can be continued. Every attempt, also a failed one, is written to `reported_run.json`
 beside the results: whoever reads the numbers can see how often each step was started.
 
-Needs JUICESHOP_DIR (tools/fetch_juiceshop.py) or Docker, and VAMPI_DIR (tools/vampi_stack.py).
+Needs JUICESHOP_DIR (tools/fetch_juiceshop.py) or Docker, VAMPI_DIR (tools/vampi_stack.py), MEMOS_BIN (tools/memos_stack.py) and VIKUNJA_BIN (tools/stranger_eval.py).
 """
 
 from __future__ import annotations
@@ -41,11 +41,13 @@ class Step:
     out: str                    # the file that says it is done, below the folder of results
     command: str                # for the reported run, {out} is that file
     rehearsal: str              # the same, small, on development seeds
-    needs: str = ""             # "juiceshop" or "vampi"
+    needs: str = ""             # "juiceshop", "vampi", "memos" or "vikunja"
 
 
 _OWN = "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out}"
 _OWN_SMALL = "tools.own_view_eval --sessions 2 --shards 2 --out {out}"
+_BY_ITSELF = "tools.protect_eval {} --sessions 12 --shards {} --fresh-seeds --out {{folder}}"
+_BY_ITSELF_SMALL = "tools.protect_eval {} --sessions 2 --shards 2 --out {{folder}}"
 STEPS = [
     Step("Portal, scripts", "containment/summary.json", "tools.containment_eval --seeds 20 --fresh-seeds --out-dir {folder}",
          "tools.containment_eval --seeds 2 --attack 20 --benign 15 --out-dir {folder}"),
@@ -68,6 +70,13 @@ STEPS = [
          "tools.own_view_vampi --sessions 2 --shards 2 --nobody-moved --out {out}", "vampi"),
     Step("Two worlds, VAmPI", "two_worlds_vampi.json", "tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds --out {out}",
          "tools.two_worlds_vampi --each 6 --pairs 150 --out {out}", "vampi"),
+    Step("Own view, memos", "own_view_memos.json", "tools.own_view_memos --sessions 12 --shards 3 --fresh-seeds --out {out}",
+         "tools.own_view_memos --sessions 2 --shards 2 --out {out}", "memos"),
+    Step("Settings nobody wrote, memos", "protect/protect_memos_answered.json", _BY_ITSELF.format("memos", 3), _BY_ITSELF_SMALL.format("memos"), "memos"),
+    Step("Settings nobody wrote, VAmPI", "protect/protect_vampi_answered.json", _BY_ITSELF.format("vampi", 2), _BY_ITSELF_SMALL.format("vampi"), "vampi"),
+    Step("Settings nobody wrote, Juice Shop", "protect/protect_juiceshop_answered.json", _BY_ITSELF.format("juiceshop", 4), _BY_ITSELF_SMALL.format("juiceshop"), "juiceshop"),
+    # one size only: twelve people who join. That it fails is a result too, and is written into the file
+    Step("An application it was not made with, Vikunja", "stranger.json", "tools.stranger_eval --fresh-seeds --out {out}", "tools.stranger_eval --out {out}", "vikunja"),
     # full size in the rehearsal too: it has no seeds. The arms `..._as_before` show that the attack works if nothing is done about it
     Step("A decoy that is made slow", "slow_decoy.json", "tools.slow_decoy --out {out}", "tools.slow_decoy --out {out}", "juiceshop"),
     # the times: one set of copies and nothing beside it
@@ -102,6 +111,8 @@ def missing(steps: list[Step]) -> list[str]:
         out.append("JUICESHOP_DIR is not set and there is no Docker (tools/fetch_juiceshop.py)")
     if "vampi" in needs and not (os.path.isdir(os.environ.get("VAMPI_DIR", "")) and os.path.isfile(os.environ.get("VAMPI_PYTHON", ""))):
         out.append("VAMPI_DIR and VAMPI_PYTHON are not set (tools/vampi_stack.py)")
+    out += [f"{name} is not set to the program ({where})" for need, name, where in
+            (("memos", "MEMOS_BIN", "tools/memos_stack.py"), ("vikunja", "VIKUNJA_BIN", "tools/stranger_eval.py")) if need in needs and not os.path.isfile(os.environ.get(name, ""))]
     if shutil.disk_usage(tempfile.gettempdir()).free < 3e9:
         out.append(f"less than 3 GB free in {tempfile.gettempdir()}: every set of copies needs room")
     return out

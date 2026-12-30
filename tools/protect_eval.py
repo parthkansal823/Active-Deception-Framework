@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +27,7 @@ from adf.protect.check import Trial
 from adf.protect.learn import Learner, Learnt
 from adf.protect.site import Site
 
-DEV_SEED = 900_000
+DEV_SEED, FRESH_SEED = 900_000, 1_010_000
 #: What a question of `adf.protect` is about -> yes. Everything else is no.
 ANSWERS = {
     "memos": ("user.nickname", "user.username"),
@@ -75,16 +76,20 @@ def main() -> None:
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--port", type=int, default=0, help="of the evaluation; the default is its own")
     ap.add_argument("--learn-only", action="store_true")
+    ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
     ap.add_argument("--out", default="data/eval", help="folder")
     args = ap.parse_args()
     make, evaluation = SITES[args.application]
-    random.seed(DEV_SEED)
+    seed = FRESH_SEED if args.fresh_seeds else DEV_SEED
+    random.seed(seed)
     out, started = Path(args.out), time.monotonic()
+    if args.fresh_seeds and (there := sorted(out.glob(f"protect_{args.application}_*.json"))):
+        raise SystemExit(f"{there[0]} exists: the reported run is made once.")
     with tempfile.TemporaryDirectory(prefix="adf-protect-eval-") as d:
         (Path(d) / "s").mkdir()
         site = make(Path(d) / "s")
         began = time.monotonic()
-        learnt = Learner(site, seed=DEV_SEED + 1).learn()
+        learnt = Learner(site, seed=seed + 1).learn()
         took = time.monotonic() - began
         jobs, tried = {}, {}
         with ThreadPoolExecutor(2) as pool:
@@ -94,21 +99,25 @@ def main() -> None:
                 for q in learnt.questions:
                     q.yes = how == "answered" and answered_yes(args.application, q.rule)
                 learnt.save(folder / "learnt.json")
-                jobs[how] = pool.submit(Trial(site, Learnt.load(folder / "learnt.json"), seed=DEV_SEED + 2).run)
+                jobs[how] = pool.submit(Trial(site, Learnt.load(folder / "learnt.json"), seed=seed + 2).run)
         for how, job in jobs.items():
             report = job.result()
             tried[how] = {"passed": report.passed, **vars(report)}
             print(how, *report.lines()[:16], sep="\n  ", flush=True)
         saved = {k: v for k, v in vars(learnt).items() if k not in ("questions", "pages")}
-        result = {"application": args.application, "seconds_to_learn": round(took, 1), "addresses": len(learnt.pages), **saved,
+        result = {"application": args.application, "seed": seed, "seconds_to_learn": round(took, 1), "addresses": len(learnt.pages), **saved,
                   "questions": [vars(q) | {"yes": answered_yes(args.application, q.rule)} for q in learnt.questions], "trial": tried}
-        (out / f"protect_{args.application}_learnt.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        ready = Path(d) / "ready"               # all of it or nothing: a run that was interrupted can be made again
+        ready.mkdir()
+        (ready / f"protect_{args.application}_learnt.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"learnt in {took:.0f}s, {len(learnt.questions)} questions, {sum(q['yes'] for q in result['questions'])} answered with yes ({time.monotonic() - started:.0f}s)", flush=True)
         for how in () if args.learn_only else ("unanswered", "answered"):
-            to = out / f"protect_{args.application}_{how}.json"
+            to = ready / f"protect_{args.application}_{how}.json"
             subprocess.run([sys.executable, "-m", evaluation, "--sessions", str(args.sessions), "--shards", str(args.shards), "--learnt", str(Path(d) / how), "--out", str(to),
-                            *(["--port", str(args.port)] if args.port else [])], check=True, stdout=sys.stderr)
-            print(how, to, flush=True)
+                            *(["--fresh-seeds"] if args.fresh_seeds else []), *(["--port", str(args.port)] if args.port else [])], check=True, stdout=sys.stderr)
+        for made in sorted(ready.iterdir()):
+            shutil.copy(made, out / made.name)
+            print("wrote", out / made.name, flush=True)
 
 
 if __name__ == "__main__":

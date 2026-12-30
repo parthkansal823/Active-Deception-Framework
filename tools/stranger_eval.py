@@ -3,13 +3,18 @@ An application `adf.protect` has never met: Vikunja (docs/SEM8_PLAN.md, "Fixed i
 
     VIKUNJA_BIN=.../vikunja python -m tools.stranger_eval --out data/eval/stranger_first_run.json
 
-The program is taken out of its official image: docker cp $(docker create vikunja/vikunja):/app/vikunja/vikunja . Nothing here is known to adf/.
+The program is taken out of its official image, by its digest, since the name alone gives another version later:
+
+    docker cp $(docker create vikunja/vikunja@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a):/app/vikunja/vikunja .
+
+Nothing here is known to adf/.
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import random
@@ -28,6 +33,8 @@ from adf.protect import serve
 from adf.protect.serve import protected
 from adf.protect.site import Copy, Site, free_ports
 
+#: The first run and the runs after the repairs; and the one kept aside for the reported run.
+DEV_SEED, FRESH_SEED = 950_001, 1_020_000
 API = "/api/v1"
 _FIRST = ["anjali", "bhavesh", "chitra", "deepak", "esther", "farhan", "gauri", "harpreet", "ishaan", "jyoti", "kabir", "lavanya"]
 _THINGS = ["lighthouse", "monsoon", "ferryman", "tamarind", "clockmaker", "banyan", "postcard", "railway"]
@@ -181,13 +188,16 @@ def main() -> None:
     serve.Copy = _Noted
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--seed", type=int, default=950_001)
+    ap.add_argument("--seed", type=int, default=DEV_SEED)
+    ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
     args = ap.parse_args()
+    if args.fresh_seeds:
+        args.seed = FRESH_SEED
     if Path(args.out).exists():
         raise SystemExit(f"{args.out} exists: a first run is run once")
     rng = random.Random(args.seed)
     people = [Person(n, rng) for n in range(len(_FIRST))]
-    out: dict = {"application": "Vikunja 2.9.1", "seed": args.seed}
+    out: dict = {"application": "Vikunja 2.9.1", "program": hashlib.sha256(Path(os.environ["VIKUNJA_BIN"]).read_bytes()).hexdigest(), "seed": args.seed}
     with tempfile.TemporaryDirectory(prefix="adf-stranger-") as d, tempfile.TemporaryDirectory(prefix="adf-stranger-logs-") as logs:
         folder = Path(d)
         database = fill(folder, people)

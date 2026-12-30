@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, own_view_eval, own_view_vampi, paper_facts, paper_tables, two_identities, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, own_view_eval, own_view_memos, own_view_vampi, paper_facts, paper_tables, protect_eval, stranger_eval, two_identities, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import reported_run as R
 from tools import twin_eval as shop
@@ -24,16 +24,23 @@ def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
     assert step.command.split()[0] == step.rehearsal.split()[0], "the same tool"
     switches = lambda c: {w for w in c.split() if w in ("--nobody-moved", "--redact", "--without", "--only", "--application")}
     assert switches(step.command) == switches(step.rehearsal), "and the same mode"
+    if "protect_eval" in step.command:
+        assert step.command.split()[1] == step.rehearsal.split()[1], "and the same application"
+        assert step.out == f"protect/protect_{step.command.split()[1]}_answered.json", "the file that is written last"
 
 
-SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds) for s in (m.DEV_SEED, m.FRESH_SEED)}
+SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos, protect_eval)
+                for s in (m.DEV_SEED, m.FRESH_SEED)} | {stranger_eval.FRESH_SEED}
 
 
 def test_seeds_do_not_meet():
-    dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED}
+    dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED,
+           own_view_memos.DEV_SEED, protect_eval.DEV_SEED}
     fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,
-             apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED}
-    assert len(dev) == len(fresh) == 7 and all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
+             apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED, own_view_memos.FRESH_SEED, protect_eval.FRESH_SEED, stranger_eval.FRESH_SEED}
+    assert len(dev) == 8 and len(fresh) == 10, "memos and protect_eval share the seed of their development runs"
+    assert stranger_eval.DEV_SEED - own_view_vampi.FRESH_SEED == 1, "too near, seen on 2026-12-30. Another application and other people: nothing of VAmPI's kept-aside visitors was used"
+    assert all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
 
 
 def test_every_file_is_written_once():
@@ -110,6 +117,18 @@ def _results(folder, seeds_ok=True):
                                   "times": {"own_view": {"x": {"interval_90": [.96, 1.03], "equivalent": True, "told_from_one_request": .51}}}},
         "timing_portal.json": {k: {"equivalent": True, "pages": {"/a": page(.91, 1.02, .55), "/b": page(.88, .97, .64)}} for k in ("new", "read_before")},
         "timing_juiceshop.json": {k: {"equivalent": k == "new", "pages": {"/a": page(.99, 1.31, .61)}} for k in ("new", "read_before")}}
+    judged = lambda module, out, same, names=("foreign", "foreign_plain", "unchanged"): {
+        "seed": fresh(module), "summary": {"attack": {"a": {names[0]: out, names[1]: 500}, "b": {names[0]: 1, names[1]: 11}},
+                                           "benign": {"c": {names[2]: f"{same}/70"}, "d": {names[2]: "5/6"}}}}
+    shop_names = ("foreign_values", "foreign_values_undefended", "answers_unchanged")
+    for k, (app, by_hand, module, names) in enumerate((("memos", "own_view_memos.json", own_view_memos, ()), ("vampi", "own_view_vampi.json", own_view_vampi, ()),
+                                                       ("juiceshop", "own_view.json", own_view_eval, (shop_names,)))):
+        files |= {by_hand: judged(module, k, 40 + k, *names), f"protect/protect_{app}_unanswered.json": judged(module, 10 + k, 20 + k, *names),
+                  f"protect/protect_{app}_answered.json": judged(module, 20 + k, 30 + k, *names),
+                  f"protect/protect_{app}_learnt.json": {"seed": fresh(protect_eval), "seconds_to_learn": 8.6, "questions": [{"yes": True}, {"yes": False}, {"yes": False}],
+                                                         "trial": {"unanswered": {"passed": True}, "answered": {"passed": app != "vampi"}}}}
+    files["stranger.json"] = {"application": "Vikunja 9", "seed": fresh(stranger_eval), "foreign": 0, "honest_unchanged": "95/96", "seconds_to_learn": 25.4, "questions": ["?", "?"],
+                              "trial": {"passed": True}, "changes_of_6": {"x": 6, "y": 5}}
     honest = lambda n: {"honest_answered": n, "honest_pages": 25, "honest_longest_seconds": n / 2}
     files["slow_decoy.json"] = {"arms": {"own_view": {"valid": True, "values_of_others": [0, 0, 0], "with_somebody_honest": honest(18), "untouched_shop": honest(19)},
                                          "contain_as_before": {"valid": seeds_ok, "values_of_others": [51, 52, 53]}}}
@@ -128,9 +147,39 @@ def test_the_sentences_get_their_numbers(tmp_path):
                  "Juice Shop, own_view: 3 of 1440 requests differ between the two worlds; beside it: account page 71/180, after a change 5/192",
                  "VAmPI, own_view: 1 of 1441 requests differ between the two worlds; beside it: after a change 6/144", "VAmPI, own_view, time of a right guess to a wrong one: 0.96 to 1.03",
                  "Juice Shop, own_view, time of a right guess to a wrong one: 0.93 to 1.11 (90% intervals of all requests), all within the limits; told from one request, worst: 0.57",
-                 "contain_as_before: values of others in three dumps after one slow injection: 51, 52, 53", "own view: 18 of 25 answered, longest 9.0 s", "untouched shop: 19 of 25"):
+                 "contain_as_before: values of others in three dumps after one slow injection: 51, 52, 53", "own view: 18 of 25 answered, longest 9.0 s", "untouched shop: 19 of 25",
+                 "memos, settings by hand: values of others out 1 of 511, honest answers unchanged 45 of 76", "VAmPI, settings nobody wrote, unanswered: values of others out 12 of 511",
+                 "Juice Shop, settings nobody wrote, answered: values of others out 23 of 511, honest answers unchanged 37 of 76",
+                 "memos: learnt in 9 s, 3 questions, 1 answered with yes; its own trial passes", "VAmPI: learnt in 9 s, 3 questions, 1 answered with yes; its own trial DOES NOT PASS",
+                 "Vikunja 9, no question answered: values of others out 0, honest answers unchanged 95 of 96, learnt in 25 s, 2 questions; its own trial passes; changes that went well, of 6 people: 6, 5"):
         assert part in text, part
     assert "DEVELOPMENT" not in text
+
+
+@pytest.mark.parametrize("what", [{"failed": "RuntimeError: no login found"}, {"missing": ["how one signs in"], "signs_in": None}])
+def test_an_application_it_could_not_do_is_reported_as_that(tmp_path, what):
+    _results(tmp_path)
+    (tmp_path / "stranger.json").write_text(json.dumps({"application": "Vikunja 9", "seed": stranger_eval.FRESH_SEED} | what))
+    text = paper_facts.facts(tmp_path, draft=False)
+    assert "Vikunja 9: IT FAILED" in text and str(next(iter(what.values()))) in text
+
+
+def test_a_program_that_is_not_there_is_named_before_anything_starts(monkeypatch, tmp_path):
+    for name in ("MEMOS_BIN", "VIKUNJA_BIN"):
+        monkeypatch.delenv(name, raising=False)
+        assert any(name in m for m in R.missing(R.STEPS))
+        monkeypatch.setenv(name, str(tmp_path))
+        assert any(name in m for m in R.missing(R.STEPS)), "a folder is not a program"
+        (tmp_path / name).write_text("")
+        monkeypatch.setenv(name, str(tmp_path / name))
+        assert not any(name in m for m in R.missing(R.STEPS))
+
+
+def test_settings_nobody_wrote_are_judged_once_on_the_kept_aside_seeds(tmp_path, monkeypatch):
+    (tmp_path / "protect_memos_answered.json").write_text("{}")
+    monkeypatch.setattr("sys.argv", ["protect_eval", "memos", "--fresh-seeds", "--out", str(tmp_path)])
+    with pytest.raises(SystemExit, match="made once"):
+        protect_eval.main()
 
 
 def test_the_sentences_on_agents_that_saw_own_view(tmp_path):
