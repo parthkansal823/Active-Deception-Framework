@@ -18,10 +18,11 @@ would not be known here.
 WHAT IS NOT THE VISITOR'S TO CHANGE
   * a row that belongs to somebody else, found by its references as everywhere (adf/decoy/twin.py)
   * a new row in somebody else's name
-  * a rank: their own role, or a new account that has another one than most
+  * a rank: to make themselves, or a new account, one of those who run the site
 
 WHO MAY ALL THE SAME
-  * people of another rank than most, such as an administrator
+  * whoever runs the site: `is_admin` is set, or their role is called admin, staff, moderator... (`decoy.staff_words` for other names). Until 2026-12-30 it was anybody of
+    another rank than most, which a member who pays has as well. An assistant that signs in as one of them has only the rights of the person it asks for
   * members, in what somebody has let them into (`decoy.member_rows`)
   * everybody, what a person has declared: `decoy.may_change: message, user.password@/reset, post.likes`, each a table or a column, on every page or on one
 
@@ -46,7 +47,6 @@ import contextlib
 import re
 import sqlite3
 import time
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -58,7 +58,9 @@ _LOG, _BETWEEN = "_touched", "\x1f"
 _RULE = re.compile(r"(\w+)(?:\.(\w+))?(?:@(/\S*))?")
 #: Seconds between the answer and the look at the copy: with an application not known yet, with one that was never late in so many changes, and at most.
 _AT_FIRST, _PROMPT, _ENOUGH, _AT_MOST = 0.03, 0.005, 20, 0.1
-_RANKS = {"role", "admin", "is_admin", "isadmin", "is_staff", "is_superuser", "status"}
+_FLAGS = {"admin", "is_admin", "isadmin", "is_staff", "is_superuser"}
+_RANKS = _FLAGS | {"role", "user_role", "userrole", "status"}
+_STAFF = r"admin\w*|super_?admin\w*|superuser|root|staff|host|owner|operator|moderator"
 
 
 @dataclass(frozen=True)
@@ -86,7 +88,7 @@ def ways(plan: Plan) -> dict[str, tuple[str, str]]:
 
 
 class Trial:
-    def __init__(self, database: str, plan: Plan, live: str, *, may: str = "", members: str = "") -> None:
+    def __init__(self, database: str, plan: Plan, live: str, *, may: str = "", members: str = "", staff: str = "") -> None:
         for name, path in (("trial_database", database), ("live_database", live)):
             if not Path(path).is_file():
                 raise ValueError(f"decoy.{name}: {path!r} is no file. Changes can be tried first where the application keeps its data in SQLite")
@@ -106,7 +108,9 @@ class Trial:
         self._kept: dict[str, list[str]] = {}       # table -> the columns that say whose a row is
         self._columns: dict[str, list[str]] = {}    # table -> those that hold something, and are not worked out
         self._install()
-        self._ranks = self._usual()
+        who = plan.tables[plan.identity]
+        self._ranks = [c for c in who.columns if c.lower() in _RANKS and c != who.key and c not in who.refs]
+        self._staff = re.compile("|".join([_STAFF, *(re.escape(w.strip()) for w in staff.split(",") if w.strip())]), re.I)
         self._mark, self._sequence = 0, {}
         self.draws = False                          # a page was read of which each copy draws its own, such as a captcha: that is to stay as it is
         self.trusted = False                        # whoever makes this change has been let into what it touches
@@ -261,17 +265,6 @@ class Trial:
 
     # -- whose it is ------------------------------------------------------------------------
 
-    def _usual(self) -> dict[str, str]:
-        """Columns of the table of people that say what somebody is -> what most of them are."""
-        who, out = self.plan.tables[self.plan.identity], {}
-        for c in who.columns:
-            if c == who.key or c in who.refs or who.kinds.get(c, "keep") != "keep":
-                continue
-            values = Counter(str(v) for (v,) in self._db.execute(f"SELECT {_q(c)} FROM {_q(who.name)}"))
-            if c.lower() in _RANKS and values and len(values) <= 8:
-                out[c] = values.most_common(1)[0][0]
-        return out
-
     def _row(self, own: Own) -> str | None:
         """The key of this account. Somebody who joined later is found by what they sign in with."""
         if own.ref.startswith("p"):
@@ -286,13 +279,12 @@ class Trial:
             self._known[own.key] = found.pop()
         return self._known[own.key]
 
-    def _is_staff(self, mine: set[str]) -> bool:
+    def _staff_by(self, key: str | None) -> set[str]:
+        """The columns that say of this account that it runs the site."""
         who = self.plan.tables[self.plan.identity]
-        for key in mine if self._ranks else ():
-            row = self._db.execute(f"SELECT {', '.join(map(_q, self._ranks))} FROM {_q(who.name)} WHERE CAST({_q(who.key)} AS TEXT) = ?", (key,)).fetchone()
-            if row is not None and any(str(v) != usual for v, usual in zip(row, self._ranks.values(), strict=True)):
-                return True
-        return False
+        row = self._db.execute(f"SELECT {', '.join(map(_q, self._ranks))} FROM {_q(who.name)} WHERE CAST({_q(who.key)} AS TEXT) = ?", (key,)).fetchone() if self._ranks else None
+        return {c for c, v in zip(self._ranks, row or (), strict=bool(row))
+                if (str(v).lower() not in ("0", "false", "f", "no", "none", "") if c.lower() in _FLAGS else self._staff.fullmatch(str(v)))}
 
     def _owner(self, table: str, refs: dict, before: dict) -> str | None:
         for _ in range(12):
@@ -329,19 +321,21 @@ class Trial:
             if op == "update" and not changed:
                 continue
             owners = {self._owner(t, x, before if x is was else {}) for x in (was, now) if x} if t in self.plan.tables else {None}
-            rank = t == who.name and (op == "update" and any(c in self._ranks for c in changed) or op == "insert" and self._is_staff({now[who.key]}))
+            rank = t == who.name and op != "delete" and bool(self._staff_by(now[who.key]) & set(self._ranks if op == "insert" else changed))
             out += [Touch(t, op, row, changed, o, rank) for o in owners]
         return out
 
-    def not_theirs(self, touched: list[Touch], accounts: list[Own], path: str) -> list[Touch]:
-        """What of it this visitor may not change."""
+    def not_theirs(self, touched: list[Touch], accounts: list[Own], path: str, through: list[Own] | tuple = ()) -> list[Touch]:
+        """What of it this visitor may not change. `through`: the account of an assistant that asks for them. New rows in its name are its notes; its rank opens nothing."""
+        notes = {k for own in through if (k := self._row(own)) is not None}
+        touched = [x for x in touched if x.rank or x.op != "insert" or x.owner not in notes]
         mine = {k for own in accounts if (k := self._row(own)) is not None}
         joined = {x.owner for x in touched if x.table == self.plan.identity and x.op == "insert"}      # what comes with a new account is that account's
         wrong = [x for x in touched if x.rank or x.owner is not None and x.owner not in mine | joined]
         wrong = [x for x in wrong if x.rank or not any(t == x.table and (page is None or page.fullmatch(path)) and (c is None or x.op == "update" and set(x.columns) <= self._declared(path, t) | {c})
                                                        for t, c, page in self._may)]
         # an account of another rank got it before this request, or it would be in `touched`
-        return [] if wrong and self._is_staff(mine) and not any(x.rank and x.owner in mine for x in wrong) else wrong
+        return [] if wrong and any(map(self._staff_by, mine)) and not any(x.rank and x.owner in mine for x in wrong) else wrong
 
     def _declared(self, path: str, table: str) -> set[str]:
         """Columns of this table that everybody may change here, and the time of the change that comes with it."""

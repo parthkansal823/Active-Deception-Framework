@@ -193,6 +193,7 @@ class SessionState:
     #: With containment.own_view (adf/proxy/ownview.py): what each account they proved to be may see of
     #: itself, and for each copy the application's session tokens -> its own.
     accounts: list = field(default_factory=list)
+    served: Own | None = None           # the person an assistant asks for (session.for_whom_header)
     half_in: Own | None = None          # their password was right, and the application asked for more
     twin_tokens: dict = field(default_factory=dict)
     #: Accounts this visitor has made here, signed in or not (adf/proxy/trial.py)
@@ -285,6 +286,7 @@ class Proxy:
             app_cookie=(str(self.cfg.get("session.app_cookie_name", "portal_sid"))
                         if self._containment("link_sessions") else ""),
             token_fields=tuple(filter(None, (f.strip() for f in str(self.cfg.get("session.app_token_fields", "") or "").split(",")))),
+            for_whom=str(self.cfg.get("session.for_whom_header", "") or "").lower() if self._containment("own_view") else "",
         )
         # Containment (adf/proxy/containment.py). All off by default: the published
         # results were produced with the forward-first behaviour.
@@ -894,7 +896,7 @@ class Proxy:
         # them twice and is the deprecated httpx path. Headers alone is enough.
         fwd_headers = {k: v for k, v in request.headers.items()
                        if k.lower() not in _HOP_BY_HOP and k.lower() != "host"
-                       and k.lower() not in _INTERNAL_HEADERS}
+                       and k.lower() not in _INTERNAL_HEADERS and k.lower() != self.sessions.for_whom}
         # Vouch to the decoy that a diverted session was already authenticated
         # on the real site, so it does not force a re-login (which would itself
         # be a tell). Trusted because this path is localhost-only (NFR-14).

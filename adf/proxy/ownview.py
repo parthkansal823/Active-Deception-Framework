@@ -45,6 +45,7 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
   key_fields       names under which an API key is sent, in the address or a header, instead of signing in
   reading_posts    addresses where a POST asks a question, such as /graphql (adf/proxy/graphql.py)
   may_change       with a trial copy: what everybody may change of others, `message` or `user.password@/reset`
+  (session.for_whom_header   a program that asks for many people with one account, such as an assistant, says there for whom)
   private_fields   fields of a form that hold something private under a name nobody could guess, with its kind:
                    `new:password, word:text`. Known without: names like `password` or `email`, those of the
                    database's own private columns, and anything typed twice in one form
@@ -154,7 +155,8 @@ class OwnView:
         self.trial, self.tried_on, self.holds = None, None, str(get("try_changes", "hold") or "hold") == "hold"
         if tried := str(get("trial_upstream", "") or ""):
             self._copies["trial"] = self.tried_on = tried
-            self.trial = Trial(str(get("trial_database", "") or ""), proxy.twin.plan, str(get("live_database", "") or ""), may=str(get("may_change", "") or ""), members=str(get("member_rows", "") or ""))
+            self.trial = Trial(str(get("trial_database", "") or ""), proxy.twin.plan, str(get("live_database", "") or ""), may=str(get("may_change", "") or ""), members=str(get("member_rows", "") or ""),
+                               staff=str(get("staff_words", "") or ""))
         self.seconds = float(get("public_seconds", 300))
         self._shows: dict[str, set[str]] = {}               # page -> the fields that are public, none named: all
         for page in expand(str(get("public_pages", "") or "")):
@@ -187,10 +189,14 @@ class OwnView:
     async def recognise(self, request: Request, body: bytes, state) -> None:
         """Whose token is this, if they signed in before the proxy was started? And checking a salted password
         takes a tenth of a second or more: not while everybody waits."""
-        for token in self.proxy.sessions.carried(request):
+        sessions = self.proxy.sessions
+        customer = sessions.customer(request)
+        for token in (*([customer] if customer else ()), *sessions.carried(request)):       # the person an assistant asks for comes first: the last account is the one signed in
             found = None if any(token in t for t in state.twin_tokens.values()) else self.since.whose(token)
             if found is not None:
                 own, theirs = found
+                if token == customer:
+                    state.served = own
                 if not any(own is a for a in state.accounts):
                     state.accounts.append(own)
                 for copy, other in theirs.items():
@@ -201,6 +207,16 @@ class OwnView:
                 state.accounts.append(own)
         if request.url.path == self.proxy.dialect.login_path:
             await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
+
+    def speaker(self, request: Request, state) -> Own | None:
+        """Whose is what this request types: of the account signed in last, or of the person an assistant asks for, if that is somebody."""
+        return state.served if self.proxy.sessions.customer(request) else state.accounts[-1] if state.accounts else None
+
+    def _with_the_rights_of(self, request: Request, state, accounts: list[Own]) -> tuple[list[Own], list[Own]]:
+        """(whose things may be changed, through whose account). An assistant may do for a person what that person may do."""
+        if not self.proxy.sessions.customer(request):
+            return accounts, []
+        return [state.served] if state.served is not None else [], [a for a in accounts if a is not state.served]
 
     def keys_in(self, request: Request) -> list[str]:
         """What is sent under a name that holds an API key: `?key=...`, or a header, there perhaps after a word like Bearer."""
@@ -321,6 +337,7 @@ class OwnView:
     async def _try(self, request: Request, body: bytes, state, accounts: list[Own]) -> tuple[httpx.Response, str]:
         """The change is made on the copy that nobody gets an answer from: (what it says, whose things it touched)."""
         p, trial, path = self.proxy, self.trial, request.url.path
+        accounts, through = self._with_the_rights_of(request, state, accounts)
 
         async def ask() -> httpx.Response:
             await asyncio.to_thread(trial.begin)
@@ -332,7 +349,7 @@ class OwnView:
 
         async def looked_at() -> list:
             await asyncio.to_thread(trial.wait)
-            return trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path)
+            return trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path, through)
         answer = await ask()
         wrong = await looked_at()
         if wrong and self.holds:
@@ -358,7 +375,7 @@ class OwnView:
     def files(self, request: Request, body: bytes, state) -> dict[tuple[str, bytes], tuple[str, bytes]]:
         """(name, content) of every file in this request -> what the copies get instead. The same for each of them."""
         if not hasattr(request.state, "adf_files"):
-            p, own = self.proxy, state.accounts[-1] if state.accounts else state.own
+            p, own = self.proxy, self.speaker(request, state) or state.own
             request.state.adf_files = {}
             for name, content in multipart.files(body, request.headers.get("content-type", "")):
                 request.state.adf_files[name, content] = said, invented = p.twin.file_into_twin(own, name, content)
@@ -386,7 +403,7 @@ class OwnView:
         """Somebody caught lives in the decoy, and only the decoy hears of what they change. What they type into a private field gets a
         stand-in there too: they may be an honest visitor caught by mistake, and share the decoy with thieves (2026-12-29)."""
         p, path, new = self.proxy, request.url.path, None
-        text, account = multipart.typed_text(request, body), state.accounts[-1] if state.accounts else None
+        text, account = multipart.typed_text(request, body), self.speaker(request, state)
         opened = await self.confirm(request, body, state)
         if p.dialect.login_path and path == p.dialect.login_path:
             self._opens_in_decoy(request, state, opened, text)
@@ -415,7 +432,7 @@ class OwnView:
 
     async def _change(self, request, body, state, text: str) -> tuple[httpx.Response, str]:
         p, at = self.proxy, request.url.path.rstrip("/")
-        account = state.accounts[-1] if state.accounts else None
+        account = self.speaker(request, state)
         first, (taken, refused) = None, p.twin.taken([state.own, *state.accounts], text)
         tried, what = None, ""
         if self.trial is not None:
@@ -494,7 +511,8 @@ class OwnView:
         if self.trial is None:
             return ""
         failed, late = isinstance(real, httpx.HTTPError) or real.status_code >= 400, ""
-        if not failed and not what and not self.trial.trusted and (late := _said(self.trial.not_theirs(await asyncio.to_thread(self.trial.touched), accounts, request.url.path))):
+        accounts, through = self._with_the_rights_of(request, state, accounts)
+        if not failed and not what and not self.trial.trusted and (late := _said(self.trial.not_theirs(await asyncio.to_thread(self.trial.touched), accounts, request.url.path, through))):
             self.trial.was_late()
             if self.holds and self.proxy.moves_suspects and request.headers.get("sec-fetch-site", "") != "cross-site":
                 state.diverted = True

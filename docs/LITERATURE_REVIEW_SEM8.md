@@ -2,7 +2,7 @@
 
 **For the paper _Caught but Not Contained_** (`writing/paper-containment/DRAFT.md`). The semester 7
 review, on *when* to deceive, is [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md); its papers are cited
-here as [R1] to [R38]. New papers are [S1] to [S42]. BibTeX: `writing/paper-containment/refs.bib`.
+here as [R1] to [R38]. New papers are [S1] to [S49]. BibTeX: `writing/paper-containment/refs.bib`.
 
 Written on 2026-12-29 by Claude, for the team to check and rewrite in its own words.
 
@@ -357,6 +357,9 @@ Ours comes from the answer: did it depend on private data of somebody else? That
 
 **One clock** (2026-12-30) is an application of [S37, S38], not an idea of ours. They hide *what* a secret is, we hide *which of two servers* answered.
 
+**An assistant behind own view** (2026-12-30, not in the present paper): that a language model cannot tell what it was never given, and that this is noninterference by construction, is Adams' [S45], who applies [S30] to agents. There the tool is taken away; we leave it and answer with invented people. The comparison is in [IDEAS_SEM8.md](IDEAS_SEM8.md), 5b.
+Adams also describes [S30] in two pages: a program is run once per level, "outputs are produced only in the execution linked to their level; inputs are replaced by default values except in executions at that level or above". That agrees with the sentence in our paper. It is a second hand, so the mark at that sentence stays until somebody has opened [S30] itself.
+
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
 ---
@@ -495,6 +498,16 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S43]** F. Araujo, G. Ayoade, K. Al-Naami, Y. Gao, K. W. Hamlen, L. Khan, "Crook-sourced Intrusion Detection as a Service," *Journal of Information Security and Applications*, 2021 [parts: approach, results, discussion; the authors' preprint, read on 2026-12-30]. https://www.utdallas.edu/~hamlen/araujo21jisa.pdf. First at *ACSAC* 2019.
 
 **[S44]** "A Deception and Continuous Training Approach for Web Attack Detection using Cyber Traps and MLOps," 2023 [abstract]. https://inseclab.uit.edu.vn/a-deception-and-continuous-training-approach-for-web-attack-detection-using-cyber-traps-and-mlops
+
+**[S45]** I. Adams, "Noninterference for Language Model Agents through Secure Multi-Execution," Zenodo 22097472, August 2026 [full; a preprint without measurements]. https://zenodo.org/records/22097472
+
+**[S46]** R. K. Surapani et al., "Authorization Architectures for Tool-Using AI Agents," arXiv:2609.15906, 2026 [abstract]. https://arxiv.org/abs/2609.15906
+
+**[S47]** A. Shukla et al., "Data Leakage Prevention in Agentic Applications via Preemptive Hardening," arXiv:2607.18847, 2026 [abstract]. https://arxiv.org/abs/2607.18847
+
+**[S48]** R. S. Stanley et al., "An AI Agent Execution Environment to Safeguard User Data" (GAAP), arXiv:2604.19657, 2026 [abstract]. https://arxiv.org/abs/2604.19657
+
+**[S49]** Y. H. Rassul, T. A. Rashid, "AgentShield: Deception-based Compromise Detection for Tool-using LLM Agents," arXiv:2605.11026, 2026 [abstract]. https://arxiv.org/abs/2605.11026
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

@@ -2371,3 +2371,15 @@ None of this is in the reported run or in the paper, and all of it is off unless
 - **A difference between copies counts once it has stayed for a second.** The judge had called an honest visitor hostile, because one copy was slower than the others on a busy machine. *Rejected:* to ask for the same difference in several copies, since an answer that depends on two people at once may change in one copy only.
 - **A change is looked at 30 ms after the copy has answered, although that costs a goal** (a change was to take at most twice as long). *Rejected:* to look at once, since the shop writes a review after its answer, and an attacker's would have gone through.
 - *Lesson:* the rare failure was the valuable one. A run that names one visitor wrongly and is right when repeated is easily put down to the machine. It was the machine, and it was a fault all the same, here and in the newest part.
+
+## 2026-12-30 (night): an assistant that asks for one person
+
+The paper that had to be read first (Adams, multi-execution for agents) came from the user as a PDF. It has the same argument as own view for reading and another way to get there, so the trial was made: docs/IDEAS_SEM8.md, 5b.
+
+- **For whom an assistant asks is said by the chat program, with that person's own session token.** *Rejected:* the person's number, since then whoever finds the header could be anybody; a secret between chat program and proxy, since one more secret can be lost, and the token proves enough: whoever has it is signed in as that person already.
+- **An assistant and a person together are one visitor.** *Rejected:* one session for the assistant, since the first customer who tries something would move all others into the decoy with it.
+- **It has the rights of the person, never its own.** The first version asked whether one of the two may do it. The assistant was staff, so a customer could change anybody's record through it. A test found that, not the trial before it, in which the role had two owners and was not recognised as one.
+- **A role is known by what it is called, not by being rare.** *Rejected:* to learn from the number of people who have it; members who pay are few as well.
+- **A role only one person has is kept if a page depends on it, and this is tried.** *Rejected:* to keep every role, since an occupation is also called `role` and names a person; to ask the operator, since they would not know why.
+- **An invented answer is not always the better one.** Somebody who honestly speaks for their mother is misled by it. This is written down as a limit and not solved.
+- *Lesson:* our honest visitors were all of the common kind. The accountant of the shop had been there from the first day.

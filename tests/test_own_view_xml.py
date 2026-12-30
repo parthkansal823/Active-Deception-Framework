@@ -66,7 +66,8 @@ def test_who_joins_in_xml_is_invented_to_others(shop, body):
     r = c.post("/xml/members", content=body.encode(), headers={"content-type": "application/xml"})
     assert r.status_code == 200 and r.text == "<joined><email>noor@mail.test</email></joined>", "as they typed it"
     assert shop.real("SELECT pwd FROM members WHERE email = 'noor@mail.test'") == [(sha1("Quilt & 7731"),)]
-    assert not any("noor" in told or "7731" in told for told in shop.transport.told if told.startswith("http://decoy"))
+    # not "noor" alone: one in twenty invented people is called so, by chance
+    assert not any("noor@" in told or "Quilt" in told for told in shop.transport.told if told.startswith("http://decoy"))
     assert "noor@mail.test" not in _dump(shop) and sha1("Quilt & 7731") not in _dump(shop)
     assert _login(c, "noor@mail.test", "Quilt & 7731") == 200 and c.get("/me").json()["email"] == "noor@mail.test"
 

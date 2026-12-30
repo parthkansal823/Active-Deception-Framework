@@ -47,12 +47,14 @@ class SessionRegistry:
     name instead would divert the real owner of a stolen account."""
 
     def __init__(self, *, cookie_name: str = "adf_sid", fingerprint_fallback: bool = True,
-                 app_cookie: str = "", token_fields: tuple[str, ...] = ()) -> None:
+                 app_cookie: str = "", token_fields: tuple[str, ...] = (), for_whom: str = "") -> None:
         self.cookie_name = cookie_name
         self.fingerprint_fallback = fingerprint_fallback
         self.app_cookie = app_cookie
         #: Fields of a JSON answer that hold a token which does not look like one (`session.app_token_fields`).
         self.token_fields = re.compile(rb'"(?:' + b"|".join(re.escape(f.encode()) for f in token_fields) + rb')"\s*:\s*"([\w.~+/=-]{16,})"') if token_fields else None
+        #: The header in which a program that serves many people says for whom it asks: with that person's own session token (`session.for_whom_header`).
+        self.for_whom = for_whom
         self._by_app: OrderedDict[str, str] = OrderedDict()
         self._issued: OrderedDict[str, None] = OrderedDict()
         # fingerprint -> synthetic session id, so a cookieless client keeps one
@@ -73,17 +75,32 @@ class SessionRegistry:
         return [t for t in (request.headers.get("authorization", "").partition(" ")[2].strip(),
                             request.cookies.get(self.app_cookie, "")) if t] if self.app_cookie else []
 
+    def customer(self, request: Request) -> str:
+        """The session token of the person an assistant asks for, or nothing."""
+        return request.headers.get(self.for_whom, "").rpartition(" ")[2].strip() if self.for_whom else ""
+
+    def _known_by(self, request: Request) -> list[str]:
+        """What a request is recognised by. An assistant is another visitor for everybody it asks for, or what one of them
+        talks it into would be held against the next."""
+        customer, own = self.customer(request), self.carried(request)
+        return ["\0".join((customer, *own))] if customer else own
+
     def resolve(self, request: Request) -> tuple[str, str, bool]:
         """Return (session_id, fingerprint, is_new)."""
         fingerprint = self._fingerprint(request)
 
-        tokens = self.carried(request)
+        tokens = self._known_by(request)
         if tokens:
             linked = next(filter(None, map(self._by_app.get, tokens)), None)
             if linked is None and self._store is not None:
                 linked = next(filter(None, map(self._store.session_of, tokens)), None)
             if linked is not None:
                 return linked, fingerprint, False
+        if self.customer(request):              # not by its cookie, which is the same for everybody it serves
+            sid = self._by_app[tokens[0]] = self._mint()
+            if len(self._by_app) > _MAX_LINKED:
+                self._by_app.popitem(last=False)
+            return sid, fingerprint, True
 
         cookie = request.cookies.get(self.cookie_name)
         if cookie and (not self.app_cookie or cookie in self._issued):
@@ -115,7 +132,7 @@ class SessionRegistry:
     def is_guest(self, request: Request) -> bool:
         """Did this request bring nothing that says who it is? If `resolve` knew it all the same, it was by its fingerprint."""
         cookie = request.cookies.get(self.cookie_name)
-        return not (cookie and (not self.app_cookie or cookie in self._issued)) and not any(t in self._by_app for t in self.carried(request))
+        return not (cookie and (not self.app_cookie or cookie in self._issued)) and not any(t in self._by_app for t in self._known_by(request))
 
     def another(self) -> str:
         """For a visitor who is only known by their browser: if they keep it, they are themselves from the next request on."""
@@ -124,7 +141,7 @@ class SessionRegistry:
     def renew(self, session_id: str, request: Request) -> str:
         """A new number for a visitor who was away for long. What they are signed in with goes with them."""
         sid = self._mint()
-        for token in self.carried(request):
+        for token in self._known_by(request):
             if self._by_app.get(token) == session_id:
                 self._by_app[token] = sid
         return sid

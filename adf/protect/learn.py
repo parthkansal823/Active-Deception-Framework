@@ -245,6 +245,7 @@ class Learner:
         with tempfile.TemporaryDirectory(prefix="adf-learn-") as d:
             folder = Path(d)
             self.site.snapshot(folder / "now.sqlite")
+            self.folder = folder
             self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
             self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
             self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value and v not in _THIS_COMPUTER
@@ -280,6 +281,7 @@ class Learner:
         if not self._sign_in():
             self.out.missing.append("How to sign in. Without it nobody would see their own data: give it by hand (ADF_APPLICATION__LOGIN_PATH and USERNAME_FIELD).")
             return
+        self._held_by_one()
         self._visit()
         self._who_is_let_in()
         self._what_is_public()
@@ -363,6 +365,42 @@ class Learner:
         if how["gives"] != "cookie":
             b.token = (_JWT.search(r.text) or [""])[0] if how["gives"] == "jwt" else next((str(v) for n, v in _fields(r.text) if n == how["called"]), "")
         return b
+
+    def _held_by_one(self) -> None:
+        """A word only one person has is replaced, for it would name them. If the application decides by it what they may do, its only
+        administrator could not open their own pages any more. So they sign in on two copies, one with their word and one without."""
+        who = self.plan.tables[self.plan.identity]
+        with contextlib.closing(sqlite3.connect(self.folder / "now.sqlite")) as conn:
+            alone = {}
+            for c in (c for c, k in who.kinds.items() if k == "text"):
+                n = Counter(v for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(who.name)}") if v not in (None, ""))
+                if 1 < len(n) <= 8 and (one := [v for v, k in n.items() if k == 1]) and len(one) * 5 < n.total():      # a few words, and most people share theirs
+                    alone[c] = [(v, conn.execute(f"SELECT {_q(who.key)} FROM {_q(who.name)} WHERE {_q(c)} = ?", (v,)).fetchone()[0]) for v in one]
+        names = [c for c, k in who.kinds.items() if k in ("username", "email")]
+        for c, those in alone.items():
+            place = f"{who.name}.{c}"
+            make_twin(self.folder / "now.sqlite", self.folder / f"kept-{c}", self.seed, self.out.overrides | {place: "keep"})
+            kept = Copy(self.site, self.folder / f"kept-{c}" / "twin.sqlite", self.plan, free_ports(1)[0])
+            try:
+                closed: dict[str, list[str]] = {}
+                for word, key in those:
+                    with contextlib.closing(sqlite3.connect(self.folder / "t" / "twin.sqlite")) as conn:
+                        called = conn.execute(f"SELECT {', '.join(map(_q, names))} FROM {_q(who.name)} WHERE {_q(who.key)} = ?", (key,)).fetchone()
+                    them = SimpleRow(key, key, dict(zip(names, map(str, called), strict=True)), honey_password(self.seed, key))
+                    with_it, without = self.signed_in(kept, them), self.signed_in(self.a, them)
+                    for form in sorted(self.pages):
+                        if (self.pages[form].methods and "GET" not in self.pages[form].methods) or _DANGEROUS.search(form):
+                            continue
+                        path = form.replace("{id}", str(self.one.key))
+                        if without("GET", path).status_code >= 400 and with_it("GET", path).status_code < 400:
+                            closed.setdefault(str(word), []).append(form)
+            finally:
+                kept.stop()
+            if closed:
+                self.out.overrides[place] = "keep"
+                self.out.said.append(f"`{place}` decides what somebody may open ({', '.join(sorted({f for fs in closed.values() for f in fs})[:4])}), so its words are kept, also those only one person has: " + ", ".join(sorted(closed)) + ".")
+            elif twin._ROLE.search(c):
+                self.out.missing.append(f"Whether the application decides by `{place}` what somebody may do. Only one person each has {', '.join(sorted(str(v) for v, _ in those))}, so that word is replaced. No page was seen to depend on it.")
 
     # -- looking at everything ---------------------------------------------------
 

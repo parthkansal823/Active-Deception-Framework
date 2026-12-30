@@ -1578,6 +1578,19 @@ application that has been later than 15 ms, and 5 ms with one that was never lat
 
 Few of our own attackers change anything, so here it is the honest side that is tested. The attacks are tested by BAC-BENCH above. The time is no goal of this run; goal 4 of the first list, at most twice as long, is missed on VAmPI (3.3 times) and Juice Shop (2.4 times). The copy comes first and the application after it, and that cannot be done at once.
 
+### Fixed in advance: who runs a site
+
+Written on 2026-12-30, after the run above and before the next. **The code has changed since that run**, so it is made again on new seeds.
+
+A trial with a chat assistant (docs/IDEAS_SEM8.md, 5b) showed two faults that no run of ours had shown, because none of our honest visitors is the only one of their kind:
+
+1. **The only member of staff could not open their own pages.** A word only one person has is replaced in the copy, or it would name them. If that word is their role, the copy refuses them what the site allows. On Juice Shop this was so for the one
+   accountant and `/rest/order-history/orders`. `learn` now signs in as such a person on two copies, one with their word and one without, and compares what they may open. If the word decides, it is kept. It finds this by itself on Juice Shop; on VAmPI and memos nothing changes.
+2. **Whoever had another role than most was taken for staff** when changes are tried first, and could change what is others'. That includes a member who pays. On Juice Shop the first repair alone would have opened exactly this. Now the role has to be called admin,
+   staff, moderator and the like, or `is_admin` to be set; other names are given with `--staff-words`. In the same way "making oneself an administrator" now means one of these, so to buy a membership is no attack.
+
+*Goals for `python -m tools.trial_eval <application> --sessions 3 --fresh-seeds`, seed 1_680_000*, on VAmPI, memos and Juice Shop, the last with `--may-change Users.password@/rest/user/reset-password` as before: no honest visit is held; every honest visit leaves the same behind as without it; in no attack is an old row of somebody else changed. The 20 cases of BAC-BENCH are run again as well; these are no fresh cases.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

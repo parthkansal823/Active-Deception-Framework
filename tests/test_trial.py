@@ -119,6 +119,30 @@ def test_who_runs_the_site_may_change_others_but_not_become_something_else(site)
     assert site("UPDATE users SET role = 'admin' WHERE id = 3; UPDATE users SET role = 'user' WHERE id = 1", BOSS)[0] != []
 
 
+def test_another_role_than_most_does_not_make_anybody_run_the_site(site):
+    """A member who pays has one too, and anybody can pay."""
+    site.app.execute("UPDATE users SET role = 'deluxe' WHERE id = 2")
+    assert site("UPDATE users SET role = 'user' WHERE id = 2; UPDATE users SET role = 'deluxe' WHERE id = 2", ANA) == ([], True)
+    assert site("UPDATE users SET password = 'x' WHERE id = 3", ANA)[0] == ["update users.password"]
+    assert site("UPDATE users SET password = 'x' WHERE id = 3", ANA, staff="nurse, deluxe") == ([], True)
+    assert site("UPDATE users SET role = 'Administrator' WHERE id = 2", ANA)[0] == ["update users.role (a rank)"]
+
+
+def test_an_assistant_has_the_rights_of_the_person_it_asks_for(site):
+    trial = Trial(str(site.path), _plan(), str(site.live))
+    def wrong(sql, who, through):
+        trial.begin()
+        site.app.executescript(sql)
+        out = sorted(map(str, trial.not_theirs(trial.touched(), who, "/x", through)))
+        trial.take_back()
+        return out
+    others, note = "UPDATE users SET password = 'x' WHERE id = 3", "INSERT INTO notes (user_id, body) VALUES (1, 'she called')"
+    assert not wrong(others, [BOSS], []) and wrong(others, [ANA], [BOSS]) and wrong(others, [], [BOSS])
+    assert not wrong("UPDATE users SET email = 'new@x.test' WHERE id = 2", [ANA], [BOSS]) and not wrong(note, [ANA], [BOSS])
+    assert wrong("UPDATE users SET email = 'new@x.test' WHERE id = 1", [ANA], [BOSS]) and wrong(note, [ANA], [])
+    trial.close()
+
+
 def test_a_visitor_does_not_become_staff_by_the_same_request(site):
     assert len(site("UPDATE users SET role = 'admin' WHERE id = 2; UPDATE users SET password = 'x' WHERE id = 3", ANA)[0]) == 2
 

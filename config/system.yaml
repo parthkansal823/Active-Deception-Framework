@@ -70,6 +70,10 @@ session:
   app_cookie_name: "portal_sid"
   # Fields of a JSON answer that hold the application's token, where it is neither a cookie nor a signed token (eyJ...).
   app_token_fields: ""
+  # With containment.own_view: the header in which a program that serves many people with one account, such as a chat
+  # assistant, sends the session token of the person it asks for. It then gets the real data of that person only. That
+  # program has to check that the person is still signed in. Empty = there is none (python -m adf.protect serve --for-whom).
+  for_whom_header: ""
   idle_timeout_seconds: 1800
   # Until 2026-12-30 nothing read that number. Off by default, since all results were made without it. Whoever is suspected or caught stays so.
   enforce_idle: false
@@ -215,6 +219,7 @@ decoy:
   trial_database: ""
   try_changes: "hold"             # or "watch", to begin with: nothing is held, and the log says what would have been
   may_change: ""                  # what everybody may change of others: message, user.password@/reset
+  staff_words: ""                 # roles that may change others, beside admin, staff, moderator and the like: accounting, nurse
   public_pages: ""
   public_seconds: 300            # how often they are read again
   live_database: ""              # the file the application writes, read for shared_rows and member_rows only

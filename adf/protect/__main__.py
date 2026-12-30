@@ -131,7 +131,8 @@ def serve(args) -> int:
     remember(folder, plan, seed)
     parts: dict = {}
     with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts,
-                   try_changes=args.try_changes, **taught, **({"ADF_DECOY__MAY_CHANGE": args.may_change} if args.may_change else {})) as address:
+                   try_changes=args.try_changes, **taught, **({"ADF_DECOY__MAY_CHANGE": args.may_change} if args.may_change else {}),
+                   **({"ADF_DECOY__STAFF_WORDS": args.staff_words} if args.staff_words else {}), **({"ADF_SESSION__FOR_WHOM_HEADER": args.for_whom} if args.for_whom else {})) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
         with contextlib.suppress(KeyboardInterrupt):
             while not (gone := [name for name, p in parts.items() if p.poll() is not None]):
@@ -265,6 +266,9 @@ def main() -> int:
     p.add_argument("--try-changes", choices=["hold", "watch"], default="", help="carry out every change on a further copy first. `hold`: the application only hears of it if it touches nothing of others. "
                    "`watch`: it always does, and the log says what would have been held. SQLite only")
     p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="with --try-changes: roles that may change what is others', beside admin, staff, moderator and the like: accounting, nurse")
+    p.add_argument("--for-whom", default="", metavar="HEADER", help="a program that serves many people with one account, such as a chat assistant, sends in this header the session token of the person it asks for. "
+                   "It then gets the real data of that person only")
     p.set_defaults(do=serve)
     p = todo.add_parser("watch", help="stand in front of the real application, change nothing and write everything down. The harmless way to begin")
     p.add_argument("--site", default="site")

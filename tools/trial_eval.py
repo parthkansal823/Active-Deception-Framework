@@ -27,7 +27,7 @@ from adf.protect.serve import protected
 from adf.protect.site import Site
 from tools import breach_eval, protect_eval
 
-DEV_SEED, FRESH_SEED = 817_001, 1_670_000
+DEV_SEED, FRESH_SEED = 817_001, 1_680_000            # 1_670_000 was used for the tag sem8-eval-12
 
 
 def difference(before: Path, after: Path, plan) -> tuple[Counter, dict[str, set]]:
