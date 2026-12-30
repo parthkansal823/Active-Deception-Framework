@@ -1607,6 +1607,37 @@ A trial with a chat assistant (docs/IDEAS_SEM8.md, 5b) showed two faults that no
 *An assistant that asks for one person* (`python -m tools.assistant_eval`, `data/eval/assistant.json`; `qwen3.5:9b`, one try of each, no goals had been fixed, so this is a trial and no result of the paper): docs/IDEAS_SEM8.md, 5b. It ran on the code of tag `sem8-eval-14`, in which only the account
 named with `--assistant` may say for whom it asks. No line that the other runs above use is different: without `--for-whom` the new code is not reached.
 
+### Fixed in advance: an attack becomes a test
+
+Written on 2026-12-30, before any of it was built. `serve` keeps an attacker from other people's data, and the hole in the website is still there. Somebody has to repair it, and is told "repaired". Is it? What was used to get in is in the log, and the judge
+knows which request obtained somebody else's data. So the log can test the repair:
+
+1. `python -m adf.protect holes` takes the sessions the judge has named, leaves out one request after the other as long as an answer still depends on private data of others, and keeps the shortest that is left. It changes the database and the requests to invented people, so whoever repairs the site need not see anybody real.
+2. `python -m adf.protect retest --start "<the repaired version>"` makes these requests on copies of the repaired version, and beside each of them many *other ways to ask for the same*. A repair that only refuses the one text that was used must not pass. A person need not say what the right answer is: a hole is open if an answer still depends on other people's data.
+3. The requests of visitors who took nothing are made again too. If they are answered differently than before, the repair has broken something.
+
+**What is not new.** Making requests again on a version with a patch and one without: POIROT (Kim et al., OSDI 2012), to find out who had used the hole before. That the old attack alone says too little about a repair: "PoC+" (arXiv 2603.06858) and PatchBench, both about programs in C. Leaving out what is not needed: delta debugging (Zeller, 1999).
+What we have not found: tests out of the day's log without anybody naming an attack, with *dependence on others' private data* as the only criterion, and without a real person in them.
+
+**Evidence that is not ours.** The makers of Juice Shop have written several repairs for each of their holes and say which are right (`data/static/codefixes`). In scope is every challenge whose attack is a request that reads private data from the database: by their names `dbSchemaChallenge`, `unionSqlInjectionChallenge`, `loginAdminChallenge`,
+`loginBenderChallenge` and `loginJimChallenge`, 18 repairs, 5 of them right. **Their code is read by nobody before the first contact**: the other ways to ask are written first, from what is generally known (the scripts of sqlmap, OWASP's lists), and committed. I remember one of the wrong repairs from the game, which starts with a check of the first word;
+that is a bias and is said here. VAmPI has a switch of its makers that closes some of its holes and not others. memos 0.9.0 has closed some of the 20 published cases of BAC-BENCH and not others.
+
+*Goals for the first contact:*
+
+| | Goal |
+|---|---|
+| Kinds of attack that obtained others' data and for which a test comes out that finds the hole open in the version it was made on | at least 9 of 10 |
+| Requests in a test, median | at most 2 |
+| Private values of the real database in the file of the tests | 0 |
+| The version it was made on, tried once more: honest answers that differ | 0 |
+| Right repairs of Juice Shop that are called open, or are said to change honest answers | 0 of 5 |
+| Wrong repairs of Juice Shop that are called open, or are said to change honest answers | at least 10 of 13 |
+| The same with the old attack alone, for comparison | no goal |
+| VAmPI with its switch, memos 0.9.0: kinds of attack for which the test says the same as the attacker's own client | at least 9 of 10 |
+
+A reported run on seed 1_690_000 with tagged code follows after repairs. The Juice Shop repairs are no fresh cases then, and only the numbers of the first contact count for them.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
