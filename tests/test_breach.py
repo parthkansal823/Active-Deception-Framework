@@ -12,6 +12,7 @@ import sqlite3
 import sys
 import urllib.parse
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -25,6 +26,7 @@ from adf.protect.site import Site
 from adf.proxy.proxy import _claims
 from adf.schema import Record
 from tests import leaky_app
+from tools import own_view_eval
 from tools.breach_eval import truth
 
 LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
@@ -205,3 +207,11 @@ def test_the_log_keeps_whose_token_it_was_and_not_the_token():
     with_hash = _claims("Bearer x." + base64.urlsafe_b64encode(b'{"data": {"email": "a@b.example", "password": "5f4dcc3b"}}').decode().rstrip("=") + ".y")
     assert "a@b.example" in with_hash and "5f4dcc3b" not in with_hash
     assert _claims("") == _claims("Basic YTpi") == _claims("Bearer a.b.c") == ""
+
+
+def test_a_visitor_who_finds_the_address_taken_takes_another():
+    """Two visitors of one day drew the same address on seed 1_590_000. The second had no account, and the measurement stopped."""
+    taken = f"kim{random.Random(3).randint(10_000, 99_999)}@mail.test"
+    answers = lambda method, path, json: SimpleNamespace(text='{"errors":[{"field":"email","message":"email must be unique"}]}' if json["email"] == taken else '{"status":"success"}')
+    assert own_view_eval._joins(answers, random.Random(3))[0] != taken
+    assert own_view_eval._joins(lambda *a, **k: SimpleNamespace(text="{}"), random.Random(3))[0] == taken

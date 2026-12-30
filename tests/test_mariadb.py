@@ -153,6 +153,26 @@ def test_no_command_and_no_error_shows_a_password(site, monkeypatch, tmp_path):
     assert "hunter2" not in str(e.value)
 
 
+def test_an_account_that_may_only_read_is_enough(real, tmp_path):
+    """README.md says which rights it needs. Without the last one, functions the site keeps in its database are missing in the copies, and mariadb-dump does not say so."""
+    with contextlib.closing(real.admin("clinic")) as conn:
+        conn.execute("CREATE FUNCTION twice(x INT) RETURNS INT DETERMINISTIC RETURN 2 * x")
+        conn.execute("CREATE VIEW names AS SELECT username FROM users")
+        conn.execute("CREATE USER reader@'127.0.0.1' IDENTIFIED BY 'reads'")
+        conn.execute("GRANT SELECT, SHOW VIEW, TRIGGER, SHOW CREATE ROUTINE ON clinic.* TO reader@'127.0.0.1'")
+    here, address = mariadb.server(), f"mysql://reader:reads@127.0.0.1:{real.port}/clinic"
+    try:
+        here.template(address, tmp_path / "now.sqlite")
+        name = here.copy(tmp_path / "now.sqlite")
+        with contextlib.closing(mariadb.Connection(here.address(name))) as conn:
+            assert conn.execute("SELECT twice(21), (SELECT count(*) FROM names), (SELECT count(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE())").fetchone() == (42, 12, 2)
+        here.drop(name)
+        assert open_live(address, "a test").execute('SELECT count(*) FROM "users"').fetchone() == (12,)
+    finally:
+        with contextlib.closing(real.admin("clinic")) as conn:
+            conn.execute("DROP FUNCTION twice"), conn.execute("DROP VIEW names"), conn.execute("DROP USER reader@'127.0.0.1'")
+
+
 def test_the_mirror_knows_what_a_column_does_not_take(site, tmp_path):
     site.snapshot(tmp_path / "now.sqlite")
     with contextlib.closing(sqlite3.connect(tmp_path / "now.sqlite")) as conn:

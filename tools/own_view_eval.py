@@ -275,9 +275,13 @@ _FORGETFUL = [("bjoern@owasp.org", "Zaya"), ("morty@juice-sh.op", "5N0wb41L"), (
 
 
 def _joins(v: Compared, rng: random.Random) -> tuple[str, str]:
-    email, password = f"kim{rng.randint(10_000, 99_999)}@mail.test", f"pw-{rng.randint(10_000, 99_999)}"
-    v("POST", "/api/Users", json={"email": email, "password": password, "passwordRepeat": password,
-                                  "securityQuestion": {"id": 1, "question": "?"}, "securityAnswer": "Rex the dog"})
+    """Whoever finds the address taken takes another one: two visitors of one day drew the same on seed 1_590_000, and the second had no account."""
+    for _ in range(5):
+        email, password = f"kim{rng.randint(10_000, 99_999)}@mail.test", f"pw-{rng.randint(10_000, 99_999)}"
+        answer = v("POST", "/api/Users", json={"email": email, "password": password, "passwordRepeat": password,
+                                               "securityQuestion": {"id": 1, "question": "?"}, "securityAnswer": "Rex the dog"})
+        if "must be unique" not in answer.text:
+            break
     return email, password
 
 

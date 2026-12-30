@@ -157,7 +157,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1190 tests
+pytest                                    # 1193 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -259,7 +259,8 @@ python -m adf.protect teach --site site --database <a backup from the start of t
 The page is one file without scripts or anything from outside. It holds private data, like the report. Somebody whose work it is to read other people's data (an administrator) is named once with `--not-hostile`.
 
 **PostgreSQL and MariaDB:** give `--database postgresql://user:password@host/name` or `mysql://user:password@host/name`, and in the start command `{database}` or `{db_host}`, `{db_port}`, `{db_user}`, `{db_password}`, `{db_name}`. `learn`, `watch`, `day`, `judge`, `breach`, `teach`, `check` and `serve` work with it. The real server is only read: by `pg_dump` or `mariadb-dump`, and while `serve` runs by transactions that may not write. All copies are on a server
-of its own that runs as long as the command does, so the programs of PostgreSQL or MariaDB have to be installed here (`ADF_POSTGRES_BIN` or `ADF_MARIADB_BIN` says where, if they are not found). An address in a command can be seen by other users of the same computer, so rather start the site with `env DATABASE_URL={database} ./board --port {port}`. In PostgreSQL the tables have to be in the schema `public`. MySQL itself has not been tried.
+of its own that runs as long as the command does, so the programs of PostgreSQL or MariaDB have to be installed here (`ADF_POSTGRES_BIN` or `ADF_MARIADB_BIN` says where, if they are not found). An address in a command can be seen by other users of the same computer, so rather start the site with `env DATABASE_URL={database} ./board --port {port}`. An account that may only read is enough: in PostgreSQL `GRANT pg_read_all_data TO reader`, in MariaDB `GRANT SELECT, SHOW VIEW, TRIGGER, SHOW CREATE ROUTINE ON shop.* TO reader` (without the last one, functions kept in the database are missing in the copies, and nothing says so).
+In PostgreSQL the tables have to be in the schema `public`. MySQL itself has not been tried.
 
 `breach` names the people, and which of the attacker's answers it could not get again. It does not see what was read outside the database or guessed from times. The report itself holds private data.
 
@@ -326,7 +327,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1190 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1193 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

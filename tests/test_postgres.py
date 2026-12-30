@@ -168,6 +168,19 @@ def test_the_mirror_knows_what_a_column_does_not_take(site, tmp_path):
         here.drop(name)
 
 
+def test_an_account_that_may_only_read_is_enough(real, tmp_path):
+    with real.admin("clinic") as conn:
+        conn.execute("CREATE ROLE reader LOGIN PASSWORD 'reads'")
+        conn.execute("GRANT pg_read_all_data TO reader")
+    try:
+        postgres.server().template(f"postgresql://reader:reads@127.0.0.1:{real.port}/clinic", tmp_path / "now.sqlite")
+        with contextlib.closing(sqlite3.connect(tmp_path / "now.sqlite")) as conn:
+            assert conn.execute("SELECT count(*) FROM users").fetchone() == (12,)
+    finally:
+        with real.admin("clinic") as conn:
+            conn.execute("DROP ROLE reader")
+
+
 def test_no_command_shows_a_password(site, monkeypatch, tmp_path):
     """Every user of a computer can see the commands of all others."""
     import subprocess
