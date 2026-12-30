@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **913 tests pass** (`pytest`).
+are the authoritative record. All **996 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -907,7 +907,7 @@ write-up ([PAPER_OUTLINE.md](../writing/planning/PAPER_OUTLINE.md)).
 ### Semester 8, in plain words
 
 The guard of section 3 had a weakness. He recognised the thief by what the thief asked for, and handed it
-over in the same moment; only the *next* request went to the fake room. Semester 8 changes six things:
+over in the same moment; only the *next* request went to the fake room. Semester 8 changes seven things:
 
 1. **The request that gives the attacker away is stopped too.** If no possible answer could change the
    decision, the real application never sees it. Otherwise the real answer is held back.
@@ -919,9 +919,12 @@ over in the same moment; only the *next* request went to the fake room. Semester
    site. A thief sees invented people, found out or not.
 6. **It can be put in front of a website nobody has described to it** (`python -m adf.protect`). It starts copies of the site with invented people, finds out how one signs in, what is
    public and who has let whom into what, asks what it cannot decide, and attacks its own result before a real visitor comes. For one's own website only, with an SQLite database.
+7. **When somebody was caught, it says whose data they already have** (`python -m adf.protect breach`). What left before cannot be fetched back, but the people can be told. It makes the thief's requests again on
+   copies of the site in which half of the people have other private values, each time another half. If an answer changes, it depended on somebody in that half, and a few such halves are enough to name them.
+   This also works when the data left encoded, or one letter at a time, where searching the answers finds nothing.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
-which are repaired.
+which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
 
 Who gets caught does not change, only what they receive. In the final run with scripts nothing private left at
 or after the decision, on both applications. Before, it did in 50 of 1,150 caught sessions on the portal and in 15 of 23 on Juice Shop. What an attacker takes *before* being caught is unchanged, and
@@ -982,7 +985,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 913 tests
+pytest                                          # 996 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

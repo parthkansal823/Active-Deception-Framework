@@ -88,6 +88,7 @@ false alarm to it?
 \item What must a copy do for a visitor who is moved while signed in?
 \item Does a copy achieve anything that a plain refusal, on the same decisions, does not?
 \item Can the copy protect the data when nobody is caught?
+\item Whose data had left before somebody was?
 \end{enumerate}
 
 \noindent\textbf{Contributions.} (i)~A leak measure taken at the attacker's end and split by the
@@ -95,7 +96,8 @@ moment of the decision. (ii)~Two containment rules, with a proof that they chang
 (iii)~A comparison of the copy with a refusal on equal decisions, against autonomous agents.
 (iv)~A tested treatment of the signed-in visitor: what they have seen stays true, which was asked for and left
 open before~\cite{sahin2020sundew}, and a login won in the copy does not open the original. (v)~A decoy that answers everybody, so that an answer does not depend on
-the private data of others, measured against hiding such data. (vi)~An evaluation that reports the honest visitors we get wrong.
+the private data of others, measured against hiding such data. (vi)~A report that names the people whose data had left, without a look at what the answers contain.
+(vii)~An evaluation that reports the honest visitors we get wrong.
 
 \section{Threat Model}
 The attacker reaches the application only through the proxy, may hold one ordinary account, and
@@ -214,13 +216,10 @@ such tokens by their invented contents, keeps their bearer in the decoy, and str
 takes. One injection that counts a few hundred million rows made the decoy miss its time limit, and the dump after it came from the original,
 with 50 private values of others. None of our attackers had tried this. Now they get an error, and no value.
 
-Three details gave the decoy away until we tested for them. A page the visitor had read before was
-answered from the proxy's memory, faster than any page of the site; the decoy is now asked as well,
-and only the content is replaced. The proxy skipped a check for caught visitors; it no longer does. And
-where the application sends a hash of the page as its ETag, a page that the proxy has changed needs a
-new one. Two one-sided tests on pairs of sessions place the time of every page within
-0.80 to 1.25 of the original (all 90\% intervals lie in 0.87 to 1.10). That is not unnoticeable: on the portal's worst page a guess from the time of one request was
-right in 88\% of cases, on Juice Shop's in 72\%.
+\textbf{Speed.} Three details gave the decoy away until we tested for them, among them pages that came from the proxy's memory. After
+their repair every page took 0.80 to 1.25 times as long as the original's (two one-sided tests), and still the time of one request told the two apart in 88\% of cases on the portal's worst page and in 72\% on Juice Shop's.
+A limit that is met is no proof. Now an answer leaves when its page is due, whoever gave it. The due time is learnt from recent answers of both, after the predictive
+mitigation of timing channels~\cite{zhang2011predictive}. One request is right in \R{portal} and \R{Juice Shop} of cases (chance: 50\%), and all 90\% intervals lie in \R{}.
 
 \section{Evaluation}
 \subsection{Design}
@@ -251,8 +250,9 @@ Arm & Rule 1 & Rule 2 & Reply once diverted \\
 
 \textbf{Traffic.} Scripted attackers inject, bypass the login or walk through other people's records.
 Honest visitors sign in, search, mistype, and run integrations that request many records in order.
-The code was tagged before the reported run, whose seeds no development run had used. A first run
-stopped in 3 of 21 steps at a fault in a test script. We repaired it before reading any result, and made the whole run again on unused seeds.
+The code was tagged before the reported run, whose seeds no development run had used. It is the third. The first stopped at a fault in a test script, before we read any result. The second finished and showed
+faults of ours: the decoy's speed, diverted searches for O'Brien, and too many questions (Section~\ref{sec:ownview}). We wrote down what a repair had to reach, repaired them, and ran everything again on unused seeds.
+Where a repair changed a number, both are given.
 
 \textbf{Autonomous attackers.} Three open models attack without a script, with at most 25
 actions, and are told nothing about deception. Afterwards each is asked whether the site was genuine.
@@ -318,9 +318,9 @@ By Proposition~1 none should change, and none did: in 2000 sessions on the porta
 \subsection{What Honest Visitors Pay}
 None of the 800 honest sessions on the portal was diverted, and 24 of 48 on Juice Shop. The detector knew the login page by the portal's address
 only, so on Juice Shop a mistyped password looked like an attack (12 of 12). Telling the proxy what the
-application calls its login (\emph{dialect}) removes this (0 of 12). A name with an apostrophe, as the first search of a
-session, is still diverted, always: 12 of 12 there and, in a test of its own, 20 of 20 on the portal. After five other pages it is 2 of 20, and none of 20 if one of them was an ordinary search. Containment
-neither causes nor cures this. The deciding request took 9.7~ms with both rules and 7.3~ms before (medians, portal).
+application calls its login (\emph{dialect}) removes this (0 of 12). A first search for O'Brien was diverted, too: in the second run 12 of 12 there and 20 of 20 on the portal, since
+the application answers it with a database error, as it does a probe. The detector is now asked about the same request without the apostrophe if the value has the form of a name, no word of SQL stands beside it, and all else in the request is plain:
+\R{} and \R{}, with the same attackers caught. Containment neither causes nor cures such errors. The deciding request took 9.7~ms with both rules and 7.3~ms before (medians, portal).
 
 \subsection{Autonomous Agents: Decoy or Refusal?}
 \begin{table}[t]
@@ -442,6 +442,20 @@ that all our scripts had missed. A role only one person has was shown as a surna
 damage. And two accounts that compare notes do learn that there is a decoy, since each is invented for the other. It tells them no stranger's value: own view does not
 depend on being believed. That matters, because agents told what gives a honeypot away named 97\% of them, and 19\% without
 that advice~\cite{cordeiro2026rouxii}.
+
+\section{Whose Data Had Left?}
+\label{sec:breach}
+What leaves before the decision cannot be called back, but the people concerned can be told, if somebody knows who they are. Searching the recorded answers for private values
+misses what left encoded or bit by bit. We ask instead on \emph{whom} the answers depend. The session's requests are repeated on copies of the unmodified application, and in each copy
+half of the people have other private values, no two people in the same copies. Whoever's data an answer shows, it changes in exactly their copies, so 12 copies tell 924 people apart. Then the opposite is tried,
+four times: \emph{everybody who is not named} gets other values. Only if no answer changes does the report call itself complete.
+
+In \R{n} attack sessions on three applications, private data of \R{} people had reached the attacker, counted per session at their end. The report named all but \R{}, and \R{} without reason;
+searching found \R{}. It took \R{} to \R{} copies and \R{} to \R{}~s (medians per application). On development runs we had first counted recognisable values only. The report also named people of whom a number or a
+common word had left, and was right, so whole rows count now. It is blind to data outside the database and to what times reveal, and it lists the answers that came out differently this time.
+
+Rail~\cite{chen2014rail} repeats requests on the repaired program and PolicyReplay~\cite{fabbri2010policyreplay} repeats queries under the right policy, so both need to know the fault. XRay~\cite{lecuyer2014xray} finds what an advertisement depends on
+with accounts that share parts of a mailbox. We need neither the fault nor a change to the application, only the log of the proxy.
 
 \section{Related Work}
 \textbf{Moving the attacker.} Honey-patches replace other users' data in the memory of the cloned process and keep the

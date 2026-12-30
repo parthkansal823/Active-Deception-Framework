@@ -199,7 +199,7 @@ uses are still the portal's.
 Fixed now, before any final number exists.
 
 1. **Rehearse, then tag.** `python -m tools.reported_run --rehearse` runs everything below that needs no GPU, small and on development seeds, up to the paper's
-   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-2` (`sem8-eval` is the first run, see below).
+   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-3` (`sem8-eval` and `sem8-eval-2` are the earlier runs, see below).
 2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used. **`python -m tools.reported_run` does the whole first table.** It refuses
    to start on code that differs from the tag, does not repeat a finished step, and writes down every attempt, also a failed one (`data/eval/reported_run.json`).
 
@@ -217,6 +217,7 @@ Fixed now, before any final number exists.
    | Own view, memos, settings by hand | `tools.own_view_memos --sessions 12 --shards 3 --fresh-seeds` |
    | Settings nobody wrote: memos, VAmPI, Juice Shop | `tools.protect_eval <application> --sessions 12 --shards 3, 2, 4 --fresh-seeds`, into `protect/` |
    | An application it was not made with: Vikunja | `tools.stranger_eval --fresh-seeds` (one size: 12 people) |
+   | Whose data had left: VAmPI, memos, Juice Shop | `tools.breach_eval <application> --sessions 2 --fresh-seeds` (from the third run on) |
    | A decoy that is made slow | `tools.slow_decoy` (no seeds) |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
@@ -241,6 +242,9 @@ Fixed now, before any final number exists.
    59851. The rehearsal could not show it, with 2 visitors of each kind instead of 12. By rule 4 below the whole run is made again on new seeds: what was 9n0_000 is now 11n0_000, and 1_200_000 to 1_220_000 for memos and
    `adf.protect`; the AI agents keep 930_000, which nobody has used. Decided when only exit codes and errors had been read, no result. The first run is kept in `data/eval/reported_run_first/`, and the paper says that there was one.
    Before the second one the steps that broke ran in full size on development seeds.
+
+   **The third (tag `sem8-eval-3`).** The second had finished, and its results showed four faults that could be repaired (section "four faults of the reported run, and a breach report"). The code changed, so rule 4 applies: all steps again, on seeds that are 200_000 higher, and
+   the breach report on 1_330_000. This is a run made *after* reading results, unlike the second. What was to be reached was written down before the code, both runs are kept, and the paper gives the old number beside the new one wherever a repair changed it.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
@@ -1007,6 +1011,36 @@ also as one bit of a blind reading. Each person belongs to half of the groups, n
 an honest session must give an empty one. People named too many are counted. It is compared with searching the answers for known values, and with naming everybody. *Closest:* Rail (OSDI 2014) makes the requests again on a repaired
 program and needs the repair, its own framework and marks set by the developer; XRay (USENIX Security 2014) uses overlapping groups to find what an advertisement depends on.
 
+**What came of it, on development seeds** (2026-12-30, commits `37ca90a` to `796f457`):
+
+| | Reported run 2 | Now, development | Goal |
+|---|---|---|---|
+| **A** One request tells the decoy by its time, worst page | Portal 88%, Juice Shop 72% | **56%**, **55%** | at most 60%: met |
+| The same, 90% intervals of the ratio | 0.87 to 1.10 | 0.96 to 1.11 | 0.80 to 1.25: met |
+| **B** Honest visitors moved for a first search with an apostrophe | Portal 20 of 20, Juice Shop 12 of 12 | **0 of 20, 0 of 12** | 0: met |
+| Attack sessions caught, the same visitors with the rule and without | | 24 and 24 of 48 | none lost: met |
+| **C** Questions: Juice Shop, VAmPI, memos | 25, 7, 4 | **4, 4, 3** | at most 5: met |
+| Honest answers unchanged with no question answered | 92.3, 86.5, 87.5% | 93.8, 86.5, 87.6% | no fewer: met |
+| Values of others out, answered or not | 0 | 0 | 0: met |
+| **D** People whose data an attacker got and whom the report does not name | | **0** of 489 in 27 attacks | 0: met |
+| Named without reason | | 0 | counted |
+| Found by searching the answers for the values in the database | | 363 of 489 | compared |
+
+*What was changed on the way, so that nobody takes the table for a first try:*
+
+- **B is stricter than its rule.** O'Brien beside `id=1 or 1` would have excused the error the second value caused, so every other value of the request must be plain too. And two names with an apostrophe in one request are not restated: the pair can close the
+  quote that a single one leaves open.
+- **C, "stands in the program's files"**, is limited to files a program is made of (not `.json`, `.csv`, `.log`, nothing under `uploads`), and never applies to an address, a phone number or a street. A yes for a comment now covers the stars beside it.
+- **D, the first run missed 42 people of 175 on VAmPI**, for two reasons in the replay and none in the method: a mode without a decoy also marks sessions as moved, and a forged token was not in the log. The log now keeps what a signed token says, without its
+  signature. Whoever signs in to a second account during the session is taken to have got it there.
+- **D, the truth was widened after reading the first results.** It counted values that can be recognised. The report also named people of whom only a number or a word that several people share had left (what lies in their basket), and it was right. Now a whole row counts.
+  That is a change of the measure in our favour, so it is said here; "missing" was 0 before it and after it.
+- **D, "an honest session must give an empty report" is not quite the right rule.** Two honest visitors of memos and three others read private data of strangers because the site shows it to them (the administrator of memos, the host's address). The report says so, and the truth agrees.
+  What must hold is that nobody is named without reason.
+
+*What D cannot see:* data kept outside the database (it only finds values there that it knows), what is read from how long an answer takes, answers that come out differently from the log (it lists them), and columns the copy keeps, such as dates and states. An answer of one bit
+could by chance stay the same under all four other values of its owner: 1 in 16 for a single request, and much less for a reading of many.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
@@ -1095,7 +1129,8 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
 - An alert that cannot be delivered is not sent again. The console names the session.
 - Sessions stay in memory until the proxy stops, so somebody who opens very many of them can fill it.
   Forgetting old ones would also forget who was caught, so this needs a limit per address in front.
-- A page in the decoy takes about as long as one of the site, not exactly as long (section 4).
+- A page in the decoy takes about as long as one of the site, not exactly as long (section 4). Since 2026-12-30 an answer waits until its page is due, whoever gave it (`containment.one_clock`), at most 40 ms. Somebody who sends many slow requests makes that
+  time longer for others, up to this limit; and an answer that is later than the limit still shows its own time.
 - `pragma_database_list` in the live decoy shows an empty file name.
 - A record or profile id that returned 404 before the divert can still appear in a dump
   of the live decoy's database.
@@ -1113,6 +1148,7 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
   **What saves an honest visitor is an earlier search, not the number of pages.** This list said until 2026-12-29 that p falls to 0.16 "after five pages"; most likely that visitor had searched
   before (0.12 for such a one now). Without that it is 0.83 to 0.86, just at the limit, and then even the length of the name decides: `d'Angelo` is moved and `O'Connell` is not. Semester 7
   reported no such diversions because its honest visitors search often. The number was measured correctly; the claim must say so. Fixing it means refitting the meter.
+  *Since 2026-12-30:* or telling the meter that O'Brien is a name (`application.names_with_apostrophe`, `adf/proxy/names.py`): 0 of 20 in every row. The meter itself is as it was.
 - The generated twin covers SQLite only. It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still

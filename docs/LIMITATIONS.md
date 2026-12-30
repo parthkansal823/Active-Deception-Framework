@@ -160,6 +160,9 @@ the first few pages of a session is diverted (p = 0.95 to 0.99), because one dat
 error in three requests looks like probing. The benign corpus contains apostrophe
 searches, but its visitors browse more before making one. The reported false-positive
 rate holds for that corpus, not for every order of the same honest requests.
+*Since 2026-12-30* the proxy can be told that such a word is a name (`application.names_with_apostrophe`,
+off by default so that this chapter's numbers can be reproduced). It then is not diverted; see
+[SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported run".
 
 ### 4. Scale
 One machine, seeded; a controlled laboratory measurement (spec §17), not an

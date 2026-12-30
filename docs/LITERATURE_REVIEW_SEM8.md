@@ -2,7 +2,7 @@
 
 **For the paper _Caught but Not Contained_** (`writing/paper-containment/DRAFT.md`). The semester 7
 review, on *when* to deceive, is [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md); its papers are cited
-here as [R1] to [R38]. New papers are [S1] to [S26]. BibTeX: `writing/paper-containment/refs.bib`.
+here as [R1] to [R38]. New papers are [S1] to [S38]. BibTeX: `writing/paper-containment/refs.bib`.
 
 Written on 2026-12-29 by Claude, for the team to check and rewrite in its own words.
 
@@ -330,6 +330,22 @@ then ask anything, as each user's queries see only that user's version. That is 
 Still known from a summary only: [S30]. Two more searches on 2026-12-29 for a system that answers everybody from
 an invented copy found none.
 
+**The breach report** (2026-12-30): making the attacker's requests again on copies in which some people have other private values, to say whose data had left.
+
+| | Asks | Makes again | On what | Decides by | Who must do what |
+|---|---|---|---|---|---|
+| Hippocratic auditing [S35] | Which past *queries* touched this tuple? | Queries | The database, one version after the other | "its omission makes a difference" | Log every query with who asked |
+| PolicyReplay [S34] | Which *queries* were affected by a wrong permission? | The log of the database | A copy with the right policy | The results differ | Know the right policy; the log of the database |
+| Rail [S33] | Which *data* did somebody see because of a fault? | Requests | The repaired application | The answers differ | Repair it first; write the application for Rail's framework, with marks |
+| XRay [S36] | Which of my mails caused this advertisement? | Nothing; it watches | Shadow accounts with overlapping, random halves of the data | In which accounts it appears | Fill the accounts |
+| **Ours** | Which *people* does what this visitor got depend on? | Requests of one session, from a proxy's log | Copies of the unmodified application in which half of the people have other values | Which groups change the answer, then: changing everybody else changes nothing | Name the start command and the database |
+
+So these are **not ours**: finding what an answer depends on by making it again with something changed [S33, S34, S35], and telling many inputs apart with few overlapping groups [S36, and group testing long before]. What we did not find is their combination on a
+web application nobody has to change or repair, with *people* as what is changed, for data that leaves encoded or one bit at a time, and with the check that the list is complete. [S34] and [S35] know the queries, so they see more than we do where a database log exists.
+Read [S34] and [S35] in full before the paper says more than this.
+
+**One clock** (2026-12-30) is an application of [S37, S38], not an idea of ours. They hide *what* a secret is, we hide *which of two servers* answered.
+
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
 ---
@@ -444,6 +460,18 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S31]** D. Muthukumaran et al., "FlowWatcher: Defending against Data Disclosure Vulnerabilities in Web Applications," in *ACM CCS*, 2015, pp. 603–615 [read in full]. doi:10.1145/2810103.2813639. https://spiral.imperial.ac.uk/entities/publication/aa05a2af-26f8-4f05-97a5-873663790fb1
 
 **[S32]** "WebMaze: Defending Against LLM-Powered Web Scanners with Functionality-Coupled Deception," arXiv:2610.38524, 2026 [read in part]. Decoy pages with invented records beside the real site, against scanners. https://arxiv.org/abs/2610.38524
+
+**[S33]** H. Chen, T. Kim, X. Wang, N. Zeldovich, M. F. Kaashoek, "Identifying Information Disclosure in Web Applications with Retroactive Auditing" (Rail), in *OSDI*, 2014 [parts]. https://pdos.csail.mit.edu/papers/rail%3Aosdi14.pdf
+
+**[S34]** D. Fabbri, K. LeFevre, Q. Zhu, "PolicyReplay: Misconfiguration-Response Queries for Data Breach Reporting," *PVLDB* 3(1), 36–47, 2010 [abstract]. doi:10.14778/1920841.1920852
+
+**[S35]** R. Agrawal et al., "Auditing Compliance with a Hippocratic Database," in *VLDB*, 2004, pp. 516–527 [abstract]. https://kilthub.cmu.edu/articles/journal_contribution/Auditing_Compliance_with_a_Hippocratic_Database/6603695/1
+
+**[S36]** M. Lécuyer et al., "XRay: Enhancing the Web's Transparency with Differential Correlation," in *USENIX Security*, 2014, pp. 49–64, arXiv:1407.2323 [parts: section 4.3]. https://arxiv.org/abs/1407.2323
+
+**[S37]** A. Askarov, D. Zhang, A. C. Myers, "Predictive Black-Box Mitigation of Timing Channels," in *ACM CCS*, 2010 [abstract]. https://www.cs.cornell.edu/andru/papers/ccs10.pdf
+
+**[S38]** D. Zhang, A. Askarov, A. C. Myers, "Predictive Mitigation of Timing Channels in Interactive Systems," in *ACM CCS*, 2011 [abstract]; built a proxy for HTTP. https://www.cs.cornell.edu/andru/papers/gentiming.html
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

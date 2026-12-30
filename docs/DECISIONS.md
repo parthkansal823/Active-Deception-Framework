@@ -2283,3 +2283,20 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow".
 - **The second reported run finished**, 21 of 21, and says what the first had said ([SEM8_PLAN.md](SEM8_PLAN.md), section 5b). In the paper, beside the good numbers: the decoy's speed is within the limits fixed for it, and still one request
   tells it in 88% of cases on the worst page. A limit that is passed is no proof that nobody notices.
 - **A copy that does not answer still closes the site.** It was asked once more whether it should, since that costs availability. It stays: an error for some seconds can be explained to people, their data in a stranger's hands cannot.
+
+## 2026-12-30: four faults of the reported run, and whose data had left
+
+The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported run, and a breach report". What was to be reached was written there before the code.
+
+- **One clock instead of more tuning.** Three repairs had each removed one difference in speed between the site and the decoy, and one request still told them apart in 88% of cases. Now an answer leaves when its page is due, whoever gave it. The time is
+  learnt from both and never from one alone. *Rejected:* random delays (averaging removes them) and one fixed time for all pages (every page as slow as the slowest). The price is about 2 ms on the portal.
+- **O'Brien is a name.** The meter is frozen and stays so. It is asked about the same request without the apostrophe, but only if the value has the form of a name, the word beside the apostrophe is no word of SQL, and everything else in the request is plain. *Rejected:*
+  a list of names, which is somebody's idea of what people are called; and refitting the meter, which would cut the tie to semester 7. It is off by default.
+- **A question is asked only if the answer can change something.** 25 questions were not read, they were clicked through. Pages that give away secrets anyway stay closed without asking; what stands in the program's own files is public already; the rest is one question for one kind of thing.
+- **What has left cannot be fetched back, so say whose it was.** The plan of the semester had "data before the decision" as a limit that stays. It does. But whoever runs a site must tell the people concerned, and that needs their names.
+  *Rejected:* searching the logged answers for known values, which misses what left encoded or bit by bit (126 of 489 people on development seeds). It is kept as a comparison.
+- **People, not values, are what is changed on the copies.** One copy per person would need hundreds. Each person gets a code with as many ones as zeros and the copies follow its columns, so the number grows with the logarithm. Then a last step changes *everybody who was not named*, four times:
+  if nothing changes, the list is complete, and the report says so only then.
+- **The code changed, so there is a third reported run** (rule 4). The second had finished and could have stayed in the paper as it is. But the paper would then describe a program that no longer exists. Both are kept and the paper names both.
+  *What is weaker about it:* this run is made after its predecessor was read. The seeds are new, the four applications are not.
+- *Lesson:* when the report named people whom the "truth" did not have, the truth was wrong and not the report. A measure that is written by the same hand as the method shares its blind spots; reading single cases found it, the totals did not.
