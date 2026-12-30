@@ -1,4 +1,5 @@
 """The thesis says what the result files say (tools/build_thesis.py)."""
+import re
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,8 @@ def test_every_number_picture_and_reference_is_found_and_the_file_is_up_to_date(
     written = (HERE / "writing/thesis/THESIS.md").read_text(encoding="utf-8")
     assert written == build_thesis.HEADER + text.replace("<!-- body -->\n", "") + "\n", "a chapter or a result has changed: python -m tools.build_thesis"
     assert info["pictures not used"] == []
+    for name, page in build_thesis.documents(text).items():
+        assert (HERE / "docs" / name).read_text(encoding="utf-8") == page, f"docs/{name}: python -m tools.build_thesis"
     assert "{{" not in text and "??" not in text
 
 
@@ -37,3 +40,10 @@ def test_a_wrong_name_in_a_chapter_is_an_error_and_not_an_empty_place(tmp_path: 
 
 def test_a_share_and_its_interval() -> None:
     assert build_thesis.say("13/21") == "13 of 21" and build_thesis.interval(0, 1147) == "0.0 to 0.3%"
+
+
+def test_the_documents_point_at_files_that_are_there(built) -> None:
+    for name, page in build_thesis.documents(built[0]).items():
+        links = re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", re.sub(r"```.*?```|`[^`]*`", "", page, flags=re.S))
+        missing = [x for x in links if not x.startswith("http") and not (HERE / "docs" / x).exists()]
+        assert not missing, (name, missing)

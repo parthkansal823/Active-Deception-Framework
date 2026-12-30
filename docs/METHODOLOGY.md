@@ -18,6 +18,7 @@ tracked in §23.
 > [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) — related work, 38 verified references
 > [NOVELTY.md](NOVELTY.md) — the contribution claims
 > [OVERVIEW.md](OVERVIEW.md) — the system in plain language
+> [SEM8_METHODOLOGY.md](SEM8_METHODOLOGY.md) — **semester 8**: containment, own view, the day after, changes; five proofs, and flowcharts of every part
 > [PROJECT_SPEC.txt](PROJECT_SPEC.txt) — the original specification
 
 ---

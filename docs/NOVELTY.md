@@ -415,17 +415,31 @@ experimental design rather than a result that could fail to replicate.
 
 ## Semester 8: containment
 
-For the second paper, *Caught but Not Contained*. None of this is proven yet: the reported run on fresh
-seeds is still to come ([SEM8_PLAN.md](SEM8_PLAN.md), section 5).
+What semester 8 adds, written as claims a reviewer can attack. The numbers come from runs on seeds kept aside unless a line says *development* or *trial*
+([SEM8_RESULTS.md](SEM8_RESULTS.md)). Whose idea came first, paper by paper: [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.
 
-**Not new:** moving an attacker to a copy; including the request that confirms the attacker; cloning a web
-application automatically and inventing its sensitive data; asking AI agents about the real site as a control.
+![Six questions, the part of the system that answers each, and the evidence](../writing/thesis/figures/dia-questions.png)
 
-| Claim | Strength today | Evidence |
-|---|---|---|
-| A decoy compared with a refusal on the same decisions, with AI agents | Open. The closest paper names it as untested | `block` arm; development runs in progress |
-| Containment changes no decision, so it adds no false alarm | Argued, and tested | `adf/proxy/containment.py`; 0 of 300 portal sessions and 0 of 96 Juice Shop sessions differ (development) |
-| Private data counted before, at and after the decision | Measured, development only | `tools/containment_eval.py`, `tools/twin_eval.py` |
-| A signed-in visitor can be moved: seen facts stay true, logins won in the copy are refused | Built and tested. SunDEW (2020) asked for the first half and left it open; the second half is in neither SunDEW nor PARALLAX | `adf/decoy/twin.py`, `adf/proxy/proxy.py` |
+**Not new, and said early:** moving an attacker to a copy, also with the request that confirms them (2005, 2014, 2026); cloning a web application and inventing its data (2025);
+an answer that does not depend on a secret by construction (1982, 2010); repeating something with one thing changed (2007), also with overlapping halves (2014); teaching a detector
+by deception (2019); answering only when an answer is due (2010); exchanging values between rows (1982).
 
-Who had which idea first, paper by paper: [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.
+| Claim | Strength | Evidence | What would refute it |
+|---|---|---|---|
+| **1.** What an attacker has *when caught* can be measured, and it is not little | Strong on two applications | 52 of 1,147 and 13 of 21 caught sessions still got private data at or after the decision | Another detector or site where it is none |
+| **2.** The deciding request can be contained without changing one decision | Proven, and tested | 0 of 8,000 pairs of sessions differ, with two detectors | One pair |
+| **3.** *Own view*: if everybody is answered from an invented copy, reading does not depend on others' private data | Proven under stated conditions, and tested as a statement | 0 of 1,440 answers differ between two databases, on each of two applications; 0 of 21,717 values out on three | One answer that differs |
+| **4.** Its settings can be found by trying the site | Shown on four applications, two of which stopped it at first contact | At most four questions; 0 values out | A site where something leaks after its own trial has passed |
+| **5.** A breach report can name everybody concerned without looking at the contents of an answer | Strong for what is in the database | 973 of 973 people in 54 attacks, none without reason | One person missing |
+| **6.** An attack can be defined by what it obtained, for a whole day at once | Strong on three applications | 52 of 54 attack sessions, 2 of 108 honest ones | An honest visitor named on a page that is not public |
+| **7.** Such verdicts can teach a detector that can never become blinder by it | The second half proven; the first shown with our visitors | 600 of 1,560 attack sessions caught before, 1,560 after; six ways to mislead it did nothing | Somebody who knows the rule and misleads it |
+| **8.** A change can be refused by its effect | *Development*, on attacks that are not ours; honest side on fresh seeds | 19 of 20 published attacks before, 0 after; 0 of 162 honest visits held | An attack whose effect the copy does not see |
+| **9.** A model that reads through own view cannot tell what it never had | *Trial*, one model | Talked round 5 of 5 times, 139 real values read without and 0 with | |
+| A decoy does more than a refusal | **Not shown.** Development runs found no difference in how long three models stay | Intervals contain zero | |
+
+![Caught sessions that still leaked](../writing/thesis/figures/leaked-sessions.png)
+
+![Two worlds: requests whose answers differ](../writing/thesis/figures/two-worlds.png)
+
+**How strongly to claim it.** Claims 2 and 3 are the paper's: they have a proof, a test that could have failed, and an earlier version of ours that did fail it. Claim 1 is the reason for them. Claims 5 to 7 are a second paper's.
+Claim 4 should be made with the two failed first contacts in the same sentence. Claim 8 waits for applications nobody has repaired it on.

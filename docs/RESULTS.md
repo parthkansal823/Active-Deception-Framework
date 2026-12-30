@@ -9,6 +9,10 @@ attacker simulation rather than the defence. The earlier v4 figures have been
 removed rather than kept alongside: where the two differ, the v4 ones were
 produced by a calibration bug, and §8 explains what happened.
 
+> **Semester 8** has its own results, with every table and graph: [SEM8_RESULTS.md](SEM8_RESULTS.md). Nothing on this page changed for it: the files
+> these numbers rest on are frozen. One reading did: the recall below holds for these corpora, in which no attacker hides an injection
+> behind long filler ([SEM8_RESULTS.md, section 10.5](SEM8_RESULTS.md#105-filler-that-hides-an-attack)).
+
 ## How these numbers were produced
 
 Each arm ran over 99 independent seeded traffic draws against one frozen model,

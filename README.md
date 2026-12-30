@@ -60,8 +60,16 @@ baits do, and a passing bait carries a certificate the engine checks at run time
 
 Semester 7 catches attackers, but the request that exposes them was still answered with real data.
 Semester 8 stops that request, keeps the attacker in a copy with a working fake database, and measures
-what private data leaves before, at and after the decision. It is **off by default**, so every
-semester 7 number can still be reproduced.
+what private data leaves before, at and after the decision. Then it goes further: with *own view* nobody has to be caught
+any more. It is **off by default**, so every semester 7 number can still be reproduced.
+
+**Read** [docs/SEM8_OVERVIEW.md](docs/SEM8_OVERVIEW.md) first (ten minutes, with pictures), then
+[SEM8_METHODOLOGY.md](docs/SEM8_METHODOLOGY.md) and [SEM8_RESULTS.md](docs/SEM8_RESULTS.md), or the thesis:
+[PDF](writing/thesis/THESIS.pdf), [Word](writing/thesis/THESIS.docx).
+
+![The whole work of semester 8 in one picture: one proxy, and four moments at which it acts](writing/thesis/figures/dia-overview.png)
+
+![Private facts that left before, at and after the decision, and those of attackers never caught](writing/thesis/figures/leak-by-moment.png)
 
 | Part | State (2026-12-30) |
 |---|---|
@@ -457,9 +465,13 @@ two load-bearing ablations — no-bait and no-notebook — are already done.)
 | [docs/REAL_ATTACK_EVAL.md](docs/REAL_ATTACK_EVAL.md)   | The defence against off-the-shelf attack tools we did not write (sqlmap, ghauri, wapiti, ZAP).                          |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md)             | Limitations, split into _eliminated_ (fixed) and _irreducible_.                                                         |
 | [docs/LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md) | Related work: 38 verified references, comparison tables, the gap matrix, and BibTeX.                                    |
-| [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)                 | **Semester 8:** what was built, development results, the rules for the reported run, known limits.                      |
+| [docs/SEM8_OVERVIEW.md](docs/SEM8_OVERVIEW.md)         | **Semester 8, start here:** the whole of it in plain language, with flowcharts, results at a glance and short answers.   |
+| [docs/SEM8_METHODOLOGY.md](docs/SEM8_METHODOLOGY.md)   | **Semester 8:** threat model, five proofs, how every part works, how it was measured.                                    |
+| [docs/SEM8_RESULTS.md](docs/SEM8_RESULTS.md)           | **Semester 8:** every table and graph, the discussion, and the register of what went wrong.                             |
+| [writing/thesis/](writing/thesis/THESIS.pdf)           | **The thesis of semester 8** (PDF, Word, Markdown), its chapters, 52 figures, diagrams as draw.io files.                 |
+| [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)                 | The log of semester 8: what was fixed before each run, all runs, known limits.                                          |
 | [docs/LITERATURE_REVIEW_SEM8.md](docs/LITERATURE_REVIEW_SEM8.md) | Related work for the second paper: containment and AI agents, and what we may and may not claim.              |
-| [writing/paper-containment/DRAFT.md](writing/paper-containment/DRAFT.md) | Draft of the second paper. Every result is still a marked gap.                                        |
+| [writing/paper-containment/DRAFT.md](writing/paper-containment/DRAFT.md) | The longer text behind the second paper ([PDF source](writing/paper-containment/latex/main.tex)).       |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md)             | The complete method: every formula, flowcharts, feature and metric tables, experimental design.                         |
 | [docs/SPEC_REVIEW.md](docs/SPEC_REVIEW.md)             | Gaps found in the spec while implementing it, and what was done about each.                                             |
 | [docs/DECISIONS.md](docs/DECISIONS.md)                 | Dated log of every judgement call. Re-read before each evaluation run.                                                  |
