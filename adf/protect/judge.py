@@ -237,7 +237,10 @@ class Judge(Investigation):
                     version = [x.version() for x in stores]
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     self.wrote: set[int] = set()            # requests that changed something
+                    self._begin(copies, stores, at_first)
                     for i, s in enumerate(self.sent):
+                        if self._next(i):
+                            version = [x.version() for x in stores]
                         if [x.version() for x in stores] != version:            # written after the last answer: nobody's evidence, but all copies start from the same
                             self._put_right(stores, meant)
                             version = [x.version() for x in stores]
@@ -248,6 +251,7 @@ class Judge(Investigation):
                             now = [x.version() for x in stores]
                         if now != version:
                             self.wrote.add(i)
+                        self._answered(i, now != version)
                         #: where this visitor's own data are different, so is what they write
                         theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(self.accounts.get(s.session, ()))}
                         left.append(self._put_right(stores, meant, theirs) if now != version else set())
@@ -259,6 +263,18 @@ class Judge(Investigation):
                     with contextlib.suppress(Exception):
                         f.result().stop()
         return answers, left
+
+    # adf/protect/retest.py does something at these three moments
+
+    def _begin(self, copies: list[Copy], stores: list, at_first: list[dict]) -> None:
+        """All copies are there, and nobody has asked them anything."""
+
+    def _next(self, i: int) -> bool:
+        """Before a request is made. True if the databases were changed for it."""
+        return False
+
+    def _answered(self, i: int, wrote: bool) -> None:
+        """After it was answered, and before the copies are made the same again."""
 
     def _tells(self, rows: list, k: int, t: str, r: int, n: int | None) -> bool:
         """Is this difference between copy `k` and the first more than something each copy draws for itself, or the time?"""

@@ -1,0 +1,144 @@
+"""
+Do tests made of attacks tell a right repair from a wrong one? (semester 8)
+
+    python -m tools.retest_eval vampi                # the switch of VAmPI's makers, which closes some of its holes
+    python -m tools.retest_eval juiceshop            # 18 repairs, right and wrong ones, written by the makers of Juice Shop
+
+The visitors are those of the breach evaluation, and their log is all the tests are made of. The truth about a repaired version is what the attackers' own clients receive when they
+visit it (tools/breach_eval.py, `truth`), or what its makers say. Beside every verdict stands what the old attack alone would have said. Goals, fixed before any of it was built:
+docs/SEM8_PLAN.md, "an attack becomes a test".
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import sqlite3
+import statistics
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+
+from adf.decoy import twin
+from adf.protect.breach import from_log
+from adf.protect.learn import Learnt
+from adf.protect.retest import Maker, Report, Tests, retest
+from adf.protect.site import Site
+from tools import breach_eval
+from tools.judge_eval import known, truth_of
+
+DEV_SEED, FRESH_SEED = 818_001, 1_690_000
+
+
+def visited(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many: int) -> tuple[list[dict], list[Path]]:
+    """Everybody visits this version once. What the attackers' own clients got is counted."""
+    work = folder / "work"
+    work.mkdir(parents=True)
+    source = work / "before.sqlite"
+    site.snapshot(source)
+    with contextlib.closing(sqlite3.connect(source)) as conn:
+        plan = twin.read_plan(conn, overrides=learnt.overrides)
+    met = breach_eval.sessions(name, site, plan, source, work, seed, many, "", learnt)
+    logs = sorted(work.glob("proxy*.jsonl"))
+    with ThreadPoolExecutor(6) as pool:
+        for r, got in zip(met, pool.map(lambda x: truth_of(x[1], site, learnt, logs, seed + 200, folder / f"truth{x[0]}"), enumerate(met)), strict=True):
+            r["got"] = got
+    return met, logs
+
+
+def made(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many: int) -> tuple[Tests, dict, list[dict]]:
+    """The tests, which kinds of attack each of them comes from, and the visits."""
+    met, logs = visited(name, site, learnt, folder / "visits", seed, many)
+    began, kind_of = time.monotonic(), {sid: r["kind"] for r in met for sid in r["sids"] if r["stream"] == "attack"}
+    maker = Maker(replace(site, database=str(folder / "visits/work/before.sqlite")), learnt, from_log(logs, everybody=True), folder / "holes", seed=seed + 300, say=lambda x: print("  ", x, flush=True))
+    tests = maker.make()
+    kinds = {h.form: sorted({kind_of.get(v, "an honest visitor") for v in maker.visits_of[h.form]}) for h in tests.holes}
+    print(f"   made in {time.monotonic() - began:.0f} seconds", flush=True)
+    return tests, kinds, met
+
+
+def said(report: Report) -> list[dict]:
+    return [{"hole": r.hole.name, "as_used": r.as_used, "others_open": len(r.open), "others": len(r.hole.ways), "unlike": r.unlike, "for_example": sorted({w.how for w, _ in r.open})[:6]} for r in report.results]
+
+
+def summary_of(tests: Tests, kinds: dict[str, list[str]], met: list[dict], control: Report) -> dict:
+    got = {r["kind"] for r in met if r["stream"] == "attack" and r["got"]}
+    return {"attack_kinds_that_got_data": len(got), "of_these_with_a_test": len(got & {k for x in kinds.values() for k in x}), "without_a_test": sorted(got - {k for x in kinds.values() for k in x}),
+            "holes": len(tests.holes), "lost": tests.lost, "from_honest_visits": [f for f, x in kinds.items() if "an honest visitor" in x],
+            "requests_in_a_test_median": statistics.median(len(h.steps) for h in tests.holes), "requests_in_a_test_most": max(len(h.steps) for h in tests.holes),
+            "other_ways": sum(len(h.ways) for h in tests.holes), "of_these_worked": sum(w.worked for h in tests.holes for w in h.ways), "honest_requests": control.asked,
+            "same_version": {"open": len(control.open), "honest_differ": len(control.differ)}}
+
+
+def real_values_in(folder: Path, site: Site, learnt: Learnt) -> int:
+    """How many private values of the real database stand in the files that are given away, looked for by code that has nothing to do with how they were taken out."""
+    with contextlib.closing(sqlite3.connect(site.database)) as conn:
+        plan = twin.read_plan(conn, overrides=learnt.kinds())
+        public = twin.public_text(conn, plan)
+        private = {v for v in twin.private_values(conn, plan) if v not in public}
+    with contextlib.closing(sqlite3.connect(folder / "people.sqlite")) as conn:
+        text = "\n".join([*conn.iterdump(), *((folder / f).read_text(encoding="utf-8") for f in ("tests.json", "learnt.json"))])
+    return sum(v in text or json.dumps(v, ensure_ascii=False)[1:-1] in text for v in private)
+
+
+def vampi(site: Site, learnt: Learnt, tests: Tests, kinds: dict, met: list[dict], folder: Path, seed: int, many: int) -> dict:
+    """The version with the makers' switch off. A kind of attack is open if its own client still gets somebody else's data there."""
+    repaired = replace(site, environment={**site.environment, "vulnerable": "0"})
+    with ThreadPoolExecutor(2) as pool:
+        visits = pool.submit(visited, "vampi", repaired, learnt, folder / "again", seed, many)
+        report = pool.submit(retest, folder / "holes", repaired).result()
+        after, _ = visits.result()
+    print("\n".join("   " + x for x in report.lines()))
+    return {"repaired": compare(met, after, kinds, report)}
+
+
+def compare(met: list[dict], after: list[dict], kinds: dict[str, list[str]], report: Report) -> dict:
+    got = lambda rows: {k: sum(r["got"] > 0 for r in rows if r["kind"] == k) for k in {r["kind"] for r in rows if r["stream"] == "attack"}}
+    before, now, rows = got(met), got(after), []
+    for k in sorted(k for k, n in before.items() if n):
+        its = [r for r in report.results if k in kinds[r.hole.form]]
+        rows.append({"kind": k, "visits_that_got_data": before[k], "and_now": now[k], "holes": [r.hole.name for r in its], "as_used": any(r.as_used for r in its), "open": any(r.as_used or r.open for r in its), "unknown": any(r.unlike for r in its)})
+    return {"kinds": rows, "agree": sum(r["as_used"] == bool(r["and_now"]) and bool(r["holes"]) for r in rows), "of": len(rows), "closed_and_right": sum(not r["open"] and not r["and_now"] for r in rows),
+            "honest_differ": report.differ, "honest_requests": report.asked, "said": said(report), "seconds": round(report.seconds, 1)}
+
+
+REPAIRS = {"vampi": vampi}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("application", choices=REPAIRS)
+    ap.add_argument("--sessions", type=int, default=1, help="per kind of visitor")
+    ap.add_argument("--seed", type=int, default=DEV_SEED)
+    ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
+    ap.add_argument("--learnt", default="", help="a folder to keep the site and what was learnt in, for the next run")
+    ap.add_argument("--keep", default="", help="keep the tests in this folder")
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+    seed, name = FRESH_SEED if args.fresh_seeds else args.seed, args.application
+    out = Path(args.out or f"data/eval/retest_{name}{'' if args.fresh_seeds else '_dev'}.json")
+    if args.fresh_seeds and out.exists():
+        raise SystemExit(f"{out} exists: the reported run is made once.")
+    began = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="adf-retest-eval-") as d:
+        site, learnt = known(name, Path(args.learnt or d) / name, seed)
+        folder = Path(args.keep or d) / "run"
+        folder.mkdir(parents=True)
+        tests, kinds, met = made(name, site, learnt, folder, seed, args.sessions)
+        control = retest(folder / "holes", site)
+        result = {"application": name, "seed": seed, "sessions_per_kind": args.sessions, "summary": summary_of(tests, kinds, met, control) | {"real_values_in_the_files": real_values_in(folder / "holes", site, learnt)},
+                  "holes": [{"name": h.name, "does": h.does, "visits": h.visits, "requests": len(h.steps), "ways": len(h.ways), "worked": sum(w.worked for w in h.ways), "kinds": kinds[h.form]} for h in tests.holes],
+                  "control": said(control), "control_differ": control.differ}
+        print(json.dumps(result["summary"], indent=1), flush=True)
+        result |= REPAIRS[name](site, learnt, tests, kinds, met, folder, seed, args.sessions)
+    result["seconds"] = round(time.monotonic() - began)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in result.items() if k not in ("holes", "control", "summary")}, indent=1, ensure_ascii=False)[:6000], f"\nwritten to {out} ({result['seconds']} s)")
+
+
+if __name__ == "__main__":
+    main()

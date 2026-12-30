@@ -191,6 +191,14 @@ class Trial:
         except sqlite3.Error:
             self._sequence = {}
 
+    def forget(self) -> bool:
+        """Nothing that was written down so far counts. For adf/protect/retest.py, where the copy itself is what is looked at. True if there was something."""
+        self._mark = 0
+        there = self._db.execute(f"SELECT 1 FROM {_LOG} LIMIT 1").fetchone() is not None
+        if there:
+            self._db.execute(f"DELETE FROM {_LOG}")
+        return there
+
     def was_late(self, seconds: float = _AT_FIRST) -> None:
         self._latest = max(self._latest, seconds)
 

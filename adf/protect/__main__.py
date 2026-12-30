@@ -9,6 +9,7 @@ Protect a website with own view, without describing it first.
 `judge` reads the log and says who got data of others at all, also those nobody had noticed.
 `teach` lets the detector learn from the judge which requests are dangerous on this site.
 `day` does these three for a whole log and writes one page about it.
+`holes` makes tests out of what attackers did, with invented people in them. `retest` tries a repaired version of the application with them.
 `trace` takes a file that was found somewhere and says which visitor had what is in it.
 `watch` stands in front of the real one, changes nothing and writes everything down for these.
 `serve` stands in front of the real one and protects it. The folder of the site holds real private data while it serves: protect it like the database.
@@ -32,6 +33,8 @@ from adf.protect.day import MOST, look, page
 from adf.protect.judge import Judge, lines
 from adf.protect.learn import Learner, Learnt, make_twin
 from adf.protect.mix import choose
+from adf.protect.retest import Maker
+from adf.protect.retest import retest as try_again
 from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
 from adf.protect.teach import about_sites, read, save, site_dialect, verdicts_on, visits
@@ -225,6 +228,46 @@ def day(args) -> int:
     return 1 if found.cases else 0
 
 
+def holes(args) -> int:
+    """What attackers did, as tests for whoever repairs the site."""
+    folder, out = Path(args.site), Path(args.out or Path(args.site) / "holes")
+    if (out / "tests.json").exists() and not args.again:
+        raise SystemExit(f"{out} holds earlier tests. Give another folder with --out, or --again to replace them.")
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.database:
+        site.database = args.database
+    if site.server:
+        raise SystemExit("Tests of attacks can be made for sites that keep their data in SQLite only.")
+    if not (sent := from_log(logs_of(args), everybody=True)):
+        print("The log has no request in it that was answered by the site itself.")
+        return 0
+    tests = Maker(site, learnt, sent, out, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words, not_hostile=args.not_hostile, say=print).make()
+    for n, h in enumerate(tests.holes, 1):
+        print(f"  {n}. {h.name}  (it {h.does} what is others'; {h.visits} visits; {len(h.steps)} request{'s' * (len(h.steps) > 1)}, and {len(h.ways)} other ways to ask)")
+    print("\n".join(f"  NO TEST: {x}" for x in tests.lost))
+    if tests.holes:
+        print(f"Written to {out}. All people in it are invented, and what the attacker typed stands there as they typed it. Next, with the repaired version:\n  python -m adf.protect retest --holes {out} --start '...'")
+    return 0
+
+
+def retest(args) -> int:
+    """Is it closed now, and does everything else still work? 0: yes. 1: no. 2: it does not run with these data."""
+    folder = Path(args.holes)
+    if not (folder / "tests.json").exists():
+        raise SystemExit(f"There are no tests in {folder}: python -m adf.protect holes")
+    inside = args.inside or (Site.load(Path(args.site) / "site.json").inside if (Path(args.site) / "site.json").exists() else "")
+    if not inside:
+        raise SystemExit("Where in {data} does the application look for its database? --inside")
+    try:
+        report = try_again(folder, Site(args.start, str(folder / "people.sqlite"), args.folder, inside))
+    except RuntimeError as e:
+        print(f"This version does not run with the database of the tests: {e}")
+        return 2
+    print("\n".join(report.lines()))
+    print(f"\n{'REPAIRED' if report.passed else 'NOT YET'}. {report.copies} copies, {report.seconds:.0f} seconds. An answer that is different may be meant: that is for a person to say.")
+    return 0 if report.passed else 1
+
+
 def trace(args) -> int:
     """A file was found somewhere: who of the visitors had what is in it?"""
     folder = Path(args.site)
@@ -308,6 +351,23 @@ def main() -> int:
     p.add_argument("--most", type=int, default=MOST, help="so many visitors get a breach report, those who got most first")
     p.add_argument("--out", default="today.html")
     p.set_defaults(do=day)
+    p = todo.add_parser("holes", help="make tests out of what attackers did, with invented people in them, for whoever repairs the site")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session that was allowed to see what it saw")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="roles that may change what is others', beside admin, staff, moderator and the like")
+    p.add_argument("--out", default="", help="a folder. Default: holes, in the site's folder")
+    p.add_argument("--again", action="store_true", help="replace earlier tests")
+    p.set_defaults(do=holes)
+    p = todo.add_parser("retest", help="is the hole closed in this version, also for those who ask in another way, and does everything else still work?")
+    p.add_argument("--holes", default="site/holes", help="the folder `holes` has written")
+    p.add_argument("--start", required=True, help="the command that starts the repaired version, with {port} and, if it needs them, {data} and {database}")
+    p.add_argument("--folder", default="", help="its own folder, if it runs from there")
+    p.add_argument("--inside", default="", help="where in {data} it looks for its database. Default: as in the site's folder")
+    p.add_argument("--site", default="site")
+    p.set_defaults(do=retest)
     p = todo.add_parser("trace", help="a file with data was found somewhere: is it from this site, is it real, and which visitor had it?")
     p.add_argument("--leak", required=True, help="what was found: a table, JSON, a page, SQL, any text, an SQLite database, a picture, or a folder of these")
     p.add_argument("--site", default="site")
