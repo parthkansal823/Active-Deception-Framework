@@ -115,6 +115,11 @@ def _statements(value: str):
         yield said, f"SELECT a FROM t ORDER BY {value}"
 
 
+def breaks(value: str) -> bool:
+    """Does it leave its quotes, SQL or not? Then an error may be its doing, and trying that out is how an injection is looked for."""
+    return any(_leaves(text, quote) >= 0 for text in (value, urllib.parse.unquote(value)) for quote in ("'", '"')) or value.endswith("\\")
+
+
 @functools.lru_cache(4096)
 def injects(value: str) -> bool:
     """Does it leave the place it was typed into, and is what comes out still SQL?"""

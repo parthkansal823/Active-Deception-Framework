@@ -208,7 +208,9 @@ Fixed now, before any final number exists.
    | Portal, scripts | `tools.containment_eval --seeds 20 --fresh-seeds` |
    | Portal, honest searches with an apostrophe | `tools.apostrophe_portal --sessions 20 --fresh-seeds` |
    | Portal, injections behind filler and failed logins | `tools.padded_portal --sessions 10 --fresh-seeds` (from the third run on) |
-   | Juice Shop, scripts | `tools.twin_eval --sessions 48 --fresh-seeds` |
+   | Portal, scripts, the same traffic with the two other detectors | `tools.containment_eval --seeds 20 --arms forward_first,contain --detector limited --fresh-seeds`, and `second` (from the third run on) |
+   | Inputs others collected: the half nobody has looked at | `tools.foreign_inputs --fresh-seeds` (from the third run on; needs `LIBINJECTION`) |
+   | Juice Shop, scripts | `tools.twin_eval --sessions 48 --fresh-seeds`; and with `--second` (from the third run on) |
    | Own view, Juice Shop, suspects moved; and with `--nobody-moved` | `tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds` |
    | Hiding values instead | the same with `--redact` |
    | Two identities | `tools.two_identities --shards 2 --fresh-seeds` |
@@ -219,6 +221,7 @@ Fixed now, before any final number exists.
    | Settings nobody wrote: memos, VAmPI, Juice Shop | `tools.protect_eval <application> --sessions 12 --shards 3, 2, 4 --fresh-seeds`, into `protect/` |
    | An application it was not made with: Vikunja | `tools.stranger_eval --fresh-seeds` (one size: 12 people) |
    | Whose data had left: VAmPI, memos, Juice Shop | `tools.breach_eval <application> --sessions 2 --fresh-seeds` (from the third run on) |
+   | Who was it: the judge on VAmPI, memos, Juice Shop, both detectors beside it | `tools.judge_eval <application> --sessions 2 --fresh-seeds` (from the third run on) |
    | A decoy that is made slow | `tools.slow_decoy` (no seeds) |
    | Times with own view; and `--without` | `tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds`, one set of copies |
    | Can the decoy be told by its speed, portal and Juice Shop | `tools.timing_equivalence`, 150 and 60 pairs |
@@ -245,7 +248,7 @@ Fixed now, before any final number exists.
    Before the second one the steps that broke ran in full size on development seeds.
 
    **The third (tag `sem8-eval-3`).** The second had finished, and its results showed four faults that could be repaired (section "four faults of the reported run, and a breach report"). The code changed, so rule 4 applies: all steps again, on seeds that are 200_000 higher, and
-   the breach report on 1_330_000. This is a run made *after* reading results, unlike the second. What was to be reached was written down before the code, both runs are kept, and the paper gives the old number beside the new one wherever a repair changed it.
+   the breach report on 1_330_000 and the judge on 1_440_000. This is a run made *after* reading results, unlike the second. What was to be reached was written down before the code, both runs are kept, and the paper gives the old number beside the new one wherever a repair changed it.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
@@ -1087,6 +1090,46 @@ says at which request it was visible first; (5) beside it, on the same log: the 
 
 - **E, the 20 honest visitors** all pasted the one sentence written to be difficult: "Please select one of the dates from the list and order by Friday". The frozen meter takes "select ... from" for SQL, with the limit and without. This is a false alarm of the detector that stays.
 - **E, the filler was found by accident.** The brackets of the second hole were let through on Juice Shop at a depth where nothing stumbled yet. They were simply long. Two such requests returned 55 private facts there, in the arm with both rules, and nobody was caught. With the repair they are refused.
+
+**What came of F, the second detector** (2026-12-30, development seeds; "first" is the first one with its limits and names on, on the same traffic):
+
+| | First | Second | Goal |
+|---|---|---|---|
+| (1) Portal, 180 attack sessions: caught | 167 | **174** | no kind worse: met in total, **missed for one kind** (below) |
+| of these: obfuscated injections, 60 | 51 | **60** | every injection: met |
+| walking through records on the pages, 30 | **26** | 24 | |
+| (3) Honest sessions moved: portal, 120 | 0 | 0 | none: met |
+| portal, difficult long texts, 40 | 10 | **0** | none: met |
+| Juice Shop, 50; VAmPI, 26; memos, 32 | 5; 6; 2 | **0; 0; 0** | no more than the first: met |
+| (4) Injections behind filler or after failed logins, 102 | 102 | 102 | none lost, without the limits: met |
+| (5) Sessions decided otherwise with containment, 300 | 0 | 0 | none: met |
+| (6) Inputs others collected, development half: attacks recognised, 1,270 | **1,037** | 705 | more than the first: **missed** |
+| harmless texts taken for attacks, 206 | 20 | **7** | fewer: met |
+| Attackers on Juice Shop, VAmPI, memos who had obtained something, 24; 16; 14 | **16**; 4; 0 | 14; **6**; 0 | (not a goal: most of them send no payload) |
+
+- **It was worse at first, and only the second application showed it.** Fitted on the portal, one error of any kind was enough to be moved, a page that does not exist or a form filled in badly. On the portal honest visitors hardly ever meet an error; in front of VAmPI 12 of 26 did (the first detector: 6).
+  Now an error counts only if what was typed may have caused it, because it left its quotes. The portal's numbers alone (180 of 180 and nobody honest) had looked perfect. *That is the finding:* a detector fitted on one site learns what is unusual on that site.
+- **What that cost.** Errors had also given away those who walk through record numbers. In their place the detector now counts different numbers that were asked for and refused. Six of the 30 who walk through pages met fewer than two gaps and are missed. They look like somebody with an old link. They are the judge's.
+- **Goal (6) is half missed.** A real parser is stricter than a list of words. It does not know much of what only SQL Server, Oracle or MySQL understand, nor whole statements that would never fit behind a quote. The list of words recognises more of them, and takes "select one of the dates from the list" for one.
+- *So the first stays the default*, as was laid down before. The second is better where honest visitors must not be disturbed, the first where others' collections of injections are the measure.
+
+**What came of G, the judge** (2026-12-30, two visitors of each kind, seed 999_001; the rules were adjusted on 990_001):
+
+| | Juice Shop | memos | VAmPI | Goal |
+|---|---|---|---|---|
+| (1) Attack sessions that had obtained something, named | 22 of 24 | 14 of 14 | 16 of 16 | all: **missed on Juice Shop** |
+| (2) Honest sessions named | 0 of 50 | 3 of 32 | 0 of 26 | none but administrators: **missed once**, repaired |
+| (5) The same attack sessions, moved by the first detector; by the second | 16; 14 | 0; 0 | 4; 6 | beside it |
+| Honest sessions, moved by the first; by the second | 5; 0 | 2; 0 | 6; 0 | beside it |
+| (3) Seconds to judge; seconds the traffic took, without pauses | 61; 44 | 29; 13 | 16; 15 | faster: **missed** |
+
+- **The two attackers it does not name** open one public page that shows more than it should, as every honest visitor of the shop does. What they obtain is the same, so nothing can tell them apart.
+- **Three honest sessions on memos.** Two are the administrator, who reads other people's data by their office. The third was a newcomer who had written a note, and that was a fault of ours: one copy of eleven had stored the time one second later than the others, and the judge took it for a trace of other people's data.
+  Times a moment apart say nothing now. Three runs after the repair, 989_001 (memos and VAmPI) and 989_501 (memos): 58 of 58 attack sessions named, and of 122 honest ones the six administrators of memos.
+- **Slower than traffic without pauses.** Real visitors pause, and our scripts do not. The time does not grow with the number of people but with the number of requests.
+- **What was changed on the way:** all copies go in step and are put right after every change, or one injection that wrote something would make every honest visitor after it look different (11 of 25 on Juice Shop). A login counts as theirs only if it worked, since VAmPI refuses with status 200: otherwise typing a victim's name
+  would have made the victim's data the attacker's own.
+- *The large language model beside it* has a tool and a guide ([HEAVY_MODEL_ON_A_PC.md](HEAVY_MODEL_ON_A_PC.md)) and no results yet.
 
 *What D cannot see:* data kept outside the database (it only finds values there that it knows), what is read from how long an answer takes, answers that come out differently from the log (it lists them), and columns the copy keeps, such as dates and states. An answer of one bit
 could by chance stay the same under all four other values of its owner: 1 in 16 for a single request, and much less for a reading of many.

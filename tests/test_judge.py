@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from adf.protect.breach import Sent, codes
-from adf.protect.judge import MANY, Declared, Judge, Verdict
+from adf.protect.judge import MANY, Declared, Judge, Verdict, _same_but_for_the_clock
 from adf.protect.learn import Learnt
 from adf.protect.site import Site
 from tests import leaky_app
@@ -78,6 +78,31 @@ def test_what_an_attack_leaves_behind_is_held_against_nobody_else(site):
     out = _judged(site, _adds("early", "Before"), _adds("sneaks", sneaks), _adds("sometimes", sometimes), _adds("late", "After"), _asks("late", ""), _asks("reads", ""))
     assert out["sneaks"].of_others == [0], "its answer says nothing, what it wrote does"
     assert not any(out[s].hostile for s in ("early", "late", "reads"))
+
+
+@pytest.mark.parametrize("a, b, same", [
+    (1798607900, 1798607901, True), (1798607900123, 1798607901004, True), (1798607900.2, 1798607901.1, True), (1798607900, 1798694300, False), (12, 13, False), (12, 12, True), (None, 5, False),
+    ("2026-12-30 10:46:05.999 +00:00", "2026-12-30 10:46:06.001 +00:00", True), ("2026-12-30T10:46:05Z", "2026-12-30T10:46:06Z", True), ("2026-12-30 10:00:00", "2026-11-02 15:30:00", False),
+    ('{"at": "2026-12-30T10:46:05Z", "of": "greta"}', '{"at": "2026-12-30T10:46:06Z", "of": "greta"}', True),
+    ('{"at": "2026-12-30T10:46:05Z", "of": "greta"}', '{"at": "2026-12-30T10:46:06Z", "of": "amara"}', False), ("a", "b", False), ("a", "a", True)])
+def test_a_second_that_passes_says_nothing_about_anybody(a, b, same):
+    assert _same_but_for_the_clock(a, b) is same
+
+
+def test_somebody_who_writes_when_the_second_changes_is_not_an_attacker(site, monkeypatch):
+    """One honest session in 32 on memos: one of eleven copies had written its row a second later, and the three that are alike had not."""
+    rows, seen = Judge._rows, []
+
+    def later(self, conn):
+        if conn not in seen:
+            seen.append(conn)
+        out = rows(self, conn)
+        if seen.index(conn) == 5:                       # one of the copies in which people have other data
+            out["pages"] = {r: (*row[:-1], row[-1] + 1 if row[-1] else 0) for r, row in out["pages"].items()}
+        return out
+    monkeypatch.setattr(Judge, "_rows", later)
+    out = _judged(site, _adds("honest", "Before"), _asks("honest", "hours"))["honest"]
+    assert len(seen) > 5 and not out.hostile
 
 
 def test_pages_declared_to_show_something_and_how_much_of_it_is_too_much(site):

@@ -10,7 +10,8 @@ import pytest
 from adf.features import ALL_FEATURES, MALICE_FEATURES
 from adf.features.second import SecondExtractor, typed_values
 from adf.meter import DualMeter
-from adf.meter.sql_shape import injects
+from adf.config import costs
+from adf.meter.sql_shape import breaks, injects
 from adf.proxy.dialect import Dialect
 from adf.proxy.proxy import METERS
 from adf.schema import Record
@@ -56,6 +57,40 @@ def _record(path="/search", **request) -> Record:
     for k, v in request.items():
         setattr(r.request, k, v)
     return r
+
+
+@pytest.mark.parametrize("asked", [
+    [("/robots.txt", {}, 404)], [("/", {}, 200), ("/me", {}, 401), ("/books/A book nobody has", {}, 401)], [("/search", {"query_params": {"q": ["nothing found"]}}, 404)] * 4,
+    [("/books", {"method": "POST", "body": "Without a secret", "content_type": "application/json"}, 400)] * 3, [("/books", {}, 500)], [("/login", {"method": "POST", "body": "username=ravi"}, 401)] * 3])
+def test_an_error_that_the_visitor_did_not_cause_moves_nobody(asked):
+    """In front of VAmPI, 12 of 26 honest visitors were moved for one 400, 401 or 404: the portal has hardly any, and the weight was fitted there."""
+    meter, measure, table = DualMeter.load(METERS["second"]), SecondExtractor(), costs()
+    for path, request, status in asked:
+        record = _record(path, **request)
+        record.response.status = status
+        p = meter.score(measure.observe(record)).malice
+    assert table.expected_cost("divert", p) >= table.expected_cost("pass", p), p
+
+
+def test_an_error_after_a_broken_quote_counts():
+    assert breaks("policy'") and breaks('a"b') and breaks("%27") and breaks("x\\") and not breaks("it''s") and not breaks("1 or 1")
+    record = _record(query_params={"q": ["policy'"]})
+    record.response.status = 500
+    assert SecondExtractor().observe(record)["mal_error_ratio"] == 1.0
+    record.response.status = 200
+    assert SecondExtractor().observe(record)["mal_error_ratio"] == 0.0
+    code = _record("/otp", method="POST", body="code=1234")
+    code.response.status = 401
+    assert SecondExtractor().observe(code)["mal_error_ratio"] == 1.0, "a guessed code"
+
+
+def test_one_dead_link_is_nothing_and_one_number_after_the_other_is():
+    measure, seen = SecondExtractor(), []
+    for path, status in (("/records/4", 200), ("/records/13", 404), ("/records/13", 404), ("/profile/13", 404), ("/records/17", 404), ("/records/21", 403), ("/records/5", 200)):
+        record = _record(path)
+        record.response.status = status
+        seen.append(measure.observe(record)["mal_param_mutation"])
+    assert seen == [0, 0, 0, 0, 1, 2, 2]
 
 
 def test_the_features_keep_their_names_and_the_dialect_keeps_the_values_apart():

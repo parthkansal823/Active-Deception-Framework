@@ -2305,6 +2305,12 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported ru
   another detector of it and cut the tie to semester 7's numbers; and scoring only the first 83 characters, which hides whatever stands behind them.
 - **A detector that stumbles does not let through any more, with containment on.** NFR-04 of semester 7 says that a bug in the detection must not cost a visitor their answer. That is right for a bug and wrong for a stumble that the visitor causes. JSON nested some thousand levels deep did. Such a
   body is refused, and an answer that could not be judged is not shown.
-- **No further search for ways past the detector.** It would not end, and the detector is semester 7's. What else turns up is written down.
+- **No further search for ways past the frozen detector.** It would not end, and the detector is semester 7's. What else turns up is written down. (A second detector was built beside it the same day, see below. The frozen one is still not repaired.)
+- **A second detector beside the first, and the first stays the default.** The team asked for a better one. Changing the frozen one would have made all numbers of semester 7 somebody else's, so it can be chosen instead (`application.meter: second`). It asks an SQL parser and not a list of words. *Rejected:* making it the default, because it recognises fewer
+  of the injections that others collected; a parser for each kind of database, which is another dependency and which we could not test against real servers.
+- **An error is evidence only if the visitor may have caused it.** The first fit of the second detector was perfect on the portal and moved 12 of 26 honest visitors of VAmPI for a single 400, 401 or 404.
+- **Late but certain, beside early but guessed.** With own view nothing real leaves whether or not somebody is caught, so a judge may take its time. It names whoever *got* data of others (`python -m adf.protect judge`). *Rejected:* letting it decide in the proxy, where it would have to answer before the visitor does.
+  *Rejected as a part of it:* a language model. It can be talked to by the very text it reads; it is only compared.
+- *Lesson:* perfect numbers on the application a detector was fitted on are no news. The second application was worth more than twenty more seeds.
 - *Lesson:* a linear score has no idea where its data ended. For every feature with a good sign, ask what happens if somebody sends a thousand times as much of it.
 - *Lesson:* when the report named people whom the "truth" did not have, the truth was wrong and not the report. A measure that is written by the same hand as the method shares its blind spots; reading single cases found it, the totals did not.

@@ -76,6 +76,9 @@ semester 7 number can still be reproduced.
 | Own view's proposition as a test: two databases that differ only in others' data | Reported run done: 0 of 1,440 answers differ on each of two applications (289 and 347 without a defence) |
 | `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. SQLite only |
 | `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Built. Development runs: all 489 people in 27 attacks named, nobody without reason; searching the answers finds 363. In the third reported run |
+| `python -m adf.protect judge`: who got data of others? It makes all requests of a log again on copies in which half of the people have other data, and names whoever's answers depended on somebody else | Built. Development runs: 52 of 54 attack sessions named that had obtained something, also those that read one record after the other; honest sessions: administrators only, after one fault was repaired. In the third reported run |
+| A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Built, off by default. Development runs: 174 of 180 attackers on the portal (the first: 167), no honest visitor moved on any of four applications (the first: up to 6 of 26). **Weaker** on injections others collected: 705 of 1,270 against 1,037 |
+| A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
 | Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired or answered on development seeds ([SEM8_PLAN.md](docs/SEM8_PLAN.md)). In the third reported run |
 | An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 96 of 96 pass (it is semester 7's). Repaired without refitting it: 96 of 96 caught on development seeds. In the third reported run |
 | An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
@@ -151,7 +154,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1039 tests
+pytest                                    # 1108 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -232,7 +235,12 @@ everywhere else ([docs/IDEAS_SEM8.md](docs/IDEAS_SEM8.md), section 0).
 python -m adf.protect breach --site site --log <the proxy's log, proxy.*.jsonl> --database <a backup from that day> --out report.txt
 ```
 
-It names the people, how each one's data got out, and which of the attacker's answers it could not get again. It does not see what was read outside the database or guessed from times. The report itself holds private data.
+```bash
+# judge: nobody was caught, or not everybody. Who got data of somebody else? Every session in the log is judged
+python -m adf.protect judge --site site --log <the proxy's log> --database <a backup from that day>
+```
+
+`breach` names the people, and which of the attacker's answers it could not get again. It does not see what was read outside the database or guessed from times. The report itself holds private data.
 
 Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
 an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite databases only; no WebSocket; changes still reach the real site, so an attack that destroys something is
@@ -297,7 +305,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1039 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1108 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

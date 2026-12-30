@@ -2,7 +2,7 @@
 
 **For the paper _Caught but Not Contained_** (`writing/paper-containment/DRAFT.md`). The semester 7
 review, on *when* to deceive, is [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md); its papers are cited
-here as [R1] to [R38]. New papers are [S1] to [S39]. BibTeX: `writing/paper-containment/refs.bib`.
+here as [R1] to [R38]. New papers are [S1] to [S42]. BibTeX: `writing/paper-containment/refs.bib`.
 
 Written on 2026-12-29 by Claude, for the team to check and rewrite in its own words.
 
@@ -344,6 +344,11 @@ So these are **not ours**: finding what an answer depends on by making it again 
 web application nobody has to change or repair, with *people* as what is changed, for data that leaves encoded or one bit at a time, and with the check that the list is complete. [S34] and [S35] know the queries, so they see more than we do where a database log exists.
 Read [S34] and [S35] in full before the paper says more than this.
 
+**The judge** (2026-12-30): that a copy with other data shows what an answer depends on is TightLip's [S40]. It runs a second process with scrubbed data inside the operating system, compares what the two send, and stops or swaps the output of *one program*. It does not say which visitor was
+to blame and does not ask whose data it was. We use the same principle on the visitors of a web application: many at once, from the log, after the answer, and a visitor's own data does not count against them. That it may come after the answer is due to own view. We found no paper that does this; a search cannot show that there is none.
+
+**The second detector** (2026-12-30): asking a parser instead of a list of words is not ours. Su and Wassermann [S41] compare the parsed statement inside the application, which needs the application's code. libinjection [S42] looks at token patterns and needs none. Ours needs none either and asks a real SQL parser about a few typical places. We claim only the measurement beside the frozen detector.
+
 **Filler** (2026-12-30): that a learned filter can be talked round by rewriting an injection without changing what it does is known [S39]. New to us was only that our own could. We claim the measurement and a repair that needs no refitting, not the attack.
 
 **One clock** (2026-12-30) is an application of [S37, S38], not an idea of ours. They hide *what* a secret is, we hide *which of two servers* answered.
@@ -476,6 +481,12 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S38]** D. Zhang, A. Askarov, A. C. Myers, "Predictive Mitigation of Timing Channels in Interactive Systems," in *ACM CCS*, 2011 [abstract]; built a proxy for HTTP. https://www.cs.cornell.edu/andru/papers/gentiming.html
 
 **[S39]** L. Demetrio, A. Valenza, G. Costa, G. Lagorio, "WAF-A-MoLE: Evading Web Application Firewalls through Adversarial Machine Learning," in *ACM SAC*, 2020, arXiv:2001.01952 [abstract]. https://arxiv.org/abs/2001.01952
+
+**[S40]** A. R. Yumerefendi, B. Mickle, L. P. Cox, "TightLip: Keeping Applications from Spilling the Beans," in *NSDI*, 2007 [parts]. https://www.usenix.org/legacy/events/nsdi07/tech/full_papers/yumerefendi/yumerefendi.pdf
+
+**[S41]** Z. Su, G. Wassermann, "The Essence of Command Injection Attacks in Web Applications," in *POPL*, 2006, pp. 372–382 [not read; from the abstract and from papers that cite it]. doi:10.1145/1111037.1111070
+
+**[S42]** N. Galbreath, libinjection: a tokeniser that recognises SQL injection by the pattern of its first tokens [its code and its collection of inputs, commit 40946c5c]. https://github.com/libinjection/libinjection
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

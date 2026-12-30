@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import re
 import sqlite3
@@ -326,18 +327,21 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=DEV_SEED)
     ap.add_argument("--fresh-seeds", action="store_true",
                     help="the seeds kept aside for the reported run; use them once, with the tagged code")
+    ap.add_argument("--second", action="store_true", help="with the second detector, and only the arm that is adapted to the application")
     ap.add_argument("--port-base", type=int, default=23000)
     ap.add_argument("--out", default=None, help="default: data/eval/twin_juiceshop[_dev].json")
     args = ap.parse_args()
     if args.fresh_seeds:
         args.seed = FRESH_SEED
+    if args.second:
+        os.environ["ADF_APPLICATION__METER"] = "second"
     args.out = args.out or f"data/eval/twin_juiceshop{'' if args.fresh_seeds else '_dev'}.json"
     if args.fresh_seeds and Path(args.out).exists():
         raise SystemExit(f"{args.out} exists: the reported run is made once. Move it away if the code has changed.")
-    started, result = time.time(), {"sessions_per_stream": args.sessions, "seed": args.seed, "arms": {}}
+    started, result = time.time(), {"sessions_per_stream": args.sessions, "seed": args.seed, "detector": "second" if args.second else "frozen", "arms": {}}
     with tempfile.TemporaryDirectory() as d, two_copies(Path(d), args.port_base, name="adf-twineval") as (copies, plan):
         result["parity"] = parity(args.port_base)
-        for i, arm in enumerate(ARMS):
+        for i, arm in enumerate(["adapted"] if args.second else ARMS):
             done = run_arm(arm, Path(d), copies, plan, args.sessions, args.seed, args.port_base, args.port_base + 10 + i)
             result["arms"][arm] = {"summary": summarise(done), "sessions": done["rows"]}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)

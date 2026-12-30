@@ -34,10 +34,12 @@ import urllib.parse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 from adf.decoy.twin import _q
 from adf.protect.breach import _SAME, Investigation, Sent, _drawn, _pieces, _short, codes
+from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
 from adf.proxy.ownview import expand
 
@@ -59,6 +61,27 @@ class Verdict:
     @property
     def hostile(self) -> bool:
         return bool(self.of_others)
+
+
+def _moment(text: str) -> float:
+    with contextlib.suppress(ValueError):
+        return datetime.fromisoformat(re.sub(r" (?=[+-]\d\d:)", "", text)).replace(tzinfo=None).timestamp()
+    try:
+        t = float(text)
+    except ValueError:
+        return float("nan")
+    while t > 1e11:                             # thousandths, millionths
+        t /= 1000
+    return t
+
+
+def _same_but_for_the_clock(a: object, b: object) -> bool:
+    """One copy may write the time on the other side of a second. That says when, not whose data it was. Times further apart may be somebody's appointment."""
+    if isinstance(a, int | float) and isinstance(b, int | float):
+        return a == b or min(a, b) > 1.6e9 and abs(_moment(str(a)) - _moment(str(b))) <= 60
+    if not (isinstance(a, str) and isinstance(b, str)) or _LATE.sub("T", a) != _LATE.sub("T", b):
+        return a == b
+    return all(abs(_moment(x[0]) - _moment(y[0])) <= 60 for x, y in zip(_LATE.finditer(a), _LATE.finditer(b), strict=True))
 
 
 class Declared:
@@ -199,7 +222,7 @@ class Judge(Investigation):
         for d in differs[1:_SAME]:
             self.draws |= {(t, n) for t, _, n in d}
         for k, d in enumerate(differs):
-            if k >= _SAME and any((t, n) not in self.draws for t, _, n in d):
+            if k >= _SAME and any((t, n) not in self.draws and (n is None or not _same_but_for_the_clock(rows[0][t][r][n], rows[k][t][r][n])) for t, r, n in d):
                 out.add(k - _SAME)
             # what each copy draws for itself is no evidence, but it is made the same too: the answer to a riddle has to be right in all of them or in none
             if wrong := {(t, r) for t, r, _ in d}:

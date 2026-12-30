@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **1039 tests pass** (`pytest`).
+are the authoritative record. All **1108 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -922,6 +922,9 @@ over in the same moment; only the *next* request went to the fake room. Semester
 7. **When somebody was caught, it says whose data they already have** (`python -m adf.protect breach`). What left before cannot be fetched back, but the people can be told. It makes the thief's requests again on
    copies of the site in which half of the people have other private values, each time another half. If an answer changes, it depended on somebody in that half, and a few such halves are enough to name them.
    This also works when the data left encoded, or one letter at a time, where searching the answers finds nothing.
+8. **It says who the thief was, without having to know what theft looks like** (`python -m adf.protect judge`). The same copies are asked about *every* visitor of the day: did somebody get answers that depended on other people's data? That also finds the visitor who opens one record after the other and never does anything
+   strange. It takes about as long as the visits did, and that is no harm: with own view nothing real had left.
+9. **There is a second guard at the door** (`application.meter: second`). The first counts suspicious words. The second tries whether the words would really work as a command. It disturbs honest visitors less, and it knows fewer of the tricks that others have collected, so the first one stays on duty unless you choose.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
@@ -985,7 +988,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 1039 tests
+pytest                                          # 1108 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

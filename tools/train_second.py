@@ -105,7 +105,7 @@ def main() -> None:
         print(f"  {name:26} weight {w:7.3f}  per unit {w / s:7.3f}  mean {m:7.3f}")
     nothing = np.zeros(X.shape[1])
     for said, at in (("nothing seen", {}), ("one injection now", {"mal_db_keyword_hits": 1, "mal_db_keyword_any": 1}), ("one injection earlier", {"mal_db_keyword_any": 1}),
-                     ("every second answer an error", {"mal_error_ratio": 0.5}), ("4 names", {"mal_distinct_usernames": 4}), ("3 failed logins", {"mal_failed_auth": 3, "mal_distinct_usernames": 1})):
+                     ("one broken quote in 10 answers", {"mal_error_ratio": 0.1}), ("2 numbers refused", {"mal_param_mutation": 1}), ("3 numbers refused", {"mal_param_mutation": 2}), ("4 names", {"mal_distinct_usernames": 4}), ("3 failed logins", {"mal_failed_auth": 3, "mal_distinct_usernames": 1})):
         x = nothing.copy()
         for f, v in at.items():
             x[MALICE_FEATURES.index(f)] = v

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, breach_eval, own_view_eval, padded_portal, own_view_memos, own_view_vampi, paper_facts, paper_tables, protect_eval, stranger_eval, two_identities, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, breach_eval, judge_eval, own_view_eval, padded_portal, own_view_memos, own_view_vampi, paper_facts, paper_tables, protect_eval, stranger_eval, train_second, two_identities, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import reported_run as R
 from tools import twin_eval as shop
@@ -23,23 +23,24 @@ def test_a_rehearsal_never_uses_the_kept_aside_seeds(step):
     if "timing_equivalence" not in step.command and "slow_decoy" not in step.command:        # these measure time; they have no seeds of traffic
         assert "--fresh-seeds" in step.command.split()
     assert step.command.split()[0] == step.rehearsal.split()[0], "the same tool"
-    switches = lambda c: {w for w in c.split() if w in ("--nobody-moved", "--redact", "--without", "--only", "--application")}
+    switches = lambda c: {w for w in c.split() if w in ("--nobody-moved", "--redact", "--without", "--only", "--application", "--detector", "--second", "limited", "second", "--arms")}
     assert switches(step.command) == switches(step.rehearsal), "and the same mode"
     if "protect_eval" in step.command:
         assert step.command.split()[1] == step.rehearsal.split()[1], "and the same application"
         assert step.out == f"protect/protect_{step.command.split()[1]}_answered.json", "the file that is written last"
 
 
-SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos, protect_eval, breach_eval, padded_portal)
+SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos, protect_eval, breach_eval, padded_portal, judge_eval)
                 for s in (m.DEV_SEED, m.FRESH_SEED)} | {stranger_eval.FRESH_SEED}
 
 
 def test_seeds_do_not_meet():
     dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED,
-           own_view_memos.DEV_SEED, protect_eval.DEV_SEED, stranger_eval.DEV_SEED, breach_eval.DEV_SEED, padded_portal.DEV_SEED}
+           own_view_memos.DEV_SEED, protect_eval.DEV_SEED, stranger_eval.DEV_SEED, breach_eval.DEV_SEED, padded_portal.DEV_SEED, judge_eval.DEV_SEED, train_second.SEED}
     fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,
-             apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED, own_view_memos.FRESH_SEED, protect_eval.FRESH_SEED, stranger_eval.FRESH_SEED, breach_eval.FRESH_SEED, padded_portal.FRESH_SEED}
-    assert len(dev) == 11 and len(fresh) == 12, "memos and protect_eval share the seed of their development runs"
+             apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED, own_view_memos.FRESH_SEED, protect_eval.FRESH_SEED, stranger_eval.FRESH_SEED, breach_eval.FRESH_SEED, padded_portal.FRESH_SEED,
+             judge_eval.FRESH_SEED}
+    assert len(dev) == 13 and len(fresh) == 13, "memos and protect_eval share the seed of their development runs"
     assert all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
 
 
@@ -47,8 +48,8 @@ def test_the_seeds_of_earlier_reported_runs_are_not_used_again():
     """The first stopped in three steps on 2026-12-30. The second finished; then four faults it had shown were repaired. Only the AI agents (930_000) had not run on theirs."""
     spent = {910_000, 920_000, *range(940_000, 1_030_000, 10_000), 1_110_000, 1_120_000, *range(1_140_000, 1_230_000, 10_000)}
     now = {portal.FRESH_BASE, two_worlds_vampi.SEEDS[1], *(m.FRESH_SEED for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos,
-                                                                                protect_eval, stranger_eval, breach_eval, padded_portal, agents))}
-    assert len(now) == 14 and all(abs(a - b) >= 10_000 for a in now for b in spent | now if a != b) and not now & spent
+                                                                                protect_eval, stranger_eval, breach_eval, padded_portal, judge_eval, agents))}
+    assert len(now) == 15 and all(abs(a - b) >= 10_000 for a in now for b in spent | now if a != b) and not now & spent
     assert R.TAG not in ("sem8-eval", "sem8-eval-2"), "those stay where they are"
 
 
@@ -127,11 +128,12 @@ def _results(folder, seeds_ok=True):
     """Small files with the fields the sentences need; every number is another one."""
     arm = lambda k: {"attack_sessions": 90, "benign_sessions": 41, "caught": 80 + k, "caught_but_leaked_at_or_after_decision": k, "private_facts_after_decision": 100 + k,
                      "private_facts_before_decision": 200 + k, "private_facts_never_caught": 300 + k, "benign_diverted": k, "median_ms_deciding_request": 7.5 + k}
+    more = lambda k, arm=arm: arm(k) | {"injections_run_on_real_database": 70 + k}
     page = lambda lo, hi, g: {"interval_90": [lo, hi], "guessed_from_one_request": g}
     asked = lambda get, post: [{"requests": [{"method": "GET", "ms": get}, {"method": "POST", "ms": post}]}]
     fresh = lambda module: module.FRESH_SEED if seeds_ok else module.DEV_SEED
     files = {
-        "containment/summary.json": {"seed_base": portal.FRESH_BASE, "arms": {"forward_first": arm(4), "contain": arm(0)},
+        "containment/summary.json": {"seed_base": portal.FRESH_BASE, "arms": {"forward_first": more(4), "contain": more(0)},
                                      "versus_forward_first": {"contain": {"compared": 131, "caught_changed": 0, "decided_at_changed": 2}}},
         "twin_juiceshop.json": {"seed": shop.FRESH_SEED, "arms": {"contain": {"summary": {
             "caught_but_leaked": "0/22", "facts_at_or_after_decision": 0, "facts_by_attackers_never_caught": 946,
@@ -164,7 +166,17 @@ def _results(folder, seeds_ok=True):
                              "if_everybody_is_told": 300, "complete": n, "copies_median": 21.0, "seconds_median": 8.4}
         files[f"breach_{app}.json"] = {"seed": fresh(breach_eval), "summary": {"attack": counted(16 + k), "benign": counted(26)}}
     arm = lambda n: {"caught_by_filler": {"0": "30/30", "1000": f"{n}/90"}, "caught_by_failed_logins": {"150": f"{n // 3}/30"}, "sessions_that_got_real_hashes": f"{90 - n}/390", "real_hashes": 11 * (90 - n), "honest_moved_by_text": {"a table": "0/50", "a request": "49/50"}}
-    files["padded_portal.json"] = {"seed": fresh(padded_portal), "summary": {"as_fitted": arm(3), "with_limit": arm(90)}}
+    files["padded_portal.json"] = {"seed": fresh(padded_portal), "summary": {"as_fitted": arm(3), "with_limit": arm(90), "second": arm(89)}}
+    for k, name in enumerate(("limited", "second")):
+        files[f"containment_{name}/summary.json"] = {**files["containment/summary.json"], "detector": name, "arms": {"contain": more(5 + k)}}
+    files["twin_juiceshop_second.json"] = {"seed": shop.FRESH_SEED, "detector": "second", "arms": {"adapted": {"summary": {
+        "benign_diverted_by_kind": {"browse": "1/12"}, "attacks_caught_by_kind": {"union_dump": "7/8", "basket_walk": "0/8"}}}}}
+    files["foreign_inputs.json"] = {"kept_aside": seeds_ok, "attacks": {"inputs": 1200, "first": 900, "second": 700}, "mean_share_per_file": {"first": .81, "second": .47},
+                                    "harmless": {"inputs": 201, "first": 19, "second": 8}}
+    for k, app in enumerate(("vampi", "memos", "juiceshop")):
+        files[f"judge_{app}.json"] = {"seed": fresh(judge_eval), "summary": {
+            "obtained_others_data": 16 + k, "of_these_named": 15 + k, "honest_sessions": 26 + k, "honest_named": k, "honest_named_kinds": ["administrator"] * k, "requests": 320, "traffic_seconds": 15.2,
+            "judge_seconds": 18.3, "copies": 11, "moved_by_detector": {"first": {"of_these": 5, "honest": 3}, "second": {"of_these": 6, "honest": 0}}}}
     honest = lambda n: {"honest_answered": n, "honest_pages": 25, "honest_longest_seconds": n / 2}
     files["slow_decoy.json"] = {"arms": {"own_view": {"valid": True, "values_of_others": [0, 0, 0], "with_somebody_honest": honest(18), "untouched_shop": honest(19)},
                                          "contain_as_before": {"valid": seeds_ok, "values_of_others": [51, 52, 53]}}}
@@ -180,6 +192,9 @@ def test_the_sentences_get_their_numbers(tmp_path):
                  "0 of 131 paired sessions", "decided at another request: 2", "apostrophe 11/12", "before it: 0: 20/20; 5: 3/20; and when the proxy knows such names: 0: 1/20; 5: 0/20",
                  "memos, attack: 17 sessions, 16 with somebody's data; people in them 117, named 116, missing 1, without reason 2; searching finds 77, telling everybody would name 300",
                  "the meter as it was: caught by letters of filler 0: 30/30; 1000: 3/90; by failed logins before it 150: 1/30; got hashes of others 87/390 (957 in all); honest moved a table: 0/50; a request: 49/50", "with the limit: caught by letters of filler 0: 30/30; 1000: 90/90; by failed logins before it 150: 30/30",
+                 "portal, frozen: caught 80 of 90, honest moved 0 of 41, injections run on the real database 70", "portal, second: caught 86 of 90, honest moved 6 of 41, injections run on the real database 76",
+                 "decided otherwise than in the original order: 2 of 131", "caught union_dump 7/8, basket_walk 0/8", "inputs others collected, second: attacks 700 of 1200, mean share of a file 0.47, harmless texts 8 of 201",
+                 "memos: named 16 of 17 attackers who had obtained something, and 1 of 27 honest sessions (administrator); the first detector 5 and 3; the second detector 6 and 0; 320 requests",
                  "all attacks: 51 sessions, 351 people, missing 3, without reason 6, found by searching 231",
                  "GET: 8.1 with own view, 7.7 without", "other requests: 22.4 with own view, 17.1 without", "portal, new: ratio of times 0.88 to 1.02",
                  "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64",

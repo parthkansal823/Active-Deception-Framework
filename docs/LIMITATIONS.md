@@ -171,6 +171,16 @@ limit. Beside 1,000 letters of filler, or after 150 failed logins, 0 of 48 injec
 no attacker did this. The proxy can tell the meter no more of either than it was fitted on
 (`application.within_fitted`, off by default); then all 48 are caught.
 
+**The second detector** (`application.meter: second`, semester 8) moves fewer honest visitors on every application we
+have, but it knows only SQL that SQLite can be made to read. Of 1,270 injections others collected it recognises 705, the
+frozen one 1,037. Two different record numbers that are refused are enough to be moved, so somebody with two old links
+may be. Neither detector sees somebody who reads one existing record after the other.
+
+**The judge** (`python -m adf.protect judge`) comes after the fact. It names administrators, who read other people's data
+by their office. It cannot name who obtained nothing, who only wrote or destroyed, or who took what a public page shows
+to everybody. People who joined after its copies were made are not told apart. The first account somebody signs in to counts as
+their own, also when the password was stolen.
+
 ### 4. Scale
 One machine, seeded; a controlled laboratory measurement (spec §17), not an
 internet-scale one. The sample is no longer "hundreds of sessions per arm": a

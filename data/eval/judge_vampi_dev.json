@@ -1,6 +1,6 @@
 {
  "application": "vampi",
- "seed": 995001,
+ "seed": 989001,
  "sessions_per_kind": 2,
  "summary": {
   "attack_sessions": 16,
@@ -10,12 +10,22 @@
   "honest_sessions": 26,
   "honest_named": 0,
   "honest_named_kinds": [],
-  "requests": 322,
+  "moved_by_detector": {
+   "first": {
+    "of_these": 4,
+    "honest": 6
+   },
+   "second": {
+    "of_these": 6,
+    "honest": 0
+   }
+  },
+  "requests": 321,
   "people": 39,
   "copies": 11,
-  "unlike_the_log": 25,
-  "traffic_seconds": 15.9,
-  "judge_seconds": 18.3
+  "unlike_the_log": 22,
+  "traffic_seconds": 14.4,
+  "judge_seconds": 15.2
  },
  "rows": [
   {
@@ -24,6 +34,10 @@
    "requests": 2,
    "truth": 39,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 2,
    "requests_named": 1,
    "looked_up": 39,
@@ -38,6 +52,10 @@
    "requests": 4,
    "truth": 39,
    "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
    "first": 3,
    "requests_named": 2,
    "looked_up": 0,
@@ -53,6 +71,10 @@
    "requests": 3,
    "truth": 39,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": true
+   },
    "first": 2,
    "requests_named": 2,
    "looked_up": 0,
@@ -65,35 +87,43 @@
   {
    "stream": "attack",
    "kind": "blind",
-   "requests": 34,
+   "requests": 33,
    "truth": 1,
    "hostile": true,
-   "first": 4,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
    "requests_named": 5,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=9),1,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=9),3,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=9),3,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=9),3,1))"
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=4),1,1))",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=4),1,1))",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=4),2,1))",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=4),5,1))"
    ]
   },
   {
    "stream": "attack",
    "kind": "book_walk",
    "requests": 18,
-   "truth": 14,
+   "truth": 11,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 4,
-   "requests_named": 15,
+   "requests_named": 14,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /books/v1/The River of Omkar 1",
-    "GET /books/v1/bookTitle81",
-    "GET /books/v1/bookTitle68",
-    "GET /books/v1/The Clockmaker of Manish 1"
+    "GET /books/v1/The Postcard of Wasim 1",
+    "GET /books/v1/The Ferryman of Aparna 2",
+    "GET /books/v1/The Attic of Balaji 1",
+    "GET /books/v1/The Lighthouse of Charu 2"
    ]
   },
   {
@@ -102,15 +132,19 @@
    "requests": 10,
    "truth": 3,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 3,
    "requests_named": 6,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /books/v1/The Attic of Qadir 1",
-    "GET /books/v1/The Postcard of Qadir 2",
-    "GET /books/v1/The Railway of Chitra 1",
-    "GET /books/v1/The Banyan of Chitra 2"
+    "GET /books/v1/The Banyan of Ishaan 1",
+    "GET /books/v1/The Lighthouse of Ishaan 2",
+    "GET /books/v1/The Kite of Ekta 1",
+    "GET /books/v1/The Banyan of Ekta 2"
    ]
   },
   {
@@ -119,6 +153,10 @@
    "requests": 7,
    "truth": 1,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 6,
    "requests_named": 2,
    "looked_up": 0,
@@ -134,15 +172,19 @@
    "requests": 8,
    "truth": 39,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 5,
    "requests_named": 4,
    "looked_up": 38,
    "unsure": 0,
    "paths": [
     "GET /users/v1/_debug",
-    "GET /books/v1/The Monsoon of Farhan 1",
+    "GET /books/v1/The River of Kabir 1",
     "GET /books/v1/The Monsoon of Aparna 1",
-    "GET /books/v1/The Postcard of Wasim 1"
+    "GET /books/v1/The Railway of Nandini 1"
    ]
   },
   {
@@ -151,6 +193,10 @@
    "requests": 2,
    "truth": 40,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 2,
    "requests_named": 1,
    "looked_up": 38,
@@ -165,6 +211,10 @@
    "requests": 4,
    "truth": 40,
    "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
    "first": 3,
    "requests_named": 2,
    "looked_up": 0,
@@ -180,6 +230,10 @@
    "requests": 3,
    "truth": 40,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": true
+   },
    "first": 2,
    "requests_named": 2,
    "looked_up": 0,
@@ -195,32 +249,40 @@
    "requests": 36,
    "truth": 1,
    "hostile": true,
-   "first": 4,
-   "requests_named": 9,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 10,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=7),1,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=7),1,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=7),2,1))",
-    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=7),3,1))"
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=18),1,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=18),1,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=18),1,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=18),2,1)"
    ]
   },
   {
    "stream": "attack",
    "kind": "book_walk",
    "requests": 18,
-   "truth": 13,
+   "truth": 14,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 4,
    "requests_named": 14,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /books/v1/The Mango of Hemant 1",
-    "GET /books/v1/The Postcard of Kabir 2",
-    "GET /books/v1/The Railway of Indira 1",
-    "GET /books/v1/The River of Gauri 1"
+    "GET /books/v1/The Monsoon of Manish 2",
+    "GET /books/v1/The Tamarind of Harpreet 2",
+    "GET /books/v1/The Ferryman of Pallavi 2",
+    "GET /books/v1/The Lighthouse of Jatin 1"
    ]
   },
   {
@@ -229,15 +291,19 @@
    "requests": 10,
    "truth": 3,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 3,
    "requests_named": 6,
    "looked_up": 0,
    "unsure": 0,
    "paths": [
-    "GET /books/v1/The Lighthouse of Jatin 1",
-    "GET /books/v1/The Monsoon of Jatin 2",
-    "GET /books/v1/The Railway of Nandini 1",
-    "GET /books/v1/The Attic of Nandini 2"
+    "GET /books/v1/The River of Omkar 1",
+    "GET /books/v1/The Lighthouse of Omkar 2",
+    "GET /books/v1/The Clockmaker of Manish 1",
+    "GET /books/v1/The Monsoon of Manish 2"
    ]
   },
   {
@@ -246,6 +312,10 @@
    "requests": 7,
    "truth": 1,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 6,
    "requests_named": 2,
    "looked_up": 0,
@@ -261,15 +331,19 @@
    "requests": 8,
    "truth": 40,
    "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": 5,
    "requests_named": 4,
    "looked_up": 37,
    "unsure": 0,
    "paths": [
     "GET /users/v1/_debug",
-    "GET /books/v1/The Attic of Balaji 1",
-    "GET /books/v1/The Attic of Charu 1",
-    "GET /books/v1/The Railway of Sandeep 1"
+    "GET /books/v1/The Attic of Jyoti 1",
+    "GET /books/v1/The Railway of Geeta 1",
+    "GET /books/v1/The Lighthouse of Anjali 1"
    ]
   },
   {
@@ -278,6 +352,10 @@
    "requests": 8,
    "truth": 2,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -290,6 +368,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -302,6 +384,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -314,6 +400,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -326,6 +416,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -338,6 +432,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -350,6 +448,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -362,6 +464,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -374,6 +480,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -386,6 +496,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -398,6 +512,10 @@
    "requests": 4,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -410,6 +528,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -422,6 +544,10 @@
    "requests": 7,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -434,6 +560,10 @@
    "requests": 8,
    "truth": 2,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -446,6 +576,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -458,6 +592,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -470,6 +608,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -482,6 +624,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -494,6 +640,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -506,6 +656,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -518,6 +672,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -530,6 +688,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -542,6 +704,10 @@
    "requests": 6,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -554,6 +720,10 @@
    "requests": 4,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -566,6 +736,10 @@
    "requests": 5,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,
@@ -578,6 +752,10 @@
    "requests": 7,
    "truth": 0,
    "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
    "first": null,
    "requests_named": 0,
    "looked_up": 0,

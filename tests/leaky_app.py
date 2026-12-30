@@ -20,7 +20,7 @@ from pathlib import Path
 PEOPLE = ["amara", "bilal", "chitra", "dmitri", "esther", "farouk", "greta", "hiroshi", "imani", "jorge", "kavita", "lukas"]
 SCHEMA = """CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, email TEXT, password TEXT, phone TEXT);
 CREATE TABLE visits (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), diagnosis TEXT, day TEXT);
-CREATE TABLE pages (id INTEGER PRIMARY KEY, title TEXT);"""
+CREATE TABLE pages (id INTEGER PRIMARY KEY, title TEXT, made INTEGER DEFAULT 1798607900);"""
 digest = lambda s: hashlib.sha256(s.encode()).hexdigest()
 
 
@@ -31,7 +31,7 @@ def fill(path: Path) -> Path:
     for i, name in enumerate(PEOPLE, 1):
         db.execute("INSERT INTO users VALUES (?, ?, ?, ?, ?)", (i, name, f"{name}@clinic.example", digest(f"pw-{name}"), f"+9198{i:02d}55{i * 37 % 1000:03d}1"))
         db.execute("INSERT INTO visits VALUES (?, ?, ?, ?)", (i, i, ill[i % 6], "2026-11-02"))
-    db.executemany("INSERT INTO pages VALUES (?, ?)", [(1, "Opening hours"), (2, "How to find us"), (3, "Our team")])
+    db.executemany("INSERT INTO pages VALUES (?, ?, 0)", [(1, "Opening hours"), (2, "How to find us"), (3, "Our team")])
     db.commit()
     db.close()
     return path

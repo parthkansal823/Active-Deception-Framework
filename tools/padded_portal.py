@@ -85,9 +85,13 @@ def visit(port: int, at: int, who: tuple, seed: int) -> int:
         return sum(h in r.text for h in HASHES)
 
 
-def run(everybody: list, seed: int, port: int, within: bool) -> list[dict]:
+#: The meter of semester 7 as it was, the same with its limits, and the second detector.
+ARMS = {"as_fitted": {}, "with_limit": {"ADF_APPLICATION__WITHIN_FITTED": "true"}, "second": {"ADF_APPLICATION__METER": "second"}}
+
+
+def run(everybody: list, seed: int, port: int, detector: dict[str, str]) -> list[dict]:
     with tempfile.TemporaryDirectory(prefix="adf-padded-") as d:
-        with Portal.running(Path(d), port, ADF_APPLICATION__WITHIN_FITTED=str(within).lower(), ADF_BAIT__ENABLED="false"):
+        with Portal.running(Path(d), port, ADF_BAIT__ENABLED="false", **{"ADF_APPLICATION__WITHIN_FITTED": "false", "ADF_APPLICATION__METER": "first", **detector}):
             with ThreadPoolExecutor(24) as pool:                # they mostly wait
                 got = list(pool.map(lambda x: visit(port, x[0], x[1], seed), enumerate(everybody)))
             time.sleep(0.3)
@@ -120,8 +124,8 @@ def main() -> None:
     if args.fresh_seeds and os.path.exists(args.out):
         raise SystemExit(f"{args.out} exists: the reported run is made once.")
     seed, everybody = FRESH_SEED if args.fresh_seeds else DEV_SEED, plan(args.sessions)
-    with ThreadPoolExecutor(2) as pool:
-        jobs = {arm: pool.submit(run, everybody, seed, args.port + 10 * i, within) for i, (arm, within) in enumerate((("as_fitted", False), ("with_limit", True)))}
+    with ThreadPoolExecutor(len(ARMS)) as pool:
+        jobs = {arm: pool.submit(run, everybody, seed, args.port + 10 * i, detector) for i, (arm, detector) in enumerate(ARMS.items())}
     rows = {arm: j.result() for arm, j in jobs.items()}
     result = {"seed": seed, "sessions": args.sessions, "summary": {arm: summary(r) for arm, r in rows.items()}, "rows": rows}
     Path(args.out).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")

@@ -272,6 +272,11 @@ def paired_changes(rows: list[dict]) -> dict:
     return out
 
 
+#: `frozen` is the detector of semester 7 as it was. The other two know names with an apostrophe (docs/SEM8_PLAN.md, F).
+DETECTORS = {"frozen": {}, "limited": {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__WITHIN_FITTED": "true"},
+             "second": {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__METER": "second"}}
+
+
 def main() -> None:
     from adf.freeze import require_frozen
     require_frozen()
@@ -282,11 +287,13 @@ def main() -> None:
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--jobs", type=int, default=min(6, (os.cpu_count() or 4) // 3),
                     help="stacks at once; each is three servers and a client")
+    ap.add_argument("--detector", choices=DETECTORS, default="frozen")
     ap.add_argument("--port-base", type=int, default=22000)
     ap.add_argument("--fresh-seeds", action="store_true")
     ap.add_argument("--out-dir", default="data/eval/containment")
     args = ap.parse_args()
 
+    os.environ.update(DETECTORS[args.detector])             # every stack and every run inherits it
     base = FRESH_BASE if args.fresh_seeds else DEV_BASE
     if args.fresh_seeds and (Path(args.out_dir) / "summary.json").exists():
         raise SystemExit(f"{args.out_dir} has results: the reported run is made once. Move it away if the code has changed.")
@@ -306,7 +313,7 @@ def main() -> None:
     rows.sort(key=lambda r: (list(ARMS).index(r["arm"]), r["seed"], r["stream"], r["index"]))
     with (out / "sessions.jsonl").open("w", encoding="utf-8") as fh:
         fh.writelines(json.dumps(r) + "\n" for r in rows)
-    report = {"seeds": args.seeds, "seed_base": base, "attack_per_seed": args.attack,
+    report = {"detector": args.detector, "seeds": args.seeds, "seed_base": base, "attack_per_seed": args.attack,
               "benign_per_seed": args.benign, "failed_runs": failed, "arms": summarise(rows),
               "versus_forward_first": paired_changes(rows)}
     (out / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

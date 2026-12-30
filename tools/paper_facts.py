@@ -18,7 +18,7 @@ import statistics
 from pathlib import Path
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, breach_eval, own_view_eval, padded_portal, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, breach_eval, judge_eval, own_view_eval, padded_portal, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
 from tools.paper_tables import require
@@ -113,6 +113,26 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     say("Can an injection hide behind filler? (portal)",
         *(f"{arm}: caught by letters of filler " + "; ".join(f"{n}: {x}" for n, x in d["caught_by_filler"].items()) + "; by failed logins before it " + "; ".join(f"{n}: {x}" for n, x in d["caught_by_failed_logins"].items()) + f"; got hashes of others {d['sessions_that_got_real_hashes']} ({d['real_hashes']} in all); honest moved "
           + "; ".join(f"{w}: {x}" for w, x in d["honest_moved_by_text"].items()) for arm, d in (("the meter as it was", hidden["as_fitted"]), ("with the limit", hidden["with_limit"]))))
+    chosen = {name: read(f"containment_{name}/summary.json", portal.FRESH_BASE, "seed_base") for name in ("limited", "second")}
+    for name, d in chosen.items():
+        require(d["detector"] == name, f"containment_{name} was made with another detector", False)
+    second, others = read("twin_juiceshop_second.json", shop.FRESH_SEED), read("foreign_inputs.json")
+    require(second["detector"] == "second", "twin_juiceshop_second.json was made with another detector", False)
+    require(others["kept_aside"], "foreign_inputs.json has the half that was looked at", draft)
+    say("The second detector",
+        *(f"portal, {name}: caught {x['caught']} of {x['attack_sessions']}, honest moved {x['benign_diverted']} of {x['benign_sessions']}, injections run on the real database {x['injections_run_on_real_database']}, "
+          f"facts before the decision {x['private_facts_before_decision']}, to attackers never caught {x['private_facts_never_caught']}; sessions decided otherwise than in the original order: "
+          f"{d['versus_forward_first']['contain']['caught_changed'] + d['versus_forward_first']['contain']['decided_at_changed']} of {d['versus_forward_first']['contain']['compared']}"
+          for name, d in {"frozen": p, **chosen}.items() for x in [d["arms"]["contain"]]),
+        "behind filler, by letters: " + "; ".join(f"{n}: {x}" for n, x in hidden["second"]["caught_by_filler"].items()) + "; honest moved " + "; ".join(f"{w}: {x}" for w, x in hidden["second"]["honest_moved_by_text"].items()),
+        f"Juice Shop: {_moved_by_kind(second['arms']['adapted'])}; caught {', '.join(f'{k} {x}' for k, x in second['arms']['adapted']['summary']['attacks_caught_by_kind'].items())}",
+        *(f"inputs others collected, {which}: attacks {others['attacks'][which]} of {others['attacks']['inputs']}, mean share of a file {others['mean_share_per_file'][which]}, "
+          f"harmless texts {others['harmless'][which]} of {others['harmless']['inputs']}" for which in ("first", "second")))
+    judged = {called: read(f"judge_{name}.json", judge_eval.FRESH_SEED)["summary"] for name, called in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"))}
+    say("Who was it? The judge",
+        *(f"{called}: named {x['of_these_named']} of {x['obtained_others_data']} attackers who had obtained something, and {x['honest_named']} of {x['honest_sessions']} honest sessions ({', '.join(x['honest_named_kinds']) or 'none'}); "
+          + "; ".join(f"the {which} detector {n['of_these']} and {n['honest']}" for which, n in x["moved_by_detector"].items())
+          + f"; {x['requests']} requests, traffic {x['traffic_seconds']} s, judged in {x['judge_seconds']} s on {x['copies']} copies" for called, x in judged.items()))
     left = {called: read(f"breach_{name}.json", breach_eval.FRESH_SEED)["summary"] for name, called in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"))}
     total = lambda key: sum(x["attack"][key] for x in left.values())
     say("Whose data had left?",

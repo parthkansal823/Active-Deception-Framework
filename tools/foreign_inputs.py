@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import random
+import subprocess
 import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
@@ -62,21 +63,22 @@ def moved(which: str) -> Callable[[str], bool]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--kept-aside", action="store_true", help="the other half, for a reported run; use it once")
+    ap.add_argument("--fresh-seeds", action="store_true", help="the other half, for a reported run; use it once")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     folder = os.environ.get("LIBINJECTION", "")
     if not (Path(folder) / "data" / "false_positives.txt").exists():
         raise SystemExit("LIBINJECTION has to name a copy of https://github.com/libinjection/libinjection")
-    out = Path(args.out or f"data/eval/foreign_inputs{'' if args.kept_aside else '_dev'}.json")
-    if args.kept_aside and out.exists():
+    out = Path(args.out or f"data/eval/foreign_inputs{'' if args.fresh_seeds else '_dev'}.json")
+    if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: the reported run is made once.")
     detectors = {which: moved(which) for which in ("first", "second")}
-    files = {name: {"inputs": len(texts), **{which: sum(map(d, texts)) for which, d in detectors.items()}} for name, texts in inputs(Path(folder), args.kept_aside).items()}
+    files = {name: {"inputs": len(texts), **{which: sum(map(d, texts)) for which, d in detectors.items()}} for name, texts in inputs(Path(folder), args.fresh_seeds).items()}
     harmless = files.pop("false_positives.txt")
     # every file counts the same: two of them are one tool's output, and larger than all others together
     share = {which: round(sum(f[which] / f["inputs"] for f in files.values()) / len(files), 3) for which in detectors}
-    result = {"kept_aside": args.kept_aside, "attacks": {k: sum(f[k] for f in files.values()) for k in ("inputs", *detectors)}, "mean_share_per_file": share, "harmless": harmless, "files": files}
+    version = subprocess.run(["git", "-C", folder, "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
+    result = {"kept_aside": args.fresh_seeds, "libinjection": version, "attacks": {k: sum(f[k] for f in files.values()) for k in ("inputs", *detectors)}, "mean_share_per_file": share, "harmless": harmless, "files": files}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "files"}, indent=1), f"\nwritten to {out}")

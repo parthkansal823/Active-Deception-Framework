@@ -123,6 +123,9 @@ second copy full of invented people, and nobody detected. The search cannot prov
 
 ## 1. The decoy as the detector
 
+*Since 2026-12-30 this exists in another form, after the fact: `python -m adf.protect judge` ([SEM8_PLAN.md](SEM8_PLAN.md), G). What had failed below (public feedback, one's own account page) is solved by copies in which only half of the people are changed, and by not having to
+answer before the visitor is served.*
+
 *Idea 0 makes this less important: it stops the same attacks without having to notice them. FlowWatcher (CCS 2015) already
 follows unique values at a proxy, which is close to sign 1 below.*
 

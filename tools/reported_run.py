@@ -14,7 +14,8 @@ It refuses to start unless the tag exists and the code is exactly the tagged cod
 so an interrupted run can be continued. Every attempt, also a failed one, is written to `reported_run.json`
 beside the results: whoever reads the numbers can see how often each step was started.
 
-Needs JUICESHOP_DIR (tools/fetch_juiceshop.py) or Docker, VAMPI_DIR (tools/vampi_stack.py), MEMOS_BIN (tools/memos_stack.py) and VIKUNJA_BIN (tools/stranger_eval.py).
+Needs JUICESHOP_DIR (tools/fetch_juiceshop.py) or Docker, VAMPI_DIR (tools/vampi_stack.py), MEMOS_BIN (tools/memos_stack.py), VIKUNJA_BIN (tools/stranger_eval.py)
+and LIBINJECTION (tools/foreign_inputs.py).
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ class Step:
     out: str                    # the file that says it is done, below the folder of results
     command: str                # for the reported run, {out} is that file
     rehearsal: str              # the same, small, on development seeds
-    needs: str = ""             # "juiceshop", "vampi", "memos" or "vikunja"
+    needs: str = ""             # "juiceshop", "vampi", "memos", "vikunja" or "libinjection"
 
 
 _OWN = "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out}"
@@ -55,6 +56,13 @@ STEPS = [
     Step("Portal, honest searches with an apostrophe", "apostrophe_portal.json", "tools.apostrophe_portal --sessions 20 --fresh-seeds --out {out}",
          "tools.apostrophe_portal --sessions 4 --out {out}"),
     Step("Portal, injections behind filler", "padded_portal.json", "tools.padded_portal --sessions 10 --fresh-seeds --out {out}", "tools.padded_portal --sessions 1 --out {out}"),
+    # the same traffic as in the first step, with the two detectors that can be chosen instead (docs/SEM8_PLAN.md, F)
+    *(Step(f"Portal, scripts, {called}", f"containment_{name}/summary.json", f"tools.containment_eval --seeds 20 --arms forward_first,contain --detector {name} --fresh-seeds --out-dir {{folder}}",
+           f"tools.containment_eval --seeds 2 --attack 20 --benign 15 --arms forward_first,contain --detector {name} --out-dir {{folder}}")
+      for name, called in (("limited", "the first detector with its limits"), ("second", "the second detector"))),
+    Step("Inputs others collected", "foreign_inputs.json", "tools.foreign_inputs --fresh-seeds --out {out}", "tools.foreign_inputs --out {out}", "libinjection"),
+    Step("Juice Shop, scripts, the second detector", "twin_juiceshop_second.json", "tools.twin_eval --sessions 48 --second --fresh-seeds --out {out}",
+         "tools.twin_eval --sessions 12 --second --out {out}", "juiceshop"),
     Step("Juice Shop, scripts", "twin_juiceshop.json", "tools.twin_eval --sessions 48 --fresh-seeds --out {out}",
          "tools.twin_eval --sessions 12 --out {out}", "juiceshop"),
     Step("Own view, Juice Shop", "own_view.json", _OWN, _OWN_SMALL, "juiceshop"),
@@ -80,6 +88,9 @@ STEPS = [
     *(Step(f"Whose data had left, {called}", f"breach_{name}.json", f"tools.breach_eval {name} --sessions 2 --fresh-seeds --out {{out}}",
            f"tools.breach_eval {name} --kinds {kinds} --out {{out}}", name)
       for name, called, kinds in (("vampi", "VAmPI", "encoded_dump,blind,signs_in"), ("memos", "memos", "read_by_writing,files,signs_in"), ("juiceshop", "Juice Shop", "encoded_dump,blind,shop"))),
+    *(Step(f"The judge, {called}", f"judge_{name}.json", f"tools.judge_eval {name} --sessions 2 --fresh-seeds --cases {{folder}}/judge_cases_{name}.jsonl --out {{out}}",
+           f"tools.judge_eval {name} --sessions 1 --kinds {kinds} --cases {{folder}}/judge_cases_{name}.jsonl --out {{out}}", name)
+      for name, called, kinds in (("vampi", "VAmPI", "encoded_dump,book_walk,signs_in"), ("memos", "memos", "read_by_writing,one_by_one,signs_in"), ("juiceshop", "Juice Shop", "blind_login,basket_walk,shop,buyer"))),
     # one size only: twelve people who join. That it fails is a result too, and is written into the file
     Step("An application it was not made with, Vikunja", "stranger.json", "tools.stranger_eval --fresh-seeds --out {out}", "tools.stranger_eval --out {out}", "vikunja"),
     # full size in the rehearsal too: it has no seeds. The arms `..._as_before` show that the attack works if nothing is done about it
@@ -118,6 +129,8 @@ def missing(steps: list[Step]) -> list[str]:
         out.append("VAMPI_DIR and VAMPI_PYTHON are not set (tools/vampi_stack.py)")
     out += [f"{name} is not set to the program ({where})" for need, name, where in
             (("memos", "MEMOS_BIN", "tools/memos_stack.py"), ("vikunja", "VIKUNJA_BIN", "tools/stranger_eval.py")) if need in needs and not os.path.isfile(os.environ.get(name, ""))]
+    if "libinjection" in needs and not os.path.isfile(os.path.join(os.environ.get("LIBINJECTION", ""), "data", "false_positives.txt")):
+        out.append("LIBINJECTION is not set to a copy of its repository (tools/foreign_inputs.py)")
     if shutil.disk_usage(tempfile.gettempdir()).free < 3e9:
         out.append(f"less than 3 GB free in {tempfile.gettempdir()}: every set of copies needs room")
     return out
