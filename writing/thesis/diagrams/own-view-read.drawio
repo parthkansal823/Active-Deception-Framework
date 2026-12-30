@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Own view: a request that reads" id="1127393143">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="h0" value="Visitor" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l0" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="134" y="96" width="2" height="496" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" value="Visitor" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="592" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="Proxy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="310" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="404" y="96" width="2" height="496" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="Proxy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="310" y="592" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="Invented copy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="674" y="96" width="2" height="496" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="Invented copy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="592" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" value="Real application" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="850" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="944" y="96" width="2" height="496" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="Real application" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="850" y="592" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="who is it? by their password, not by what the application says" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="195" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="put back: my own values; what the site shows to anybody" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="381" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="was never asked, so the answer cannot depend on others" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="721" y="505" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="1  GET /orders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.125;exitDx=0;exitDy=0;entryX=0;entryY=0.125;entryDx=0;entryDy=0;" edge="1" parent="1" source="l0" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="3  my values exchanged for their stand-ins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.375;exitDx=0;exitDy=0;entryX=0;entryY=0.375;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="4  an answer in which everybody is invented" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="l2" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="6  my orders, as they are" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l0">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

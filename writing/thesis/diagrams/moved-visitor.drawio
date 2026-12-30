@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="A visitor who is moved while signed in" id="4048051609">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="h0" value="Visitor" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l0" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="134" y="96" width="2" height="868" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" value="Visitor" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="964" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="Proxy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="310" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="404" y="96" width="2" height="868" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="Proxy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="310" y="964" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="Real application" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="674" y="96" width="2" height="868" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="Real application" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="964" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" value="Invented copy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="850" y="40" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="" style="html=1;fillColor=none;strokeColor=#9aa0a6;dashed=1;dashPattern=6 6;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="944" y="96" width="2" height="868" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="Invented copy" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="850" y="964" width="190" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="remember: this session has seen these values" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="319" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="decision: divert" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="505" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="put back only what this session had seen" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="691" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="stays in the copy; the original never sees it" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="419" y="877" width="236" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="1  sign in, open my profile" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.07143;exitDx=0;exitDy=0;entryX=0;entryY=0.07143;entryDx=0;entryDy=0;" edge="1" parent="1" source="l0" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="2  forward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.14286;exitDx=0;exitDy=0;entryX=0;entryY=0.14286;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="3  my real address" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.21429;exitDx=0;exitDy=0;entryX=1;entryY=0.21429;entryDx=0;entryDy=0;" edge="1" parent="1" source="l2" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="5  my real address" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.35714;exitDx=0;exitDy=0;entryX=1;entryY=0.35714;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l0">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="6  an injection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.42857;exitDx=0;exitDy=0;entryX=0;entryY=0.42857;entryDx=0;entryDy=0;" edge="1" parent="1" source="l0" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="8  the same request, private values exchanged" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.57143;exitDx=0;exitDy=0;entryX=0;entryY=0.57143;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="9  the answer, everybody invented" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.64286;exitDx=0;exitDy=0;entryX=1;entryY=0.64286;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="11  my address is still mine, the others are invented" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#6b6b6b;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;dashed=1;strokeWidth=1.2;exitX=0;exitY=0.78571;exitDx=0;exitDy=0;entryX=1;entryY=0.78571;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1" target="l0">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="12  a token that exists only in the copy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=13;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;strokeWidth=1.3;exitX=1;exitY=0.85714;exitDx=0;exitDy=0;entryX=0;entryY=0.85714;entryDx=0;entryDy=0;" edge="1" parent="1" source="l0" target="l1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

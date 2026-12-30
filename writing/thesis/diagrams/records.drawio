@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="What is stored" id="1032295526">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rec" value="RECORD (log, one per request)&#xa;request: method, path, body&#xa;session: id, token without signature&#xa;detector: features, p&#xa;decision: action, reason&#xa;run: seed of the copies, notes&#xa;hash of the record before" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="270" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="ses" value="SESSION&#xa;id&#xa;accounts it has proven&#xa;values it has been shown&#xa;diverted, and why" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="270" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="own" value="OWN (one person)&#xa;ref: key in the table of people&#xa;names&#xa;pairs: real value, stand-in" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="270" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="plan" value="PLAN OF THE COPY&#xa;table of people&#xa;column: keep, replace, mixed&#xa;whose is a row" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="220" width="270" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lea" value="LEARNT (one site)&#xa;how to sign in&#xa;public pages, closed pages&#xa;questions and answers&#xa;holes found" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="270" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="ver" value="VERDICT (judge, breach)&#xa;session, first request&#xa;people, columns&#xa;complete, or not" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;align=left;spacingLeft=10;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="270" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="n to 1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.4;entryDx=0;entryDy=0;" edge="1" parent="1" source="rec" target="ses">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="0..n" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.46;entryDx=0;entryDy=0;" edge="1" parent="1" source="ses" target="own">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="made by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="own" target="plan">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="declares" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.58;entryDx=0;entryDy=0;" edge="1" parent="1" source="lea" target="plan">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" y="-6" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="read by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jumpStyle=arc;jumpSize=8;fontFamily=Georgia;fontSize=10;strokeColor=#4d4d4d;endArrow=blockThin;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="rec" target="ver">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
