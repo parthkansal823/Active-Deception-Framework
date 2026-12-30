@@ -13,7 +13,7 @@ We began with a detector that was right and too late. The request that proved an
 
 **Third**, if nothing real leaves, a verdict may take its time. It can then rest on what somebody obtained and not on what they looked like. This names the people concerned, the visitor, and the source of a found file, and it teaches the fast detector what is dangerous on this site.
 
-**Fourth**, a change can be judged by its effect if a copy is asked first.
+**Fourth**, a change can be judged by its effect if a copy is asked first. So can a repair. Trying repairs that others had written, and that nobody had run, showed that a word about a repair is worth little: the makers' own was wrong for 4 of 18, and three repaired shops told the attacker that the attack had been detected while they carried it out.
 
 What connects the four is a question that we would put to any system that reports a recall: **what did the attacker have when you caught them, and what did those have whom you did not catch?**
 
@@ -26,7 +26,7 @@ What connects the four is a question that we would put to any system that report
 | 1 | AI agents on seeds kept aside, on both applications, five arms | The numbers of @sec:res-refusal and @sec:res-agents are from development | Written down and tagged; needs a GPU |
 | 2 | A larger language model as a second judge | Ours had 9 billion parameters | Notebook ready |
 | 3 | A fifth and sixth application, nobody of us having seen them | First contact is the only honest test of RQ6 | Open |
-| 4 | An attack becomes a test: the session that the judge names, shortened to the requests that matter, checks every later version of the site | A hole is closed only when somebody has tried | An idea, being built |
+| 4 | Repairs written by a language model, tried with `retest` and written again until they hold | The test of @sec:retest needs no person to judge, so it can say "not yet" by itself | Open |
 | 5 | Real traffic, with `watch` first | No generator has the tail of real people | Needs an operator who agrees |
 | 6 | A study with people as attackers | "Is it believed?" was asked of models only | Needs time and consent |
 | 7 | Copies of large databases that share unchanged blocks | `learn` copies everything | Open |

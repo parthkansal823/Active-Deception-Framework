@@ -76,6 +76,10 @@ Most of what is good in the design came from something that failed. The table li
 | The only accountant could not open their own page | A trial with an assistant | `learn` signs in as such a person |
 | Whoever had a rare role counted as staff | The repair of the line above | Only named roles |
 | Any visitor could use the header of the assistant | Reading the code as an attacker | Only accounts named beforehand |
+| `retest`, first contact: all 5 right repairs of Juice Shop refused, 3 of them for a page that remembers outside of the database | First run, reported | Honest visitors are asked first, and a difference counts if it is there twice |
+| The first explanation of that was wrong, and so was the change made for it | Running it again | Taken out. The application's code was read before the second one |
+| Two of 426 honest answers of the very same memos differed: it sorts by the second in which a note was written | Reported run | `holes` asks honest visitors twice as well. Everything run again on new seeds |
+| What an administrator may do was called an open hole in a repaired memos | The attackers' own client, which got nothing | Another way to ask is tried by people of the same rank |
 
 ![How the faults of the register were noticed](faults)
 **Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.

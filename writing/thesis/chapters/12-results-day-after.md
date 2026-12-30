@@ -71,8 +71,47 @@ The second number matters as much as the first. *Usually several visitors had ha
 
 Without looking at who had answered whom, {{173 + 150 + 231}} names would have been wrong. With it, none was. One goal was missed: of files made behind the guard on Juice Shop {{42}} of 45 named their thief, 93% where 95% had been fixed for both sides together, which was met. The other three were about people who had joined on the same day.
 
+## Is the hole closed? {#sec:res-retest}
+
+Three kinds of repair were tried that are not ours: VAmPI has a switch of its makers, memos has a later version, and the makers of Juice Shop have written 18 repairs for five holes, right and wrong ones, as a game for readers.
+
+**Table: Tests made of attacks** {tab:retest}
+
+{{table:retest}}
+
+"The attacker's own client" is a script that knows nothing of the test. It attacks the later version as it had attacked the earlier one, and the real database says what it changed or read.
+
+This is the second reported run. In the first one 2 of 426 honest answers of the very same memos differed, where our goal was none: memos sorts its notes by the second in which they were written, and a new second had begun between two of them. `holes` now asks honest visitors twice and leaves out what the same version answers differently, and everything was run again on new seeds.
+
+The tests for memos are longer than our goal of two requests. memos numbers its notes in order and the attack is on one number, so the notes before it have to be written first.
+
+**One verdict says more than the attacker's own client.** CVE-2022-4811 puts the attacker's own number into the address and the other person's into the body. memos 0.9.0 has closed this trick, and that client gets nothing any more. The test asks for the same in other ways too, and the plain one, the other person's number in the address, still goes through.
+
+**VAmPI's safe version refuses honest people.** {{len(read("retest_vampi").repaired.honest_differ)}} of {{read("retest_vampi").repaired.honest_requests}} honest answers differ there. Most are the front page, which says which version runs. But one visitor could not enter a new address. The safe version checks addresses with another pattern, and `asha@clinic.info`, `asha@my-clinic.org` and `asha@clinic.co.in` do not pass it.
+
+**The first contact** with the 18 repairs of Juice Shop was made once, before anybody had read them. All 13 wrong ones were refused, where the old attack alone refuses {{read("retest_juiceshop_first").wrong_refused_by_the_old_attack_alone}}. But so were all 5 right ones, and none should have been. We looked at each of them, and asked each repaired shop directly: may somebody sign in, does the search find an apple, do the shop's own attacks work?
+
+![What four judges say about 18 repairs](repairs)
+**Figure: Who is right about a repair?** Left what the shop does when it is asked directly. A ring marks a wrong word. `retest` is shown after its own fault had been repaired, so its column is no first contact.
+
+- **Three right ones were refused by our fault.** The shop shows how much of each language is translated, and writes new texts into its translations while it runs. So this answer depends on what was asked before, and no database holds that. Honest visitors are now asked first. Three wrong ones had been refused for the same reason only, so the first number was partly luck too: without this it would have been 10 of 13.
+- **Two right ones are not right.** They put a placeholder between quotes, where the shop's database library replaces nothing. The search finds nothing any more.
+- **Two wrong ones are in order.** They join only an MD5 hash to the command, and a hash in hexadecimal has no quote in it.
+
+So the makers' own word fails for 4 of 18, *because these repairs were written to be read and nobody had run them.*
+
+**Three wrong repairs refuse the attack in words only.** The shop answers "SQL Injection detected", and then carries out the command all the same, because the code goes on after the answer. Whoever looks at answers sees a closed hole. `retest` called it open since a row of somebody else's had come into being: a person who signs in for the first time gets a basket. Asked directly, with an eye on the database, the same three do it and no other.
+
+One wrong repair forbids every search with "or" in it. The attack no longer works, honest visitors of that day are answered as before, and nobody can look for an *orange*. No log can show this if nobody had looked for one. So `retest` types harmless texts that look like an attack where honest people had typed something. This was added after the first contact, and because of it.
+
+@tab:repairs has all of them. *Makers* is their word. *Asked directly* is what the repaired shop does, and *old attack* what the attack of that day alone would have said. The next three columns are what `retest` found: is a hole open, how many of the honest answers differ, and how many of the harmless texts.
+
+**Table: The repairs one by one, after the fault was repaired** {tab:repairs}
+
+{{table:repairs}}
+
 ## Answer to RQ4
 
 **Nobody concerned was missing** among {{every("breach", lambda s: s.attack.people_in_truth)}} people in 54 attacks, and the judge named {{pct(every("judge", lambda s: s.of_these_named), every("judge", lambda s: s.obtained_others_data), 0)}} of the attackers without a rule about attacks. Both are bought with time and copies. And both are only as good as the log and the backup that the operator has.
 
-**What this chapter has shown.** What one can ask a day later is a different and better question than what one can ask before an answer leaves. The answers go back into the fast detector.
+**What this chapter has shown.** What one can ask a day later is a different and better question than what one can ask before an answer leaves. The answers go back into the fast detector, and to whoever has to repair the hole.

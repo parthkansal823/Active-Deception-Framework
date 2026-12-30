@@ -1,6 +1,6 @@
 {
  "application": "memos",
- "seed": 1690000,
+ "seed": 1700000,
  "cases": [
   {
    "case": "cve-2022-4684",
@@ -214,7 +214,7 @@
    "works_after": true,
    "tests": [
     "changes: delete memo",
-    "changes: update memo.content+visibility"
+    "changes: update memo.updated_ts+content+visibility"
    ],
    "requests": [
     8,
@@ -402,7 +402,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.row_status"
+    "changes: update memo.updated_ts+row_status"
    ],
    "requests": [
     8
@@ -471,7 +471,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update shortcut.updated_ts+title+payload",
+    "changes: update shortcut.title+payload",
     "changes: delete shortcut"
    ],
    "requests": [
@@ -672,8 +672,8 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.updated_ts+row_status",
-    "changes: update shortcut.updated_ts+title+payload",
+    "changes: update memo.row_status",
+    "changes: update shortcut.title+payload",
     "changes: delete shortcut"
    ],
    "requests": [
@@ -780,7 +780,7 @@
    "same_version": {
     "open": 1,
     "of": 1,
-    "honest_differ": 2,
+    "honest_differ": 0,
     "honest_requests": 23
    },
    "as_used": true,
@@ -788,9 +788,7 @@
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo: 6 of 127 values are different",
-    "GET /api/memo: 6 of 127 values are different"
+    "GET /api/memo/99: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -1056,7 +1054,7 @@
    "works_after": false,
    "tests": [
     "changes: update memo.content",
-    "changes: update memo.updated_ts+visibility"
+    "changes: update memo.visibility"
    ],
    "requests": [
     9,
@@ -1238,7 +1236,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.row_status"
+    "changes: update memo.updated_ts+row_status"
    ],
    "requests": [
     8
@@ -1292,8 +1290,8 @@
   "requests_in_a_test_most": 11,
   "same_version_open": 27,
   "same_version_holes": 27,
-  "same_version_honest_differ": 2,
+  "same_version_honest_differ": 0,
   "real_values": 0
  },
- "seconds": 2460
+ "seconds": 2579
 }

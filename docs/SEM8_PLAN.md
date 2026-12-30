@@ -1682,6 +1682,8 @@ So `holes` now asks honest visitors twice as well, and leaves out what the same 
 *One verdict says more than the attacker's client:* CVE-2022-4811. memos 0.9.0 has closed the trick of this case (one's own number in the address, the other person's in the body). The same change still goes through with the other person's number in the address, and the clients of other cases do just that.
 *A second broken repair, on VAmPI.* 19 of 74 honest answers differ with its makers' switch turned to safe. Fourteen are the front page, which says which version runs, and two are failed sign-ins with another text. The other three are one honest visitor whose new address is refused. The safe version checks addresses with another pattern, which wants two or three letters at the end and allows one dot before the @ at most: `asha@clinic.info`, `asha@my-clinic.org` and `asha@clinic.co.in` are refused.
 
+**The run again** (2026-12-31, seed 1_700_000, tag `sem8-eval-16`, the same files). Every number of the table is the same but the one that had been missed: **0 of 426** honest answers of the same memos differ. The tests for memos are still longer than the goal, 8 requests and not 2, and that stays missed. These are the numbers of the thesis.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

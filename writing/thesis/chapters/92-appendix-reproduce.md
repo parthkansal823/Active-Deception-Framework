@@ -35,3 +35,5 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Third, seven steps again | `sem8-eval-4`, `-5` | one try stopped after two steps; then all finished | `data/eval/` |
 | Single parts | `sem8-eval-6` to `-13` | teaching, PostgreSQL, MariaDB, tracing, mixing, changes | `data/eval/` |
 | Assistant, one trial | `sem8-eval-14` | no goals fixed beforehand | `assistant.json` |
+| Attacks become tests, first contact with 18 repairs | commit `a04862a` | 1 of 6 goals missed: right repairs refused | `retest_juiceshop_first.json` |
+| Attacks become tests, reported run | `sem8-eval-15`, then `-16` | 2 goals missed the first time: honest answers on the same version, requests in a test on memos | `retest_*.json` |

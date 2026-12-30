@@ -106,6 +106,7 @@ python -m demo                      # a clinic with two holes, bare and guarded,
 | know who it was | `python -m adf.protect judge` |
 | make the detector better at my site | `python -m adf.protect teach`, then `serve --taught` |
 | know where a file came from | `python -m adf.protect trace --leak file.csv` |
+| have the hole repaired, and know that it is | `python -m adf.protect holes`, then `retest --start "<the repaired version>"` |
 | let a chat assistant ask for one customer | `serve --for-whom HEADER --assistant ACCOUNT` |
 
 ![Deployment](../writing/thesis/figures/dia-deployment.png)

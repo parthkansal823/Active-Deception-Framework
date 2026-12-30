@@ -422,7 +422,7 @@ What semester 8 adds, written as claims a reviewer can attack. The numbers come 
 
 **Not new, and said early:** moving an attacker to a copy, also with the request that confirms them (2005, 2014, 2026); cloning a web application and inventing its data (2025);
 an answer that does not depend on a secret by construction (1982, 2010); repeating something with one thing changed (2007), also with overlapping halves (2014); teaching a detector
-by deception (2019); answering only when an answer is due (2010); exchanging values between rows (1982).
+by deception (2019); answering only when an answer is due (2010); exchanging values between rows (1982); making requests again on a version with a patch and one without (2012); leaving out what an attack does not need (1999).
 
 | Claim | Strength | Evidence | What would refute it |
 |---|---|---|---|
@@ -435,11 +435,12 @@ by deception (2019); answering only when an answer is due (2010); exchanging val
 | **7.** Such verdicts can teach a detector that can never become blinder by it | The second half proven; the first shown with our visitors | 600 of 1,560 attack sessions caught before, 1,560 after; six ways to mislead it did nothing | Somebody who knows the rule and misleads it |
 | **8.** A change can be refused by its effect | *Development*, on attacks that are not ours; honest side on fresh seeds | 19 of 20 published attacks before, 0 after; 0 of 162 honest visits held | An attack whose effect the copy does not see |
 | **9.** A model that reads through own view cannot tell what it never had | *Trial*, one model | Talked round 5 of 5 times, 139 real values read without and 0 with | |
+| **10.** The log of an attack is enough to test its repair, with invented people only and without anybody naming the attack | Strong for *open*, never proven for *closed*. Its first contact with repairs that are not ours refused right ones too | 18 of 18 repairs of Juice Shop judged as asking them directly does, after a repair of our own (first contact: 13 of 13 wrong ones refused, and 5 of 5 right ones, three of them by our fault); 27 of 27 attacks on two applications end as for the attacker's own client; 0 private values in the tests | A repair called closed that lets others' data out for one of the ways it was asked in |
 | A decoy does more than a refusal | **Not shown.** Development runs found no difference in how long three models stay | Intervals contain zero | |
 
 ![Caught sessions that still leaked](../writing/thesis/figures/leaked-sessions.png)
 
 ![Two worlds: requests whose answers differ](../writing/thesis/figures/two-worlds.png)
 
-**How strongly to claim it.** Claims 2 and 3 are the paper's: they have a proof, a test that could have failed, and an earlier version of ours that did fail it. Claim 1 is the reason for them. Claims 5 to 7 are a second paper's.
+**How strongly to claim it.** Claims 2 and 3 are the paper's: they have a proof, a test that could have failed, and an earlier version of ours that did fail it. Claim 1 is the reason for them. Claims 5 to 7 are a second paper's, and claim 10 with them.
 Claim 4 should be made with the two failed first contacts in the same sentence. Claim 8 waits for applications nobody has repaired it on.

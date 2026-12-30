@@ -938,6 +938,8 @@ over in the same moment; only the *next* request went to the fake room. Semester
 12. **In the morning there is one page to read** (`python -m adf.protect day`): who took something, whose it was, who has to be told, and what the guard has learnt. All of this works for websites with a PostgreSQL or MariaDB database too, and so does own view.
 13. **It can be seen** (`python -m demo`): a clinic with two holes, every request once without the guard and once with it, side by side in a browser. Looking at it showed what no measurement had: the illness beside an
     invented name was the real one, since the copy leaves alone what several people have in common. With `learn --mix` such words are handed round too.
+14. **"We have repaired it." Have you?** (`python -m adf.protect holes`, then `retest`). The guard keeps thieves from the real room, but the broken window is still there. So the program takes what a thief did, throws out every step that was not needed, puts invented people in the place of the real ones, and tries it on the repaired website.
+    It also tries it in many other ways, and it does what honest visitors did, to see that the repair has broken nothing. We tried it on 18 repairs that the makers of a training website had written. Two that they call right had broken the search, and three told the thief "attack detected" and did what they were told all the same.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.

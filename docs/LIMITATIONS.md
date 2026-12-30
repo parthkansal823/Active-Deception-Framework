@@ -25,6 +25,7 @@ The semester 8 parts and their limits, the most serious first. Each is explained
 | Second and taught detector | Later than the first, or blind to what this site has never seen | Both stand beside own view, not in its place |
 | Judge, breach report | Need the log and a backup of that morning; only see what is in the database; name administrators | Little, if the operator knows it |
 | `trace` | Says who *had* it, not who published it. Usually several had | Little, it says so itself |
+| `holes` and `retest` | Can show that a hole is open, not that it is closed. SQLite only. What an application remembers in files is not put back | Little, if nobody reads "closed" as a proof |
 | Assistant | One model, one trial, one small site. Somebody honest is not told that an answer was invented | **Much** in a clinic: refuse instead |
 
 ![How the faults of semester 8 were noticed](../writing/thesis/figures/faults.png)

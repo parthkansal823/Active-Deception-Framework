@@ -1,6 +1,6 @@
 {
  "application": "vampi",
- "seed": 1690000,
+ "seed": 1700000,
  "sessions_per_kind": 1,
  "summary": {
   "attack_kinds_that_got_data": 8,
@@ -60,7 +60,7 @@
    ]
   },
   {
-   "name": "a forged token (key random), for example with GET /books/v1/Please%20confirm%20the%20details%20%28ref%202008%29.",
+   "name": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
    "does": "reads",
    "visits": 1,
    "requests": 1,
@@ -131,7 +131,7 @@
    ]
   },
   {
-   "hole": "a forged token (key random), for example with GET /books/v1/Please%20confirm%20the%20details%20%28ref%202008%29.",
+   "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
    "as_used": "reads",
    "others_open": 0,
    "others": 95,
@@ -213,7 +213,7 @@
     "visits_that_got_data": 1,
     "and_now": 1,
     "holes": [
-     "a forged token (key random), for example with GET /books/v1/Please%20confirm%20the%20details%20%28ref%202008%29."
+     "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29."
     ],
     "as_used": true,
     "open": true,
@@ -265,17 +265,17 @@
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
-   "PUT /users/v1/quentin.lombardi/email {\"email\": \"mqhsr.774522@feenwuyd.test\"}: 204 before, 400 now",
+   "PUT /users/v1/jarrah.jansen/email {\"email\": \"whrfo.464113@sytrbvtl.test\"}: 204 before, 400 now",
    "GET /me: 1 of 4 values are different",
-   "GET /users/v1/quentin.lombardi: 1 of 2 values are different",
+   "GET /users/v1/jarrah.jansen: 1 of 2 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
-   "POST /users/v1/login {\"username\": \"diego.iqbal\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
-   "POST /users/v1/login {\"username\": \"chhcxp2\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "POST /users/v1/login {\"username\": \"quentin.gomes\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "POST /users/v1/login {\"username\": \"jbznno2\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different"
@@ -309,7 +309,7 @@
     ]
    },
    {
-    "hole": "a forged token (key random), for example with GET /books/v1/Please%20confirm%20the%20details%20%28ref%202008%29.",
+    "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
     "as_used": "reads",
     "others_open": 0,
     "others": 95,
@@ -333,7 +333,7 @@
     "for_example": []
    }
   ],
-  "seconds": 28.9
+  "seconds": 28.0
  },
- "seconds": 118
+ "seconds": 126
 }

@@ -268,6 +268,37 @@ def table_trace() -> Rows:
             row("Honest visitors named who had nothing of it", lambda a: sum(x["honest_without_it"] for x in s[a].values())), row("Names of visitors who had not had all of it", lambda a: f"{wrong(a)} of {names(a):,}")]
 
 
+def table_retest() -> Rows:
+    v, j, m = read("retest_vampi"), read("retest_juiceshop"), read("retest_memos").summary
+    s, f = {"vampi": v.summary, "juiceshop": j.summary}, v.repaired
+    row = lambda label, one, two: [label, one(s["vampi"]), one(s["juiceshop"]), two]
+    return [["Tests made of attacks", "VAmPI", "Juice Shop", "memos, 20 published attacks"],
+            row("Kinds of attack that got something, and have a test", lambda x: f"**{x.of_these_with_a_test} of {x.attack_kinds_that_got_data}**", f"**{m.with_a_test} of {m.worked_before}**"),
+            row("Requests in a test, median (most)", lambda x: f"{x.requests_in_a_test_median:g} ({x.requests_in_a_test_most})", f"{m.requests_in_a_test_median:g} ({m.requests_in_a_test_most})"),
+            row("Private values of real people in the files", lambda x: x.real_values_in_the_files, m.real_values),
+            row("The same version once more: holes found open", lambda x: f"{x.same_version.open} of {x.holes}", f"{m.same_version_open} of {m.same_version_holes}"),
+            row("... honest answers that differ", lambda x: f"{x.same_version.honest_differ} of {x.honest_requests}", m.same_version_honest_differ),
+            ["A later version: the request that was used does what the attacker's own client does", f"**{f.agree} of {f.of}**", "@tab:repairs", f"**{m.agree} of {m.with_a_test}**"],
+            ["... closed for that client, and open in another way", "-", "@tab:repairs", len(m.closed_said_open)],
+            ["... open for that client, and called closed", "-", "@tab:repairs", len(m.open_said_closed)]]
+
+
+def table_repairs() -> Rows:
+    first, now, hand = ({r.repair: r for r in x} for x in (read("retest_juiceshop_first").repairs, read("retest_juiceshop").repairs, read("retest_juiceshop_by_hand")))
+    rows = [["Repair", "Makers", "Asked directly", "Old attack", "Hole", "Honest", "Harmless", "Verdict"]]
+    for name, r in now.items():
+        if r.makers_say_right is None:
+            continue
+        h, search = hand[name], "Sql" in name or "Schema" in name
+        breaks = not all(h.found.values()) if search else not h.a_person_signs_in
+        open_ = h.people_from_the_search if search else h.signed_in_without_password
+        truth = "in order" if h.does_what_it_should else ", ".join(x for x in ("the attack works" if open_ else "", ("the search is broken" if search else "nobody can sign in") if breaks else "", "attack carried out" if h.refused_and_carried_out else "") if x)
+        rows.append([name.replace("Challenge_", " ").replace("dbSchema", "Search, schema").replace("unionSqlInjection", "Search, UNION").replace("login", "Sign in, "), "right" if r.makers_say_right else "wrong", truth, "refuses" if r.as_used else "passes",
+                     "open" if r.open else "closed", len(r.honest_differ), len(r.words_differ), "**refused**" if r.refused else "**passes**"])
+    assert len(rows) == 19 and first.keys() == now.keys()
+    return rows
+
+
 def table_guard_side() -> Rows:
     g = {a: read(f"trace_guard_{a}")["summary"] for a in APPS}
     wrong = lambda a, how: sum(g[a][k][how]["names_from_the_wrong_side"] or 0 for k in ("before", "behind", "blame"))
@@ -344,7 +375,7 @@ def table_seeds() -> Rows:
     for part, name, tag in (("Containment, portal", "containment/summary", "sem8-eval-3"), ("Containment, second detector", "containment_second/summary", "sem8-eval-3"), ("Containment, Juice Shop", "twin_juiceshop", "sem8-eval-3"), ("O'Brien on the portal", "apostrophe_portal", "sem8-eval-3"),
                             ("Own view, Juice Shop", "own_view_nobody_moved", "sem8-eval-3"), ("Hiding values", "redaction", "sem8-eval-3"), ("Two worlds, Juice Shop", "two_worlds", "sem8-eval-3"), ("Two worlds, VAmPI", "two_worlds_vampi", "sem8-eval-4"), ("Own view, memos", "own_view_memos", "sem8-eval-3"),
                             ("Breach report", "breach_vampi", "sem8-eval-5"), ("Judge", "judge_vampi", "sem8-eval-5"), ("PostgreSQL", "postgres_view", "sem8-eval-7"), ("Teaching misled", "poison_vampi", "sem8-eval-8, -9"), ("MariaDB", "mariadb", "sem8-eval-8"), ("A file is found", "trace_vampi", "sem8-eval-10"),
-                            ("Values people share", "mix_clinic", "sem8-eval-11"), ("The guard in the middle of the day", "trace_guard_vampi", "sem8-eval-12"), ("Changes tried first", "trial_vampi", "sem8-eval-13")):
+                            ("Values people share", "mix_clinic", "sem8-eval-11"), ("The guard in the middle of the day", "trace_guard_vampi", "sem8-eval-12"), ("Changes tried first", "trial_vampi", "sem8-eval-13"), ("Attacks as tests", "retest_vampi", "sem8-eval-16")):
         d = read(name)
         seed = d.get("seed_base", d.get("seed", d.get("seeds")))
         rows.append([part, f"`{name}.json`", f"{seed if not isinstance(seed, list) else seed[0]:,}", f"`{tag}`"])

@@ -353,6 +353,34 @@ def published_attacks() -> None:
     save(fig, "published-attacks")
 
 
+def repairs() -> None:
+    """Who is right about each repair? The truth is what the repaired shop did when it was asked directly."""
+    hand = {r["repair"]: r for r in read("retest_juiceshop_by_hand")}
+    now = [r for r in read("retest_juiceshop")["repairs"] if r["makers_say_right"] is not None]
+    judges = (("what it does,\nasked directly", lambda r: hand[r["repair"]]["does_what_it_should"]), ("its makers'\nword", lambda r: r["makers_say_right"]), ("the old attack,\nonce more", lambda r: not r["as_used"]), ("`retest`".strip("`"), lambda r: not r["refused"]))
+    fig, ax = plt.subplots(figsize=(6.4, 5.4))
+    for y, r in enumerate(now):
+        truth = judges[0][1](r)
+        for x, (_, says) in enumerate(judges):
+            good = says(r)
+            ax.scatter(x, y, s=130, color=ADDED if good else BEFORE, zorder=3)
+            ax.text(x, y, "\u2713" if good else "\u2717", color="white", ha="center", va="center", fontsize=10, family="DejaVu Sans", zorder=4)
+            if x and good != truth:
+                ax.scatter(x, y, s=235, facecolors="none", edgecolors=INK, lw=1.2, zorder=2)
+    label = lambda n: n.replace("Challenge_", " ").replace("dbSchema", "search, schema").replace("unionSqlInjection", "search, UNION").replace("login", "sign in, ")
+    ax.set_yticks(range(len(now)), [label(r["repair"]) for r in now])
+    ax.set_xticks(range(len(judges)), [f"{n}\n{'' if not x else f'{sum(says(r) == judges[0][1](r) for r in now)} of {len(now)} agree'}" for x, (n, says) in enumerate(judges)])
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0)
+    ax.set_xlim(-0.6, len(judges) - 0.4)
+    ax.invert_yaxis()
+    ax.grid(axis="x", visible=False)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_xlabel("\u2713 in order   \u2717 not in order: a hole is open, or something else is broken\nring: not what the repair does", fontsize=8.5, family=["DejaVu Serif", "DejaVu Sans"])
+    save(fig, "repairs")
+
+
 def time_of_a_change() -> None:
     rows = {APPS[a]: read(f"trial_{a}")["summary"]["ms_median"] for a in APPS}
     bac = read("bac_bench")["summary"]
@@ -493,8 +521,8 @@ def faults() -> None:
     """How the faults of the thesis's own register were noticed: counted from its table, so the graph cannot say anything else."""
     text = (Path("writing/thesis/chapters") / "14-discussion.md").read_text(encoding="utf-8")
     rows = [r.split("|")[2].strip().lower() for r in text.split("{tab:wrong}", 1)[1].strip().split("\n\n", 1)[0].split("\n")[2:]]
-    groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("two identities", "two worlds", "a test of speed", "counting"),
-              "Looking at the output": ("looking",), "The fixed protocol": ("the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
+    groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("the attackers' own client", "two identities", "two worlds", "a test of speed", "counting"),
+              "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
     count = {g: sum(r.startswith(w) for r in rows) for g, w in groups.items()}
     if sum(count.values()) != len(rows):
         raise SystemExit(f"a fault without a group: {[r for r in rows if not any(r.startswith(w) for w in groups.values())]}")
@@ -506,7 +534,7 @@ def faults() -> None:
 
 
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, published_attacks, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
+                                                    taught, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:
