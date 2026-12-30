@@ -196,9 +196,7 @@ through another personal table. Keys, references, dates and flags stay. Every ot
 personal table is replaced by one of the same shape. Each account becomes one invented person, the
 same in every table, with a password hash that can be cracked, so that whoever uses the password
 identifies themselves. An independent check searches the finished file for surviving private values, and
-a person reviews the proposal. PARALLAX also invents the data of a clone. It finds sensitive columns by
-name, entropy, role or a language model, and a language model writes the
-replacements~\cite{tsouvalas2025parallax}.
+a person reviews the proposal. PARALLAX also invents the data of a clone, with a language model~\cite{tsouvalas2025parallax}.
 
 \subsection{Moving a Signed-In Visitor}
 A visitor who is moved in mid-session knows some real facts already, at least their own account.
@@ -223,7 +221,7 @@ mitigation of timing channels~\cite{zhang2011predictive}. One request is right i
 \subsection{Design}
 \textbf{Applications.} The staff portal of~\cite{kansal2026pricing}, for which the detector was
 built, and OWASP Juice Shop~\cite{juiceshop}, for which it was not. One published bait fits Juice
-Shop's JSON answers. We tested its invisibility there again in a browser: 16 pages gave the same text,
+Shop's JSON answers, and is invisible there too: in a browser, 16 pages gave the same text,
 document and pixels with it and without it.
 
 \textbf{Arms.} Table~\ref{tab:arms} lists them. All see the same seeded traffic. A refusal protects the
@@ -474,8 +472,8 @@ address after one failed login, which the original still answers, and treats who
 benign. Over two months in the wild, moved visitors sent 186 requests on average and others 28. No
 group was refused, so this does not show what the clone adds. Gingerbread House
 plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
-three gaps: clients were never told apart, honest traffic was one link crawler, and there was no
-comparison with blocking. We address all three, on easier attacks.
+three gaps, which we address on easier attacks: telling clients apart, honest traffic, and a
+comparison with blocking.
 
 \textbf{Decoys beside the real path.} AgentSnare~\cite{wang2026agentsnare} and
 AgentTrap~\cite{wang2026agenttrap} leave the real application reachable and compete for the agent's
@@ -495,8 +493,7 @@ Secure multi-execution~\cite{devriese2010noninterference}\CHECK{} runs a program
 stories~\cite{cuppens2001cover} are lies that an administrator inserts for readers without clearance. We need no change to the application, and invent a whole population.
 
 \textbf{Recognition.} Agents advised about honeypots recognise them far more
-often~\cite{cordeiro2026rouxii}. People become more careful: of the same 76, 18\% set off a trap or check where deception was announced, and
-37\% on another task where it was not~\cite{sahin2020sundew}. Our agents get at most one general warning.
+often~\cite{cordeiro2026rouxii}, and people who are told become more careful~\cite{sahin2020sundew}. Our agents get at most one general warning.
 
 \section{Limitations}
 What leaves \emph{before} the decision is untouched; only an earlier decision can reduce it. The detectors
