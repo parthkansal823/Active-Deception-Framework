@@ -984,6 +984,29 @@ walking are apart now.
 **The older tests on the changed code** (`data/eval/*_with_protect.json`): Juice Shop with settings by hand 0 of 2,528 values out and the same 702 of 708 honest answers (99.2%) as before, so the gate holds; VAmPI 0 of
 3,629 and 296 of 296; two worlds 0 of 1,440 answers differ on both. The twins of both are byte for byte what they were.
 
+### Fixed in advance: four faults of the reported run, and a breach report
+
+Written on 2026-12-30, after the results in section 5b and before any of this existed. The code changes, so by rule 4 of section 5 there will be a third run on new seeds (tag `sem8-eval-3`), before the AI agents. The second stays
+where it is and is reported beside it.
+
+**A. One clock.** One request told the decoy by its time in 88% of cases on the portal's worst page, though all intervals were within their limits. From now on an answer leaves when the page is *due*, whoever gives it: the proxy keeps
+the recent times of each kind of page, from the application and from the decoy together, and holds an answer back until the time that most of them needed. That is predictive mitigation (Askarov, Zhang and Myers, 2010 and 2011), used here to hide
+who answered. *Goal:* a guess from one request right in at most 60% of cases on the worst page of both applications, intervals within 0.80 to 1.25 as before. The time it costs is reported.
+
+**B. A name with an apostrophe.** O'Brien as the first search was always moved. The meter stays frozen. The proxy restates such a request before it is scored, as it already does for the login page: a value that is nothing but words with one
+apostrophe between two letters, and no SQL word after it, is scored without the apostrophe. *Why it is safe:* such a value cannot make the database read anything, and a test tries that. *Goal:* 0 honest visitors moved for it, and
+no attack session caught before that is missed now.
+
+**C. Fewer questions.** Juice Shop's 25 are too many to be answered with care. Three rules: a page that also gives away secrets is named as a hole and stays closed, without a question; a value that stands in the program's own files and that a page
+shows to everybody was published with the program; one question for the same thing on several pages. *Goal:* at most 5 questions for each application, 0 values of others out as before, and no fewer honest answers unchanged with the
+questions open.
+
+**D. A breach report.** What left before the decision cannot be called back. But whose was it? Whoever runs a site has to tell those people, and usually cannot say who they are. The proxy has the attacker's requests. They are made
+again on copies of the application: one with the real database, the others with the private values of *some* people changed. An answer that differs depended on the values of somebody in that group, in whatever form it left, also encoded and
+also as one bit of a blind reading. Each person belongs to half of the groups, no two to the same half, so 8 copies tell 70 people apart and 20 copies 184,756. *Rules:* the truth is what the attacker's own client received; **nobody may be missing** from the report, and
+an honest session must give an empty one. People named too many are counted. It is compared with searching the answers for known values, and with naming everybody. *Closest:* Rail (OSDI 2014) makes the requests again on a repaired
+program and needs the repair, its own framework and marks set by the developer; XRay (USENIX Security 2014) uses overlapping groups to find what an advertisement depends on.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
