@@ -383,65 +383,65 @@ class Learner:
         self.members_only, self.by_name, self.by_number, self.elsewhere, drawn, changing = [], [], [], {}, set(), []
         self.outside_values: dict[tuple[str, str], set[str]] = {}
         own_words, unknown = sorted(self.pages.words), nobody("GET", "/no-such-page-7731")
-        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as watch, contextlib.closing(sqlite3.connect(self.b.database, timeout=10)) as watch_b:
-            def state(conn=watch):
+        def state(copy=self.a):
+            with copy.look() as conn:
                 return [conn.execute(f"SELECT {', '.join(map(_q, t.columns))} FROM {_q(t.name)}").fetchall() for t in self.plan.tables.values() if t.personal]
-            quiet = state()
-            for form in sorted(self.pages):
-                page = self.pages[form]
-                if (page.methods and "GET" not in page.methods) or _DANGEROUS.search(form):
-                    if not page.methods or "GET" in page.methods:       # by its name. If it does nothing, it is sent to every copy for nothing
-                        changing.append(form)
-                    continue
-                if re.search(r"/(change|save|update|set|apply|add|edit)(?![a-z])|(change|save|update)[-_A-Z]", form):
+        quiet = state()
+        for form in sorted(self.pages):
+            page = self.pages[form]
+            if (page.methods and "GET" not in page.methods) or _DANGEROUS.search(form):
+                if not page.methods or "GET" in page.methods:       # by its name. If it does nothing, it is sent to every copy for nothing
                     changing.append(form)
-                found: dict[str, dict[str, set]] = {}
-                fullest = 0, self.concrete(form, one)[0]
-                works, misses, names = False, 0, {v for p in (self.one, self.two) for v in p.names.values()}
-                for path in self.concrete(form, one):
-                    first = nobody("GET", path)
-                    if form != "/" and first.status_code < 400 and "html" in first.headers.get("content-type", "") and self._plain_text(first) == self._plain_text(unknown):
-                        self.out.home.append(form)          # drawn by a script in the browser: the address means nothing to the server
-                        break
-                    # refused without a parameter: the ones its own pages use, with the number of a person
-                    queries = [f"?{w}={self.two.key}" for w in own_words] if first.status_code in (400, 422) else [f"?{w}={self.two.key}" for w in page.asks]
-                    ways = [path] if first.status_code < 400 or not queries else []
-                    ways += [path + q for q in queries]
-                    good = False
-                    for way in ways or [path]:
-                        for who, b in (("nobody", nobody), ("one", one), ("two", two)):
-                            r = b("GET", way)
-                            good |= r.status_code < 400
-                            if r.status_code < 400:
-                                fullest = max(fullest, (len(r.content), way))
-                            if who == "nobody" and r.status_code in (401, 403):
-                                self.members_only.append(way)
-                            for place, rows in self.people.seen_in(r).items():
-                                found.setdefault(who, {}).setdefault(place, set()).update(rows)
-                            for v in set(self.real_pattern.findall(twin.words_of(r))) if self.real and r.status_code < 400 else ():
-                                for t, c, _ in self.real[v]:
-                                    self.elsewhere.setdefault(form, {}).setdefault(f"{t}.{c}", set()).add(who)
-                                    self.outside_values.setdefault((form, f"{t}.{c}"), set()).add(v)
-                    if good and "{id}" in form:
-                        said = urllib.parse.unquote(path[len(form.partition("{id}")[0]):].partition("/")[0])
-                        (self.by_name if said in names else self.by_number if said.isdigit() else []).append(form)
-                    works |= good
-                    misses = 0 if good else misses + 1
-                    if misses >= 25:
-                        break
-                now = state()
-                if now != quiet:
-                    # by this page, or by something that has only just been written down? The other copy has not been asked yet
-                    before = state(watch_b)
-                    for who in (other, other_one):
-                        who("GET", fullest[1])
-                    time.sleep(0.2)
-                    if state(watch_b) != before:
-                        changing.append(form)
-                    quiet = state()
-                if works:
-                    self.shown[form] = found
-                    drawn |= self._drawn(form, fullest[1], one, other_one, nobody, other)
+                continue
+            if re.search(r"/(change|save|update|set|apply|add|edit)(?![a-z])|(change|save|update)[-_A-Z]", form):
+                changing.append(form)
+            found: dict[str, dict[str, set]] = {}
+            fullest = 0, self.concrete(form, one)[0]
+            works, misses, names = False, 0, {v for p in (self.one, self.two) for v in p.names.values()}
+            for path in self.concrete(form, one):
+                first = nobody("GET", path)
+                if form != "/" and first.status_code < 400 and "html" in first.headers.get("content-type", "") and self._plain_text(first) == self._plain_text(unknown):
+                    self.out.home.append(form)          # drawn by a script in the browser: the address means nothing to the server
+                    break
+                # refused without a parameter: the ones its own pages use, with the number of a person
+                queries = [f"?{w}={self.two.key}" for w in own_words] if first.status_code in (400, 422) else [f"?{w}={self.two.key}" for w in page.asks]
+                ways = [path] if first.status_code < 400 or not queries else []
+                ways += [path + q for q in queries]
+                good = False
+                for way in ways or [path]:
+                    for who, b in (("nobody", nobody), ("one", one), ("two", two)):
+                        r = b("GET", way)
+                        good |= r.status_code < 400
+                        if r.status_code < 400:
+                            fullest = max(fullest, (len(r.content), way))
+                        if who == "nobody" and r.status_code in (401, 403):
+                            self.members_only.append(way)
+                        for place, rows in self.people.seen_in(r).items():
+                            found.setdefault(who, {}).setdefault(place, set()).update(rows)
+                        for v in set(self.real_pattern.findall(twin.words_of(r))) if self.real and r.status_code < 400 else ():
+                            for t, c, _ in self.real[v]:
+                                self.elsewhere.setdefault(form, {}).setdefault(f"{t}.{c}", set()).add(who)
+                                self.outside_values.setdefault((form, f"{t}.{c}"), set()).add(v)
+                if good and "{id}" in form:
+                    said = urllib.parse.unquote(path[len(form.partition("{id}")[0]):].partition("/")[0])
+                    (self.by_name if said in names else self.by_number if said.isdigit() else []).append(form)
+                works |= good
+                misses = 0 if good else misses + 1
+                if misses >= 25:
+                    break
+            now = state()
+            if now != quiet:
+                # by this page, or by something that has only just been written down? The other copy has not been asked yet
+                before = state(self.b)
+                for who in (other, other_one):
+                    who("GET", fullest[1])
+                time.sleep(0.2)
+                if state(self.b) != before:
+                    changing.append(form)
+                quiet = state()
+            if works:
+                self.shown[form] = found
+                drawn |= self._drawn(form, fullest[1], one, other_one, nobody, other)
         self.members_only = [w for w in dict.fromkeys(self.members_only) if one("GET", w).status_code < 400]
         if drawn:
             self.out.settings["ADF_DECOY__PAIRED_PAGES"] = ", ".join(sorted(d.replace("{id}", "*") for d in drawn))
@@ -484,7 +484,7 @@ class Learner:
                 for what, thing in t.refs.items():
                     if to == me and thing in tables and thing != me:
                         ways.setdefault(thing, []).append((t.name, who, what))
-        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as conn:
+        with self.a.look() as conn:
             for thing, rules in sorted(ways.items()):
                 key = dict(conn.execute(f"SELECT {_q(tables[thing].key)}, rowid FROM {_q(thing)}"))
                 public = {r for by in self.shown.values() for place, rows in by.get("nobody", {}).items() if place.startswith(thing + ".") for r in rows}
@@ -601,7 +601,7 @@ class Learner:
         numbers = [c for c, k in self.plan.tables[table].kinds.items() if k == "number"]
         if not numbers:
             return []
-        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as conn:
+        with self.a.look() as conn:
             stored = {str(v): row for v, *row in conn.execute(f"SELECT {', '.join(map(_q, [column, *numbers]))} FROM {_q(table)}") if v not in (None, "")}
         browser, there = self.signed_in(self.a, self.one) if signed_in else Browser(self.a.url), []
         for page in [p for p in pages if "{id}" not in p][:3]:
@@ -723,7 +723,9 @@ class Learner:
                 for f in page.fields or {self.out.login["name"], self.out.login["password"], *(c for c, k in kinds.items() if k in ("email", "username"))}:
                     k = "password" if re.search("pass|pwd|repeat|confirm", f, re.I) else self._name_kind(f)
                     body[f] = told.get(k) or (self.people.words.get(f) or ["newcomer"])[0]
-                count = lambda c: sqlite3.connect(c.database, timeout=10).execute(f"SELECT count(*) FROM {_q(who)}").fetchone()[0]
+                def count(copy) -> int:
+                    with copy.look() as conn:
+                        return conn.execute(f"SELECT count(*) FROM {_q(who)}").fetchone()[0]
                 before = count(self.a)
                 a, b = Browser(self.a.url), Browser(self.b.url)
                 with contextlib.suppress(httpx.HTTPError):

@@ -24,6 +24,7 @@ from adf import nested
 from adf.decoy.twin import _strings
 from adf.features import SessionFeatureExtractor
 from adf.features.second import BETWEEN, SecondExtractor
+from adf.features.taught import Taught, TaughtExtractor
 from adf.proxy import multipart, names
 from adf.schema import Record
 
@@ -39,10 +40,11 @@ class Dialect:
     #: Tell the meter no more of a good sign than it was fitted on.
     within: bool = False
     second: bool = False                    # the second detector (adf/features/second.py)
+    taught: Taught | None = None            # and what the judge taught it about this site (adf/features/taught.py)
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return SecondExtractor() if self.second else _Within() if self.within else SessionFeatureExtractor()
+        return TaughtExtractor() if self.taught else SecondExtractor() if self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -54,6 +56,13 @@ class Dialect:
         return path
 
     def for_meter(self, record: Record) -> Record:
+        out = self._restated(record)
+        if self.taught:
+            out = copy.copy(out)
+            out.evidence = self.taught.of(record)       # of the request as it was sent
+        return out
+
+    def _restated(self, record: Record) -> Record:
         if self.names:
             record = _without_apostrophe(record)
         if "multipart/form-data" in record.request.content_type.lower():

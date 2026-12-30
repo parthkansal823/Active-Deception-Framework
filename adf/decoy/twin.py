@@ -488,6 +488,23 @@ def _luhn(digits: str) -> str:
     return body + str(-total % 10)
 
 
+def _vacuum(conn: sqlite3.Connection, plan: Plan) -> None:
+    """VACUUM, and every row keeps its number: a row of the twin stands for the row of the same number in the real database. SQLite numbers the rows of a
+    table anew that has neither a key nor an index (found on 2026-12-30: after a row had been deleted, its people got invented answers about themselves)."""
+    numbers = lambda: {t: [r for (r,) in conn.execute(f"SELECT rowid FROM {_q(t)} ORDER BY rowid")] for t in plan.tables if t not in without}
+    without = {t for (t, sql) in conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'") if re.search(r"\bWITHOUT\s+ROWID\b", sql or "", re.I)}
+    before, bare = numbers(), [t for t in plan.tables if not conn.execute(f"PRAGMA index_list({_q(t)})").fetchall()]
+    for n, t in enumerate(bare):
+        conn.execute(f"CREATE INDEX adf_keeps_rows_{n} ON {_q(t)} ({_q(next(iter(plan.tables[t].columns)))})")
+    conn.commit()
+    conn.execute("VACUUM")
+    for n in range(len(bare)):
+        conn.execute(f"DROP INDEX adf_keeps_rows_{n}")
+    conn.commit()
+    if numbers() != before:
+        raise RuntimeError("SQLite has numbered the rows of the copy anew")
+
+
 def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = None,
                overrides: dict[str, str] | None = None) -> Plan:
     """Write a copy of `source` with every personal value replaced."""
@@ -536,7 +553,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                              "WHERE rowid = ?", (*new, row[0]))
         _write_json(source, conn, plan, faker)
         conn.commit()
-        conn.execute("VACUUM")          # or the real values stay readable in freed pages
+        _vacuum(conn, plan)             # or the real values stay readable in freed pages
     finally:
         conn.close()
     return plan

@@ -17,7 +17,6 @@ from __future__ import annotations
 import contextlib
 import json
 import re
-import sqlite3
 import tempfile
 import urllib.parse
 from collections import Counter
@@ -131,7 +130,7 @@ class Trial(Learner):
         a, b, c = (self.signed_in(x, person) if person else Browser(x.url) for x in (here, plain, self.stand_in))
         own = {v for v, places in self.people.of_value.items() if person and any(self.people.whose(f"{t}.{c}", r) == person.key for t, c, r in places)}
         if person and (rules := let_in.rules(settings.get("ADF_DECOY__MEMBER_ROWS", ""), self.plan)):
-            with contextlib.closing(sqlite3.connect(plain.database, timeout=10)) as conn:
+            with plain.look() as conn:
                 opened = let_in.rows(conn, self.plan, rules, person.key)
             own |= {v for v, places in self.people.of_value.items() if any(r in opened.get((t, c), ()) for t, c, r in places)}
         for form in sorted(self.out.pages):

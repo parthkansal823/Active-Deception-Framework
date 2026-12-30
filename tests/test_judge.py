@@ -14,7 +14,7 @@ import pytest
 from adf.protect.breach import Sent, codes
 from adf.protect.judge import MANY, Declared, Judge, Verdict, _same_but_for_the_clock
 from adf.protect.learn import Learnt
-from adf.protect.site import Site
+from adf.protect.site import Site, Store
 from tests import leaky_app
 
 LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
@@ -91,16 +91,16 @@ def test_a_second_that_passes_says_nothing_about_anybody(a, b, same):
 
 def test_somebody_who_writes_when_the_second_changes_is_not_an_attacker(site, monkeypatch):
     """One honest session in 32 on memos: one of eleven copies had written its row a second later, and the three that are alike had not."""
-    rows, seen = Judge._rows, []
+    rows, seen = Store.rows, []
 
-    def later(self, conn):
-        if conn not in seen:
-            seen.append(conn)
-        out = rows(self, conn)
-        if seen.index(conn) == 5:                       # one of the copies in which people have other data
+    def later(self, tables):
+        if self not in seen:
+            seen.append(self)
+        out = rows(self, tables)
+        if seen.index(self) == 5:                       # one of the copies in which people have other data
             out["pages"] = {r: (*row[:-1], row[-1] + 1 if row[-1] else 0) for r, row in out["pages"].items()}
         return out
-    monkeypatch.setattr(Judge, "_rows", later)
+    monkeypatch.setattr(Store, "rows", later)
     out = _judged(site, _adds("honest", "Before"), _asks("honest", "hours"))["honest"]
     assert len(seen) > 5 and not out.hostile
 

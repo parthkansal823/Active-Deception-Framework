@@ -57,8 +57,8 @@ def _juiceshop(proxy: str, beside: str, shop: str, source: Path, i: int, stream:
 VISITORS = {"vampi": (_vampi, "tools.own_view_vampi"), "memos": (_memos, "tools.own_view_memos"), "juiceshop": (_juiceshop, "tools.own_view_eval")}
 
 
-def _snapshot(live: Path, to: Path) -> Path:
-    with contextlib.closing(sqlite3.connect(live, timeout=20)) as a, contextlib.closing(sqlite3.connect(to)) as b:
+def _snapshot(live: Copy, to: Path) -> Path:
+    with live.look() as a, contextlib.closing(sqlite3.connect(to)) as b:
         a.backup(b)
     return to
 
@@ -141,7 +141,7 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
                 for kind, act in acts.items():
                     if only and kind not in only.split(","):
                         continue
-                    before = _snapshot(here.database, work / f"{stream}-{kind}-{i}.sqlite")
+                    before = _snapshot(here, work / f"{stream}-{kind}-{i}.sqlite")
                     v, client, first = make(f"http://127.0.0.1:{p}", beside.url, here.url, source, i, stream)
                     got: list = []
                     hears = getattr(getattr(v, client), "http", getattr(v, client)).event_hooks["response"]
@@ -151,7 +151,7 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
                     v(*first)
                     act(v, random.Random(f"{seed}:{kind}:{i}"))
                     rows.append({"stream": stream, "kind": kind, "database": before, "answers": got, "learned": getattr(v, "learned", None), "sids": sids,
-                                 "after": _snapshot(here.database, work / f"{stream}-{kind}-{i}-after.sqlite")})
+                                 "after": _snapshot(here, work / f"{stream}-{kind}-{i}-after.sqlite")})
                     v.close()
     finally:
         if proxy:

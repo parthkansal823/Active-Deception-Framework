@@ -1,6 +1,6 @@
 """A small site with a search box that pastes what it is given into its query. For tests/test_breach.py and tests/test_judge.py.
 
-    python -B tests/leaky_app.py PORT DATABASE
+    python -B tests/leaky_app.py PORT DATABASE          # a SQLite file, or postgresql://...
 """
 
 from __future__ import annotations
@@ -37,6 +37,56 @@ def fill(path: Path) -> Path:
     return path
 
 
+#: The same clinic as other people would set it up in PostgreSQL, with a few of its own types.
+SCHEMA_PG = """CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE TYPE mood AS ENUM ('fine', 'ill');
+CREATE TABLE users (id SERIAL PRIMARY KEY, username VARCHAR(80) UNIQUE NOT NULL, email TEXT, password TEXT, phone VARCHAR(16), active BOOLEAN NOT NULL DEFAULT true, more JSONB, role TEXT DEFAULT 'nurse' CHECK (role IN ('nurse', 'doctor')));
+CREATE TABLE visits (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id INTEGER REFERENCES users(id), diagnosis TEXT, day DATE, price NUMERIC(8,2), was mood DEFAULT 'ill');
+CREATE TABLE pages (id SERIAL PRIMARY KEY, title TEXT, made TIMESTAMPTZ DEFAULT '2026-12-30 10:05:00+05:30', long INTEGER GENERATED ALWAYS AS (length(title)) STORED);
+CREATE TABLE letters (id UUID PRIMARY KEY, user_id INTEGER REFERENCES users(id), said TEXT, scan BYTEA, colour TEXT UNIQUE); CREATE TABLE seen (user_id INTEGER, at TEXT);"""
+
+
+def fill_postgres(address: str, source: Path) -> None:
+    """What `fill` has put into a SQLite file."""
+    import uuid
+
+    import psycopg
+    with psycopg.connect(address) as to, sqlite3.connect(source) as db:
+        to.execute(SCHEMA_PG)
+        for row in db.execute("SELECT username, email, password, phone FROM users ORDER BY id"):
+            to.execute("INSERT INTO users (username, email, password, phone, active, more) VALUES (%s, %s, %s, %s, %s, %s)", (*row, row[0] != "imani", json.dumps({"likes": ["tea", 7]})))
+        for row in db.execute("SELECT user_id, diagnosis, day FROM visits ORDER BY id"):
+            to.execute("INSERT INTO visits (user_id, diagnosis, day, price) VALUES (%s, %s, %s, 12.50)", row)
+            to.execute("INSERT INTO letters VALUES (%s, %s, %s, %s, %s)", (uuid.UUID(int=row[0] * 7919), row[0], f"Dear Dr Rao, about my {row[1]}", bytes([row[0], 0, 255]), f"shade {row[0]}"))
+            to.execute("INSERT INTO seen VALUES (1, 'x')")                 # no key, and all the same
+        for row in db.execute("SELECT title FROM pages ORDER BY id"):
+            to.execute("INSERT INTO pages (title) VALUES (%s)", row)
+
+
+class _Postgres:
+    def __init__(self, address: str) -> None:
+        import psycopg
+        self.conn = psycopg.connect(address)
+
+    def __enter__(self):
+        self.conn.__enter__()
+        return self
+
+    def __exit__(self, *what) -> None:
+        self.conn.__exit__(*what)
+
+    def execute(self, sql: str, given: tuple = ()):
+        import psycopg
+        try:
+            return self.conn.execute(sql.replace("?", "%s"), given) if given else self.conn.execute(sql)
+        except psycopg.Error as e:
+            self.conn.rollback()
+            raise sqlite3.OperationalError(str(e)) from e
+
+
+def opened(where: str):
+    return _Postgres(where) if where.startswith("postgresql:") else sqlite3.connect(where)
+
+
 def token(name: str, key: bytes = b"a word from a list") -> str:
     b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
     head = ".".join(b64(json.dumps(x).encode()) for x in ({"alg": "HS256"}, {"sub": name, "iat": int(time.time())}))
@@ -63,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         at = urllib.parse.urlsplit(self.path)
         q = dict(urllib.parse.parse_qsl(at.query))
-        with sqlite3.connect(sys.argv[2]) as db:
+        with opened(sys.argv[2]) as db:
             if at.path == "/search":
                 try:
                     return self.answer(200, [list(r) for r in db.execute(f"SELECT id, title FROM pages WHERE title LIKE '%{q.get('q', '')}%'")])
@@ -79,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         said = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        with sqlite3.connect(sys.argv[2]) as db:
+        with opened(sys.argv[2]) as db:
             if self.path == "/pages":                   # a new page, pasted into the statement as well
                 try:
                     db.execute(f"INSERT INTO pages (title) VALUES ('{said['title']}')")

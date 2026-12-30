@@ -7,7 +7,10 @@ Protect a website with own view, without describing it first.
 `learn` starts copies of the application with invented people in them, finds out how it works, asks what it cannot decide, and puts the result on trial.
 `breach` says, when somebody was caught, whose data they had got before that.
 `judge` reads the log and says who got data of others at all, also those nobody had noticed.
-`serve` stands in front of the real one. The folder of the site holds real private data while it serves: protect it like the database.
+`teach` lets the detector learn from the judge which requests are dangerous on this site.
+`day` does these three for a whole log and writes one page about it.
+`watch` stands in front of the real one, changes nothing and writes everything down for these.
+`serve` stands in front of the real one and protects it. The folder of the site holds real private data while it serves: protect it like the database.
 """
 
 from __future__ import annotations
@@ -24,10 +27,20 @@ from pathlib import Path
 
 from adf.protect.breach import from_log, investigate
 from adf.protect.check import Trial
+from adf.protect.day import MOST, look, page
 from adf.protect.judge import Judge, lines
 from adf.protect.learn import Learner, Learnt, make_twin
-from adf.protect.serve import protected
+from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
+from adf.protect.teach import names_of, read, save, site_dialect, verdicts_on, visits, words_of
+from adf.protect.teach import teach as learn_from
+
+
+def logs_of(args) -> list[Path]:
+    logs = [Path(f) for f in args.log] or sorted((Path(args.site) / "logs").glob("proxy*.jsonl"))
+    if not logs:
+        raise SystemExit(f"There is no log in {Path(args.site) / 'logs'}. `watch` or `serve` write it, or say where it is: --log")
+    return logs
 
 
 def answer(learnt: Learnt, yes: list[str], ask: bool) -> None:
@@ -61,12 +74,35 @@ def learn(args) -> int:
     folder.chmod(0o700)
     site.save(folder / "site.json")
     learnt.save(folder / "learnt.json")
+    if site.postgres:
+        print("\nThe data is in PostgreSQL. Judge, breach report and teaching work with it; own view does not yet, so there is no trial and `serve` will refuse.\n"
+              f"Next: python -m adf.protect watch --site {folder} --application http://... --port 8080, and later: python -m adf.protect day --site {folder}")
+        return 0
     return check(args, site, learnt, folder)
+
+
+def watch(args) -> int:
+    """Changes nothing and writes everything down, for the judge."""
+    folder = Path(args.site)
+    learnt = Learnt.load(folder / "learnt.json")
+    (folder / "logs").mkdir(exist_ok=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    proxy = start_proxy(watching(learnt.finish(), real=args.application, port=args.port, logs=folder / "logs"), args.host)
+    try:
+        print(f"Watching: http://127.0.0.1:{args.port}. Nothing is changed and nobody is stopped. What happened: python -m adf.protect day --site {folder}", flush=True)
+        with contextlib.suppress(KeyboardInterrupt):
+            return proxy.wait() or 1
+    finally:
+        proxy.terminate()
+        proxy.wait(10)
+    return 0
 
 
 def check(args, site: Site | None = None, learnt: Learnt | None = None, folder: Path | None = None) -> int:
     folder = folder or Path(args.site)
     site, learnt = site or Site.load(folder / "site.json"), learnt or Learnt.load(folder / "learnt.json")
+    if site.postgres:
+        raise SystemExit("Own view needs SQLite so far, so there is nothing to try. `watch`, `day`, `judge`, `breach` and `teach` work with PostgreSQL.")
     print("\nOn trial, in front of a copy:")
     report = Trial(site, learnt, seed=secrets.randbelow(2**31)).run()
     print("\n".join(report.lines()))
@@ -80,16 +116,21 @@ def check(args, site: Site | None = None, learnt: Learnt | None = None, folder: 
 
 def serve(args) -> int:
     folder = Path(args.site)
+    if Site.load(folder / "site.json").postgres:
+        raise SystemExit("`serve` needs SQLite so far. `watch`, `day`, `judge`, `breach` and `teach` work with PostgreSQL.")
     if not (folder / "passed").exists():
         raise SystemExit("This site has not passed its trial: python -m adf.protect check --site " + str(folder))
     site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.taught and not (folder / "taught.json").exists():
+        raise SystemExit("Nothing has been learnt yet: python -m adf.protect teach --site " + str(folder))
+    taught = {"ADF_APPLICATION__METER": "taught", "ADF_APPLICATION__TAUGHT": str(folder / "taught.json")} if args.taught else {}
     (folder / "logs").mkdir(exist_ok=True)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     with tempfile.TemporaryDirectory(prefix="adf-serve-") as d:
         site.snapshot(Path(d) / "now.sqlite")
         plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", secrets.randbelow(2**31), learnt.kinds())
     parts: dict = {}
-    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts) as address:
+    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts, **taught) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
         with contextlib.suppress(KeyboardInterrupt):
             while not (gone := [name for name, p in parts.items() if p.poll() is not None]):
@@ -105,7 +146,7 @@ def breach(args) -> int:
     site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
     if args.database:
         site.database = args.database
-    sent = from_log([Path(f) for f in args.log], args.session)
+    sent = from_log(logs_of(args), args.session)
     if not sent:
         print("The application answered nothing to them: no request of a session that was caught, or none of these sessions, is in the log.")
         return 0
@@ -126,7 +167,7 @@ def judge(args) -> int:
     site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
     if args.database:
         site.database = args.database
-    sent = from_log([Path(f) for f in args.log], everybody=True)
+    sent = from_log(logs_of(args), everybody=True)
     if not sent:
         print("The log has no request in it that was answered.")
         return 0
@@ -138,12 +179,52 @@ def judge(args) -> int:
     return 1 if any(v.hostile for v in verdicts) else 0
 
 
+def teach(args) -> int:
+    """What the judge found, for the detector: whoever does the same again is moved before they get it."""
+    folder = Path(args.site)
+    site, learnt, now = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json"), Site.load(folder / "site.json")
+    if args.database:
+        site.database = args.database
+    logs = logs_of(args)
+    if not (sent := from_log(logs, everybody=True)):
+        print("The log has no request in it that was answered.")
+        return 1
+    verdicts = Judge(site, learnt, sent, seed=secrets.randbelow(2**31)).judge()
+    for v in verdicts:
+        if v.session in args.not_hostile:           # staff, for example, whose work it is to see everybody
+            v.of_others.clear()
+    lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish())), names_of(site, now), words_of(learnt.pages))
+    print("\n".join([*lines([v for v in verdicts if v.hostile]), "", *lesson.lines()]))
+    if not any(lesson.weights):
+        return 1
+    save(lesson, folder / "taught.json")
+    (folder / "taught.json").chmod(0o600)
+    print(f"\nWritten to {folder / 'taught.json'}. Look at the sessions named above: if one of them only did their work, say so with --not-hostile. Then: `serve --taught`.")
+    return 0
+
+
+def day(args) -> int:
+    """All of it at once, as one page for a person."""
+    folder = Path(args.site)
+    site, learnt, now = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json"), Site.load(folder / "site.json")
+    if args.database:
+        site.database = args.database
+    found = look(site, learnt, logs_of(args), seed=secrets.randbelow(2**31), names=names_of(site, now), words=words_of(learnt.pages), not_hostile=args.not_hostile, most=args.most)
+    with open(args.out, "w", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:         # it names people
+        f.write(page(found))
+    if found.lesson and any(found.lesson.weights):
+        save(found.lesson, folder / "taught.json")
+        (folder / "taught.json").chmod(0o600)
+    print(f"{len(found.cases)} of {found.visitors} visitors got private data of others, of {len(found.concerned)} people. The page: {args.out}")
+    return 1 if found.cases else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m adf.protect", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     todo = ap.add_subparsers(required=True)
     p = todo.add_parser("learn", help="find out how the application works, and try the protection")
-    p.add_argument("--start", required=True, help="the command that starts it, with {port} and, if it needs them, {data} and {database}")
-    p.add_argument("--database", required=True, help="its SQLite file. Read only")
+    p.add_argument("--start", required=True, help="the command that starts it, with {port} and, if it needs them, {data} and {database} (for PostgreSQL also {db_host}, {db_port}, {db_user}, {db_password}, {db_name})")
+    p.add_argument("--database", required=True, help="its SQLite file, or postgresql://user:password@host/name. Read only")
     p.add_argument("--folder", default="", help="its own folder, if it runs from there: every copy gets one")
     p.add_argument("--inside", default="", help="where in {data} it looks for its database, if that is not clear")
     p.add_argument("--access-log", default="", help="a web server's log: addresses its pages do not name")
@@ -160,10 +241,17 @@ def main() -> int:
     p.add_argument("--application", required=True, help="where the real one listens")
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--taught", action="store_true", help="with what `teach` has learnt from the judge")
     p.set_defaults(do=serve)
+    p = todo.add_parser("watch", help="stand in front of the real application, change nothing and write everything down. The harmless way to begin")
+    p.add_argument("--site", default="site")
+    p.add_argument("--application", required=True, help="where the real one listens")
+    p.add_argument("--port", type=int, default=8080)
+    p.add_argument("--host", default="127.0.0.1")
+    p.set_defaults(do=watch)
     p = todo.add_parser("breach", help="whose data had an attacker got before they were stopped? Makes their requests again on copies")
     p.add_argument("--site", default="site")
-    p.add_argument("--log", action="append", required=True, help="the proxy's log, proxy.*.jsonl. May be given several times")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
     p.add_argument("--session", action="append", default=[], help="only this session. Default: all that were caught")
     p.add_argument("--database", default="", help="the data as it was then, from a backup. Default: as it is now")
     p.add_argument("--theirs", action="append", default=[], metavar="NAME", help="another account that is the attacker's own")
@@ -173,9 +261,23 @@ def main() -> int:
     p.set_defaults(do=breach)
     p = todo.add_parser("judge", help="who in the log got private data of others? Takes its time, and needs no detector to have noticed them")
     p.add_argument("--site", default="site")
-    p.add_argument("--log", action="append", required=True, help="the proxy's log, proxy.*.jsonl. May be given several times")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
     p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
     p.set_defaults(do=judge)
+    p = todo.add_parser("teach", help="let the detector learn from the judge what is dangerous on this site. It never catches less than before")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session the judge names and that was allowed to see what it saw")
+    p.set_defaults(do=teach)
+    p = todo.add_parser("day", help="what happened? judge, breach and teach in one go, and one page to read")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session that was allowed to see what it saw")
+    p.add_argument("--most", type=int, default=MOST, help="so many visitors get a breach report, those who got most first")
+    p.add_argument("--out", default="today.html")
+    p.set_defaults(do=day)
     args = ap.parse_args()
     return args.do(args)
 

@@ -407,7 +407,8 @@ class Investigation:
                 try:
                     out = self._again(copy.url, cells, seed)
                     if k == 0 and not cells:
-                        self.made = self._new_in(copy.database)
+                        with copy.look() as after:
+                            self.made = self._new_in(after)
                     return out
                 finally:
                     copy.stop()
@@ -416,10 +417,10 @@ class Investigation:
         with ThreadPoolExecutor(self.at_once) as pool:
             return list(pool.map(one, range(len(wanted))))
 
-    def _new_in(self, database: Path) -> set[str]:
+    def _new_in(self, after: sqlite3.Connection) -> set[str]:
         """What the session itself has put there: whoever joins with a common password has the same digest as others, and it is still their own."""
         out: set[str] = set()
-        with contextlib.closing(sqlite3.connect(self.source)) as before, contextlib.closing(sqlite3.connect(database, timeout=10)) as after:
+        with contextlib.closing(sqlite3.connect(self.source)) as before:
             for t in self.plan.tables.values():
                 if t.personal:
                     there = {r for (r,) in before.execute(f"SELECT rowid FROM {_q(t.name)}")}

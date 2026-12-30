@@ -28,6 +28,14 @@ def environment(settings: dict[str, str], folder: Path, *, real: str, decoy: str
         "NO_PROXY": "*", "no_proxy": "*"} | settings | extra
 
 
+def watching(settings: dict[str, str], *, real: str, port: int, logs: Path) -> dict[str, str]:
+    """Everything goes through as it is, and is written down. The settings are only needed to tell who signs in."""
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("ADF_")}
+    return clean | {k: v for k, v in settings.items() if k.startswith(("ADF_APPLICATION__LOGIN", "ADF_APPLICATION__USERNAME", "ADF_SESSION__"))} | {
+        "ADF_MODE": "b2_passive", "ADF_BAIT__ENABLED": "false", "ADF_NETWORK__TARGET_UPSTREAM": real, "ADF_NETWORK__PROXY_PORT": str(port), "ADF_LOGGING__LOG_DIR": str(logs),
+        "ADF_LOGGING__LABEL_DIR": str(logs), "NO_PROXY": "*", "no_proxy": "*"}
+
+
 def start_proxy(env: dict[str, str], host: str = "127.0.0.1", seconds: float = 40) -> subprocess.Popen:
     port = env["ADF_NETWORK__PROXY_PORT"]
     with socket.socket() as probe:              # or whoever has it now would be taken for our proxy

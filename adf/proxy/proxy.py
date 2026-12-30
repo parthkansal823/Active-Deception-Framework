@@ -48,6 +48,7 @@ from fastapi.responses import Response
 from adf import nested
 from adf.config import system
 from adf.features import SessionFeatureExtractor
+from adf.features.taught import Taught
 from adf.logstore import LogStore, default_log_path
 from adf.meter import DualMeter
 from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
@@ -294,7 +295,8 @@ class Proxy:
                                str(self.cfg.get("application.object_path", "") or ""),
                                bool(self.cfg.get("application.names_with_apostrophe", False)),
                                bool(self.cfg.get("application.within_fitted", False)),
-                               self.cfg.get("application.meter", "first") == "second")
+                               self.cfg.get("application.meter", "first") in ("second", "taught"),
+                               Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None)
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -1268,9 +1270,11 @@ def create_app(proxy: Proxy | None = None) -> FastAPI:
             meter = None
             policy = None
             which = system().get("application.meter", "first")
-            if which not in METERS:
-                raise ValueError(f"application.meter is {which!r}; it can be {' or '.join(METERS)}")
-            model_path = Path(METERS[which])
+            # the third is made for one site, by `python -m adf.protect teach`
+            meters = METERS | {"taught": str(system().get("application.taught", "") or "application.taught is not set")}
+            if which not in meters:
+                raise ValueError(f"application.meter is {which!r}; it can be {' or '.join(meters)}")
+            model_path = Path(meters[which])
             if which != "first" and not model_path.exists():        # nobody chose the first one instead
                 raise FileNotFoundError(model_path)
             if system().scoring_enabled and model_path.exists():

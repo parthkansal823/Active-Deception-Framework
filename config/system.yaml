@@ -87,7 +87,9 @@ application:
   # true: it is told no more of them than it was fitted on (adf/proxy/dialect.py). false: everything, as in semester 7.
   within_fitted: false
   # first: the meter of semester 7, frozen. second: asks a parser whether an input is SQL, instead of counting words and letters (adf/meter/sql_shape.py)
+  # taught: the second, and what the judge found dangerous on this site (`python -m adf.protect teach`). `taught` is the file it wrote
   meter: "first"
+  taught: ""
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.

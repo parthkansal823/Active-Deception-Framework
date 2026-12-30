@@ -27,7 +27,6 @@ import contextlib
 import itertools
 import random
 import re
-import sqlite3
 import tempfile
 import time
 import urllib.parse
@@ -37,7 +36,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from adf.decoy.twin import _q
 from adf.protect.breach import _SAME, Investigation, Sent, _drawn, _pieces, _short, codes
 from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
@@ -184,20 +182,18 @@ class Judge(Investigation):
                     copies.append(f.result())
                 runs = [self._one_by_one(c.url, *w) for c, w in zip(copies, worlds, strict=True)]
                 with contextlib.ExitStack() as opened:
-                    conns = [opened.enter_context(contextlib.closing(sqlite3.connect(c.database, timeout=20, isolation_level=None, check_same_thread=False))) for c in copies]
-                    for c in conns:
-                        c.execute("PRAGMA synchronous = OFF")           # nobody needs these copies after a crash
-                    self.tables = [t for (t,) in conns[0].execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'")]
-                    at_first = [self._rows(c) for c in conns]           # one after the other: threads that read row by row wait for each other, a thousand times longer
+                    stores = [opened.enter_context(contextlib.closing(c.store())) for c in copies]
+                    self.tables = stores[0].tables()
+                    at_first = [s.rows(self.tables) for s in stores]    # one after the other: threads that read row by row wait for each other, a thousand times longer
                     #: what is meant to be different: the values each copy started with, wherever they are not those of the first
                     meant = [{(t, r, n) for t, rows in here.items() for r, row in rows.items() for n, v in enumerate(row) if v != at_first[0][t].get(r, row)[n]} for here in at_first]
-                    version = [0] * len(copies)
+                    version: list = [0] * len(copies)
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     for _ in self.sent:
                         answers.append(list(pool.map(next, runs)))
-                        now = [c.execute("PRAGMA data_version").fetchone()[0] for c in conns]
-                        left.append(self._put_right(conns, meant) if now != version else set())
-                        version = [c.execute("PRAGMA data_version").fetchone()[0] for c in conns]
+                        now = [s.version() for s in stores]
+                        left.append(self._put_right(stores, meant) if now != version else set())
+                        version = [s.version() for s in stores]
             finally:
                 for r in runs:
                     r.close()
@@ -206,38 +202,22 @@ class Judge(Investigation):
                         f.result().stop()
         return answers, left
 
-    def _rows(self, conn: sqlite3.Connection) -> dict[str, dict[int, tuple]]:
-        out = {}
-        for t in self.tables:
-            with contextlib.suppress(sqlite3.OperationalError):         # a table without rowid
-                out[t] = {r: tuple(row) for r, *row in conn.execute(f"SELECT rowid, * FROM {_q(t)}")}
-        return out
-
-    def _put_right(self, conns: list[sqlite3.Connection], meant: list[set]) -> set[int]:
+    def _put_right(self, stores: list, meant: list[set]) -> set[int]:
         """Which copies have come to hold something else than the first, beyond what they are meant to. They are given what the first has."""
-        rows, out = [self._rows(c) for c in conns], set()
+        rows, out = [s.rows(self.tables) for s in stores], set()
         differs = [{(t, r, n) for t, there in rows[0].items() for r in there.keys() | here[t].keys()
                     for n in ([None] if r not in there or r not in here[t] else [n for n, (a, b) in enumerate(zip(there[r], here[t][r], strict=True)) if a != b and (t, r, n) not in no_matter])}
                    for here, no_matter in zip(rows, meant, strict=True)]
         for d in differs[1:_SAME]:
             self.draws |= {(t, n) for t, _, n in d}
+        touched, should = sorted({t for d in differs for t, _, _ in d}), lambda k, t, r: tuple(
+            rows[k][t][r][n] if (t, r, n) in meant[k] and r in rows[k][t] else v for n, v in enumerate(rows[0][t][r]))
         for k, d in enumerate(differs):
             if k >= _SAME and any((t, n) not in self.draws and (n is None or not _same_but_for_the_clock(rows[0][t][r][n], rows[k][t][r][n])) for t, r, n in d):
                 out.add(k - _SAME)
             # what each copy draws for itself is no evidence, but it is made the same too: the answer to a riddle has to be right in all of them or in none
-            if wrong := {(t, r) for t, r, _ in d}:
-                conn = conns[k]
-                with contextlib.suppress(sqlite3.Error):
-                    conn.execute("PRAGMA foreign_keys = OFF")
-                    conn.execute("BEGIN IMMEDIATE")
-                    for t, r in sorted(wrong):
-                        conn.execute(f"DELETE FROM {_q(t)} WHERE rowid = ?", (r,))
-                    for t, r in sorted(wrong):
-                        if r in rows[0][t]:
-                            row = [rows[k][t][r][n] if (t, r, n) in meant[k] and r in rows[k][t] else v for n, v in enumerate(rows[0][t][r])]
-                            names = [c[1] for c in conn.execute(f"PRAGMA table_info({_q(t)})")]
-                            conn.execute(f"INSERT OR REPLACE INTO {_q(t)} (rowid, {', '.join(map(_q, names))}) VALUES ({', '.join('?' * (len(row) + 1))})", (r, *row))
-                    conn.execute("COMMIT")
+            if touched:
+                stores[k].put({(t, r): should(k, t, r) if r in rows[0][t] else None for t, r, _ in d}, lambda t, k=k: {r: should(k, t, r) for r in rows[0][t]}, touched)
         return out
 
     def judge(self) -> list[Verdict]:

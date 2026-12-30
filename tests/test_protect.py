@@ -40,6 +40,18 @@ def test_no_copy_gets_a_port_that_somebody_else_may_take_before_it_starts():
         s.listen()
         assert free_ports(1)[0] != before + 1
 
+
+def test_processes_side_by_side_never_get_the_same_port():
+    """Ten parts of these tests at once: two had been given one port each for the same moment, and three applications could not start."""
+    ask = "from adf.protect.site import free_ports; print(*free_ports(250), flush=True); input()"
+    many = [subprocess.Popen([sys.executable, "-B", "-c", ask], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(8)]
+    try:
+        given = [int(p) for x in many for p in x.stdout.readline().split()]
+    finally:
+        for x in many:
+            x.communicate("\n")
+    assert len(given) == len(set(given)) == 8 * 250
+
 ROOT = Path(__file__).resolve().parent.parent
 START = f"{sys.executable} -B {ROOT / 'tests' / 'modern_app.py'} {{port}} {{data}}"
 

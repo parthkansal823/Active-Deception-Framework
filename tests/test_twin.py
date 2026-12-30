@@ -10,6 +10,7 @@ database. Nothing under test knows its name.
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import json
 import random
@@ -140,6 +141,21 @@ def test_no_real_value_survives_anywhere_in_the_file(folder):
     for secret in ("ana.real", "ben.real", "Realname", "Secret Street", "555-010-7788", "blue pot", sha1("hunter2!")):
         assert secret.encode() not in raw, secret
     assert twin.surviving_values(folder / "source.sqlite", folder / "twin.sqlite", twin.Plan.load(folder / "plan.json")) == {}
+
+
+def test_a_row_of_the_twin_has_the_number_of_the_real_one(tmp_path):
+    """SQLite's VACUUM counts anew in a table without key and index. After a deleted row everybody behind it was taken for the next one."""
+    source, out = tmp_path / "real.db", tmp_path / "twin.db"
+    with contextlib.closing(sqlite3.connect(source)) as conn:
+        conn.execute("CREATE TABLE patients (name TEXT, email TEXT, password TEXT)")
+        conn.executemany("INSERT INTO patients VALUES (?, ?, ?)", [(f"Person {w}", f"{w}@clinic.example", hashlib.sha256(w.encode()).hexdigest()) for n, w in enumerate("asha bela chand divya eshan farah".split())])
+        conn.execute("DELETE FROM patients WHERE rowid IN (2, 5)")
+        conn.commit()
+    twin.build_twin(source, out, seed=5)
+    with contextlib.closing(sqlite3.connect(out)) as conn:
+        assert [r for (r,) in conn.execute("SELECT rowid FROM patients ORDER BY rowid")] == [1, 3, 4, 6]
+        assert not conn.execute("SELECT name FROM sqlite_master WHERE type = 'index'").fetchall(), "nothing of ours is left in it"
+    assert not [w for w in ("asha", "bela", "chand", "divya", "eshan", "farah") if f"{w}@clinic".encode() in out.read_bytes()], "nor of the real people"
 
 
 @pytest.mark.parametrize("words", [("admin", "accounting", "buyer"), ("ADMIN", "Head of Sales", "BUYER")])

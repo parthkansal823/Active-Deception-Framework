@@ -1215,6 +1215,37 @@ anybody else, and how many different objects a session has asked for where data 
 
 The administrator of memos reads other people's data by their office. Whoever runs the site says so once (`--not-hostile`), and so does the evaluation, for this one kind of visitor and no other.
 
+**Development runs of H** (three visitors of each kind and day). The first measurement met 1, 2 and 4 nearly everywhere and missed 3 on memos: three honest visitors who had opened a file of their own were moved. Two reasons, both repaired. A word of the program such as `memo` was taken for a name,
+because somebody had called a note so; now the addresses `learn` has found count as the program's. And a file brought during the day was not known as a name; now the database at the end of the day is read too. A third change, larger weights as long as no cleared visitor comes near the limit, brought
+nothing and was taken back.
+
+| Second day | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Attack sessions caught: second as delivered; taught | 9; **21** of 24 | 0; **21** of 21 | 21; **33** of 33 |
+| Requests that obtain data of others, answered | 83; **18** of 118 | 399; **24** of 399 | 55; **23** of 165 |
+| Honest sessions moved | 0; 0 of 33 | 0; 0 of 51 | 0; 0 of 66 |
+| Kinds left out of the first day, caught | 9; 21 of 24 | 0; 9 of 21 | 21; 30 of 33 |
+| Taught by its own decisions, caught | 9 | 0 | 21 |
+
+Not caught on VAmPI: whoever opens the public debug page. It gives away everything at the first request, and one request is not enough for the limit.
+
+### Fixed in advance: PostgreSQL
+
+Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.
+
+**The gap.** Everything here read SQLite, and most websites do not use it.
+**The idea (I).** The work stays on SQLite. The real server is dumped once, by a program that only reads. The dump becomes a template on a PostgreSQL server of our own, in a temporary folder, for as long as the command runs. A SQLite mirror of it, with the same rows, keys and rules, is what `learn`, judge and report work on; what
+they change in the mirror is written into copies made from the template (`adf/protect/postgres.py`). *Two things PostgreSQL does and SQLite does not:* it puts a changed row behind the others, so a list without an order would accuse whoever asked for it, and its counters go on when an insert fails.
+Copies are therefore written in the same order and with the same counters. *A danger of its own:* an attacker's requests are made again, and PostgreSQL lets a superuser start programs, so the application gets a role that may not.
+
+`python -m tools.postgres_eval --sessions 2`: VAmPI with the same people and visitors on both, development seed 993_001, kept aside 1_510_000.
+
+1. The same sessions are named by the judge, and the same people by the report, on both.
+2. `learn` finds the same settings on both.
+3. Nothing is written to the real server (a test).
+
+Own view and `serve` still need SQLite: they read the running database for people who have joined since. For PostgreSQL, and for anybody who wants to begin without risk, there is `watch`: it stands in front of the site, changes nothing and writes the log that judge, report and teaching need.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
