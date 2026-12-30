@@ -186,8 +186,8 @@ class Judge(Investigation):
             self._who_changed[id(cells)] = {self.unit_of[c] for c in cells}
         return self._who_changed[id(cells)]
 
-    def _password_seed(self, key: object, cells: set, seed: int) -> int:
-        return seed if key in self._changed(cells) else self.seed
+    def _has_another(self, key: object, cells: set) -> bool:
+        return key in self._changed(cells)
 
     def _words_in(self, s: Sent, cells: set, seed: int) -> tuple[str, str, str]:
         """In a copy where their data is different they type the different values. That copy says nothing about them, but what they write there is seen by others."""
@@ -282,9 +282,9 @@ class Judge(Investigation):
             again, changed = rest[:_SAME - 1], rest[_SAME - 1:]
             self.first, self.pages = [_pieces(r) for r in first], list(first)       # as the day went on: with what had been changed by then
             who = self.plan.tables[self.plan.identity]
-            #: Whoever signed in has another password in these copies, since theirs is not in the log: (person, column) -> what stood there
-            self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password"
-                              if (v := self._other(self._password_seed(k, set(), self.seed)).get((who.name, c, r))) is not None}
+            #: Whoever signed in has another password in these copies, since theirs is not in the log, unless the site keeps it as it is: (person, column) -> what stood there
+            self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password" and k not in self._as_stored()
+                              if (v := self._other(self.seed).get((who.name, c, r))) is not None}
             self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
             differs = [self._differs(w) for w in changed]
         self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]

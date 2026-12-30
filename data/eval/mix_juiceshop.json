@@ -1,0 +1,109 @@
+{
+ "application": "juiceshop",
+ "seed": 1650000,
+ "seconds": 289,
+ "total": {
+  "without": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 256,
+   "same": 219,
+   "changed_without_need": 3,
+   "out": 0,
+   "out_without": 10921
+  },
+  "with": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 256,
+   "same": 219,
+   "changed_without_need": 3,
+   "out": 0,
+   "out_without": 10921
+  }
+ },
+ "runs": [
+  {
+   "seed": 1650000,
+   "shared": {
+    "Users.role": 3,
+    "BasketItems.quantity": 2,
+    "Cards.expMonth": 2,
+    "Cards.expYear": 2,
+    "Wallets.balance": 2
+   },
+   "without": {
+    "asked": 256,
+    "same": 219,
+    "out": 0,
+    "out_without": 10921,
+    "chance": 0,
+    "differs": {
+     "/rest/track-order/{id}": 3
+    },
+    "hidden": 34,
+    "leaks": [],
+    "holes": [
+     "GET /api/Users/ shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.role of 1 rows of other people to somebody who is signed in.",
+     "GET /rest/memories shows Memories.imagePath of 10 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.deluxeToken of 2 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.password of 5 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.profileImage of 1 rows of other people to anybody, without signing in.",
+     "GET /rest/user/authentication-details shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.role of 1 rows of other people to somebody who is signed in."
+    ],
+    "beside": {
+     "Users.role": [
+      145,
+      145,
+      52.5
+     ]
+    }
+   },
+   "mixed": [],
+   "said": [
+    "Not tried: Users.role, BasketItems.quantity, Cards.expMonth, Cards.expYear, Wallets.balance. Name them to do so: --mix TABLE.COLUMN"
+   ],
+   "with": {
+    "asked": 256,
+    "same": 219,
+    "out": 0,
+    "out_without": 10921,
+    "chance": 0,
+    "differs": {
+     "/rest/track-order/{id}": 3
+    },
+    "hidden": 34,
+    "leaks": [],
+    "holes": [
+     "GET /api/Users/ shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+     "GET /api/Users/ shows Users.role of 1 rows of other people to somebody who is signed in.",
+     "GET /rest/memories shows Memories.imagePath of 10 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.deluxeToken of 2 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.password of 5 rows of other people to anybody, without signing in.",
+     "GET /rest/memories shows Users.profileImage of 1 rows of other people to anybody, without signing in.",
+     "GET /rest/user/authentication-details shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+     "GET /rest/user/authentication-details shows Users.role of 1 rows of other people to somebody who is signed in."
+    ],
+    "beside": {
+     "Users.role": [
+      145,
+      145,
+      52.5
+     ]
+    }
+   }
+  }
+ ]
+}

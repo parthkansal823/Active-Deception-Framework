@@ -80,11 +80,11 @@ semester 7 number can still be reproduced.
 | A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Off by default. Reported run done: 1,179 of 1,200 attackers on the portal (the first: 1,147), no honest visitor moved on any of four applications (the first: up to 6 of 26). It decides later, and is **weaker** on injections others collected: 1,034 of 1,670 against 1,459 |
 | `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. Reported run done, all goals met on three applications: attack sessions caught 600 of 1,560 before, 1,560 after; honest ones moved 0 of 2,992. An administrator has to be named once, or is moved. An attacker who tries in vain first teaches it nothing (0 sessions lost in six ways of trying) |
 | `python -m adf.protect trace`: a file with data was found somewhere. Is it from here, is it real, and which visitor had it? | Reported run done on three applications, goals met: 364 of 364 files name the visitor they were made from, and 16 of 2,842 names had not had all of it. Usually several had, so it narrows down and seldom convicts |
-| `learn --mix`: values that several people share (an illness, a town) are handed round among the rows of the copy | Off by default. Until 2026-12-30 such a value stayed true beside an invented name, and no evaluation counted it ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)) |
+| `learn --mix`: values that several people share (an illness, a town) are handed round among the rows of the copy | Off by default. Reported run done on twenty clinics: the illness beside an invented name is the real one in 442 of 442 rows without it, and in 133 of 442 with it, where guessing gives 126. Nothing changes for honest visitors. It found nothing to mix on VAmPI, memos and Juice Shop ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)) |
 | `python -m demo`: the whole story in a browser, on a clinic with two holes | New, for showing. Every answer on the page is a live one |
 | `python -m adf.protect watch` and `day`: change nothing, write everything down, and one page a day of who took what | New, tested, no measurement of its own |
 | PostgreSQL and MariaDB, for all commands | One run each on a fresh seed: the same 16 attackers and the same people named as on SQLite, and own view let 0 values out (858 without it). On one application |
-| A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
+| A large language model as a second judge, for comparison | `qwen3.5:9b` read the same 162 sessions on a laptop: it named 33 of 54 attackers and 11 of 108 honest visitors, where the judge named 52 and 2. A larger model is still to come ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)) |
 | Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired, and shown in the third reported run ([SEM8_PLAN.md](docs/SEM8_PLAN.md), section 5c) |
 | An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 240 of 240 pass (it is semester 7's). Repaired without refitting it: 240 of 240 caught in the third reported run |
 | An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
@@ -160,7 +160,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1226 tests
+pytest                                    # 1237 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -352,7 +352,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1226 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1237 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

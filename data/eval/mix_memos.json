@@ -1,0 +1,80 @@
+{
+ "application": "memos",
+ "seed": 1650000,
+ "seconds": 105,
+ "total": {
+  "without": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 119,
+   "same": 86,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 1854
+  },
+  "with": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 119,
+   "same": 86,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 1854
+  }
+ },
+ "runs": [
+  {
+   "seed": 1650000,
+   "shared": {
+    "resource.size": 6,
+    "tag.name": 2
+   },
+   "without": {
+    "asked": 119,
+    "same": 86,
+    "out": 0,
+    "out_without": 1854,
+    "chance": 6,
+    "differs": {},
+    "hidden": 33,
+    "leaks": [],
+    "holes": [
+     "GET /api/memo?creatorId=13&visibility=PRIVATE shows memo.content of 3 rows of other people to anybody, without signing in.",
+     "GET /api/memo?creatorId=13&visibility=PRIVATE shows resource.filename of 1 rows of other people to anybody, without signing in.",
+     "GET /api/memo/all?visibility=PRIVATE shows memo.content of 72 rows of other people to anybody, without signing in.",
+     "GET /api/memo/all?visibility=PRIVATE shows resource.filename of 24 rows of other people to anybody, without signing in.",
+     "GET /api/shortcut?creatorId=13&role=USER shows shortcut.payload of 1 rows of other people to anybody, without signing in.",
+     "GET /api/shortcut?creatorId=13&role=USER shows shortcut.title of 1 rows of other people to anybody, without signing in."
+    ],
+    "beside": {}
+   },
+   "mixed": [],
+   "said": [
+    "NOT MIXED: resource.type: only one value is shared, and there is nothing to exchange it with. It stays true in the copy.",
+    "NOT MIXED: tag.name: honest visitors would have seen something wrong. It stays true in the copy.",
+    "Not tried, called like something the application goes by, or numbers: resource.size. They stay true in the copy."
+   ],
+   "with": {
+    "asked": 119,
+    "same": 86,
+    "out": 0,
+    "out_without": 1854,
+    "chance": 6,
+    "differs": {},
+    "hidden": 33,
+    "leaks": [],
+    "holes": [
+     "GET /api/memo?creatorId=13&visibility=PRIVATE shows memo.content of 3 rows of other people to anybody, without signing in.",
+     "GET /api/memo?creatorId=13&visibility=PRIVATE shows resource.filename of 1 rows of other people to anybody, without signing in.",
+     "GET /api/memo/all?visibility=PRIVATE shows memo.content of 72 rows of other people to anybody, without signing in.",
+     "GET /api/memo/all?visibility=PRIVATE shows resource.filename of 24 rows of other people to anybody, without signing in.",
+     "GET /api/shortcut?creatorId=13&role=USER shows shortcut.payload of 1 rows of other people to anybody, without signing in.",
+     "GET /api/shortcut?creatorId=13&role=USER shows shortcut.title of 1 rows of other people to anybody, without signing in."
+    ],
+    "beside": {}
+   }
+  }
+ ]
+}

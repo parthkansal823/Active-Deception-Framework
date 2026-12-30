@@ -1,0 +1,67 @@
+{
+ "application": "vampi",
+ "seed": 1650000,
+ "seconds": 22,
+ "total": {
+  "without": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 40,
+   "same": 29,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 858
+  },
+  "with": {
+   "rows": 0,
+   "true": 0,
+   "by_chance": 0,
+   "asked": 40,
+   "same": 29,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 858
+  }
+ },
+ "runs": [
+  {
+   "seed": 1650000,
+   "shared": {},
+   "without": {
+    "asked": 40,
+    "same": 29,
+    "out": 0,
+    "out_without": 858,
+    "chance": 0,
+    "differs": {},
+    "hidden": 11,
+    "leaks": [],
+    "holes": [
+     "GET /books/v1/Nasser61 shows books.secret_content of 4 rows of other people to somebody who is signed in.",
+     "GET /users/v1/_debug shows users.password of 39 rows of other people to anybody, without signing in."
+    ],
+    "beside": {}
+   },
+   "mixed": [],
+   "said": [
+    "Nobody's own columns hold values that several people share."
+   ],
+   "with": {
+    "asked": 40,
+    "same": 29,
+    "out": 0,
+    "out_without": 858,
+    "chance": 0,
+    "differs": {},
+    "hidden": 11,
+    "leaks": [],
+    "holes": [
+     "GET /books/v1/Nasser61 shows books.secret_content of 4 rows of other people to somebody who is signed in.",
+     "GET /users/v1/_debug shows users.password of 39 rows of other people to anybody, without signing in."
+    ],
+    "beside": {}
+   }
+  }
+ ]
+}

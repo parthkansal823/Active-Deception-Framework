@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/me/email" and (name := self.who()):
                 db.execute("UPDATE users SET email = ? WHERE username = ?", (said["email"], name))
                 return self.answer(200, {})
-            row = db.execute("SELECT username FROM users WHERE username = ? AND password = ?", (said.get("username"), digest(str(said.get("password"))))).fetchone()
+            row = db.execute("SELECT username FROM users WHERE username = ? AND password IN (?, ?)", (said.get("username"), str(said.get("password")), digest(str(said.get("password"))))).fetchone()
         self.answer(*((200, {"token": token(row[0])}) if row else (401, {})))
 
     def log_message(self, *_) -> None:

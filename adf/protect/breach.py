@@ -76,6 +76,7 @@ class Sent:
     status: int = 0
     at: str = ""
     refused: bool = False                   # a login that did not work, whatever its status was
+    seed: int = 0                           # of the proxy. `serve` draws a new one for everything it is going to invent, so it says who answered: see adf/protect/trace.py
 
     @property
     def came_in(self) -> bool:
@@ -127,7 +128,7 @@ def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: boo
             continue
         cookies = dict(c.strip().partition("=")[::2] for c in ask["headers"].get("cookie", "").split(";") if "=" in c)
         out.append(Sent(who, ask["method"], ask["path"], ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
-                        "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or "", "not signed in" in notes))
+                        "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or "", "not signed in" in notes, r["run"].get("seed") or 0))
     return out
 
 
@@ -215,7 +216,7 @@ class Person:
     called: str
     plain: dict[str, list[int]] = field(default_factory=dict)       # "table.column" -> the requests whose answer had it, readable
     hidden: list[int] = field(default_factory=list)                 # requests whose answer depended on them without showing it
-    hidden_in: list[str] = field(default_factory=list)              # ... and on which columns
+    hidden_in: dict[str, list[int]] = field(default_factory=dict)   # ... and on which columns, in which of them
     certain: bool = True
 
 
@@ -234,6 +235,7 @@ class Breach:
     unsteady: list[int] = field(default_factory=list)               # two copies with the same data answered differently
     copies: int = 0
     seconds: float = 0.0
+    more: dict[str, list[int]] = field(default_factory=dict)        # columns something else had left of, and nobody can say of which of these people
     said: list[str] = field(default_factory=list)                   # the requests, for a person to read
     called: dict = field(default_factory=dict)
 
@@ -246,9 +248,11 @@ class Breach:
         for p in self.people:
             what = [f"{place} (request {_short(at)})" for place, at in sorted(p.plain.items())]
             if p.hidden:
-                what.append(f"{', '.join(p.hidden_in) or 'something'} (request {_short(p.hidden)}; not readable there, but the answer depended on it)")
+                what += [f"{column} (request {_short(at)}; not readable there, but the answer depended on it)" for column, at in sorted(p.hidden_in.items())] or [
+                    f"something (request {_short(p.hidden)}; not readable there, but the answer depended on it)"]
             out.append(f"  {p.called}{'' if p.certain else ' (possibly)'}: {'; '.join(what) or 'an answer depended on them'}")
         out += [f"  {self.called.get(who, who)}: {', '.join(what)}, from outside the database" for who, what in sorted(self.outside.items(), key=str)]
+        out += [f"  And {column} (request {_short(sorted(set(at)))}) of some of them. It cannot be said of whom: treat all of them as concerned." for column, at in sorted(self.more.items())]
         out.append(f"\nCHECKED: everybody else was given other data {self.tried} times, and not one answer changed." if self.complete else
                    "\nNOT COMPLETE: answers still depended on people who are not named. Treat everybody as concerned.")
         if self.unsteady:
@@ -268,6 +272,13 @@ def _short(numbers: list[int]) -> str:
         run = [n + 1 for _, n in run]
         out.append(str(run[0]) if len(run) == 1 else f"{run[0]}-{run[-1]}")
     return ", ".join(out[:12]) + (" ..." if len(out) > 12 else "")
+
+
+def _written(secret: str, hidden: str, kind: str) -> str:
+    """As it has to stand in the body: real passwords have quotes and ampersands in them."""
+    if hidden.startswith("%") or "urlencoded" in kind:
+        return urllib.parse.quote(secret, safe="")
+    return json.dumps(secret, ensure_ascii=False)[1:-1] if "json" in kind else secret
 
 
 class Investigation:
@@ -298,6 +309,7 @@ class Investigation:
         self.site.snapshot(self.source)
         self.seeds = [self.seed + 7919 * i for i in range(self.times)]
         self.twins: dict[int, dict[Cell, object]] = {}
+        self._plain: dict | None = None
         overrides = self.learnt.kinds()
         for s in self.seeds:
             self.plan, overrides = make_twin(self.source, self.folder / f"t{s}", s, overrides)
@@ -370,6 +382,10 @@ class Investigation:
                 out |= {(table, c, r) for c in ([column] if column else self.plan.tables[table].kinds) for r in rows}
         return out
 
+    def no_news(self, i: int, whose: object, column: str, value: str) -> bool:
+        """Is it known that this could be read in this answer as something else than a leak? adf/protect/trace.py knows it."""
+        return False
+
     # -- copies in which some people have other data ------------------------------------------
 
     def _other(self, seed: int) -> dict[Cell, object]:
@@ -399,14 +415,32 @@ class Investigation:
                      for c, kind in kinds.items() if kind == "password"]
         shutil.copyfile(self.source, out)
         with contextlib.closing(sqlite3.connect(out)) as conn:
-            for (t, c, r), v in [*((cell, other[cell]) for cell in cells if cell not in passwords), *((cell, self._other(self._password_seed(self.people.owner[cell[0]][cell[2]], cells, seed))[cell]) for cell in passwords)]:
+            for (t, c, r), v in [*((cell, other[cell]) for cell in cells if cell not in passwords), *((cell, v) for cell in passwords if (v := self._password_cell(cell, cells, seed)) is not None)]:
                 with contextlib.suppress(sqlite3.IntegrityError):
                     conn.execute(f"UPDATE {_q(t)} SET {_q(c)} = ? WHERE rowid = ?", (v, r))
             conn.commit()
 
-    def _password_seed(self, key: object, cells: set, seed: int) -> int:
-        """Which invented password this account has in a copy where `cells` are different."""
-        return self.seed
+    def _has_another(self, key: object, cells: set) -> bool:
+        """Is the password of this account, whose owner signs in, one of those that are different in this copy?"""
+        return False
+
+    def _password_cell(self, cell: Cell, cells: set, seed: int) -> object:
+        """What is stored for somebody who signs in. None: what is there already."""
+        key = self.people.owner[cell[0]][cell[2]]
+        return self._other(seed)[cell] if self._has_another(key, cells) else None if key in self._as_stored() else self._other(self.seed)[cell]
+
+    def _password_of(self, key: object, cells: set, seed: int) -> str:
+        """What opens this account in a copy where `cells` are different."""
+        return honey_password(seed, key) if self._has_another(key, cells) else self._as_stored().get(key) or honey_password(self.seed, key)
+
+    def _as_stored(self) -> dict:
+        """Passwords the site keeps as they are: nobody needs another one to sign in on a copy. Everybody had got one, and with two invented words that begin alike the judge missed whoever had read
+        a password letter by letter: what they had asked was about the real one (2026-12-30)."""
+        if self._plain is None:
+            who, other = self.plan.tables[self.plan.identity], self._other(self.seed)
+            self._plain = {k: v for r, k in self.people.owner[who.name].items() for c, kind in who.kinds.items()
+                           if kind == "password" and isinstance(v := self.values.get((who.name, c, r)), str) and other.get((who.name, c, r)) == honey_password(self.seed, k)}
+        return self._plain
 
     def _words_in(self, s: Sent, cells: set, seed: int) -> tuple[str, str, str]:
         """Address, query and body, as they are to be sent to such a copy."""
@@ -460,7 +494,7 @@ class Investigation:
             b = browsers.setdefault(s.session, Browser(url))
             secrets = [_PASSWORD]
             if i in self.logins and (key := self.logins[i]) is not None:            # somebody may have changed it a moment ago, or somebody else's
-                theirs_now = [honey_password(self._password_seed(key, cells, seed), key), _PASSWORD]
+                theirs_now = [self._password_of(key, cells, seed), _PASSWORD]
                 secrets = (theirs_now[::-1] if key in changed else theirs_now) if s.came_in else ["wrong-7731"]
             if i in self.borrowed and (s.session, self.borrowed[i]) not in tokens:
                 tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i], cells, seed)
@@ -470,7 +504,7 @@ class Investigation:
             where, query, body = self._words_in(s, cells, seed)
             path = urllib.parse.quote(where, safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>") + ("?" + query if query else "")
             for secret in secrets:
-                put = lambda m, secret=secret: urllib.parse.quote(secret) if m[0].startswith("%") else secret
+                put = lambda m, secret=secret: _written(secret, m[0], s.kind)
                 try:
                     r = b(s.method, path, content=_HIDDEN.sub(put, body).encode() if body else None, headers={"Content-Type": s.kind} if s.kind else {})
                 except httpx.HTTPError as e:
@@ -502,7 +536,7 @@ class Investigation:
             row = next(r for r, k in self.people.owner[self.plan.identity].items() if k == key)
             cell = self.plan.identity, login["column"], row
             name = self._other(seed)[cell] if cell in cells else self.values.get(cell, "")
-            return self._token_in(b("POST", login["path"], **{login["as"]: {login["name"]: name, login["password"]: honey_password(self._password_seed(key, cells, seed), key)}}))
+            return self._token_in(b("POST", login["path"], **{login["as"]: {login["name"]: name, login["password"]: self._password_of(key, cells, seed)}}))
         finally:
             b.close()
 
@@ -576,7 +610,7 @@ class Investigation:
             for v in said(r):
                 several = len({self.people.owner.get(t, {}).get(row) for t, _, row in self.people.of_value[v]}) > 1
                 for cell in self.people.of_value[v]:
-                    if (unit := self.unit_of.get(cell)) is None:
+                    if (unit := self.unit_of.get(cell)) is None or self.no_news(i, unit, f"{cell[0]}.{cell[1]}", v):
                         continue
                     if several:
                         self.shared[unit][f"{cell[0]}.{cell[1]}"].append(i)
@@ -614,8 +648,48 @@ class Investigation:
             at = [i for i in range(len(self.sent)) if any(w[i] for w in worlds)]
             for p in hidden:                            # what one request gave away of one person, another did not of the others
                 p.hidden = sorted(self.depends[p.key]) or at
-                p.hidden_in = [c for c in sorted(which) if which[c] & set(p.hidden) and any(f"{t}.{x}" == c for t, x, _ in self.units[p.key])]
+                p.hidden_in = {c: at for c in sorted(which) if (at := sorted(which[c] & set(p.hidden))) and any(f"{t}.{x}" == c for t, x, _ in self.units[p.key])}
+        self._what_else(report, list(people.values()), max(differs, key=lambda s: sum(map(bool, differs[s]))))
         report.people = list(people.values())
+
+    def _what_else(self, report: Breach, people: list[Person], seed: int) -> None:
+        """Something else of the same people may have left as well: the addresses as they are, and the passwords in hexadecimal. A report that only names the addresses is wrong about it (2026-12-30), so
+        everything it does not name is changed. Whatever answer still changes says of whom, and what: people are told apart by what changes, and so are their columns. Where many are mixed in one word, it says what."""
+        rest: dict[tuple, set[Cell]] = defaultdict(set)
+        by_key = {p.key: p for p in people}
+        for p in people:
+            for cell in self.units[p.key]:
+                if (column := f"{cell[0]}.{cell[1]}") not in p.plain and column not in p.hidden_in:
+                    rest[p.key, column].add(cell)
+        changed_at = lambda answers: {i for i, x in enumerate(self._differs(answers)) if x}
+        for turn in range(3):
+            if not rest or not any(any(self._differs(w)) for w in self._worlds([(set().union(*rest.values()), s) for s in self.seeds[:2]])):
+                return
+            m, by = codes(units := sorted(rest, key=str), random.Random(seed + turn))
+            worlds = [self._differs(w) for w in self._worlds([({c for u in units if g in by[u] for c in rest[u]}, seed) for g in range(m)])]
+            new, several = defaultdict(set), []
+            for i in range(len(self.sent)):
+                one, more = decode([w[i] for w in worlds], by)
+                for u in one:
+                    new[u].add(i)
+                several += [(i, x) for x in more]
+            if not new and several and len(may := min((x for _, x in several), key=len)) <= _ALONE:
+                new |= {u: at for u, at in self._alone({u: rest[u] for u in may}, seed).items() if at}
+            for (key, column), at in new.items():
+                by_key[key].hidden_in[column] = sorted(at)
+                by_key[key].hidden = sorted({*by_key[key].hidden, *at})
+                del rest[key, column]
+            if not new:
+                break
+        of: dict[str, set[Cell]] = defaultdict(set)
+        for (_, column), cells in rest.items():
+            of[column] |= cells
+        if len(of) > _ALONE:                        # first those that may have to do with it
+            m, by = codes(sorted(of), random.Random(seed))
+            at = [changed_at(w) for w in self._worlds([({c for column in of if g in by[column] for c in of[column]}, seed) for g in range(m)])]
+            of = {column: cells for column, cells in of.items() if set.intersection(*(at[g] for g in by[column]))}
+        if of:
+            report.more = {column: sorted(at) for column, w in zip(of, self._worlds([(cells, seed) for cells in of.values()]), strict=True) if (at := changed_at(w))}
 
 
 def investigate(site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, **more) -> Breach:

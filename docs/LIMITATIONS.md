@@ -209,6 +209,12 @@ the one who was meant came first or alone in 147 of 364 files). What somebody ch
 have been readable in an answer. What was read one yes or no at a time, or encoded, is taken as it was in the morning. New values of that day are not looked for. It knows text and files that are
 unchanged, not a screenshot. People who joined while `serve` ran are not in its list of invented ones. A real address can be in the file of another site.
 
+Who saw what by whom they were answered, own view or the bare application, it takes from the seed in the log. Logs of a `serve` older than 2026-12-30 lack its counterpart, so there it goes by the time only, and may
+hold a real file against somebody who had seen invented people. Of what one page shows to everybody it can only say who had the *invented* version, and not if that was read encoded on that same page.
+
+**What had left of whom.** Where the values of many people are mixed in one encoded word, the breach report says which column that was, and not of whom; all of them count as concerned. The reported runs counted
+*whose* data had left, and not *which* of it, until 2026-12-30, when a test showed that it left out what could not be read if something else of the same person could.
+
 **PostgreSQL** works with all commands. Judge, report and teaching were compared on one application, VAmPI, which has two tables
 and is not made for PostgreSQL, and own view on that one and on a small test board. Only the schema `public` is read. Types of an
 extension and partitions were not tried, nor a large database: `learn` copies all of it. While `serve` runs, every

@@ -53,7 +53,7 @@ class Day:
         for c in self.cases:
             if c.breach:
                 for p in c.breach.people:
-                    for what in [*p.plain, *(p.hidden_in or ["something"] if p.hidden else [])]:
+                    for what in [*p.plain, *(p.hidden_in or ["something"] if p.hidden else []), *(f"possibly {x}" for x in c.breach.more)]:
                         out[p.called][what].add(c.verdict.session)
                 for who, what in c.breach.outside.items():
                     for x in what:

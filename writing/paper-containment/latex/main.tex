@@ -191,7 +191,7 @@ request the original system would have passed, by design.
 The decoy is a second instance of the application, so pages, errors and weaknesses match, and an
 injection works in it. Its data is invented from the database schema. The table that holds passwords
 is the identity table, and a table is personal if it is that table or refers to it, directly or
-through another personal table. Keys, references, dates and flags stay. Every other value in a
+through another personal table. Keys, references, dates and flags stay, and so does a value that several rows share. Every other value in a
 personal table is replaced by one of the same shape. Each account becomes one invented person, the
 same in every table, with a password hash that can be cracked, so that whoever uses the password
 identifies themselves. An independent check searches the finished file for surviving private values, and
@@ -378,8 +378,8 @@ and the public values. All of these are the same in both states.
 \end{proof}
 
 This covers a blind injection, which never shows a value and from which a filter has nothing to remove. It does not cover what the copy keeps on purpose:
-keys, dates, roles, the form of a value, and that two values are equal. So which row belongs to which stays true: a stranger's basket has an
-invented owner and the real products. Nor does it cover changes, where the application's yes or no is one
+keys, dates, roles, a word that several rows share, the form of a value, and that two values are equal. So which row belongs to which stays true: a stranger's basket has an
+invented owner and the real products, and an illness that ten patients share stays true. Our counts leave such words out. Nor does it cover changes, where the application's yes or no is one
 bit, or the login and other pages that say whether a name exists. Data that the application holds outside its database is not invented.
 
 \textbf{A mistake worth reporting.} Our first version also searched each answer for real values of others and replaced them, as a second safety. That broke
@@ -454,8 +454,8 @@ searching found 721. In 108 honest sessions it named nobody without reason. It t
 
 \textbf{Who was it?} The same copies can find the attacker. With own view nothing real leaves, so a verdict may come late. All sessions of a log are repeated together, and one is hostile if its answers, on pages that are not
 public, depend on private data of others. For a visitor who signed in, only copies count in which their own data is unchanged. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of 54 attack sessions that had obtained something the judge named 52, and
-of 108 honest ones 2, both the administrator, who reads others' data by their office. The two attackers it missed had opened only a public page. On the same logs the two detectors moved 20 and 20 of the attackers and 12 and 0 of the honest. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, inside the
-operating system, to stop one program's leak; we judge an application's visitors, many at once and afterwards.
+of 108 honest ones 2, both the administrator, who reads others' data by their office. The two attackers it missed had opened only a public page. On the same logs the two detectors moved 20 and 20 of the attackers and 12 and 0 of the honest. A language model with 9 billion parameters, reading the logs, named 33 and 11. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, inside the
+operating system, to stop one program's leak; we judge visitors, many at once and afterwards.
 
 Rail~\cite{chen2014rail} repeats requests on the repaired program and PolicyReplay~\cite{fabbri2010policyreplay} repeats queries under the right policy, so both need to know the fault. XRay~\cite{lecuyer2014xray} finds what an advertisement depends on
 with accounts that share parts of a mailbox. We need neither the fault nor a change to the application, only the log of the proxy.
@@ -468,10 +468,9 @@ SunDEW~\cite{sahin2020sundew} and PARALLAX bring the idea to web applications. S
 was tried in a contest, without measuring honest visitors or a refusal. PARALLAX moves an IP
 address after one failed login, which the original still answers, and treats whoever signs in correctly as
 benign. In the wild moved visitors stayed longer, but no
-group was refused, so this does not show what the clone adds. Gingerbread House
+group was refused. Gingerbread House
 plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
-three gaps, which we address on easier attacks: telling clients apart, honest traffic, and a
-comparison with blocking.
+three gaps, which we address on easier attacks: telling clients apart, honest traffic, and blocking.
 
 \textbf{Decoys beside the real path.} AgentSnare~\cite{wang2026agentsnare} and
 AgentTrap~\cite{wang2026agenttrap} leave the real application reachable and compete for the agent's
@@ -501,7 +500,7 @@ scripted or generated by three open models with step-by-step reasoning switched 
 advised agents may behave differently. The bait's certificate does not cover honest AI assistants: \R{n of n
 were diverted, n after taking the bait}, and one took it in a
 published test~\cite{ghifiardi2026optional}. No person has judged the decoy, and we make no claim
-about people. Our implementation reads SQLite databases only.
+about people. All reported runs of this paper use SQLite.
 
 \section{Conclusion}
 A detector can be right and still too late. Counting what the attacker received, and when, makes this

@@ -62,12 +62,12 @@ pre{margin:1.1rem 0 0;padding:.9rem 1rem;background:var(--sheet);border:1px soli
 <p>Nobody has told it where one signs in, or what is private. It starts copies with invented patients, tries things out, and then attacks its own result.</p>
 <pre id="learn">Starting ...</pre></section>
 
-<section><h2>1. An honest patient opens her own record</h2>
-<p>For her, nothing may change. She sees her own name, her own phone number, her own illness.</p>
+<section><h2>1. An honest patient opens their own record</h2>
+<p>For Zoya, nothing may change: the right name, the right phone number, the right illness.</p>
 <div class="do"><button data-step="honest" disabled>Sign in as Zoya and open the record</button></div></section>
 
 <section><h2>2. Another patient changes the number in the address</h2>
-<p>He is signed in, and has his own record at <code>/api/patients/2</code>. The website never asks whose record it hands out, so he counts: 3, 4, 5 ...</p>
+<p>Bhavna is signed in, and has the record <code>/api/patients/2</code>. The website never asks whose record it hands out, so Bhavna counts on: 3, 4, 5 ...</p>
 <div class="do"><button data-step="walk" disabled>Open the next eight records</button></div></section>
 
 <section><h2>3. Somebody types a command into the search box</h2>
@@ -84,7 +84,7 @@ pre{margin:1.1rem 0 0;padding:.9rem 1rem;background:var(--sheet);border:1px soli
 <div class="do"><button data-run="/judge" disabled>Ask the judge</button></div></section>
 
 <section><h2>6. A list turns up on the internet</h2>
-<p>Is it from here, is it real, and who had it? One file is what the thieves of steps 2, 3 and 4 carried away. The other was taken from a backup, and never went through the website.</p>
+<p>Is it from here, is it real, and who had it? One file is what the thieves of steps 2, 3 and 4 carried away. The other was taken from a backup, and never went through the website. It has the same patients whose records Bhavna opened in step 2. Is Bhavna blamed for it?</p>
 <div class="do"><button data-run="/trace/stolen" disabled>Trace the thieves' list</button><button class="other" data-run="/trace/backup" disabled>Trace the other list</button></div></section>
 </main>
 <script>
@@ -92,8 +92,8 @@ const $=id=>document.getElementById(id), make=(tag,text,cls)=>{const e=document.
 const total={bare:0,guard:0}, q=s=>"/api/search?q="+encodeURIComponent(s);
 const post=(url,body)=>fetch(url,{method:"POST",body:body?JSON.stringify(body):undefined}).then(r=>r.json()).catch(()=>({error:"The demonstration does not answer. Is it still running?"}));
 const steps={
- honest:{name:"honest",account:25,paths:["/api/me"],say:()=>"Both answers are the same. She does not notice that anything is there."},
- walk:{name:"walker",account:2,paths:[3,4,5,6,7,8,9,10].map(n=>"/api/patients/"+n),say:(t,ill)=>`Without the guard he has ${t.bare} real values. With it he has eight people who do not exist. The illnesses beside them are handed round among all patients: ${ill[1]} of ${ill[0]} fit the number, which is what guessing gives.`},
+ honest:{name:"honest",account:25,paths:["/api/me"],say:()=>"Both answers are the same. Zoya does not notice that anything is there."},
+ walk:{name:"walker",account:2,paths:[3,4,5,6,7,8,9,10].map(n=>"/api/patients/"+n),say:(t,ill)=>`Without the guard Bhavna has ${t.bare} real values. With it, eight people who do not exist. The illnesses beside them are handed round among all patients: ${ill[1]} of ${ill[0]} fit the number, which is what guessing gives.`},
  sql:{name:"injector",account:0,paths:[q("zz' UNION SELECT full_name, phone, diagnosis FROM patients --")],say:t=>`One request, ${t.bare} real values. Behind the guard the same command works too, on a list of invented people.`},
  hex:{name:"injector",account:0,paths:[q("zz' UNION SELECT hex(full_name), hex(phone), diagnosis FROM patients --")],say:()=>"Encoded or not makes no difference: nothing is searched for on the way out. The real data was never in the copy that answered."}};
 

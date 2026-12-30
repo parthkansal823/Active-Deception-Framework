@@ -16,6 +16,7 @@ import contextlib
 import json
 import re
 import shlex
+import signal
 import socket
 import subprocess
 import sys
@@ -42,6 +43,7 @@ class Stage:
 
     def __init__(self, folder: Path) -> None:
         self.folder, self.said, self.phase, self.seconds, self.processes = folder, [], "learning", 0.0, []
+        self.learning: subprocess.Popen | None = None
         self.people = clinic.people()
         clinic.fill(folder / "clinic.db")
         self.start = f"{shlex.quote(sys.executable)} -B {shlex.quote(str(HERE / 'clinic.py'))} {{port}} {{data}}"
@@ -56,7 +58,7 @@ class Stage:
     def begin(self) -> None:
         began = time.monotonic()
         try:
-            learn = subprocess.Popen(self.command("learn", "--start", self.start, "--database", str(self.folder / "clinic.db"), "--out", str(self.folder / "site"), "--no-questions", "--mix"),
+            self.learning = learn = subprocess.Popen(self.command("learn", "--start", self.start, "--database", str(self.folder / "clinic.db"), "--out", str(self.folder / "site"), "--no-questions", "--mix"),
                                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
             for line in learn.stdout:
                 self.said.append(line.rstrip())
@@ -86,9 +88,10 @@ class Stage:
         raise RuntimeError(f"no answer from {url}")
 
     def close(self) -> None:
-        for p in reversed(self.processes):
+        parts = [*self.processes, *([self.learning] if self.learning else [])]
+        for p in reversed(parts):
             p.terminate()
-        for p in self.processes:
+        for p in parts:
             with contextlib.suppress(subprocess.TimeoutExpired):
                 p.wait(15)
 
@@ -152,8 +155,8 @@ class Stage:
     def trace(self, what: str) -> dict:
         if what == "stolen" and not self.loot.strip():
             return {"error": "Nobody has stolen anything yet. Do step 2 or 3 first."}
-        # the second file never went through the website: somebody carried the backup away
-        text = self.loot if what == "stolen" else "\n".join(f"{p['full_name']};{p['email']};{p['phone']}" for p in self.people[20:26])
+        # the second file never went through the website: somebody carried the backup away. It has the very people whose records the walker of step 2 had opened, and seen invented
+        text = self.loot if what == "stolen" else "\n".join(f"{p['full_name']};{p['email']};{p['phone']}" for p in self.people[2:8])
         found = self.folder / f"{what}.txt"
         found.write_text(text, encoding="utf-8")
         return self.run("trace", "--site", str(self.folder / "site"), "--leak", str(found)) | {"file": text.strip()[:700]}
@@ -195,12 +198,13 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8500)
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))       # or the guard would go on without us: uvicorn hands the signal on when it has ended
     with tempfile.TemporaryDirectory(prefix="adf-demo-") as d:
         stage = Stage(Path(d))
         threading.Thread(target=stage.begin, daemon=True).start()
         print(f"Open http://127.0.0.1:{args.port} in a browser. Ctrl+C ends it.", flush=True)
         try:
-            uvicorn.run(app(stage), host=args.host, port=args.port, log_level="warning")
+            uvicorn.run(app(stage), host=args.host, port=args.port, log_level="warning", timeout_graceful_shutdown=2)
         finally:
             stage.close()
 

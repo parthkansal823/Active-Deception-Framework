@@ -122,8 +122,9 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
     return out
 
 
-def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, many: int, only: str, learnt: Learnt | None = None) -> list[dict]:
-    """Every kind of visitor, one after the other, on the bare application. Before each one the database is put aside."""
+def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, many: int, only: str, learnt: Learnt | None = None, front=None) -> list[dict]:
+    """Every kind of visitor, one after the other, on the bare application. Before each one the database is put aside.
+    `front(copy)`, a context manager with the address to visit, puts something else than a silent proxy before it."""
     import importlib
     make, module = VISITORS[name]
     kinds = importlib.import_module(module)
@@ -131,12 +132,13 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
     rows = []
     with ThreadPoolExecutor(2) as pool:
         here, beside = pool.map(lambda port: Copy(site, source, plan, port), (a, b))
-    proxy = None
+    proxy, guard = None, contextlib.ExitStack()
     try:
         clean = {k: v for k, v in os.environ.items() if not k.startswith("ADF_")}
         # where one signs in, so that the log can say whether it worked
         clean |= {k: v for k, v in (learnt.settings if learnt else {}).items() if k.startswith(("ADF_APPLICATION__LOGIN", "ADF_APPLICATION__USERNAME", "ADF_SESSION__APP_"))}
-        proxy = start_proxy(clean | {"ADF_MODE": "b2_passive", "ADF_NETWORK__PROXY_PORT": str(p), "ADF_NETWORK__TARGET_UPSTREAM": here.url, "ADF_BAIT__ENABLED": "false",
+        at = f"http://127.0.0.1:{p}" if front is None else guard.enter_context(front(here))
+        proxy = None if front else start_proxy(clean | {"ADF_MODE": "b2_passive", "ADF_NETWORK__PROXY_PORT": str(p), "ADF_NETWORK__TARGET_UPSTREAM": here.url, "ADF_BAIT__ENABLED": "false",
                                      "ADF_SESSION__FINGERPRINT_FALLBACK": "false", "ADF_LOGGING__LOG_DIR": str(work), "ADF_LOGGING__LABEL_DIR": str(work), "NO_PROXY": "*", "no_proxy": "*"})
         for stream, acts in (("attack", kinds.ATTACKS), ("benign", kinds.BENIGN)):
             for i in range(many):
@@ -144,7 +146,7 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
                     if only and kind not in only.split(","):
                         continue
                     before = _snapshot(here, work / f"{stream}-{kind}-{i}.sqlite")
-                    v, client, first = make(f"http://127.0.0.1:{p}", beside.url, here.url, source, i, stream)
+                    v, client, first = make(at, beside.url, here.url, source, i, stream)
                     got: list = []
                     hears = getattr(getattr(v, client), "http", getattr(v, client)).event_hooks["response"]
                     hears.append(lambda r, got=got: (r.read(), got.append(r)))
@@ -159,6 +161,7 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
         if proxy:
             proxy.terminate()
             proxy.wait(10)
+        guard.close()
         here.stop(), beside.stop()
     return rows
 

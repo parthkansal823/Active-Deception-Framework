@@ -1,0 +1,1133 @@
+{
+ "application": "clinic",
+ "seed": 1650000,
+ "seconds": 137,
+ "total": {
+  "without": {
+   "rows": 442,
+   "true": 442,
+   "by_chance": 125.7,
+   "asked": 780,
+   "same": 241,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 3410
+  },
+  "with": {
+   "rows": 442,
+   "true": 133,
+   "by_chance": 125.7,
+   "asked": 780,
+   "same": 241,
+   "changed_without_need": 0,
+   "out": 0,
+   "out_without": 3432
+  }
+ },
+ "runs": [
+  {
+   "seed": 1650000,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      5.428571428571427
+     ]
+    }
+   },
+   "rows_without": [
+    21,
+    21,
+    5.095238095238094
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      6,
+      6.904761904761903
+     ]
+    }
+   },
+   "rows_with": [
+    21,
+    3,
+    5.095238095238094
+   ]
+  },
+  {
+   "seed": 1650010,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 172,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      23,
+      23,
+      5.0
+     ]
+    }
+   },
+   "rows_without": [
+    27,
+    27,
+    6.629629629629631
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 172,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      23,
+      2,
+      6.222222222222222
+     ]
+    }
+   },
+   "rows_with": [
+    27,
+    7,
+    6.629629629629631
+   ]
+  },
+  {
+   "seed": 1650020,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 183,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [
+     "GET /api/patients/11?room=A-12 shows patients.diagnosis of 1 rows of other people to somebody who is signed in."
+    ],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      7.368421052631579
+     ]
+    }
+   },
+   "rows_without": [
+    19,
+    19,
+    5.0
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 183,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [
+     "GET /api/patients/11?room=A-12 shows patients.diagnosis of 1 rows of other people to somebody who is signed in."
+    ],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      4,
+      7.263157894736841
+     ]
+    }
+   },
+   "rows_with": [
+    19,
+    4,
+    5.0
+   ]
+  },
+  {
+   "seed": 1650030,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      9.923076923076923
+     ]
+    }
+   },
+   "rows_without": [
+    26,
+    26,
+    9.615384615384613
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      9,
+      9.846153846153848
+     ]
+    }
+   },
+   "rows_with": [
+    26,
+    9,
+    9.615384615384613
+   ]
+  },
+  {
+   "seed": 1650040,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 176,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      19,
+      19,
+      6.588235294117647
+     ]
+    }
+   },
+   "rows_without": [
+    17,
+    17,
+    5.470588235294115
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 178,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      17,
+      11,
+      7.3125
+     ]
+    }
+   },
+   "rows_with": [
+    17,
+    7,
+    5.470588235294115
+   ]
+  },
+  {
+   "seed": 1650050,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      12.807692307692307
+     ]
+    }
+   },
+   "rows_without": [
+    26,
+    26,
+    11.769230769230765
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (3 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      22,
+      16.26923076923077
+     ]
+    }
+   },
+   "rows_with": [
+    26,
+    14,
+    11.769230769230765
+   ]
+  },
+  {
+   "seed": 1650060,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      5.111111111111112
+     ]
+    }
+   },
+   "rows_without": [
+    18,
+    18,
+    3.333333333333334
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (6 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      3,
+      7.6875
+     ]
+    }
+   },
+   "rows_with": [
+    18,
+    5,
+    3.333333333333334
+   ]
+  },
+  {
+   "seed": 1650070,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      5.2142857142857135
+     ]
+    }
+   },
+   "rows_without": [
+    14,
+    14,
+    3.0
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 170,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      25,
+      0,
+      6.230769230769233
+     ]
+    }
+   },
+   "rows_with": [
+    14,
+    3,
+    3.0
+   ]
+  },
+  {
+   "seed": 1650080,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      10.846153846153845
+     ]
+    }
+   },
+   "rows_without": [
+    26,
+    26,
+    10.384615384615385
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (3 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      9,
+      9.846153846153845
+     ]
+    }
+   },
+   "rows_with": [
+    26,
+    10,
+    10.384615384615385
+   ]
+  },
+  {
+   "seed": 1650090,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      10.700000000000001
+     ]
+    }
+   },
+   "rows_without": [
+    20,
+    20,
+    7.6000000000000005
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (3 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      12,
+      10.8
+     ]
+    }
+   },
+   "rows_with": [
+    20,
+    8,
+    7.6000000000000005
+   ]
+  },
+  {
+   "seed": 1650100,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 172,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      23,
+      23,
+      5.222222222222221
+     ]
+    }
+   },
+   "rows_without": [
+    27,
+    27,
+    5.74074074074074
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (6 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 174,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      21,
+      10,
+      5.3076923076923075
+     ]
+    }
+   },
+   "rows_with": [
+    27,
+    3,
+    5.74074074074074
+   ]
+  },
+  {
+   "seed": 1650110,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 170,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      25,
+      25,
+      5.333333333333332
+     ]
+    }
+   },
+   "rows_without": [
+    27,
+    27,
+    6.2592592592592595
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 170,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      25,
+      13,
+      8.076923076923077
+     ]
+    }
+   },
+   "rows_with": [
+    27,
+    5,
+    6.2592592592592595
+   ]
+  },
+  {
+   "seed": 1650120,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      7.111111111111112
+     ]
+    }
+   },
+   "rows_without": [
+    18,
+    18,
+    5.555555555555557
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      5,
+      6.499999999999998
+     ]
+    }
+   },
+   "rows_with": [
+    18,
+    8,
+    5.555555555555557
+   ]
+  },
+  {
+   "seed": 1650130,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      8.241379310344827
+     ]
+    }
+   },
+   "rows_without": [
+    29,
+    29,
+    9.275862068965518
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      2,
+      9.89655172413793
+     ]
+    }
+   },
+   "rows_with": [
+    29,
+    12,
+    9.275862068965518
+   ]
+  },
+  {
+   "seed": 1650140,
+   "without": {
+    "asked": 39,
+    "same": 13,
+    "out": 0,
+    "out_without": 164,
+    "chance": 0,
+    "differs": {},
+    "hidden": 26,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      26,
+      26,
+      4.857142857142856
+     ]
+    }
+   },
+   "rows_without": [
+    21,
+    21,
+    3.9523809523809526
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (6 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 13,
+    "out": 0,
+    "out_without": 164,
+    "chance": 0,
+    "differs": {},
+    "hidden": 26,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      26,
+      2,
+      4.809523809523808
+     ]
+    }
+   },
+   "rows_with": [
+    21,
+    4,
+    3.9523809523809526
+   ]
+  },
+  {
+   "seed": 1650150,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      6.3125
+     ]
+    }
+   },
+   "rows_without": [
+    16,
+    16,
+    3.625
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 183,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      17,
+      13.714285714285712
+     ]
+    }
+   },
+   "rows_with": [
+    16,
+    4,
+    3.625
+   ]
+  },
+  {
+   "seed": 1650160,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 172,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      23,
+      23,
+      4.052631578947368
+     ]
+    }
+   },
+   "rows_without": [
+    19,
+    19,
+    3.3157894736842106
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (6 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 173,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      22,
+      6,
+      5.444444444444444
+     ]
+    }
+   },
+   "rows_with": [
+    19,
+    5,
+    3.3157894736842106
+   ]
+  },
+  {
+   "seed": 1650170,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 185,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      25,
+      25,
+      6.882352941176469
+     ]
+    }
+   },
+   "rows_without": [
+    17,
+    17,
+    5.117647058823529
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 185,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      25,
+      11,
+      7.999999999999999
+     ]
+    }
+   },
+   "rows_with": [
+    17,
+    5,
+    5.117647058823529
+   ]
+  },
+  {
+   "seed": 1650180,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      7.777777777777778
+     ]
+    }
+   },
+   "rows_without": [
+    27,
+    27,
+    6.851851851851852
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (5 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      11,
+      6.555555555555555
+     ]
+    }
+   },
+   "rows_with": [
+    27,
+    8,
+    6.851851851851852
+   ]
+  },
+  {
+   "seed": 1650190,
+   "without": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      27,
+      7.851851851851852
+     ]
+    }
+   },
+   "rows_without": [
+    27,
+    27,
+    8.11111111111111
+   ],
+   "mixed": [
+    "patients.diagnosis"
+   ],
+   "said": [
+    "Handed round: patients.diagnosis (4 values that several people share)."
+   ],
+   "with": {
+    "asked": 39,
+    "same": 12,
+    "out": 0,
+    "out_without": 168,
+    "chance": 0,
+    "differs": {},
+    "hidden": 27,
+    "leaks": [],
+    "holes": [],
+    "beside": {
+     "patients.diagnosis": [
+      27,
+      8,
+      7.111111111111111
+     ]
+    }
+   },
+   "rows_with": [
+    27,
+    9,
+    8.11111111111111
+   ]
+  }
+ ]
+}

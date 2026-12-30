@@ -36,7 +36,7 @@ from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
 from adf.protect.teach import about_sites, read, save, site_dialect, verdicts_on, visits
 from adf.protect.teach import teach as learn_from
-from adf.protect.trace import Known, read_leak, remember, settle, visitors
+from adf.protect.trace import Known, read_leak, remember, settle, there_for
 from adf.protect.trace import look as look_into
 
 
@@ -231,8 +231,8 @@ def trace(args) -> int:
     known = Known.on(site, learnt, seed=seed)
     text, files = read_leak(args.leak)
     found = look_into(text, known, (folder / "shown").glob("*.json"), files)
-    if found.pieces and (sent := from_log(logs, everybody=True, moved_too=bool(found.invented))):       # what is invented may have come out of the decoy
-        settle(found, *visitors(site, learnt, sent, known, seed=seed, most=args.most))
+    if found.pieces:
+        settle(found, *there_for(found, site, learnt, logs, known, seed=seed, most=args.most))
     print("\n".join(found.lines()))
     return 1 if found.pieces else 0
 

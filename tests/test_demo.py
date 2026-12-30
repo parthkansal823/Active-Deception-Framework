@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import contextlib
+import os
 import re
+import socket
 import sqlite3
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from adf.protect.site import free_ports
 from demo import __main__ as demo
 from demo import clinic
 
@@ -44,7 +51,28 @@ def test_the_steps_in_their_order(stage):
     assert re.search(r"HOSTILE .*bhavna", judged) and re.search(r"ok .*zoya", judged) and "CAUGHT" in judged
     stolen, backup = page.post("/trace/stolen").json()["said"], page.post("/trace/backup").json()["said"]
     assert "INVENTED: what it says of 30 people" in stolen and "never signed in" in stolen and "REAL" not in stolen and "NO VISITOR" not in stolen
-    assert "REAL: what it says of 6 people" in backup and "NO VISITOR" in backup
+    assert "REAL: what it says of 6 people" in backup and "NO VISITOR" in backup and "bhavna" not in backup.partition("REAL:")[2], "who saw these patients invented is not blamed for the real ones"
+    assert "Not named for what is real: 3 visitors" in backup
+
+
+def test_nothing_is_left_behind_when_it_is_told_to_stop():
+    port = free_ports(1)[0]
+    demo_ = subprocess.Popen([sys.executable, "-B", "-m", "demo", "--port", str(port)], cwd=Path(demo.__file__).parents[1], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    children = lambda: [int(x) for x in subprocess.run(["ps", "-o", "pid=", "--ppid", str(demo_.pid)], capture_output=True, text=True).stdout.split()]
+    try:
+        for _ in range(100):
+            time.sleep(0.2)
+            with contextlib.suppress(OSError), socket.create_connection(("127.0.0.1", port), 1):
+                break
+        there = children()
+        assert there
+        demo_.terminate()
+        demo_.wait(20)
+        for pid in there:
+            with pytest.raises(ProcessLookupError):
+                os.kill(pid, 0)
+    finally:
+        demo_.kill()
 
 
 def test_the_page_asks_nobody_else_for_anything():

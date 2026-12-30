@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import random
+import shutil
+import sqlite3
 import sys
 import urllib.parse
 from dataclasses import replace
@@ -11,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from adf.protect.breach import Sent, codes
+from adf.decoy.credential import honey_password
+from adf.protect.breach import Sent, _written, codes
 from adf.protect.judge import MANY, Declared, Judge, Verdict, _as_answered, _same_but_for_the_clock
 from adf.protect.learn import Learnt
 from adf.protect.site import Site, Store
@@ -55,6 +59,31 @@ def test_everybody_in_one_log_is_judged_by_what_they_obtained(site):
                   Sent("riddle", "GET", "/riddle", status=200))
     assert {s for s, v in out.items() if v.hostile} == {"dump", "hex", "blind"}
     assert out["hex"].of_others == [1] and out["own"].accounts == ["farouk / farouk@clinic.example"]
+
+
+def test_whoever_reads_the_password_of_somebody_who_signs_in_the_same_day(site, tmp_path):
+    """The site keeps passwords as they are. In both copies greta had an invented one instead, of a word and a number, and where the two words were the same, all answers were the same (2026-12-30)."""
+    real = 'Tam"b&7%'
+    with contextlib.closing(sqlite3.connect(shutil.copyfile(site.database, tmp_path / "plain.db"))) as conn:
+        conn.execute("UPDATE users SET password = username || '-Word!' || id"), conn.execute("UPDATE users SET password = ? WHERE id = 7", (real,)), conn.commit()
+    asked = []
+    for k, c in enumerate(real[:4], 1):                 # one yes or no at a time, as the real one was found
+        lo, hi = 32, 126
+        while lo < hi:
+            mid = (lo + hi) // 2
+            asked.append(_asks("blind", f"hours%' AND unicode(substr((SELECT password FROM users WHERE id = 7), {k}, 1)) > {mid}--"))
+            lo, hi = (mid + 1, hi) if ord(c) > mid else (lo, mid)
+    seed = next(s for s in range(1, 1000) if honey_password(s, 7)[:6] == honey_password(s + 7919, 7)[:6])
+    plain = replace(site, database=str(tmp_path / "plain.db"))
+    judge = Judge(plain, Learnt(login=LOGIN), [*asked, _signs_in("greta", "greta"), _me("greta")], seed=seed, settings={})
+    out = {v.session: v for v in judge.judge()}
+    assert out["blind"].hostile and not out["greta"].hostile and out["greta"].unlike == 0 and not judge.stand_ins
+    assert "greta" in judge.pages[-1].text, "the real one, with a quote and an ampersand, opened the account"
+
+
+def test_a_password_is_written_as_the_body_needs_it():
+    assert json.loads('{"p": "' + _written('a"b\\é', "[REDACTED]", "application/json") + '"}') == {"p": 'a"b\\é'}
+    assert _written("a&b c", "%5BREDACTED%5D", "") == _written("a&b c", "[REDACTED]", "application/x-www-form-urlencoded") == "a%26b%20c"
 
 
 def test_a_second_account_and_a_forged_token_are_not_their_own(site):

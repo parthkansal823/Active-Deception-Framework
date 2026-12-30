@@ -66,13 +66,29 @@ def test_a_dump_in_hexadecimal_names_those_who_were_in_it(site):
 def test_what_was_taken_of_one_person_is_not_said_of_the_others(site):
     """One request gave away a password and another addresses. Until 2026-12-30 the report said of all four that both had left."""
     report = _of(site, _asks("zz' UNION SELECT id, hex(password) FROM users WHERE id = 2--"), _asks("zz' UNION SELECT id, hex(email) FROM users WHERE id IN (5, 9, 11)--"))
-    assert {p.called.partition(" / ")[0]: p.hidden_in for p in report.people} == {"bilal": ["users.password"], **dict.fromkeys(("esther", "imani", "kavita"), ["users.email"])} and report.complete
+    assert {p.called.partition(" / ")[0]: [*p.hidden_in] for p in report.people} == {"bilal": ["users.password"], **dict.fromkeys(("esther", "imani", "kavita"), ["users.email"])} and report.complete
+
+
+def test_what_nobody_can_read_is_reported_beside_what_everybody_can(site):
+    """The addresses as they are, two of the passwords in hexadecimal, and a telephone number bit by bit. Until 2026-12-30 the report spoke of the addresses only."""
+    report = _of(site, _asks("zz' UNION SELECT id, email FROM users WHERE id < 6--"), _asks("zz' UNION SELECT id, hex(password) FROM users WHERE id IN (2, 4)--"),
+                 *(_asks(f"hours%' AND substr((SELECT phone FROM users WHERE id = 5), {k}, 1) > '{n}'--") for k in range(7, 13) for n in (2, 4, 6)))
+    said = {p.called.partition(" / ")[0]: ([*p.plain], [*p.hidden_in]) for p in report.people}
+    mail = ["users.email"]
+    assert said == {"amara": (mail, []), "bilal": (mail, ["users.password"]), "chitra": (mail, []), "dmitri": (mail, ["users.password"]), "esther": (mail, ["users.phone"])} and not report.more and report.complete
+    assert "users.email (request 1); users.password (request 2; not readable there" in "\n".join(report.lines())
+
+
+def test_what_left_of_many_in_one_word_is_reported_without_saying_of_whom(site):
+    report = _of(site, _asks("zz' UNION SELECT id, email FROM users--"), _asks("zz' UNION SELECT 1, hex(group_concat(password)) FROM users--"))
+    assert len(report.people) == 12 and all([*p.plain] == ["users.email"] and not p.hidden_in for p in report.people) and report.more == {"users.password": [1]}
+    assert "And users.password (request 2) of some of them. It cannot be said of whom" in "\n".join(report.lines())
 
 
 def test_one_bit_at_a_time_is_enough_to_name_somebody(site):
     asked = [_asks(f"hours%' AND unicode(substr((SELECT password FROM users WHERE id = 7), {k}, 1)) > {n}--") for k in range(1, 5) for n in (52, 56, 98, 100)]
     report = _of(site, *asked)
-    assert _names(report) == {"greta"} and report.complete and report.people[0].hidden_in == ["users.password"]
+    assert _names(report) == {"greta"} and report.complete and [*report.people[0].hidden_in] == ["users.password"]
 
 
 def test_what_several_people_share_is_still_theirs(site):

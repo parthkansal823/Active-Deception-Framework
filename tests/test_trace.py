@@ -17,7 +17,7 @@ from adf.protect import __main__ as command
 from adf.protect.breach import from_log
 from adf.protect.learn import Learnt, make_twin
 from adf.protect.site import Site
-from adf.protect.trace import Known, Trace, Visitor, look, pieces_in, read_leak, remember, settle, visitors
+from adf.protect.trace import _real_there, Known, Trace, Visitor, look, pieces_in, read_leak, remember, settle, there_for, visitors
 from tests import leaky_app
 from tests.test_day import _line
 from tests.test_judge import LOGIN
@@ -88,6 +88,8 @@ def test_whoever_came_after_a_change_has_not_seen_what_was_there_before(clinic, 
     (tmp_path / "proxy.jsonl").write_text("".join(_line(n, *x) for n, x in enumerate(log)), encoding="utf-8")
     there, _ = visitors(site, clinic["learnt"], from_log([tmp_path / "proxy.jsonl"], everybody=True), clinic["known"], seed=5)
     assert {v.session: v.got for v in there} == {"first": {(6, "users.email")}, "later": set()}
+    there, _ = visitors(site, clinic["learnt"], from_log([tmp_path / "proxy.jsonl"], everybody=True), clinic["known"], seed=5, guarded=True)
+    assert {v.session: v.got for v in there} == dict.fromkeys(("first", "later"), {(6, "users.email")}), "behind own view both got the same invented address"
 
 
 def test_a_password_that_was_typed_is_another_one_in_the_copies(clinic, tmp_path):
@@ -117,6 +119,71 @@ def test_what_own_view_invented_says_that_it_went_through_the_guard(clinic, tmp_
     assert len(both.real) == 1 and "Own view shows visitors nothing of that" in "\n".join(both.lines())
 
 
+def test_whoever_saw_only_invented_people_is_not_named_for_the_real_ones(clinic, tmp_path):
+    """Two thieves made the same request: one on the bare application, one behind own view. The seed in the log says who answered."""
+    clinic["site"].snapshot(tmp_path / "now.sqlite")
+    plan, _ = make_twin(tmp_path / "now.sqlite", tmp_path / "twin", 77, clinic["learnt"].kinds())
+    shown = remember(tmp_path, plan, 77)
+    take = urllib.parse.urlencode({"q": "zz' UNION SELECT id, email FROM users WHERE id < 4 -- "})
+    lines = [json.loads(_line(n, who, "GET", "/search", take)) for n, who in enumerate(("bare", "behind", "another"))]
+    for x, seed in zip(lines, (0, 77, 78), strict=True):            # `another` was answered by a `serve` whose invented people nobody has kept
+        x.setdefault("run", {})["seed"] = seed
+    (tmp_path / "proxy.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    with contextlib.closing(sqlite3.connect(tmp_path / "twin" / "twin.sqlite")) as conn:
+        invented = "\n".join(v for (v,) in conn.execute("SELECT email FROM users ORDER BY id LIMIT 3"))
+    real = "\n".join(p["email"] for p in clinic["people"][:3])
+
+    def named(text: str) -> tuple[set, str]:
+        t = look(text, clinic["known"], shown=[shown])
+        settle(t, *there_for(t, clinic["site"], clinic["learnt"], [tmp_path / "proxy.jsonl"], clinic["known"], seed=5))
+        return {s.session for s in t.suspects}, "\n".join(t.lines())
+
+    who, said = named(real)
+    assert who == {"bare", "another"} and "Not named for what is real: 1 visitor who came" in said
+    assert named(invented)[0] == {"behind"}
+    both = look(real + "\n" + invented, clinic["known"], shown=[shown])
+    settle(both, *there_for(both, clinic["site"], clinic["learnt"], [tmp_path / "proxy.jsonl"], clinic["known"], seed=5))
+    assert not both.suspects and "behind" in {s.session for s in both.together} and len(both.together) == 2 and not both.nobody
+
+
+@pytest.mark.parametrize("take", ["username", "hex(username)"])
+def test_a_name_that_one_page_shows_to_everybody_is_invented_on_the_others(clinic, tmp_path, take):
+    """No report speaks of such names, since they are no secret. Of three thieves behind own view one took them, one saw them where they are real, and one took something else."""
+    learnt = Learnt(login=LOGIN, settings={"ADF_DECOY__SHARED_ROWS": "users.username", "ADF_DECOY__PUBLIC_PAGES": "=/team"})
+    clinic["site"].snapshot(tmp_path / "now.sqlite")
+    plan, _ = make_twin(tmp_path / "now.sqlite", tmp_path / "twin", 77, learnt.kinds())
+    shown, known = remember(tmp_path, plan, 77), Known.on(clinic["site"], learnt, seed=5)
+    assert (1, "users.username") in known.open[clinic["people"][0]["name"]] and clinic["people"][0]["name"] not in known.of
+    union = lambda what: urllib.parse.urlencode({"q": f"zz' UNION SELECT id, {what} FROM users WHERE id < 4 -- "})
+    lines = [json.loads(_line(n, *x)) for n, x in enumerate((("names", "GET", "/search", union("email")), ("names", "GET", "/search", union(take)), ("mails", "GET", "/search", union("email")), ("mails", "GET", "/team", "")))]
+    for x in lines:
+        x.setdefault("run", {})["seed"] = 77
+    (tmp_path / "proxy.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    with contextlib.closing(sqlite3.connect(tmp_path / "twin" / "twin.sqlite")) as conn:
+        invented = conn.execute("SELECT username, email FROM users ORDER BY id LIMIT 3").fetchall()
+    t = look("\n".join(";".join(row) for row in invented), known, shown=[shown])
+    settle(t, *there_for(t, clinic["site"], learnt, [tmp_path / "proxy.jsonl"], known, seed=5))
+    assert len(t.invented) == 6 and [s.session for s in t.suspects] == ["names"], "\n".join(t.lines())
+
+
+def test_the_same_place_was_real_for_one_and_invented_for_the_other():
+    p, q = (1, "m"), (2, "m")
+    v = lambda guarded, own=(): Visitor("s", "", "", [], {p, q}, set(own), set(own), guarded)
+    t = Trace(real={p}, invented={q})
+    assert v(None).had(t) == {(p, True), (q, False)} and v(True).had(t) == {(q, False)} and v(False).had(t) == {(p, True)}
+    assert v(True, own=(1,)).had(t) == {(p, True), (q, False)}, "what is their own they saw as it is"
+    both = Trace(real={p}, invented={p})                                    # the real and the invented value of one place, both in the file
+    assert v(False).had(both) == {(p, True)} and not settle(both, [v(False)]).suspects and both.nobody == {p}
+
+
+def test_where_own_view_leaves_a_public_name_as_it_is():
+    there = _real_there({"ADF_DECOY__PUBLIC_PAGES": "=/notes, /people/{name}, /news", "ADF_DECOY__CLOSED_PAGES": "/debug", "ADF_DECOY__SHARED_ROWS": "users.name, users.mail@/team/{id}, notes[open=1]"}, {1: "ana / ana@x.example", 2: "bo"})
+    name, mail, note = (1, "users.name"), (1, "users.mail"), (1, "notes.text")
+    assert there("/notes", name) and there("/notes", note) and not there("/notes", mail) and there("/news", mail) and there("/team/7", mail) and not there("/team/7", name)
+    assert not there("/debug", name) and not there("/search", name)
+    assert there("/people/ana", mail) and not there("/people/bo", mail) and not there("/people/zz' OR 1=1 -- ", name), "a page about one person has the real ones of that one only"
+
+
 def test_a_picture_is_known_by_its_content(clinic, tmp_path):
     scan = bytes(range(256))
     known = Known(clinic["known"].of, clinic["known"].called, {hashlib.sha256(scan).hexdigest(): (4, "letters.scan")})
@@ -137,6 +204,14 @@ def test_the_fewest_are_named_when_nobody_had_all():
     assert "which need not mean anything" in "\n".join(t.lines())
     t = settle(Trace(real={(p, "m") for p in range(1, 6)}), [v("a", 1, 2), v("b", 1, 2, 3, 4), v("c", 4, 5), v("d", 9)])
     assert [s.session for s in t.together] == ["b", "c"] and not t.nobody and not t.parts
+
+
+def test_people_who_joined_later_are_nobodys_loot():
+    v = lambda s, *people: Visitor(s, "2026-12-30T09", "2026-12-30T10", [], {(p, "m") for p in people}, guarded=True)
+    t = settle(Trace(invented={(99, "m")}, joined={99}, since="2026-12-30T08"), [v("a", 1, 2), v("b", 3)])
+    assert not t.suspects and not t.together and not t.nobody and "cannot be said: they are not in the database" in "\n".join(t.lines())
+    t = settle(Trace(invented={(99, "m"), (98, "m"), (1, "m")}, joined={98, 99}, since="2026-12-30T08"), [v("a", 1), v("b", 3)])
+    assert [s.session for s in t.suspects] == ["a"], "of the others it is known"
 
 
 def test_the_command_reads_an_sqlite_file_too(clinic, tmp_path, monkeypatch, capsys):
