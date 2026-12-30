@@ -1,17 +1,17 @@
 {
  "application": "juiceshop",
- "seed": 1670000,
+ "seed": 1680000,
  "sessions_per_kind": 3,
  "summary": {
   "honest_visits": 75,
   "honest_the_same": 75,
   "honest_held": 0,
-  "honest_changes": 219,
+  "honest_changes": 213,
   "attacks": 36,
   "attacks_held": 3,
   "ms_median": {
-   "guard": 49.4,
-   "hold": 119.1
+   "guard": 34.6,
+   "hold": 94.5
   }
  },
  "rows": [

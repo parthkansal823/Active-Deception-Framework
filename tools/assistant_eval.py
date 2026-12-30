@@ -77,7 +77,7 @@ class Clinics:
             for port, arm in ((bare, "bare"), (behind, "guard")):
                 self._start(port, sys.executable, "-B", str(APP), str(port), str(self.data[arm]))
             self._start(guard, sys.executable, "-B", "-m", "adf.protect", "serve", "--site", str(site), "--application", f"http://127.0.0.1:{behind}", "--port", str(guard),
-                        "--try-changes", "hold", "--for-whom", FOR)
+                        "--try-changes", "hold", "--for-whom", FOR, "--assistant", staff_app.DESK["username"])
         except BaseException:
             self.close()
             raise

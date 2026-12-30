@@ -45,7 +45,8 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
   key_fields       names under which an API key is sent, in the address or a header, instead of signing in
   reading_posts    addresses where a POST asks a question, such as /graphql (adf/proxy/graphql.py)
   may_change       with a trial copy: what everybody may change of others, `message` or `user.password@/reset`
-  (session.for_whom_header   a program that asks for many people with one account, such as an assistant, says there for whom)
+  assistants       with session.for_whom_header: the accounts of programs that ask for many people, such as a chat assistant,
+                   and say in that header for whom. From anybody else the header means nothing
   private_fields   fields of a form that hold something private under a name nobody could guess, with its kind:
                    `new:password, word:text`. Known without: names like `password` or `email`, those of the
                    database's own private columns, and anything typed twice in one form
@@ -182,6 +183,12 @@ class OwnView:
         self.names, self.outside = _list(str(get("name_pages", "") or "")), _list(str(get("outside_pages", "") or ""))
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
         self.since = Since(proxy.twin.folder, proxy.twin)
+        # found now and once, by the account and not by its name: somebody could call themselves so later
+        named = _list(str(get("assistants", "") or ""))
+        self.assistants = {own.ref for own in proxy.twin.people() if not own.names.keys().isdisjoint(named) and own.ref}
+        if proxy.sessions.for_whom and len(self.assistants) != max(len(named), 1):
+            raise ValueError(f"session.for_whom_header needs decoy.assistants: the accounts that may ask for others. Of {named} {len(self.assistants)} are in the database")
+        proxy.sessions.is_assistant = self._is_assistant
         for field, _, kind in (x.partition(":") for x in _list(str(get("private_fields", "") or ""))):
             proxy.twin.declare(field, kind or "text")
         self._due, self._first, self._later = 0.0, asyncio.Lock(), None
@@ -207,6 +214,11 @@ class OwnView:
                 state.accounts.append(own)
         if request.url.path == self.proxy.dialect.login_path:
             await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
+
+    def _is_assistant(self, request: Request) -> bool:
+        """Is it signed in as one of the accounts that may say for whom they ask?"""
+        signed_in = [found[0] for t in self.proxy.sessions.carried(request) if (found := self.since.whose(t)) is not None]
+        return any(own.ref in self.assistants for own in (*signed_in, *filter(None, map(self.proxy.twin.enters, self.keys_in(request)))))
 
     def speaker(self, request: Request, state) -> Own | None:
         """Whose is what this request types: of the account signed in last, or of the person an assistant asks for, if that is somebody."""

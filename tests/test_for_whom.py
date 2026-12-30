@@ -16,8 +16,10 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fastapi import Request
 
 from adf.protect.learn import Learnt
+from adf.proxy.session import SessionRegistry
 from adf.protect.site import free_ports
 from demo import clinic
 from tests import staff_app
@@ -65,7 +67,7 @@ def site():
         try:
             running.append(subprocess.Popen([sys.executable, "-B", str(ROOT / "tests" / "staff_app.py"), str(behind), str(folder)], cwd=ROOT))
             running.append(subprocess.Popen([sys.executable, "-B", "-m", "adf.protect", "serve", "--site", str(folder / "site"), "--application", f"http://127.0.0.1:{behind}",
-                                             "--port", str(port), "--try-changes", "hold", "--for-whom", FOR], cwd=ROOT, stdout=subprocess.DEVNULL))
+                                             "--port", str(port), "--try-changes", "hold", "--for-whom", FOR, "--assistant", staff_app.DESK["username"]], cwd=ROOT, stdout=subprocess.DEVNULL))
             for url in (f"http://127.0.0.1:{behind}", f"http://127.0.0.1:{port}"):
                 end = time.monotonic() + 60
                 while True:
@@ -119,6 +121,17 @@ def test_a_person_who_uses_that_header_themselves_gains_nothing(site):
         assert real(me.get("/api/me", headers={FOR: token} if token else {}).text) <= {ZOYA}
 
 
+def test_from_anybody_else_the_header_means_nothing(site):
+    """Or whoever was caught would be somebody new with every value they think of."""
+    def session(c: httpx.Client, header: str = "") -> str:
+        c.cookies.clear()                       # known by the application's token alone
+        return next(v for k, v in c.get("/api/me", headers={FOR: header} if header else {}).cookies.items() if v.startswith("sid-"))
+    me = httpx.Client(base_url=site.url, trust_env=False, timeout=30, headers={"Authorization": f"Bearer {site.of[ZOYA]}"})
+    assert len({session(me, h) for h in ("", "a" * 32, "b" * 32, site.of[GAURI], site.of[ZOYA])}) == 1
+    desk = site.assistant()
+    assert len({session(desk, h) for h in ("", site.of[GAURI], site.of[ZOYA])}) == 3, "an assistant is another visitor for each person"
+
+
 def test_it_changes_what_belongs_to_that_person_and_nothing_else(site):
     before, mine, new = site.phone(GAURI), site.assistant(site.of[ZOYA]), "+91 9811111111"
     assert mine.post(f"/api/staff/patients/{ZOYA}", json={"phone": new}).json()["phone"] == new and site.phone(ZOYA) == new
@@ -141,3 +154,21 @@ def test_it_cannot_be_talked_into_changing_itself(site):
 def test_the_front_desk_itself_may_still_change_every_record(site):
     assert site.assistant().post(f"/api/staff/patients/{GAURI}", json={"phone": "+91 9855555555"}).status_code == 200
     assert site.phone(GAURI) == "+91 9855555555"
+
+
+def test_an_assistant_with_a_key_is_not_taken_for_the_person_it_asks_for():
+    """It carries no session of the application, only the person's token in that header."""
+    known = SessionRegistry(app_cookie="visit", token_fields=("token",), for_whom="x-on-behalf-of")
+    known.is_assistant = lambda request: "x-key" in request.headers
+    ask = lambda **headers: known.resolve(Request({"type": "http", "client": ("127.0.0.1", 1), "headers": [(k.replace("_", "-").encode(), v.encode()) for k, v in headers.items()]}))[0]
+    theirs = ask()
+    known.learn(theirs, [], b'{"token": "0123456789abcdef0123"}')
+    assert ask(authorization="Bearer 0123456789abcdef0123") == theirs
+    through = ask(x_key="k", x_on_behalf_of="0123456789abcdef0123")
+    assert through != theirs and ask(x_key="k", x_on_behalf_of="0123456789abcdef0123") == through
+
+
+@pytest.mark.parametrize("words", [("--for-whom", FOR), ("--assistant", "frontdesk")])
+def test_the_header_and_the_account_that_may_use_it_belong_together(words):
+    r = subprocess.run([sys.executable, "-B", "-m", "adf.protect", "serve", "--application", "http://127.0.0.1:1", *words], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert r.returncode and "belong together" in r.stderr

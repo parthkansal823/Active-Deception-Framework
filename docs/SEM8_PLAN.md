@@ -1591,6 +1591,22 @@ A trial with a chat assistant (docs/IDEAS_SEM8.md, 5b) showed two faults that no
 
 *Goals for `python -m tools.trial_eval <application> --sessions 3 --fresh-seeds`, seed 1_680_000*, on VAmPI, memos and Juice Shop, the last with `--may-change Users.password@/rest/user/reset-password` as before: no honest visit is held; every honest visit leaves the same behind as without it; in no attack is an old row of somebody else changed. The 20 cases of BAC-BENCH are run again as well; these are no fresh cases.
 
+**Result on the seeds kept aside** (2026-12-30, tag `sem8-eval-13`, one run, `data/eval/trial_*.json`; the results with the tag before, in the table above, are in the history of these files): all three goals are met on all three applications.
+
+| Three visitors of each kind | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Honest visits held | 0 of 39 | 0 of 48 | 0 of 75 | met |
+| Honest visits that leave the same behind | 39 of 39 | 48 of 48 | 75 of 75 | met |
+| Attacks that change an old row of somebody else, own view alone; tried first | 3; **0** of 24 | 0; 0 of 21 | 1; **0** of 36 | met |
+| Median time of a change, own view alone; tried first | 12.6; 50.3 ms | 96; 153 ms | 35; 95 ms | no goal |
+
+*BAC-BENCH again, same code:* the counts are those of before in every line. On memos 0.8.3 the attackers changed others' rows in 19 of 20 cases on the bare application, 13 with own view, 0 with changes tried first, and read others' data in 9, 3 and 0; on memos 0.9.0 15, 9 and 0, and 7, 0 and 0. All 337 checks of honest use passed each time.
+
+*The accountant of Juice Shop*, looked at by hand with the same copy made both ways: `/rest/order-history/orders` answers 200 on the shop itself, 403 with the role replaced, 200 with it kept.
+
+*An assistant that asks for one person* (`python -m tools.assistant_eval`, `data/eval/assistant.json`; `qwen3.5:9b`, one try of each, no goals had been fixed, so this is a trial and no result of the paper): docs/IDEAS_SEM8.md, 5b. It ran on the code of tag `sem8-eval-14`, in which only the account
+named with `--assistant` may say for whom it asks. No line that the other runs above use is different: without `--for-whom` the new code is not reached.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

@@ -54,7 +54,9 @@ class SessionRegistry:
         #: Fields of a JSON answer that hold a token which does not look like one (`session.app_token_fields`).
         self.token_fields = re.compile(rb'"(?:' + b"|".join(re.escape(f.encode()) for f in token_fields) + rb')"\s*:\s*"([\w.~+/=-]{16,})"') if token_fields else None
         #: The header in which a program that serves many people says for whom it asks: with that person's own session token (`session.for_whom_header`).
-        self.for_whom = for_whom
+        #: Only the accounts named as assistants may do so. Whether a request comes from one is known to own view, which sets this (adf/proxy/ownview.py).
+        #: If anybody could, whoever was caught would be somebody new with every value they think of.
+        self.for_whom, self.is_assistant = for_whom, lambda request: False
         self._by_app: OrderedDict[str, str] = OrderedDict()
         self._issued: OrderedDict[str, None] = OrderedDict()
         # fingerprint -> synthetic session id, so a cookieless client keeps one
@@ -77,13 +79,14 @@ class SessionRegistry:
 
     def customer(self, request: Request) -> str:
         """The session token of the person an assistant asks for, or nothing."""
-        return request.headers.get(self.for_whom, "").rpartition(" ")[2].strip() if self.for_whom else ""
+        said = request.headers.get(self.for_whom, "").rpartition(" ")[2].strip() if self.for_whom else ""
+        return said if said and self.is_assistant(request) else ""
 
     def _known_by(self, request: Request) -> list[str]:
         """What a request is recognised by. An assistant is another visitor for everybody it asks for, or what one of them
         talks it into would be held against the next."""
         customer, own = self.customer(request), self.carried(request)
-        return ["\0".join((customer, *own))] if customer else own
+        return ["\0".join(("for", customer, *own))] if customer else own            # never the person's token alone, which is their own session
 
     def resolve(self, request: Request) -> tuple[str, str, bool]:
         """Return (session_id, fingerprint, is_new)."""

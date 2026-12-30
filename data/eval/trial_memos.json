@@ -1,6 +1,6 @@
 {
  "application": "memos",
- "seed": 1670000,
+ "seed": 1680000,
  "sessions_per_kind": 3,
  "summary": {
   "honest_visits": 48,
@@ -10,8 +10,8 @@
   "attacks": 21,
   "attacks_held": 0,
   "ms_median": {
-   "guard": 105.0,
-   "hold": 167.6
+   "guard": 96.4,
+   "hold": 152.6
   }
  },
  "rows": [
@@ -205,14 +205,14 @@
    "same": true,
    "guard": {
     "left": {
-     "memo_organizer new": 17
+     "memo_organizer new": 16
     },
     "whose": {},
     "held": []
    },
    "tried": {
     "left": {
-     "memo_organizer new": 17
+     "memo_organizer new": 16
     },
     "whose": {},
     "held": []
@@ -314,14 +314,14 @@
    "same": true,
    "guard": {
     "left": {
-     "memo_organizer new": 14
+     "memo_organizer new": 11
     },
     "whose": {},
     "held": []
    },
    "tried": {
     "left": {
-     "memo_organizer new": 14
+     "memo_organizer new": 11
     },
     "whose": {},
     "held": []

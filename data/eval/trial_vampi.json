@@ -1,6 +1,6 @@
 {
  "application": "vampi",
- "seed": 1670000,
+ "seed": 1680000,
  "sessions_per_kind": 3,
  "summary": {
   "honest_visits": 39,
@@ -10,8 +10,8 @@
   "attacks": 24,
   "attacks_held": 6,
   "ms_median": {
-   "guard": 19.0,
-   "hold": 62.1
+   "guard": 12.6,
+   "hold": 50.3
   }
  },
  "rows": [

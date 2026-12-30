@@ -2377,6 +2377,8 @@ None of this is in the reported run or in the paper, and all of it is off unless
 The paper that had to be read first (Adams, multi-execution for agents) came from the user as a PDF. It has the same argument as own view for reading and another way to get there, so the trial was made: docs/IDEAS_SEM8.md, 5b.
 
 - **For whom an assistant asks is said by the chat program, with that person's own session token.** *Rejected:* the person's number, since then whoever finds the header could be anybody; a secret between chat program and proxy, since one more secret can be lost, and the token proves enough: whoever has it is signed in as that person already.
+- **Only an account named beforehand may say for whom it asks.** *Rejected:* anybody, which was the first version and is harmless for reading. But whoever was caught would have been somebody new with every value they put into that header. Found by reading the code as an attacker,
+  after the tag `sem8-eval-13`. The account is looked up when the proxy starts, so nobody becomes an assistant by taking its name later.
 - **An assistant and a person together are one visitor.** *Rejected:* one session for the assistant, since the first customer who tries something would move all others into the decoy with it.
 - **It has the rights of the person, never its own.** The first version asked whether one of the two may do it. The assistant was staff, so a customer could change anybody's record through it. A test found that, not the trial before it, in which the role had two owners and was not recognised as one.
 - **A role is known by what it is called, not by being rare.** *Rejected:* to learn from the number of people who have it; members who pay are few as well.

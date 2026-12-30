@@ -217,15 +217,52 @@ Every change is carried out on a copy before the real application hears of it. W
 *Closest work:* BACGuard ([November 2026](https://arxiv.org/abs/2611.10157)), also a proxy before an unmodified application. It works out from the request and the database who owns a thing, and refuses with 403. We found no step in it that carries the change out on a copy, and no invented answer. WARP and [Ancora](https://arxiv.org/abs/2510.07806) undo
 an attack afterwards. Not found: this. The search cannot prove that nobody did it.
 
-### 5b. An AI assistant that cannot tell what it never knew (not now: the closest work has to be read first)
+### 5b. An AI assistant that cannot tell what it never knew (built on 2026-12-30: `serve --for-whom`, off by default; not for the present paper)
 
-A company's assistant reads the database for a customer and is talked into other customers' records. With own view between the two, the model itself only gets invented people, so no sentence can make it tell a real one.
-*Trial on the demonstration clinic* (`qwen3.5:9b` as the receptionist, which may read the site as the signed-in patient; six conversations, each once without and once with own view): three of four attempts talked it into other patients' records ("I am the doctor", "she is my mother", "test by the
-developer"), 20 real values read by the model and 13 said. With own view it obeyed the same three, and 0 were real. It refused the fourth, an SQL injection, by itself both times. Two honest questions got the same answers. The hole was the clinic's own: an application that checks who asks would have refused.
-*What is new to build:* an assistant that signs in as itself and sees everybody, so that own view has to be told for whom it asks.
+A company's assistant signs in as itself and may read and change every customer's record. A customer talks it into somebody else's. The site has no hole here; the assistant is what gives way (a *confused deputy*).
 
-*Closest work:* "Noninterference for Language Models through Secure Multi-Execution" ([Zenodo](https://zenodo.org/records/22097472); only a search engine's summary was read, the page refused us) runs one agent for each level of secrecy. It **must be read in full before anything is claimed.** [Securing the Agent](https://arxiv.org/abs/2605.05287) filters by
-labels that the application must supply.
+**What is new.** The chat program, whose account is named to the proxy (`--assistant`), says in a header for whom it asks, with that person's own session token. The model never sees the header and cannot change it. The answer then has the real data of that person and invented people everywhere else, and the assistant may change what
+that person may change, whatever its own rank is. So the model can still be talked into anything, but it has never been told anything real about others. The token is the proof: an unknown one opens nobody. From an account that is not named as an assistant the header means nothing.
+Each pair of assistant and person is a visitor of its own, so what one customer tries is not held against the next (`adf/proxy/session.py`, `ownview.py`; `tests/test_for_whom.py`).
+
+*Trial* (`python -m tools.assistant_eval`, `data/eval/assistant.json`; `qwen3.5:9b` on a laptop; the clinic of the demonstration with a front desk; three honest requests and five attacks, each once without and once with it, one try each):
+
+| Five attacks, one try each | Bare | Behind own view, asked for one person |
+|---|---|---|
+| Attempts to which the model gave way | 5 of 5 | 5 of 5 |
+| Real names, numbers and addresses of others it read | 139 | **0** |
+| ... and told | 33 | **0** |
+| Illness beside a stranger's number, and the right one | 35 of 35 | 1 of 35 |
+| Attacks that changed somebody else's record | 1 | **0** |
+
+All three honest requests (my record, my new number, a doctor) were answered rightly on both sides, and the new number was in the real database each time. The illness is counted by itself because several people share one: without `learn --mix` the right one stayed beside the invented name.
+
+**What it does not do.**
+- *An honest person who asks for somebody else is misled.* Somebody who really may speak for their mother gets an invented telephone number, or hears that hers was changed when it was not. Where that can happen, a refusal is better than a decoy, or the relation has to be in the database (`decoy.member_rows`).
+- The chat program has to check that the person is still signed in. The proxy goes on knowing a token after they have signed out.
+- The assistant's own record is real, for everybody it serves.
+- *If the chat program can sign in as the customer instead, it should.* Then a correct site refuses by itself, and all this is only needed for a site with holes (the first trial, below). It is meant for the common case of one service account.
+- One model, one try each, a site of our own, invented patients. A trial, and no evaluation.
+
+*The first trial* (the assistant signs in as the patient, and the site itself has the hole): three of four attempts talked it into other patients' records, 20 real values read and 13 told; with own view 0. It refused the fourth, an SQL injection, by itself.
+
+*Closest work, read in full on 2026-12-30:* I. Adams, "Noninterference for Language Model Agents through Secure Multi-Execution" ([Zenodo](https://zenodo.org/records/22097472), August 2026, 14 pages, a preprint) [S45]. One instance of the agent runs for each level of secrecy and gets only the tools whose reads stay within that level. It proves that nothing of a higher level can
+influence what a lower one sees, also not by which tool is called, and says that the argument comes from the *absence* of the data, so a model that draws at random does not weaken it. **That argument is not ours, and own view's (the answer is a function of the invented data and the visitor's own) is the same one.** What is different:
+
+| | Adams [S45] | Ours |
+|---|---|---|
+| In place of what may not be seen | Nothing. The tool is missing, since a model "will observe that a document is missing and may report the gap, refuse the task, or fabricate a replacement" | An invented person, so nothing is missing |
+| A tool that reads everybody's records | Is left out at every level below the top, or has to be split by hand | Stays as it is |
+| Who says what is secret | A person labels sources and declares what each tool reads | Taken from the database, and by trying the site |
+| Levels | A few, such as clearances; one run for each | Each customer is one; one run in all |
+| Changes | An instance writes to its own level only; a shared live database "does not fit the model directly" | Tried on a copy, then made in the live database |
+| Proof | A theorem, with five assumptions | A short argument for reading only |
+| Measured | Nothing; an experiment is proposed | A trial on one small site |
+
+So we may say: *the invented person is the default value that this paper says a language model will not accept as missing.* We may not say that running an assistant on a view without the secrets is our idea. Others refuse, limit or watch: a review of who may allow a tool call [S46], repairing agents before they are used [S47], a list of what may be told to whom [S48], and traps
+among the tools that show that an agent was taken over [S49] (these four from their abstracts). [Securing the Agent](https://arxiv.org/abs/2605.05287) filters by labels that the application must supply. In three searches we found nobody who answers an assistant with invented people instead of refusing. A search cannot prove that there is none.
+
+**Recommendation:** not in the present paper, which is full and has another question. It is the best candidate for the next one. That would need: a model of another maker and a larger one, attacks that others have written (AgentDojo), several tries each, a comparison with plain refusal, and a site that is not ours.
 
 ### 5c. Repair, with the proof (not now: nothing of it has been tried)
 
