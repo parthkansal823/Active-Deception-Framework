@@ -41,6 +41,8 @@ from adf.decoy.twin import Own, _q
 from adf.features.taught import ANY, Taught, kind_of
 from adf.protect import ways as other_ways
 from adf.protect.breach import _HIDDEN, Sent
+from adf.protect.forge import WAYS as FORGERIES
+from adf.protect.forge import forged
 from adf.protect.judge import Judge, _as_answered
 from adf.protect.learn import Learnt, make_twin
 from adf.protect.site import Copy, Site
@@ -51,6 +53,8 @@ from adf.proxy.trial import Trial
 MOST, EXAMPLES, TRIED, LONG = 12, 3, 3, 40
 #: So many honest visits, and requests in them.
 VISITS, REQUESTS = 25, 200
+#: Requests with a token of somebody who had not signed in are one hole, wherever they went.
+FORGED = "a token of somebody they had not signed in as"
 _WORD = re.compile(r"[^\W\d_]{3,}|\d{5,}")
 
 
@@ -96,6 +100,10 @@ class Tester(Judge):
             wrong = self._trial.not_theirs(self._trial.touched(), self._theirs[s.session], s.path)
             if wrong and not self._trial.let_in(wrong, self._theirs[s.session]):
                 self.changes[i] = sorted({str(x) for x in wrong})
+
+    def _token_of(self, url: str, key: object, cells: set, seed: int, s: Sent) -> str:
+        token = super()._token_of(url, key, cells, seed, s)
+        return forged(token, s.forged) if s.forged else token
 
     def judge(self) -> list:
         try:
@@ -146,7 +154,7 @@ class Invented:
                             self.of.setdefault(str(v), str(w))
             self.private = {v for v in twin.private_values(a, plan) if v not in twin.public_text(a, plan)}
             self.known = {w.lower() for text in b.iterdump() for w in _WORD.findall(text)} | {w.lower() for x in words for w in _WORD.findall(x)}
-        self.pattern = twin._any_of(self.of)
+        self.pattern, self._real = twin._any_of(self.of), twin._any_of(self.private)
 
     def text(self, said: str) -> str:
         return self.pattern.sub(lambda m: self.of[m[0]], said)
@@ -180,8 +188,10 @@ class Invented:
                 s = other_ways.put(s, p, int(new) if isinstance(p.value, int) else new)
         return s
 
-    def named_in(self, text: str) -> set[str]:
-        return {v for v in self.private if v in text}
+    def named_in(self, steps: Iterable[Sent]) -> set[str]:
+        """Real values that still stand in these requests. A field may be called like somebody: `admin`."""
+        typed = lambda s: [str(p.value) for p in other_ways.places(s)] + [s.claims, *s.cookies.values()] + ([s.body] if "multipart/" in s.kind else [])
+        return {m for s in steps for text in typed(s) for m in self._real.findall(text)}
 
 
 # -- what a test is ------------------------------------------------------------------------------------------
@@ -197,11 +207,15 @@ class Way:
 class Hole:
     name: str
     form: str                       # the form of the request, as adf/features/taught.py writes it
-    does: str                       # reads or changes
+    does: str                       # reads, or changes and what
     visits: int                     # so many visits of the log have used it
     steps: list[Sent]
     status: list[int]
     ways: list[Way] = field(default_factory=list)
+
+    def does_it(self) -> str:
+        does, _, what = self.does.partition(": ")
+        return f"it {does} what is others'" + (f": {what}" if what else "")
 
 
 @dataclass
@@ -279,17 +293,23 @@ class Maker:
         for visit, at in day.at.items():
             for n in range(len(at)) if visit not in self.not_hostile else ():
                 if does := day.harm(visit, n):
-                    found[self._look(self.sent[at[n]]).form.replace("{quote}", "{sql}")][visit].append(n)
+                    form = FORGED if at[n] in day.borrowed else self._look(self.sent[at[n]]).form.replace("{quote}", "{sql}")
+                    found[form][visit].append(n)
                     self.does = getattr(self, "does", {}) | {(visit, n): does}
         forms = sorted(found, key=lambda f: -len(found[f]))
         self.visits_of = {form: sorted(found[form]) for form in forms}
         for form in forms[MOST:]:
             tests.lost.append(f"{form} (more than {MOST} kinds)")
-        steps_of = lambda visit, picked: [self.invented.request(self.sent[day.at[visit][n]]) for n in picked]
-        visits, about_, best = {}, {}, {}
+        steps_of = lambda visit, picked: [self.invented.request(self._signed(day, visit, n, any((visit, k) in self.logins for k in picked if k < n))) for n in picked]
+        visits, about_, best, self.forgeries = {}, {}, {}, []
         for h, form in enumerate(forms[:MOST]):
             for e, visit in enumerate(sorted(found[form], key=lambda v: found[form][v][0])[:EXAMPLES]):
                 all_ = found[form][visit]
+                if form == FORGED:                              # nobody has to sign in for it, and how it was forged is not in the log
+                    s = steps_of(visit, (all_[0],))[0]
+                    for how in FORGERIES if e == 0 else ():
+                        visits[f"{h}/{how}"], about_[f"{h}/{how}"] = [replace(s, forged=how)], (h, visit, (all_[0],))
+                    continue
                 for n in sorted({all_[0], all_[len(all_) // 2], all_[-1]})[:TRIED]:
                     signs = [k for k in range(n) if (visit, k) in self.logins and self.sent[day.at[visit][k]].came_in]
                     wrote = [k for k in range(n) if self.sent[day.at[visit][k]].method not in ("GET", "HEAD", "OPTIONS") and self.sent[day.at[visit][k]].status < 400]
@@ -299,6 +319,8 @@ class Maker:
         if visits:
             t = self.tester(visits)
             for name, (h, visit, picked) in about_.items():
+                if t.harm(name) and forms[h] == FORGED:
+                    self.forgeries.append(visits[name][0].forged)
                 if t.harm(name) and (h not in best or len(picked) < len(best[h][1])):
                     best[h] = visit, picked
         for _ in range(6):                                      # one of its requests less, as often as that works
@@ -324,14 +346,22 @@ class Maker:
             if together:
                 t = self.tester({str(h): steps_of(*x) for h, x in together.items()})
                 best |= {h: x for h, x in together.items() if t.harm(str(h))}
-        t = self.tester({str(h): steps_of(*x) for h, x in best.items()}) if best else None
+        last = {h: [replace(s, forged=self.forgeries[0]) for s in steps_of(*x)] if forms[h] == FORGED else steps_of(*x) for h, x in best.items()}
+        t = self.tester({str(h): steps for h, steps in last.items()}) if best else None
         for h, form in enumerate(forms[:MOST]):
             if h not in best or not (does := t.harm(str(h))):
-                tests.lost.append(f"{form} (it did not work again on the copy)")
+                tests.lost.append(f"{form} ({'the token is not in the log, and none of the usual ways to forge one works' if form == FORGED else 'it did not work again on the copy'})")
                 continue
-            steps = steps_of(*best[h])
-            tests.holes.append(Hole(self._called(steps[-1]), form, does, len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]]))
+            steps, what = last[h], sorted({x for i in t.at[str(h)][-1:] for x in t.changes.get(i, ())})
+            name = f"a forged token ({self.forgeries[0]}), for example with {steps[-1].method} {steps[-1].path}" if form == FORGED else self._called(steps[-1])
+            tests.holes.append(Hole(name, form, f"{does}{': ' + ', '.join(what) if what else ''}", len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]]))
         self.say(f"{len(tests.holes)} kinds of holes, {len(tests.lost)} without a test.")
+
+    def _signed(self, day: Tester, visit: str, n: int, signs_in: bool) -> Sent:
+        """A request of this visit. It is signed by whoever has signed in before it, and what its token said in the log is only kept if the token was forged or stolen. Without this, a test from
+        which the sign-in had been left out was signed as that person all the same, and what they saw of themselves counted as somebody else's (VAmPI, first run)."""
+        s = self.sent[i := day.at[visit][n]]
+        return s if i in day.borrowed else replace(s, claims="", signed=s.signed and signs_in)
 
     def _called(self, s: Sent) -> str:
         look = self._look(s)
@@ -346,7 +376,8 @@ class Maker:
         visits, about_ = {}, {}
         for h, hole in enumerate(tests.holes):
             signs = {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
-            for w, (how, steps) in enumerate(other_ways.ways(hole.steps, known, signs)):
+            forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
+            for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs)):
                 visits[f"{h}/{w}"], about_[f"{h}/{w}"] = steps, (hole, how)
         visits |= {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
         if not visits:
@@ -426,15 +457,14 @@ class Maker:
                 continue
             seen |= forms[v]
             many += len(at)
-            tests.honest.append({"steps": [self.invented.honest(self.sent[i], self.taught) for i in at], "answers": []})
+            tests.honest.append({"steps": [self.invented.honest(self._signed(day, v, n, True), self.taught) for n in range(len(at))], "answers": []})
 
     def _nobody_real(self, tests: Tests) -> None:
-        said = lambda steps: "\n".join(x for s in steps for x in (s.text(), s.claims, *s.cookies.values()))
         for hole in list(tests.holes):
-            if real := self.invented.named_in(said(hole.steps) + "".join(said(w.steps) for w in hole.ways)):
+            if real := self.invented.named_in([*hole.steps, *(s for w in hole.ways for s in w.steps)]):
                 tests.holes.remove(hole)
                 tests.lost.append(f"{hole.form} ({len(real)} real values could not be taken out of it)")
-        tests.honest = [v for v in tests.honest if not self.invented.named_in(said(v["steps"]))]
+        tests.honest = [v for v in tests.honest if not self.invented.named_in(v["steps"])]
         for steps in [*(h.steps for h in tests.holes), *(w.steps for h in tests.holes for w in h.ways), *(v["steps"] for v in tests.honest)]:
             steps[:] = [replace(s, session="", at="", seed=0) for s in steps]
 
@@ -484,7 +514,7 @@ class Report:
         for n, r in enumerate(self.results, 1):
             old = sum(w.worked for w in r.hole.ways)
             word = "STILL OPEN" if r.as_used else "NOT CLOSED" if r.open else "UNKNOWN" if r.unlike else "closed"
-            out.append(f"{word:10}  {n}. {r.hole.name}  (it {r.hole.does} what is others'; {r.hole.visits} visits, {len(r.hole.steps)} request{'s' * (len(r.hole.steps) > 1)})")
+            out.append(f"{word:10}  {n}. {r.hole.name}  ({r.hole.does_it()}; {r.hole.visits} visit{'s' * (r.hole.visits > 1)}, {len(r.hole.steps)} request{'s' * (len(r.hole.steps) > 1)})")
             if r.as_used:
                 out.append(f"            the request that was used still {r.as_used} what is others': {_one_line(r.hole.steps[-1])}")
             elif r.unlike:

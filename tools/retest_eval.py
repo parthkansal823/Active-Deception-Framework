@@ -14,10 +14,12 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import re
 import sqlite3
 import statistics
 import tempfile
 import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -43,10 +45,20 @@ def visited(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many
         plan = twin.read_plan(conn, overrides=learnt.overrides)
     met = breach_eval.sessions(name, site, plan, source, work, seed, many, "", learnt)
     logs = sorted(work.glob("proxy*.jsonl"))
+    for r in met:
+        if r["learned"] is not None and not really_there(r["learned"][1], r["database"]):
+            r["learned"] = None
     with ThreadPoolExecutor(6) as pool:
         for r, got in zip(met, pool.map(lambda x: truth_of(x[1], site, learnt, logs, seed + 200, folder / f"truth{x[0]}"), enumerate(met)), strict=True):
             r["got"] = got
     return met, logs
+
+
+def really_there(got: str, database: Path) -> bool:
+    """Whoever asks one yes or no after the other has read something in the end, also where every answer was no. Does anything stored begin with it?"""
+    with contextlib.closing(sqlite3.connect(database)) as conn:
+        tables = [t for (t,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'")]
+        return len(got) >= 5 and any(isinstance(v, str) and (v.startswith(got) or " " in got.strip() and got in v) for t in tables for row in conn.execute(f'SELECT * FROM "{t}"') for v in row)
 
 
 def made(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many: int) -> tuple[Tests, dict, list[dict]]:
@@ -74,14 +86,30 @@ def summary_of(tests: Tests, kinds: dict[str, list[str]], met: list[dict], contr
 
 
 def real_values_in(folder: Path, site: Site, learnt: Learnt) -> int:
-    """How many private values of the real database stand in the files that are given away, looked for by code that has nothing to do with how they were taken out."""
+    """How many private values of the real database stand in the files that are given away, looked for by code that has nothing to do with how they were taken out.
+    As whole words, in every value and not in the names of fields and tables: somebody is called `admin`, and somebody's password is `pass2`, which is in `Compass2050!`."""
     with contextlib.closing(sqlite3.connect(site.database)) as conn:
         plan = twin.read_plan(conn, overrides=learnt.kinds())
         public = twin.public_text(conn, plan)
         private = {v for v in twin.private_values(conn, plan) if v not in public}
+    words = [json.loads((folder / f).read_text(encoding="utf-8")) for f in ("tests.json", "learnt.json")]
     with contextlib.closing(sqlite3.connect(folder / "people.sqlite")) as conn:
-        text = "\n".join([*conn.iterdump(), *((folder / f).read_text(encoding="utf-8") for f in ("tests.json", "learnt.json"))])
-    return sum(v in text or json.dumps(v, ensure_ascii=False)[1:-1] in text for v in private)
+        for (t,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'").fetchall():
+            words.append([list(row) for row in conn.execute(f'SELECT * FROM "{t}"')])
+    said, todo = [], words
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict | list):
+            todo += x.values() if isinstance(x, dict) else x
+            continue
+        text = x.decode("utf-8", "replace") if isinstance(x, bytes) else str(x)
+        with contextlib.suppress(ValueError):               # a body, which is JSON itself
+            if text[:1] in "{[":
+                todo.append(json.loads(text))
+                continue
+        said += [re.sub(r"[.\w\[\]]+=", " ", x) for x in (text, urllib.parse.unquote_plus(text))]          # and here the names of fields again
+    text = "\n".join(said)
+    return sum(re.search(rf"(?<!\w){re.escape(v)}(?!\w)", text) is not None for v in private if v in text)
 
 
 def vampi(site: Site, learnt: Learnt, tests: Tests, kinds: dict, met: list[dict], folder: Path, seed: int, many: int) -> dict:

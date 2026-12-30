@@ -78,6 +78,7 @@ class Sent:
     at: str = ""
     refused: bool = False                   # a login that did not work, whatever its status was
     seed: int = 0                           # of the proxy. `serve` draws a new one for everything it is going to invent, so it says who answered: see adf/protect/trace.py
+    forged: str = ""                        # for adf/protect/retest.py: how the token is to be forged when this is asked again (adf/protect/forge.py)
 
     @property
     def came_in(self) -> bool:
@@ -502,7 +503,7 @@ class Investigation:
                 theirs_now = [self._password_of(key, cells, seed), _PASSWORD]
                 secrets = (theirs_now[::-1] if key in changed else theirs_now) if s.came_in else ["wrong-7731"]
             if i in self.borrowed and (s.session, self.borrowed[i]) not in tokens:
-                tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i], cells, seed)
+                tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i], cells, seed, s)
             token, jar = tokens.get((s.session, self.borrowed[i]) if i in self.borrowed else s.session, ""), dict(b.cookies)
             theirs = {k: token if token and _JWT.fullmatch(v) else v for k, v in s.cookies.items() if k not in jar and k != self.session_cookie}
             b.cookies, b.token = theirs | jar, token if s.signed else ""
@@ -534,7 +535,7 @@ class Investigation:
             return (_JWT.search(r.text) or [""])[0]
         return next((str(v) for n, v in twin._fields(r.text) if n == login["called"]), "") if login["gives"] == "field" else ""
 
-    def _token_of(self, url: str, key: object, cells: set, seed: int) -> str:
+    def _token_of(self, url: str, key: object, cells: set, seed: int, s: Sent) -> str:
         """A real one, for requests that came with a forged or stolen one."""
         login, b = self.learnt.login, Browser(url)
         try:

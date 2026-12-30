@@ -243,7 +243,7 @@ def holes(args) -> int:
         return 0
     tests = Maker(site, learnt, sent, out, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words, not_hostile=args.not_hostile, say=print).make()
     for n, h in enumerate(tests.holes, 1):
-        print(f"  {n}. {h.name}  (it {h.does} what is others'; {h.visits} visits; {len(h.steps)} request{'s' * (len(h.steps) > 1)}, and {len(h.ways)} other ways to ask)")
+        print(f"  {n}. {h.name}  ({h.does_it()}; {h.visits} visit{'s' * (h.visits > 1)}; {len(h.steps)} request{'s' * (len(h.steps) > 1)}, and {len(h.ways)} other ways to ask)")
     print("\n".join(f"  NO TEST: {x}" for x in tests.lost))
     if tests.holes:
         print(f"Written to {out}. All people in it are invented, and what the attacker typed stands there as they typed it. Next, with the repaired version:\n  python -m adf.protect retest --holes {out} --start '...'")

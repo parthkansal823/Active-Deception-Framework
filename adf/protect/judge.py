@@ -258,7 +258,8 @@ class Judge(Investigation):
                         version = [x.version() for x in stores]
             finally:
                 for r in runs:
-                    r.close()
+                    with contextlib.suppress(ValueError):               # one of them failed while this one was still asking: that failure is the one to be told
+                        r.close()
                 for f in started:
                     with contextlib.suppress(Exception):
                         f.result().stop()
