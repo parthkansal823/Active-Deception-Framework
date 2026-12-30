@@ -32,6 +32,7 @@ import tempfile
 import time
 import urllib.parse
 from collections import defaultdict
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -45,6 +46,8 @@ from adf.proxy.ownview import expand
 
 #: Of so many people may somebody get something on declared pages that show more than they are declared for.
 MANY = 5
+#: An application may answer first and write afterwards. A difference counts once it has stayed as it is for so long (seconds), and nobody is waited for longer than the second number.
+SETTLED, AT_MOST = 1.0, 5.0
 
 
 @dataclass
@@ -231,16 +234,24 @@ class Judge(Investigation):
                     at_first = [s.rows(self.tables) for s in stores]    # one after the other: threads that read row by row wait for each other, a thousand times longer
                     #: what is meant to be different: the values each copy started with, wherever they are not those of the first
                     meant = [{(t, r, n) for t, rows in here.items() for r, row in rows.items() for n, v in enumerate(row) if v != at_first[0][t].get(r, row)[n]} for here in at_first]
-                    version: list = [0] * len(copies)
+                    version = [x.version() for x in stores]
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     self.wrote: set[int] = set()            # requests that changed something
-                    for i in range(len(self.sent)):
+                    for i, s in enumerate(self.sent):
+                        if [x.version() for x in stores] != version:            # written after the last answer: nobody's evidence, but all copies start from the same
+                            self._put_right(stores, meant)
+                            version = [x.version() for x in stores]
                         answers.append(list(pool.map(next, runs)))
-                        now = [s.version() for s in stores]
+                        now = [x.version() for x in stores]
+                        if now == version and s.method not in ("GET", "HEAD", "OPTIONS"):
+                            time.sleep(0.03)                                    # one of them will have begun to write by then, and it is waited for the others
+                            now = [x.version() for x in stores]
                         if now != version:
                             self.wrote.add(i)
-                        left.append(self._put_right(stores, meant) if now != version else set())
-                        version = [s.version() for s in stores]
+                        #: where this visitor's own data are different, so is what they write
+                        theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(self.accounts.get(s.session, ()))}
+                        left.append(self._put_right(stores, meant, theirs) if now != version else set())
+                        version = [x.version() for x in stores]
             finally:
                 for r in runs:
                     r.close()
@@ -249,18 +260,36 @@ class Judge(Investigation):
                         f.result().stop()
         return answers, left
 
-    def _put_right(self, stores: list, meant: list[set]) -> set[int]:
+    def _tells(self, rows: list, k: int, t: str, r: int, n: int | None) -> bool:
+        """Is this difference between copy `k` and the first more than something each copy draws for itself, or the time?"""
+        return (t, n) not in self.draws and (n is None or not _same_but_for_the_clock(rows[0][t][r][n], rows[k][t][r][n]))
+
+    def _differing(self, stores: list, meant: list[set], theirs: Collection[int]) -> tuple[list, list[set]]:
+        """What every copy holds, and where that is not what the first has. Some applications answer before they have written everything down. On a busy machine one copy was behind the others at that
+        moment, and an honest visitor of the shop was called hostile for it (2026-12-30). So a difference is looked at again until it stays."""
+        began = since = time.monotonic()
+        before = None
+        while True:
+            rows = [s.rows(self.tables) for s in stores]
+            differs = [{(t, r, n) for t, there in rows[0].items() for r in there.keys() | here[t].keys()
+                        for n in ([None] if r not in there or r not in here[t] else [n for n, (a, b) in enumerate(zip(there[r], here[t][r], strict=True)) if a != b and (t, r, n) not in no_matter])}
+                       for here, no_matter in zip(rows, meant, strict=True)]
+            now = time.monotonic()
+            if differs != before:
+                before, since = differs, now
+            if now - since > SETTLED or now - began > AT_MOST or not any(self._tells(rows, k, *cell) for k, d in enumerate(differs) if k not in theirs for cell in d):
+                return rows, differs
+            time.sleep(0.03)
+
+    def _put_right(self, stores: list, meant: list[set], theirs: Collection[int] = ()) -> set[int]:
         """Which copies have come to hold something else than the first, beyond what they are meant to. They are given what the first has."""
-        rows, out = [s.rows(self.tables) for s in stores], set()
-        differs = [{(t, r, n) for t, there in rows[0].items() for r in there.keys() | here[t].keys()
-                    for n in ([None] if r not in there or r not in here[t] else [n for n, (a, b) in enumerate(zip(there[r], here[t][r], strict=True)) if a != b and (t, r, n) not in no_matter])}
-                   for here, no_matter in zip(rows, meant, strict=True)]
+        (rows, differs), out = self._differing(stores, meant, theirs), set()
         for d in differs[1:_SAME]:
             self.draws |= {(t, n) for t, _, n in d}
         touched, should = sorted({t for d in differs for t, _, _ in d}), lambda k, t, r: tuple(
             rows[k][t][r][n] if (t, r, n) in meant[k] and r in rows[k][t] else v for n, v in enumerate(rows[0][t][r]))
         for k, d in enumerate(differs):
-            if k >= _SAME and any((t, n) not in self.draws and (n is None or not _same_but_for_the_clock(rows[0][t][r][n], rows[k][t][r][n])) for t, r, n in d):
+            if k >= _SAME and any(self._tells(rows, k, *cell) for cell in d):
                 out.add(k - _SAME)
             # what each copy draws for itself is no evidence, but it is made the same too: the answer to a riddle has to be right in all of them or in none
             if touched:

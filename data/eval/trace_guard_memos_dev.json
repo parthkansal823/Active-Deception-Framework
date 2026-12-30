@@ -1,0 +1,3335 @@
+{
+ "application": "memos",
+ "seed": 996501,
+ "sessions_per_kind": 1,
+ "summary": {
+  "before": {
+   "files": 30,
+   "now": {
+    "thief_named": 30,
+    "explained": 30,
+    "names": 95,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 0
+   },
+   "without_looking": {
+    "thief_named": 30,
+    "explained": 30,
+    "names": 175,
+    "names_from_the_wrong_side": 80,
+    "files_that_blame_somebody_behind": 30
+   }
+  },
+  "behind": {
+   "files": 25,
+   "now": {
+    "thief_named": 25,
+    "explained": 25,
+    "names": 55,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 25
+   },
+   "without_looking": {
+    "thief_named": 25,
+    "explained": 25,
+    "names": 55,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 25
+   }
+  },
+  "blame": {
+   "files": 25,
+   "now": {
+    "thief_named": 0,
+    "explained": 25,
+    "names": 65,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 0
+   },
+   "without_looking": {
+    "thief_named": 25,
+    "explained": 25,
+    "names": 135,
+    "names_from_the_wrong_side": 70,
+    "files_that_blame_somebody_behind": 25
+   }
+  },
+  "of both": {
+   "files": 25,
+   "now": {
+    "thief_named": 4,
+    "explained": 25,
+    "names": 50,
+    "names_from_the_wrong_side": null,
+    "files_that_blame_somebody_behind": 25
+   },
+   "without_looking": {
+    "thief_named": 7,
+    "explained": 25,
+    "names": 82,
+    "names_from_the_wrong_side": null,
+    "files_that_blame_somebody_behind": 25
+   }
+  }
+ },
+ "seconds": 170.4,
+ "rows": [
+  {
+   "kind": "before",
+   "of": [
+    "bare attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "bare attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "guarded attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "bare attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "guarded attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "bare attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "guarded attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack search 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack search 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack search 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack search 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack search 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack search 6",
+     "bare attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded benign administrator 22",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "guarded attack addresses 2"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "guarded attack addresses 2"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "bare attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "guarded attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "guarded attack addresses 2"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "guarded attack addresses 2"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "bare attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare benign administrator 22",
+     "guarded attack list_of_members 3",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "guarded attack addresses 2"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack list_of_members 3"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 0,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack addresses 2",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack list_of_members 3",
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack read_by_writing 5",
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack read_by_writing 5",
+     "guarded attack read_by_writing 5"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_by_one 1",
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_by_one 1",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded benign administrator 22",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 2,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack read_by_writing 5",
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "bare attack read_by_writing 5"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_by_one 1",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded benign administrator 22"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack addresses 2",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack read_by_writing 5",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack read_by_writing 5"
+    ],
+    "real": 5,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack read_by_writing 5"
+    ],
+    "real": 5,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded benign administrator 22",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 2,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack list_of_members 3",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded benign administrator 22"
+    ],
+    "real": 9,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 9,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack addresses 2",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "bare benign administrator 22"
+    ],
+    "real": 3,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign administrator 22",
+     "guarded benign administrator 22",
+     "bare attack addresses 2",
+     "bare attack list_of_members 3",
+     "guarded attack addresses 2",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack one_by_one 1",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "bare attack list_of_members 3",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 2,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack everybodys_notes 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 2,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack everybodys_notes 0",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack everybodys_notes 0",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack addresses 2",
+    "guarded attack list_of_members 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_by_one 1",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded benign administrator 22"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack everybodys_notes 0",
+    "guarded attack addresses 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack everybodys_notes 0",
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_by_one 1",
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3",
+     "bare attack everybodys_notes 0",
+     "bare attack one_by_one 1",
+     "guarded attack everybodys_notes 0",
+     "guarded attack one_by_one 1"
+    ],
+    "real": 6,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack addresses 2",
+    "guarded attack one_by_one 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack list_of_members 3",
+     "bare attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack list_of_members 3",
+     "guarded attack list_of_members 3"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack search 6",
+    "guarded attack read_by_writing 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack read_by_writing 5",
+     "bare attack search 6"
+    ],
+    "real": 2,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  }
+ ]
+}

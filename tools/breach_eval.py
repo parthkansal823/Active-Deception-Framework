@@ -145,6 +145,8 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
                 for kind, act in acts.items():
                     if only and kind not in only.split(","):
                         continue
+                    # memos gives the same cookie to whoever signs in twice within a second, and our attackers share an account: two visitors were one session (2026-12-30)
+                    time.sleep(1 - time.time() % 1)
                     before = _snapshot(here, work / f"{stream}-{kind}-{i}.sqlite")
                     v, client, first = make(at, beside.url, here.url, source, i, stream)
                     got: list = []

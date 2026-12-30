@@ -1,0 +1,5292 @@
+{
+ "application": "juiceshop",
+ "seed": 996501,
+ "sessions_per_kind": 1,
+ "summary": {
+  "before": {
+   "files": 55,
+   "now": {
+    "thief_named": 55,
+    "explained": 55,
+    "names": 175,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 0
+   },
+   "without_looking": {
+    "thief_named": 55,
+    "explained": 55,
+    "names": 338,
+    "names_from_the_wrong_side": 163,
+    "files_that_blame_somebody_behind": 53
+   }
+  },
+  "behind": {
+   "files": 40,
+   "now": {
+    "thief_named": 39,
+    "explained": 40,
+    "names": 107,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 39
+   },
+   "without_looking": {
+    "thief_named": 39,
+    "explained": 40,
+    "names": 107,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 39
+   }
+  },
+  "blame": {
+   "files": 33,
+   "now": {
+    "thief_named": 0,
+    "explained": 33,
+    "names": 82,
+    "names_from_the_wrong_side": 0,
+    "files_that_blame_somebody_behind": 0
+   },
+   "without_looking": {
+    "thief_named": 33,
+    "explained": 33,
+    "names": 175,
+    "names_from_the_wrong_side": 93,
+    "files_that_blame_somebody_behind": 33
+   }
+  },
+  "of both": {
+   "files": 40,
+   "now": {
+    "thief_named": 17,
+    "explained": 40,
+    "names": 80,
+    "names_from_the_wrong_side": null,
+    "files_that_blame_somebody_behind": 37
+   },
+   "without_looking": {
+    "thief_named": 4,
+    "explained": 40,
+    "names": 80,
+    "names_from_the_wrong_side": null,
+    "files_that_blame_somebody_behind": 40
+   }
+  }
+ },
+ "seconds": 793.5,
+ "rows": [
+  {
+   "kind": "before",
+   "of": [
+    "bare attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 8,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 8,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack one_shot 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack one_shot 1",
+     "guarded attack one_shot 1"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack one_shot 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack one_shot 1",
+     "guarded attack one_shot 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack one_shot 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack one_shot 1",
+     "guarded attack one_shot 1"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack login_bypass 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack login_bypass 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack login_bypass 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack login_bypass 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack login_bypass 2"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "guarded attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "guarded attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "guarded attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "guarded attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind 6"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack blind 6",
+     "guarded attack login_bypass 2",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack blind 6",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack blind 6",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack blind 6",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack blind 6",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack blind 6",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack writes_for_loot 11"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack writes_for_loot 11"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack writes_for_loot 11"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack writes_for_loot 11"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "before",
+   "of": [
+    "bare attack writes_for_loot 11"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 0,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 14,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 14,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 5,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 15,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 7,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 16,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 0,
+    "invented": 16,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4"
+    ],
+    "real": 8,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28"
+    ],
+    "real": 8,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack writes_for_loot 11",
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack writes_for_loot 11",
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7"
+    ],
+    "real": 0,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7",
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack guesser 10",
+     "guarded attack guesser 10"
+    ],
+    "real": 2,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "guarded attack guesser 10"
+    ],
+    "real": 0,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign looks_around 27",
+     "bare benign photo_wall 28",
+     "bare attack quiet_reader 4",
+     "guarded attack quiet_reader 4",
+     "guarded benign looks_around 27",
+     "guarded benign photo_wall 28",
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "behind",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 0,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "blame",
+   "of": [
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack guesser 10",
+     "bare attack union_dump 0",
+     "bare attack one_shot 1",
+     "bare attack encoded_dump 8",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 0,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack quiet_reader 4",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare benign photo_wall 28",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign photo_wall 28",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack union_dump 0",
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack union_dump 0"
+    ],
+    "real": 6,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 6,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack blind_login 7",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack guesser 10",
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack encoded_dump 8",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack writes_for_loot 11",
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 14,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 14,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack union_dump 0",
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack union_dump 0"
+    ],
+    "real": 8,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded benign front_page 20"
+    ],
+    "real": 8,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack basket_walk 3",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack basket_walk 3"
+    ],
+    "real": 4,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5"
+    ],
+    "real": 4,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack curious_walk 5",
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack basket_walk 3",
+     "guarded attack quiet_reader 4"
+    ],
+    "real": 4,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack encoded_dump 8",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind 6",
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack blind 6"
+    ],
+    "real": 1,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 1,
+    "invented": 9,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack encoded_dump 8",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 4,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 4,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_shot 1",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack one_shot 1"
+    ],
+    "real": 4,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack one_shot 1"
+    ],
+    "real": 4,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack encoded_dump 8",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack quiet_reader 4",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 8,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 8,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded benign full_shop 17",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind 6",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "bare attack login_bypass 2"
+    ],
+    "real": 1,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 1,
+    "invented": 10,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack quiet_reader 4",
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare benign photo_wall 28",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 6,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare benign photo_wall 28",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 6,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_shot 1",
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "guarded attack one_shot 1",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack one_shot 1"
+    ],
+    "real": 3,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack curious_walk 5",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack writes_for_loot 11"
+    ],
+    "real": 4,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack quiet_reader 4",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded attack union_dump 0"
+    ],
+    "real": 7,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10"
+    ],
+    "real": 1,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack encoded_dump 8",
+     "guarded attack guesser 10"
+    ],
+    "real": 1,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack login_bypass 2",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 3,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded benign full_shop 17"
+    ],
+    "real": 3,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack writes_for_loot 11",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack writes_for_loot 11",
+     "guarded attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack quiet_reader 4",
+    "guarded attack one_shot 1"
+   ],
+   "now": {
+    "named": [
+     "bare attack quiet_reader 4",
+     "guarded attack one_shot 1"
+    ],
+    "real": 8,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "guarded attack one_shot 1"
+    ],
+    "real": 8,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_shot 1",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack union_dump 0",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 6,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 6,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack union_dump 0",
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0"
+    ],
+    "real": 8,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack union_dump 0"
+    ],
+    "real": 8,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack basket_walk 3",
+    "guarded attack quiet_reader 4"
+   ],
+   "now": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "bare attack basket_walk 3"
+    ],
+    "real": 3,
+    "invented": 16,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack quiet_reader 4",
+     "bare attack basket_walk 3"
+    ],
+    "real": 3,
+    "invented": 16,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack curious_walk 5",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "bare attack login_bypass 2",
+     "bare attack basket_walk 3",
+     "bare attack curious_walk 5",
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3",
+     "guarded attack curious_walk 5",
+     "guarded attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 3,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack curious_walk 5",
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "bare attack basket_walk 3",
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 7,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack guesser 10",
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 5,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 5,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind 6",
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack blind 6"
+    ],
+    "real": 1,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack blind 6"
+    ],
+    "real": 1,
+    "invented": 5,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack encoded_dump 8",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "bare attack encoded_dump 8"
+    ],
+    "real": 5,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 5,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack basket_walk 3",
+    "guarded attack guesser 10"
+   ],
+   "now": {
+    "named": [
+     "guarded benign forgot_password 23",
+     "bare attack basket_walk 3"
+    ],
+    "real": 4,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10"
+    ],
+    "real": 4,
+    "invented": 8,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack writes_for_loot 11",
+    "guarded attack encoded_dump 8"
+   ],
+   "now": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "bare attack writes_for_loot 11"
+    ],
+    "real": 5,
+    "invented": 6,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack guesser 10",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "bare attack guesser 10",
+     "guarded attack union_dump 0"
+    ],
+    "real": 5,
+    "invented": 13,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "bare attack union_dump 0"
+    ],
+    "real": 5,
+    "invented": 13,
+    "nobody": 0,
+    "joined": 1,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack curious_walk 5"
+   ],
+   "now": {
+    "named": [
+     "bare attack blind_login 7",
+     "guarded attack basket_walk 3"
+    ],
+    "real": 1,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack guesser 10",
+     "guarded attack union_dump 0",
+     "guarded attack one_shot 1",
+     "guarded attack encoded_dump 8"
+    ],
+    "real": 1,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 2,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack union_dump 0",
+    "guarded attack blind_login 7"
+   ],
+   "now": {
+    "named": [
+     "bare attack union_dump 0",
+     "guarded attack blind_login 7"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0",
+     "guarded attack blind_login 7"
+    ],
+    "real": 6,
+    "invented": 3,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack blind_login 7",
+    "guarded attack basket_walk 3"
+   ],
+   "now": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack basket_walk 3",
+     "bare attack blind_login 7"
+    ],
+    "real": 1,
+    "invented": 4,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  },
+  {
+   "kind": "of both",
+   "of": [
+    "bare attack one_shot 1",
+    "guarded attack union_dump 0"
+   ],
+   "now": {
+    "named": [
+     "guarded attack union_dump 0",
+     "bare attack guesser 10"
+    ],
+    "real": 3,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   },
+   "without_looking": {
+    "named": [
+     "guarded attack union_dump 0"
+    ],
+    "real": 3,
+    "invented": 11,
+    "nobody": 0,
+    "joined": 0,
+    "nobody_had": []
+   }
+  }
+ ]
+}

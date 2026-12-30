@@ -1407,6 +1407,23 @@ the *real* data of just those people and columns (`blame`), and three people of 
 - If a file has the real and the invented value of the same person, they are two things now, and need not have been had by the same visitor.
 - On Juice Shop two people's user names also stand in the description of an article, so no report spoke of them: public. Behind own view they are invented, so there they are traces. Before this repair 36 of 40 files behind the guard named their thief, after it 39. The one left speaks only of people who joined during the day,
   and those are not in the list of the invented ones ([LIMITATIONS.md](LIMITATIONS.md)). It names nobody.
+- One run on memos named another visitor in 5 of 25 files, and the next run did not. memos gives the same cookie to an account that signs in twice within one second, and our attackers share an account: two of our visitors were one session. That was our evaluation's fault and not the guard's. Now every visitor comes in a second of their
+  own, in all evaluations (`tools/breach_eval.py`). In the reported run of tracing it did not happen, or a file would have named the wrong one of the two; all 364 named the right one. In the reported runs of the judge and of the breach report on memos and VAmPI it may have, and nobody has checked it. The next final run has the repair.
+
+- **The judge called an honest visitor of Juice Shop hostile**, once, while another evaluation ran beside it. The shop answers before it has written everything down. One copy was behind the others when all of them were compared, and the difference was taken for evidence. Repeated with three judges at the same time: again one of 48.
+  Now a difference counts only if it stays as it is for a second, and what is written after a request is held against nobody. Then, with four at the same time, 0 of 128 honest visitors were named. In development the judge names the same attackers as before (16 of 16, 14 of 14, 22 of 24) and no more honest ones (memos' two administrators).
+  The reported run of the judge has no such case.
+
+After these repairs, in development (`data/eval/trace_guard_*_dev.json`):
+
+| One visitor of each kind on either side | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Files of somebody before the guard that name them | 40 of 40 | 30 of 30 | 55 of 55 |
+| Files of somebody behind it that name them | 25 of 25 | 25 of 25 | 39 of 40 |
+| Real data that nobody behind it can have had: files that blame somebody there | 0 of 20 (20 before the repair) | 0 of 25 (25) | 0 of 33 (33) |
+| Files of one from either side: explained; both named | 25 of 25; 9 | 25 of 25; 4 | 40 of 40; 17 |
+
+The last line is the weak one: whoever else had the same things explains such a file as well, and is named instead.
 
 Goals, written before the kept seed was used, for each application:
 
@@ -1503,7 +1520,7 @@ Written on 2026-12-30, after the code and its unit tests and before it had seen 
 
 A goal that is missed is reported as missed. Whatever is repaired after looking at these 20 cases is said to be repaired after looking, and cannot be measured on them again.
 
-**Result of L in development** (2026-12-30, `data/eval/bac_bench.json`). There are only these 20 cases, so there is no second look with fresh ones. All four goals are met, *after* the repairs named below.
+**Result of L in development** (2026-12-30, `data/eval/bac_bench.json`). There are only these 20 cases, so there is no second look with fresh ones. Goals 1 to 3 are met, *after* the repairs named below. Goal 4 was met until the last of them, and is missed on two of three applications since.
 
 | The 20 memos cases of BAC-BENCH | Bare application | Own view, as until now | Own view, changes tried first |
 |---|---|---|---|
@@ -1514,11 +1531,22 @@ A goal that is missed is reported as missed. Whatever is repaired after looking 
 
 The column in the middle was new to us: own view alone leaves two of three such holes open. The detector had caught the attacker in the other six. In the 13 cases in which it had not, the log names one held request each, and what it would have changed. The twentieth case (CVE-2022-4808) changes nothing of others on this version. In the three cases that still read something behind own view, the attacker resets somebody's API key and is told the new one, as if it were their own.
 
-*The same 20 cases on memos 0.9.0*, run once after all repairs, and nothing was changed for it: others' rows changed in 15 cases on the bare application, 9 with own view, 0 with changes tried first; 337 of 337 checks of honest use each time (`data/eval/bac_bench_090.json`).
+*The same 20 cases on memos 0.9.0*, and nothing was changed for it (run twice, before and after repair 6, with the same counts): others' rows changed in 15 cases on the bare application, 9 with own view, 0 with changes tried first; 337 of 337 checks of honest use each time (`data/eval/bac_bench_090.json`).
 
-Our own visitors, development seed 817_001, one of each kind (`tools/trial_eval.py`, `data/eval/trial_*_dev.json`): 54 honest visits on VAmPI, memos 0.9.0 and Juice Shop leave the same behind in the real database with and without it, and none is held. VAmPI's two attacks that change something (another one's password, making oneself administrator) and the one of Juice Shop (somebody's address) no longer reach the application. Median time of a change: 1.3 times (BAC-BENCH) to 1.6 times (memos) that of own view alone.
+Our own visitors, development seed 817_001, one of each kind (`tools/trial_eval.py`, `data/eval/trial_*_dev.json`): 54 honest visits on VAmPI, memos 0.9.0 and Juice Shop leave the same behind in the real database with and without it, and none is held. VAmPI's two attacks that change something (another one's password, making oneself administrator) and the one of Juice Shop (somebody's address) no longer reach the application.
+
+| Median time of a change | Own view alone | Tried first | |
+|---|---|---|---|
+| BAC-BENCH, memos 0.8.3 | 58 ms | 101 ms | 1.7 times |
+| memos 0.9.0 | 121 ms | 185 ms | 1.5 times |
+| VAmPI, the first 28 changes | 24 ms | 76 ms | 3.1 times: goal 4 **missed** |
+| Juice Shop | 51 ms | 124 ms | 2.4 times: goal 4 **missed** |
+
+30 to 40 ms of it are a wait, see (6).
 
 *What had to be repaired on the way.* (1) The first run held nothing: the new copy did not know the visitor's sign-in, refused everything, and what it refused went on to the application. Now nothing goes on that the copy refuses. (2) The SQLite inside memos 0.8.3 has no functions for JSON, which the triggers used. (3) A plain sentence in a column in which the others have JSON was shown to others by own view; the benchmark's own attack showed it. (4) An account made a moment ago, before signing in, was taken for somebody else's. (5) On Juice Shop the page for a forgotten password changes the password of somebody who is not signed in, and that has to be declared: `--may-change Users.password@/rest/user/reset-password`.
+(6) **An application may answer first and write afterwards.** Then nothing was to be seen in the copy yet, and the change went on. Of 86 changes on Juice Shop 9 were written up to 19 ms after the answer, two of them not at all before it; of 82 on VAmPI and memos none. Now the copy is looked at 30 ms after its answer, longer with an
+application that has been later than 15 ms, and 5 ms with one that was never late in 20 changes; and once more when the application has answered as well. (7) That repair broke the captcha of the shop for some minutes, as each copy draws its own: our honest visitors showed it (23 of 25), no test did. There is one now.
 
 *And the design was changed, by thinking as an attacker and not by a measurement.* The copy first held invented people like all the others. Then a statement whose condition is true of the real data only does nothing in the copy and everything in the application. Now it holds the real data. Nobody ever gets an answer from it.
 

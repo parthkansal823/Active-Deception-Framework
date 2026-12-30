@@ -6,13 +6,12 @@
   "honest_visits": 16,
   "honest_the_same": 16,
   "honest_held": 0,
-  "honest_refused_by_the_copy": 0,
   "honest_changes": 30,
   "attacks": 7,
   "attacks_held": 0,
   "ms_median": {
-   "guard": 113.2,
-   "hold": 176.4
+   "guard": 120.8,
+   "hold": 184.5
   }
  },
  "rows": [
@@ -23,14 +22,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -40,14 +37,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -57,14 +52,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -74,14 +67,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -91,14 +82,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -110,16 +99,14 @@
      "memo_organizer new": 20
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "memo_organizer new": 20
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -129,14 +116,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -146,14 +131,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -163,14 +146,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -180,14 +161,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -199,16 +178,14 @@
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -220,16 +197,14 @@
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -239,14 +214,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -258,16 +231,14 @@
      "memo_organizer new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "memo_organizer new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -280,8 +251,7 @@
      "user new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
@@ -289,8 +259,7 @@
      "user new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -302,16 +271,14 @@
      "user new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "user new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -321,14 +288,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -338,14 +303,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -357,16 +320,14 @@
      "resource new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "resource new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -379,8 +340,7 @@
      "tag new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
@@ -388,8 +348,7 @@
      "tag new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -401,16 +360,14 @@
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "memo new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -420,14 +377,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -437,14 +392,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   }
  ]

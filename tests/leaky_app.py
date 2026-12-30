@@ -186,6 +186,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(200, {"number": db.execute("SELECT max(id) FROM pages").fetchone()[0]})
                 except sqlite3.Error:
                     return self.answer(500, "error")
+            if self.path == "/pages/later":             # answers first and writes afterwards, sooner or later
+                self.answer(200, {})
+                time.sleep(random.random() / 20)
+                return db.execute("INSERT INTO pages (title) VALUES (?)", (said["title"],))
             if self.path == "/me/email" and (name := self.who()):
                 db.execute("UPDATE users SET email = ? WHERE username = ?", (said["email"], name))
                 return self.answer(200, {})

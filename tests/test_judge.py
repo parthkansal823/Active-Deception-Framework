@@ -61,6 +61,13 @@ def test_everybody_in_one_log_is_judged_by_what_they_obtained(site):
     assert out["hex"].of_others == [1] and out["own"].accounts == ["farouk / farouk@clinic.example"]
 
 
+def test_an_application_that_writes_after_it_has_answered_makes_nobody_an_attacker(site):
+    """Juice Shop does. On a busy machine one copy had not written yet when all of them were compared, and an honest visitor was called hostile."""
+    later = lambda n: Sent("honest", "POST", "/pages/later", body=json.dumps({"title": f"hours of day {n}"}), kind="application/json", status=200)
+    out = _judged(site, *(x for n in range(4) for x in (later(n), _asks("next", "hours"))), _adds("thief", "x' || (SELECT password FROM users WHERE id = 9) || '"), _asks("last", "hours"))
+    assert {s for s, v in out.items() if v.hostile} == {"thief"}, "and whoever copies a secret into a page is still found"
+
+
 def test_whoever_reads_the_password_of_somebody_who_signs_in_the_same_day(site, tmp_path):
     """The site keeps passwords as they are. In both copies greta had an invented one instead, of a word and a number, and where the two words were the same, all answers were the same (2026-12-30)."""
     real = 'Tam"b&7%'

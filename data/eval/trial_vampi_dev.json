@@ -6,13 +6,12 @@
   "honest_visits": 13,
   "honest_the_same": 13,
   "honest_held": 0,
-  "honest_refused_by_the_copy": 0,
   "honest_changes": 24,
   "attacks": 8,
   "attacks_held": 2,
   "ms_median": {
-   "guard": 20.6,
-   "hold": 30.2
+   "guard": 24.1,
+   "hold": 75.8
   }
  },
  "rows": [
@@ -23,14 +22,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -40,14 +37,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -57,14 +52,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -74,14 +67,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -91,14 +82,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -108,14 +97,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -129,16 +116,14 @@
     "whose": {
      "users": 1
     },
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
     "held": [
      "PUT /users/v1/ekta64/password: contained: held, it would have changed what is not theirs: update users.password"
-    ],
-    "refused": []
+    ]
    }
   },
   {
@@ -150,16 +135,14 @@
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
     "held": [
      "POST /users/v1/register: contained: held, it would have changed what is not theirs: insert users (a rank)"
-    ],
-    "refused": []
+    ]
    }
   },
   {
@@ -169,14 +152,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -186,14 +167,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -203,14 +182,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -222,16 +199,14 @@
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -243,16 +218,14 @@
      "books new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "books new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -266,8 +239,7 @@
     "whose": {
      "users": 1
     },
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
@@ -276,8 +248,7 @@
     "whose": {
      "users": 1
     },
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -289,16 +260,14 @@
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -308,14 +277,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -327,16 +294,14 @@
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {
      "users new": 1
     },
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -346,14 +311,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -363,14 +326,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -380,14 +341,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   },
   {
@@ -397,14 +356,12 @@
    "guard": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    },
    "tried": {
     "left": {},
     "whose": {},
-    "held": [],
-    "refused": []
+    "held": []
    }
   }
  ]

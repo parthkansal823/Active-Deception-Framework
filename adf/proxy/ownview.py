@@ -100,6 +100,10 @@ def _json(answer: httpx.Response | httpx.HTTPError):
         return None
 
 
+def _said(wrong: list) -> str:
+    return ", ".join(f"{t}{f' ({n} rows)' if n > 1 else ''}" for t, n in Counter(map(str, wrong)).most_common(5))
+
+
 def _differing(twin, real, name: str = ""):
     """(field, the twin's value, the real one) wherever two answers of one structure differ."""
     if isinstance(twin, dict) and isinstance(real, dict):
@@ -325,13 +329,19 @@ class OwnView:
             except httpx.HTTPError:
                 trial.late = True                   # it may still be made. Whatever is, is taken back before the next one
                 raise
+
+        async def looked_at() -> list:
+            await asyncio.to_thread(trial.wait)
+            return trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path)
         answer = await ask()
-        wrong = trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path)
+        wrong = await looked_at()
         if wrong and self.holds:
             await asyncio.to_thread(trial.take_back)
             if trial.let_in(wrong, accounts):
                 wrong, answer = [], await ask()
-        return answer, ", ".join(f"{t}{f' ({n} rows)' if n > 1 else ''}" for t, n in Counter(map(str, wrong)).most_common(5))
+                trial.trusted = True
+                await asyncio.to_thread(trial.wait)
+        return answer, _said(wrong)
 
     async def _held(self, request: Request, body: bytes, state, what: str) -> tuple[httpx.Response, str]:
         """The application never hears of it. Whoever did it goes on in the decoy, where it has worked, unless another site has sent them."""
@@ -418,7 +428,7 @@ class OwnView:
             try:
                 first = first if first is not None else await p._forward(request, body, p.target_upstream, state)
             except httpx.HTTPError as e:
-                await self._settle(e)
+                await self._settle(e, request, state, [], what)
                 return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {e}"
             if first.status_code >= 400:
                 request.state.adf_taken = taken
@@ -427,7 +437,7 @@ class OwnView:
         given = refused | {(name, v) for v, (_, name) in state.paired_on.items()}
         new, answers = p.twin.learn(account or state.own, text, given), []
         real, twin = await self._everywhere(request, body, state, answers, first, tried)
-        await self._settle(real)
+        too_late = await self._settle(real, request, state, [*state.accounts, *state.made], what)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
         by_twin, agreed, keys = isinstance(twin, httpx.Response) and twin.status_code < 400, {}, []
@@ -465,24 +475,31 @@ class OwnView:
                 return httpx.Response(real.status_code, json={}), "decoy unreachable: closed. The change is made, its answer is not shown"
             return real, "decoy unreachable: the application's own answer"
         if real.status_code < 400 and by_twin:
-            remark = f"it changed what is not theirs: {what}" if what else ""
+            remark = f"it changed what is not theirs: {what}" if what else too_late
             for upstream, other in answers:
                 paths = state.paired_paths.setdefault(upstream, {})
                 for name, invented, true in _differing(_json(twin), _json(other)):
                     if name in ("id", "_id") and len(paths) < _MOST_PAIRS:
                         paths[f"{at}/{invented}"] = f"{at}/{true}"
-                        if name == "id" and upstream == p.target_upstream:
+                        if name == "id" and upstream == p.target_upstream and not remark:
                             remark = "the copies number a new row differently"
             return self._final(request, state, answers, real, twin, agreed), remark
         if real.status_code >= 400 and not by_twin:
             return twin, ""
         return (httpx.Response(real.status_code, json={}),
-                f"the copies disagree: {real.status_code} real, {twin.status_code} twin")
+                f"the copies disagree: {real.status_code} real, {twin.status_code} twin" + (f". {too_late}" if too_late else ""))
 
-    async def _settle(self, real) -> None:
-        """What the application has not made is not made in the trial copy either."""
-        if self.trial is not None:
-            await asyncio.to_thread(self.trial.take_back if isinstance(real, httpx.HTTPError) or real.status_code >= 400 else self.trial.keep)
+    async def _settle(self, real, request: Request, state, accounts: list[Own], what: str) -> str:
+        """What the application has not made is not made in the trial copy either. Returns a remark if the copy has touched something of others only now: the application has done it too."""
+        if self.trial is None:
+            return ""
+        failed, late = isinstance(real, httpx.HTTPError) or real.status_code >= 400, ""
+        if not failed and not what and not self.trial.trusted and (late := _said(self.trial.not_theirs(await asyncio.to_thread(self.trial.touched), accounts, request.url.path))):
+            self.trial.was_late()
+            if self.holds and self.proxy.moves_suspects and request.headers.get("sec-fetch-site", "") != "cross-site":
+                state.diverted = True
+        await asyncio.to_thread(self.trial.take_back if failed else self.trial.keep)
+        return f"it changed what is not theirs, and that was seen too late: {late}" if late else ""
 
     def _final(self, request, state, answers: list, real: httpx.Response, twin: httpx.Response, agreed: dict) -> httpx.Response:
         """The twin's answer to a change both accepted, already in this visitor's terms. What has just
@@ -515,6 +532,8 @@ class OwnView:
         """The visitor sees the twin's page. The real one is read only to know what to say to the
         real application when they answer, and never shown."""
         answers: list = []
+        if self.trial is not None:
+            self.trial.draws = True
         _, twin = await self._everywhere(request, body, state, answers)
         if isinstance(twin, httpx.HTTPError):
             raise twin
@@ -560,7 +579,7 @@ class OwnView:
             if self.holds and what:
                 return await self._held(request, body, state, what)
         real, twin = await self._everywhere(request, body, state, upstreams, tried=tried)
-        await self._settle(real)
+        too_late = await self._settle(real, request, state, [*state.accounts, own], "" if self.trial is None else what)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
         if not self._signed_in(real):
@@ -572,7 +591,7 @@ class OwnView:
         if isinstance(twin, httpx.HTTPError) or twin.status_code >= 400:
             return real, ("signed in on the application but not on the twin: "
                           + (f"{type(twin).__name__} {twin}" if isinstance(twin, httpx.HTTPError) else str(twin.status_code)))
-        return real, ""
+        return real, too_late
 
     def _second_step(self, state, answers: list) -> None:
         """Somebody whose password was right, and whom the application asked for more, has now given it.

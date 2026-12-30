@@ -28,6 +28,10 @@ WHO MAY ALL THE SAME
 WHAT THE COPY REFUSES is not asked of the real application either: it has the same data and would refuse it too, and a way to be refused here and accepted there would be a
 way around all of this. Only a sign-in goes on, since the name and the password have been proven here.
 
+AN APPLICATION MAY ANSWER FIRST AND WRITE AFTERWARDS. Of 86 changes on Juice Shop 9 were written up to 19 ms after the answer, two of them not at all before it; of 82 on VAmPI and memos
+none (2026-12-30). So the copy is looked at when nothing more has come for a while (`wait`), and once more when the application has answered as well. What is only seen then has been done,
+and whoever did it is moved. What comes later still blames nobody, since it may be a task the application runs by itself. But from then on it is waited for longer.
+
 ONE AFTER THE OTHER. While a change is tried, no other is, or what one visitor touched would be held against another.
 
 WHAT IT DOES NOT SEE. Rows that belong to nobody (a price, a page of the site), and what happens outside the database (a mail that is sent). And whoever can put a statement of
@@ -41,6 +45,7 @@ import asyncio
 import contextlib
 import re
 import sqlite3
+import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +56,8 @@ from adf.decoy.twin import Own, Plan, _q
 
 _LOG, _BETWEEN = "_touched", "\x1f"
 _RULE = re.compile(r"(\w+)(?:\.(\w+))?(?:@(/\S*))?")
+#: Seconds between the answer and the look at the copy: with an application not known yet, with one that was never late in so many changes, and at most.
+_AT_FIRST, _PROMPT, _ENOUGH, _AT_MOST = 0.03, 0.005, 20, 0.1
 _RANKS = {"role", "admin", "is_admin", "isadmin", "is_staff", "is_superuser", "status"}
 
 
@@ -101,7 +108,10 @@ class Trial:
         self._install()
         self._ranks = self._usual()
         self._mark, self._sequence = 0, {}
+        self.draws = False                          # a page was read of which each copy draws its own, such as a captcha: that is to stay as it is
+        self.trusted = False                        # whoever makes this change has been let into what it touches
         self.late = False                           # the copy has not answered the last request in time
+        self._latest, self._changes, self._undone = 0.0, 0, False      # how late this application has ever written, after how many changes, and whether the last of them was taken back
 
     # -- writing down what is touched ------------------------------------------------------
 
@@ -161,14 +171,39 @@ class Trial:
         return out
 
     def begin(self) -> None:
+        self.trusted = False
         if self.late:
             self.take_back()
             self.late = False
+        elif self.draws:
+            self._db.execute(f"DELETE FROM {_LOG}")
+        elif self._db.execute(f"SELECT 1 FROM {_LOG} LIMIT 1").fetchone():      # it came when all was over
+            self.was_late()
+            (self.take_back if self._undone else self.keep)()
+        self.draws = False
         self._mark = self._db.execute(f"SELECT coalesce(max(n), 0) FROM {_LOG}").fetchone()[0]
         try:
             self._sequence = dict(self._db.execute("SELECT name, seq FROM sqlite_sequence").fetchall())
         except sqlite3.Error:
             self._sequence = {}
+
+    def was_late(self, seconds: float = _AT_FIRST) -> None:
+        self._latest = max(self._latest, seconds)
+
+    def wait(self) -> None:
+        """Until this application has written what it is going to write."""
+        patience = min(_AT_MOST, max(_AT_FIRST, 2 * self._latest)) if self._latest or self._changes < _ENOUGH else _PROMPT
+        count = lambda: self._db.execute(f"SELECT max(n) FROM {_LOG}").fetchone()[0]
+        with contextlib.suppress(sqlite3.Error):            # whoever is in the middle of it is waited for here
+            self._db.execute("BEGIN IMMEDIATE"), self._db.execute("COMMIT")
+        began = quiet = time.monotonic()
+        there = count()
+        while (now := time.monotonic()) - began < patience or now - quiet < _PROMPT and now - began < 1:
+            time.sleep(0.003)
+            if (more := count()) != there:
+                there, quiet = more, time.monotonic()
+                self.was_late(quiet - began)
+        self._changes += 1
 
     @contextlib.contextmanager
     def _quietly(self):
@@ -191,7 +226,7 @@ class Trial:
     def keep(self) -> None:
         """The application has made the change too. What it has drawn for itself, such as a key or the time, is taken over, so that both go on holding the same."""
         touched = list(dict.fromkeys((t, row) for _, t, _, row, *_ in self._written()))
-        there = {}
+        there, self._undone = {}, False
         with contextlib.suppress(sqlite3.Error), self._live.at_once():
             for t, row in touched:
                 if (found := self._live.execute(f"SELECT * FROM {_q(t)} WHERE rowid = ?", (row,)).fetchone()) is not None:
@@ -209,7 +244,7 @@ class Trial:
                 self._db.execute(f"INSERT OR REPLACE INTO {_q(t)} (rowid, {', '.join(_q(c) for c, _ in kept)}) VALUES (?{', ?' * len(kept)})", (row, *(v for _, v in kept)))
 
     def take_back(self) -> None:
-        written = self._written()
+        written, self._undone = self._written(), True
         if not written:
             self._db.execute(f"DELETE FROM {_LOG}")
             return

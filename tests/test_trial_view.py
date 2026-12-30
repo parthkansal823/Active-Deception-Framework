@@ -5,9 +5,13 @@ The shop is that of tests/test_own_view.py, which lets anybody delete anybody's 
 
 from __future__ import annotations
 
+import asyncio
 import json
+import secrets
 import shutil
 import sqlite3
+import threading
+import time
 
 import httpx
 import pytest
@@ -15,7 +19,9 @@ from fastapi import Request
 
 from adf.decoy import twin
 from adf.proxy.ownview import OwnView
+from tests import modern_app
 from tests import test_own_view as own
+from tests import test_own_view_modern as modern
 from tests import test_twin as base
 from tests.test_twin import MEMBERS, _login
 
@@ -39,6 +45,24 @@ def _shop(path):
             write(f"UPDATE deliveries SET phone = '0' WHERE member_id = 2 AND street = '{(await request.json())['street']}'")
         except sqlite3.Error:
             return own.JSONResponse({"error": "database"}, 500)
+        return {"ok": True}
+
+    @app.get("/captcha")
+    def captcha():                                  # each copy draws its own, and keeps it in a table
+        drawn = secrets.token_hex(4)
+        write("INSERT INTO goods (title, price) VALUES (?, 0)", drawn)
+        return {"answer": drawn}
+
+    @app.post("/captcha")
+    async def solved(request: Request):
+        right = sqlite3.connect(path).execute("SELECT 1 FROM goods WHERE title = ?", ((await request.json())["answer"],)).fetchone()
+        return {"ok": True} if right else own.JSONResponse({"error": "wrong"}, 401)
+
+    @app.post("/later")
+    async def later(request: Request):              # it answers first and writes afterwards. The real one takes its time to answer
+        d = await request.json()
+        threading.Timer(d["after"], write, (f"UPDATE deliveries SET phone = '0' WHERE id = {d['which']}",)).start()
+        await asyncio.sleep(0.1 if "source" in str(path) else 0)
         return {"ok": True}
 
     @app.post("/share")
@@ -155,6 +179,41 @@ def test_an_account_made_a_moment_ago_is_ones_own(shop):
     assert shop.real("SELECT count(*) FROM deliveries WHERE member_id = 3") == [(1,)]
 
 
+def test_an_application_that_answers_first_and_writes_afterwards(shop):
+    phone = lambda n: shop.real("SELECT phone FROM deliveries WHERE id = ?", n)[0][0]
+    c, before = _in(shop, ANA), phone(2)
+    assert c.post("/later", json={"which": 1, "after": 0.015}).status_code == 200 and "/later" in shop.asked("target")
+    time.sleep(0.05)
+    assert phone(1) == "0", "their own"
+    shop.transport.seen.clear()
+    c.post("/later", json={"which": 2, "after": 0.015})
+    time.sleep(0.05)
+    assert "/later" not in shop.asked("target") and phone(2) == before
+
+
+def test_what_is_seen_too_late_is_done_and_whoever_did_it_is_moved(shop):
+    trial = shop.own_view.trial
+    trial._changes = 1000                       # it was never late in all that time, so nobody waits for it long
+    c = _in(shop, ANA)
+    c.post("/later", json={"which": 2, "after": 0.05})
+    assert "that was seen too late: update deliveries" in "".join(f.read_text() for f in shop.log.path.parent.glob("*.jsonl"))
+    shop.transport.seen.clear()
+    c.delete("/deliveries/1")
+    assert not shop.asked("target"), "in the decoy now"
+    ben = _in(shop, BEN)
+    ben.post("/later", json={"which": 1, "after": 0.05})
+    assert "/later" not in shop.asked("target"), "it is waited for longer now"
+
+
+def test_a_captcha_of_which_each_copy_has_its_own(shop):
+    """It is written down by a request that only reads, and was once taken for something the application had written too late. Then the right answer was wrong."""
+    shop.ready(paired_pages="/captcha")
+    c, waits = _in(shop, ANA), shop.own_view.trial._latest
+    answer = c.get("/captcha").json()["answer"]
+    assert c.post("/captcha", json={"answer": answer}).status_code == 200 and shop.own_view.trial._latest == waits
+    assert c.post("/captcha", json={"answer": "no idea"}).status_code == 401
+
+
 def test_what_the_application_draws_is_taken_over(shop):
     assert _in(shop, ANA).post("/key").status_code == 200
     assert shop.real("SELECT phone FROM deliveries WHERE id = 1") == [("drawn-by-the-real-one",)] and shop.same()
@@ -189,6 +248,33 @@ def test_a_copy_that_does_not_answer_lets_nothing_through(shop):
     assert c.delete("/deliveries/1").status_code == 503 and shop.real("SELECT count(*) FROM deliveries") == [(2,)]
     shop.transport.apps["trial.local"], shop._decoy_down_until = works, 0.0
     assert c.delete("/deliveries/1").status_code == 200 and shop.real("SELECT count(*) FROM deliveries") == [(1,)] and shop.same()
+
+
+def test_whoever_has_been_let_in_may_change_that_and_nothing_else(tmp_path, monkeypatch):
+    """A room on the board of tests/modern_app.py. Bela has let Chand into hers, and the application lets anybody write into any."""
+    plain = modern_app.make
+
+    def make(path):
+        app = plain(path)
+
+        @app.put("/api/v2/rooms/{n}/note")
+        async def note(n: int, request: Request):
+            with sqlite3.connect(path) as c:
+                c.execute("UPDATE room SET about = ? WHERE id = ?", ((await request.json())["about"], n))
+            return {"ok": True}
+        return app
+    monkeypatch.setattr(modern_app, "make", make)
+    folder, trial = tmp_path / "twin", tmp_path / "trial.sqlite"
+    twin.prepare(modern_app.fill(tmp_path / "board.sqlite"), folder, seed=5)
+    shutil.copyfile(folder / "source.sqlite", trial)
+    board = modern._proxy(folder, tmp_path, monkeypatch, **modern.ROOMS, trial_upstream="http://trial.local", trial_database=str(trial))
+    board.transport.apps["trial.local"] = httpx.ASGITransport(app=make(trial))
+    chand, about = board.visitor(), lambda n: board.real(f"SELECT about FROM room WHERE id = {n}")
+    assert modern._enter(chand, modern.CHAND) == 200
+    for words in ("Meet at nine", "At ten"):
+        assert chand.put("/api/v2/rooms/2/note", json={"about": words}).status_code == 200 and about(2) == [(words,)]
+    before = about(7)
+    assert chand.put("/api/v2/rooms/7/note", json={"about": "Mine now"}).status_code == 200 and about(7) == before, "nobody has let them in there"
 
 
 def test_a_plain_sentence_where_the_others_have_json_is_private_too(tmp_path):
