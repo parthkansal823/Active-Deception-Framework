@@ -119,13 +119,36 @@ def test_whoever_the_second_detector_catches_is_caught_no_later(lesson):
     for weights in (w, np.zeros(2), np.array([5.0, 9.0])):
         after = [first_moved(v, lesson.taught, weights) for v in seen]
         assert all(b is None or a is not None and a <= b for a, b in zip(after, before, strict=True))
-    assert min(lesson.weights) >= 0 and min(lesson.taught.harm.values()) >= 0
+    assert min(lesson.weights) >= 0 and min(lesson.taught.harm.values()) > 0
+
+
+@pytest.mark.parametrize("status", [404, 200])
+def test_who_asks_in_vain_teaches_nothing(status):
+    """Somebody makes the requests that gave data away look common, by sending them where they give nothing: refused, or answered with an empty list."""
+    seen = a_day(4)
+    asks = [("/users/_debug", ""), *((f"/orders/{10**6 + n}", "") for n in range(30)), ("/books", "sort=1' OR 1=1--")]
+    records = [record(f"p{i}", n, "GET", path, query, status=status) for i in range(60) for n, (path, query) in enumerate(asks)]
+    taught, w = learn(seen, SITE)
+    for tries in (records, [r for r in records if not r.request.query]):            # with an injection and without
+        in_vain = {f"p{i}": {r.ts for r in tries if r.session.session_id == f"p{i}"} for i in range(60)}
+        poisoned, v = learn(seen + visits(tries, {s: set() for s in in_vain}, SECOND_ONLY, in_vain if status == 200 else None), SITE)
+        assert poisoned.harm.items() >= taught.harm.items() and list(v) == list(w)
+
+
+def test_blackening_an_address_that_honest_people_use_does_not_make_the_rest_count_less():
+    """Three honest visitors open the list of members. Somebody takes data by it again and again, and with a measure of how often, sparing the three made everything else weigh less too."""
+    lists = lambda s, n: [record(s, n, "GET", "/members")]
+    seen = a_day(4) + visits([r for i in range(3) for r in [*honest(f"m{i}", random.Random(i)), *lists(f"m{i}", 9)]], {f"m{i}": set() for i in range(3)}, SECOND_ONLY)
+    taught, w = learn(seen, SITE)
+    blackened = [r for i in range(200) for r in lists(f"b{i}", 0)]
+    after, v = learn(seen + visits(blackened, {f"b{i}": {blackened[i].ts} for i in range(200)}, SECOND_ONLY), SITE)
+    assert "GET /members ?" not in after.harm and after.harm == taught.harm and list(v) == list(w) and w.max() > 0
 
 
 def test_a_log_full_of_harmless_copies_takes_the_lesson_back_and_no_more():
-    """Somebody makes the request that gave data away look common, by sending it where it gives nothing."""
+    """The same where the site answers them with something. Then it is what cleared visitors do, whoever they are."""
     seen = a_day(4, walkers=0)
-    poison = [record(f"p{i}", 0, "GET", "/users/_debug", status=404) for i in range(400)]
+    poison = [record(f"p{i}", 0, "GET", "/users/_debug") for i in range(400)]
     more = visits(poison, {f"p{i}": set() for i in range(400)}, SECOND_ONLY)
     taught, w = learn(seen + more, SITE)
     assert taught.harm.get("GET /users/_debug ?", 0) < learn(seen, SITE)[0].harm["GET /users/_debug ?"]
@@ -274,7 +297,7 @@ def test_a_way_of_asking_counts_where_cleared_visitors_have_been_and_never_asked
     harmful = {f"all{i}": {records[2 * i + 1].ts} for i in range(4)}
     taught, w = learn(a_day(1) + visits(records, harmful, SECOND_ONLY), SITE)
     form, = (f for f in taught.harm if f.startswith("GET /users/*/orders"))
-    assert "show=" in form and taught.harm[form] > 2 and all(first_moved(v, taught, w) == 1 for v in visits(records, harmful, SECOND_ONLY))
+    assert "show=" in form and taught.harm[form] == 4 and all(first_moved(v, taught, w) == 1 for v in visits(records, harmful, SECOND_ONLY))
 
 
 def test_how_much_is_somebody_s_own_is_read_from_the_database(tmp_path):

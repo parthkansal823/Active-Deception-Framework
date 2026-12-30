@@ -63,7 +63,7 @@ class Table:
     def declared(self) -> str:
         """The same table for SQLite. Its row number is the key, or stands for it (`row_number`)."""
         whole = len(self.key) == 1 and self.columns[self.key[0]] in _WHOLE
-        said = [f"{_q(c)} {'INTEGER' if t in _WHOLE else 'BOOLEAN' if t == 'bool' else 'REAL' if t in _FRACTION else 'BLOB' if t == 'bytea' else 'TEXT'}"
+        said = [f"{_q(c)} {'INTEGER' if t in _WHOLE else 'BOOLEAN' if t == 'bool' else 'REAL' if t in _FRACTION else 'BLOB' if t == 'bytea' else f'TEXT({self.longest[c]})' if c in self.longest else 'TEXT'}"
                 + (" PRIMARY KEY" if whole and c == self.key[0] else " NOT NULL" if c in self.needed else "") for c, t in self.columns.items()]
         if self.key and not whole:
             said.append(f"PRIMARY KEY ({', '.join(map(_q, self.key))})")
@@ -128,7 +128,8 @@ def tables_of(conn) -> dict[str, Table]:
 
 
 class Store:
-    """What is in one copy now. The judge compares copies with it and puts them right (adf/protect/site.py has the same for SQLite)."""
+    """What is in one copy now. The judge compares copies with it and puts them right (adf/protect/site.py has the same for SQLite, adf/protect/mariadb.py for MariaDB)."""
+    _as_they_lie = "ORDER BY ctid"
 
     def __init__(self, conn, tables: dict[str, Table]) -> None:
         self.conn, self.about = conn, tables
@@ -154,7 +155,7 @@ class Store:
                 out[name] = self._counters()
                 continue
             t, here = self.about[name], {}
-            for row in self.conn.execute(f"SELECT {', '.join(map(_q, t.columns))} FROM {_q(name)} ORDER BY ctid"):              # as they lie there
+            for row in self.conn.execute(f"SELECT {', '.join(map(_q, t.columns))} FROM {_q(name)} {self._as_they_lie}"):
                 row = tuple(map(plain, row))
                 here[t.row_number(row, here.keys())] = row
             out[name] = here
@@ -163,13 +164,25 @@ class Store:
     def put(self, wrong: dict[tuple[str, int], tuple | None], whole: Callable[[str], dict[int, tuple]], touched: Iterable[str]) -> None:
         """These tables are to be as `whole` says. Every copy writes all of them again, also one with nothing wrong in it: PostgreSQL puts a changed row behind the others, and a
         list without ORDER BY would come out in another order in some copies."""
-        with self.conn.transaction():
+        touched = list(touched)
+        with self._writing(touched):
             for name in touched:
-                if name == COUNTERS:
-                    for row in whole(name).values():
-                        self.conn.execute("SELECT setval(%s, %s, %s)", row)
-                else:
+                if name != COUNTERS:
                     self._write(self.about[name], whole(name).values())
+            if COUNTERS in touched:
+                self._count_from(whole(COUNTERS).values())
+
+    def _writing(self, tables: list[str]) -> contextlib.AbstractContextManager:
+        return self.conn.transaction()
+
+    def _count_from(self, rows: Iterable[tuple]) -> None:
+        for row in rows:
+            self.conn.execute("SELECT setval(%s, %s, %s)", row)
+
+    def _count_on(self, t: Table) -> None:
+        """A new row must not get the number of one that is there."""
+        for c in (c for c, kind in t.columns.items() if kind in _WHOLE):
+            self.conn.execute("SELECT setval(s, greatest((SELECT max(%s) FROM %s), 1)) FROM (SELECT pg_get_serial_sequence(%%s, %%s) s) x WHERE s IS NOT NULL" % (_q(c), _q(t.name)), (_q(t.name), c))
 
     def _write(self, t: Table, rows: Iterable[tuple]) -> None:
         self.conn.execute(f"DELETE FROM {_q(t.name)}")
@@ -181,18 +194,17 @@ class Store:
 
     def become(self, mirror: Path, was: dict[str, dict[int, tuple]]) -> None:
         """Write into this copy what `mirror` says is different from the template."""
-        with contextlib.closing(sqlite3.connect(mirror)) as conn, conn, self.conn.transaction():
+        with contextlib.closing(sqlite3.connect(mirror)) as conn, conn, self._writing(list(self.about)):
             for t in self.about.values():
                 before = was[t.name]
-                for c, n in t.longest.items():                  # an invented value may be a little longer than the real one
+                for c, n in t.longest.items():                  # JSON with invented values in it may be a little longer than the real one
                     conn.execute(f"UPDATE {_q(t.name)} SET {_q(c)} = substr({_q(c)}, 1, ?) WHERE length({_q(c)}) > ?", (n, n))
                 now = {n: tuple(row) for n, *row in conn.execute(f"SELECT rowid, {', '.join(map(_q, t.columns))} FROM {_q(t.name)}")}
                 if now == before:
                     continue
                 self._write(t, [*(now[n] for n in before if n in now), *(row for n, row in now.items() if n not in before)])            # in the order they had
-                if now.keys() - before.keys():                  # a new row must not get the number of one of these
-                    for c in (c for c, kind in t.columns.items() if kind in _WHOLE):
-                        self.conn.execute("SELECT setval(s, greatest((SELECT max(%s) FROM %s), 1)) FROM (SELECT pg_get_serial_sequence(%%s, %%s) s) x WHERE s IS NOT NULL" % (_q(c), _q(t.name)), (_q(t.name), c))
+                if now.keys() - before.keys():
+                    self._count_on(t)
 
     def mirror(self, to: str | Path) -> sqlite3.Connection:
         out = sqlite3.connect(to)

@@ -81,7 +81,7 @@ def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: 
     by = defaultdict(list)
     for s in sent:
         by[s.session].append(s)
-    seen = visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish()))
+    seen = visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish()), verdicts_on(sent, verdicts, "in_vain"))
     of = {v.session: v for v in seen}
     hostile = sorted((v for v in verdicts if v.hostile), key=lambda v: -len(v.of_others))
     with ThreadPoolExecutor(2) as pool:                 # each of them has copies of its own

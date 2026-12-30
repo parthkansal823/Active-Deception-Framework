@@ -42,8 +42,8 @@ from tools import breach_eval
 from tools.judge_eval import declared, known
 
 DEV_SEEDS = (991_001, 992_001, 994_001, 995_001, 996_001)
-#: 1_490_000 and 1_500_000 were used for the first version of `teach`, which knew only one pair of days.
-FRESH_SEEDS = (1_530_000, 1_540_000, 1_550_000, 1_560_000, 1_570_000)
+#: 1_490_000 and 1_500_000 were used for the first version of `teach`, which knew only one pair of days, and 1_530_000 to 1_570_000 for the second (data/eval/teach_days_*.json).
+FRESH_SEEDS = (1_580_000, 1_590_000, 1_600_000, 1_610_000, 1_620_000)
 #: They read other people's data by their office. Whoever runs a site says so once (`teach --not-hostile`).
 OFFICE = "administrator"
 ARMS = ("first", "second", "taught", "by_itself")
@@ -57,7 +57,7 @@ def day(name: str, site: Site, learnt, seed: int, many: int, only: str, keep: Pa
     """One day of visitors: the log, the judge's verdicts, and who they were."""
     if keep.exists():
         out = json.loads(keep.read_text(encoding="utf-8"))
-        return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}, "about": About(set(out["about"]["names"]), set(out["about"]["words"]), out["about"]["own"])}
+        return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}, "in_vain": {s: set(x) for s, x in out["in_vain"].items()}, "about": About(set(out["about"]["names"]), set(out["about"]["words"]), out["about"]["own"])}
     with tempfile.TemporaryDirectory(prefix="adf-teach-") as d:
         work = Path(d)
         source = work / "before.sqlite"
@@ -68,10 +68,10 @@ def day(name: str, site: Site, learnt, seed: int, many: int, only: str, keep: Pa
         logs = sorted(work.glob("proxy*.jsonl"))
         sent = from_log(logs, [s for r in met for s in r["sids"]])
         judge = Judge(Site(**{**vars(site), "database": str(source), "inside": site.inside}), learnt, sent, seed=seed + 100, settings=declared(name))
-        who = {s: (r["stream"], r["kind"], n) for n, r in enumerate(met) for s in r["sids"]}
-        out = {"records": read(logs), "harmful": {s: set() if who[s][1] == OFFICE else x for s, x in verdicts_on(sent, judge.judge()).items()}, "who": who,
+        who, verdicts = {s: (r["stream"], r["kind"], n) for n, r in enumerate(met) for s in r["sids"]}, judge.judge()
+        out = {"records": read(logs), "harmful": {s: set() if who[s][1] == OFFICE else x for s, x in verdicts_on(sent, verdicts).items()}, "in_vain": verdicts_on(sent, verdicts, "in_vain"), "who": who,
                "about": about(learnt, source, met[-1]["after"]), "judge_seconds": judge.seconds, "requests": len(sent)}
-    keep.write_text(json.dumps(out | {"records": [r.to_dict() for r in out["records"]], "harmful": {s: sorted(x) for s, x in out["harmful"].items()},
+    keep.write_text(json.dumps(out | {"records": [r.to_dict() for r in out["records"]], **{k: {s: sorted(x) for s, x in out[k].items()} for k in ("harmful", "in_vain")},
                                       "about": {k: sorted(v) if isinstance(v, set) else v for k, v in asdict(out["about"]).items()}}), encoding="utf-8")
     return out
 
@@ -111,7 +111,7 @@ _DAYS: list[dict] = []
 
 def _take(days: list[dict], settings: dict[str, str]) -> None:
     second = dialect_of(settings, "second")
-    _DAYS[:] = [d | {"visits": visits(d["records"], d["harmful"], second)} for d in days]
+    _DAYS[:] = [d | {"visits": visits(d["records"], d["harmful"], second, d["in_vain"])} for d in days]
 
 
 def lesson(job: tuple[int, int, str, bool]) -> tuple[tuple, dict]:
@@ -148,7 +148,7 @@ def main() -> None:
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     name, began, seeds = args.application, time.monotonic(), FRESH_SEEDS if args.fresh_seeds else DEV_SEEDS
-    out_file = Path(args.out or f"data/eval/teach_days_{name}{'' if args.fresh_seeds else '_dev'}.json")
+    out_file = Path(args.out or f"data/eval/teach_third_{name}{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out_file.exists():
         raise SystemExit(f"{out_file} exists: these seeds are used once.")
     with tempfile.TemporaryDirectory(prefix="adf-teach-eval-") as d:

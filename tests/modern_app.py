@@ -3,16 +3,19 @@ A small website as they are built now, for the tests: one page drawn by a script
 files, GraphQL. People decide who sees a post, and let others into their rooms. It has one hole, of a kind found in real ones: the page of posts believes the address.
 
     python tests/modern_app.py PORT FOLDER      (its database is FOLDER/board.db)
-    python tests/modern_app.py PORT postgresql://...
+    python tests/modern_app.py PORT postgresql://...      or mysql://...
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
+import re
 import secrets
 import sqlite3
 import sys
+import urllib.parse
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -90,12 +93,38 @@ def _asked_of_postgres(address: str, q: str, a: tuple) -> list[tuple]:
         raise sqlite3.IntegrityError(str(e)) from None
 
 
+def fill_mariadb(address: str, source: Path) -> None:
+    from adf.decoy.live import Connection
+    schema = re.sub(r"\b(handle|api_key|mail|password|slug|token|key|session_key|filename|name) TEXT", r"\1 VARCHAR(190)", SCHEMA.replace("id INTEGER PRIMARY KEY", "id INTEGER AUTO_INCREMENT PRIMARY KEY"))
+    schema = schema.replace("audience TEXT NOT NULL CHECK (audience IN ('PUBLIC', 'TEAM', 'SECRET'))", "audience ENUM('PUBLIC', 'TEAM', 'SECRET') NOT NULL").replace("BLOB", "LONGBLOB")
+    with contextlib.closing(Connection(address)) as to, sqlite3.connect(source) as db:
+        to.execute("SET foreign_key_checks = 0")
+        for said in filter(str.strip, schema.split(";")):
+            to.execute(said)
+        for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+            for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid").fetchall():
+                to.execute(f"INSERT INTO {table} VALUES ({', '.join('?' * len(row))})", row)
+
+
+def _asked_of_mariadb(address: str, q: str, a: tuple) -> list[tuple]:
+    import pymysql
+    at = urllib.parse.urlsplit(address)
+    with contextlib.closing(pymysql.connect(host=at.hostname, port=at.port, user=at.username, password=at.password, database=at.path.strip("/"), charset="utf8mb4", autocommit=True)) as conn, conn.cursor() as c:
+        try:
+            c.execute(re.sub(r'"(\w+)"', r"`\1`", q).replace("?", "%s"), a or None)
+        except pymysql.IntegrityError as e:
+            raise sqlite3.IntegrityError(str(e)) from None
+        return list(c.fetchall())
+
+
 def make(path: Path | str) -> FastAPI:
     app, tokens = FastAPI(openapi_url=None), {}
 
     def db(q: str, *a) -> list[tuple]:
         if str(path).startswith("postgresql:"):
             return _asked_of_postgres(str(path), q, a)
+        if str(path).startswith("mysql:"):
+            return _asked_of_mariadb(str(path), q, a)
         with sqlite3.connect(path, timeout=10) as conn:
             rows = conn.execute(q, a).fetchall()
         conn.close()
@@ -225,4 +254,4 @@ def make(path: Path | str) -> FastAPI:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(make(sys.argv[2] if sys.argv[2].startswith("postgresql:") else Path(sys.argv[2]) / "board.db"), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+    uvicorn.run(make(sys.argv[2] if sys.argv[2].startswith(("postgresql:", "mysql:")) else Path(sys.argv[2]) / "board.db"), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

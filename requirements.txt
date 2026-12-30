@@ -12,6 +12,7 @@ itsdangerous==2.2.0
 httpx==0.28.1
 
 # --- databases ---
+pymysql==1.2.4                 # MariaDB, for python -m adf.protect
 psycopg[binary]==3.2.3          # PostgreSQL: realistic error text for SQL bait plausibility
 
 # --- passwords of the protected site ---

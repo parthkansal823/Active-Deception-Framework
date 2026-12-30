@@ -4,7 +4,7 @@ What a detector can learn from the judge about one site (semester 8, `applicatio
 The judge (adf/protect/judge.py) says afterwards which request obtained private data of somebody else. No person labels anything, and it needs no idea of what an attack
 looks like. adf/protect/teach.py turns such a day into two things a request can be asked about before it is answered:
 
-  harm      how much more often a request of this form was made by sessions it gave data of others to than by everybody else (log-odds, never below 0)
+  harm      1 if a request of this form has given somebody data of others, and nobody who was cleared has made one. Else 0
   targets   how many different objects this session has asked for at addresses that have shown data of others, less one
 
 The form of a request is its method, its address with names and numbers left out, and for each field what kind of value it had. So a request nobody has made before can have a
@@ -84,7 +84,7 @@ class Taught:
     tree: dict = field(default_factory=dict)
     #: "route field" -> the few words it takes, such as PRIVATE or PUBLIC
     words: dict[str, list[str]] = field(default_factory=dict)
-    harm: dict[str, float] = field(default_factory=dict)            # form -> log-odds
+    harm: dict[str, int] = field(default_factory=dict)              # form -> how many sessions got data of others by it
     personal: list[str] = field(default_factory=list)               # routes that have shown data of others
 
     def __post_init__(self) -> None:
@@ -115,7 +115,7 @@ class Taught:
 
     def evidence(self, look: Look) -> tuple[float, str]:
         """(how harmful this form of request has been, the object it asks for if such objects have shown data of others)"""
-        return self.harm.get(look.form, 0.0), look.target if look.route in self._personal else ""
+        return float(look.form in self.harm), look.target if look.route in self._personal else ""
 
     def of(self, record: Record) -> tuple[float, str]:
         ask = record.request

@@ -185,7 +185,7 @@ def teach(args) -> int:
     for v in verdicts:
         if v.session in args.not_hostile:           # staff, for example, whose work it is to see everybody
             v.of_others.clear()
-    lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish())), about_sites(learnt, site, now))
+    lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish()), verdicts_on(sent, verdicts, "in_vain")), about_sites(learnt, site, now))
     print("\n".join([*lines([v for v in verdicts if v.hostile]), "", *lesson.lines()]))
     if not any(lesson.weights):
         return 1
@@ -215,8 +215,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m adf.protect", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     todo = ap.add_subparsers(required=True)
     p = todo.add_parser("learn", help="find out how the application works, and try the protection")
-    p.add_argument("--start", required=True, help="the command that starts it, with {port} and, if it needs them, {data} and {database} (for PostgreSQL also {db_host}, {db_port}, {db_user}, {db_password}, {db_name})")
-    p.add_argument("--database", required=True, help="its SQLite file, or postgresql://user:password@host/name. Read only")
+    p.add_argument("--start", required=True, help="the command that starts it, with {port} and, if it needs them, {data} and {database} (for a database server also {db_host}, {db_port}, {db_user}, {db_password}, {db_name})")
+    p.add_argument("--database", required=True, help="its SQLite file, postgresql://user:password@host/name or mysql://user:password@host/name (MariaDB). Read only")
     p.add_argument("--folder", default="", help="its own folder, if it runs from there: every copy gets one")
     p.add_argument("--inside", default="", help="where in {data} it looks for its database, if that is not clear")
     p.add_argument("--access-log", default="", help="a web server's log: addresses its pages do not name")

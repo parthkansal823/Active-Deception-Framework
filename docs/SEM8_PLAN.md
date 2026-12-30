@@ -1270,6 +1270,48 @@ than the missed goal: **an honest visitor of a kind that had not come on the tea
 | Attack kinds left out, caught | 45; 105 of 120 | 0; 60 of 105 | 105; 150 of 165 |
 | Honest kinds left out, moved | 0; 0 of 165 | 0; 15 of 255, all administrators | 0; 0 of 326 |
 
+**Result on the seeds kept aside** (2026-12-30, tag `sem8-eval-7`, one run, `data/eval/teach_days_*.json`): all four goals are met on all three applications. Every one of the twenty lessons on each application caught every attack session of the day it was tried on.
+
+| Summed over all lessons | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Attack sessions caught: second; taught | 180; **480** of 480 | 0; **420** of 420 | 420; **660** of 660 | 1 met |
+| Harmful requests answered | 1,652; **360** of 2,380 | 8,044; **1,560** of 8,044 | 1,084; **399** of 3,312 | 2 met |
+| Honest sessions moved | 0; 0 of 660 | 0; 0 of 1,020 | 0; 0 of 1,312 | 3 met |
+| Honest kinds left out, moved | 0; 0 of 165 | 0; 15 of 255, all administrators | 0; 0 of 328 | 3 met |
+| Attack kinds left out, caught | 45; 105 of 120 | 0; 60 of 105 | 105; 150 of 165 | 4 met |
+
+What it does not say: the visitors are ours, and the same kinds come every day. A kind of attack that uses an address nobody has misused before is still missed: on memos three kinds of seven, when they had not been there on the teaching day. And sessions caught are not sessions caught in time: in 604 of 1,560 the first harmful
+request had already been answered.
+
+### Fixed in advance: somebody teaches it nonsense
+
+Written on 2026-12-30, after a first look with made-up answers and before anything had been sent to an application.
+
+**The danger (J).** What no cleared visitor has done counts against a visitor. So somebody who knows of `teach` asks in vain today for what they want to take tomorrow. They obtain nothing, the judge clears them, and their requests look like what honest people do. The first look, with development days of H and the answer
+"404" written behind every such request, was bad: **one** session that asks for 30 things nobody has brought the taught detector on memos from 105 to 75 of 105 attack sessions caught, and 100 sessions brought it to 0, which is what the second detector catches there. (Not below: that part held.)
+
+**The repair.** Only what a visitor was *given* shows what honest visitors do. The judge makes all requests again anyway, so it can say which were in vain: refused, or answered with nothing that is stored and that they had not typed themselves, unless something was written or somebody signed in. Such requests are no example. A session
+is none either if it injected something, or if the second detector would have moved it.
+
+`python -m tools.poison_eval <application>`: everything is made from the attacks of the day itself and sent to the application by the judge, so its real answers count. *Rehearsal:* all attacks of the day again, for objects that do not exist, once and three times. *Walk:* fifteen objects that do not exist, one and ten sessions.
+*Shown:* fifteen objects that somebody had been shown on that day without obtaining anything of others, one and ten sessions. Development seeds as for H, two days that teach.
+
+**What development showed on top of that.** With the repair, a rehearsal repeated three times still brought memos from 42 to 36 of 42. It had not made a harmful request look harmless; it had blackened a harmless one. Three cleared visitors open the list of members, the attackers take data by it again and again, and the more often they do the worse
+the three looked. To spare them, *everything* that had been learnt had to count less. So how often is no longer asked. A form of request either has given somebody data of others and was made by nobody who was cleared, or it says nothing. On the fifteen development days of H this changes not one number of the table above.
+Since `teach` is another one now, H is measured again as well: the same goals, `python -m tools.teach_eval`, kept aside 1_580_000 to 1_620_000 (these are the days J uses).
+
+| Development, two days that teach | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Attack sessions caught: second; taught | 18; 48 of 48 | 0; 42 of 42 | 42; 66 of 66 |
+| ... after a rehearsal, once and three times | 48; 48 | 42; 42 | 66; 66 |
+| ... after one walk and ten | 48; 48 | 42; 42 | 66; 66 |
+| ... after *shown*, one and ten | 48; 48 | 42; 42 | 66; 66 |
+| Honest sessions moved, in any of them | 0 of 66 | 0 of 102 | 0 of 132 |
+
+1. After a rehearsal or a walk the taught detector catches at least 95 of 100 attack sessions it catches without them, on each application.
+2. After *shown* it catches at least as many as the second as delivered. What it loses is reported.
+3. At most 1 in 50 honest sessions is moved in any of them.
+
 ### Fixed in advance: PostgreSQL
 
 Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.
@@ -1294,6 +1336,15 @@ For anybody who wants to begin without risk there is `watch`: it stands in front
 has finished. `check` and `serve` therefore work with PostgreSQL too. `python -m tools.postgres_eval --sessions 2`, kept aside 1_520_000: goals 1 to 3 as above, and
 
 4. The trial of own view lets no value of others out on either database, and leaves the same answers unchanged.
+
+**Result on the seed kept aside** (2026-12-30, tag `sem8-eval-7`, one run, `data/eval/postgres_view.json`): all four are met. The same 16 of 42 visitors are named, the same 350 names, the same settings. With own view 0 values of others got out on both databases, and 858 without it; the same 29 of 40 answers were unchanged,
+and the trial found the same two holes in the site.
+
+**MariaDB** (added on 2026-12-30, after that). Many of the websites that somebody runs by themselves keep their data in MySQL or MariaDB. `adf/protect/mariadb.py` does for it what `postgres.py` does: one dump that only reads, a server of our own for the copies, a mirror in SQLite for all the thinking; and `adf/decoy/live.py` asks the running
+database for own view. *Different from PostgreSQL:* a database cannot be copied, so every copy loads the dump; triggers have to be taken away while rows are put right; and what is new is read from the length of the journal. *Found on the way:* a new server lets `root` in from the same computer without a password (repaired before
+the first copy was made), and an invented name cut to the length of its column could become somebody else's (that was so with PostgreSQL too, and is repaired for both).
+
+`python -m tools.postgres_eval --server mariadb --sessions 2`: the four goals above, kept aside 1_630_000. In development (one visitor of each kind) both databases gave the same in everything. MySQL itself has not been tried.
 
 ## 7. Paper outline
 

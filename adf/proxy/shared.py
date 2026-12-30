@@ -4,7 +4,7 @@ What people have shared, read from the application's own database (semester 8, `
 A site where people decide who sees what keeps that decision in a column: a note is PUBLIC, for members, or private. The page that shows public
 notes is no safe source for them: the same page may show the private ones too, given one word more in its address. The column is.
 
-    decoy.live_database   the file the application itself writes, or postgresql://user:password@host/name. It is opened for reading only (adf/decoy/live.py)
+    decoy.live_database   the file the application itself writes, or postgresql://... or mysql://user:password@host/name. It is opened for reading only (adf/decoy/live.py)
     decoy.shared_rows     memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members, user.nickname, user.email@/team
 
 `table[column=value]` is every private value in those rows, `table.column` one column of all rows, `:members` for people who are signed in.

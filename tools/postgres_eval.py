@@ -1,10 +1,10 @@
 """
-The same application on SQLite and on PostgreSQL: do judge, breach report and teaching say the same, and does own view hold back the same? (semester 8; docs/SEM8_PLAN.md, I)
+The same application on SQLite and on a database server: do judge, breach report and teaching say the same, and does own view hold back the same? (semester 8; docs/SEM8_PLAN.md, I)
 
-    VAMPI_DIR=... VAMPI_PYTHON=<one that has psycopg too> python -m tools.postgres_eval --sessions 2
+    VAMPI_DIR=... VAMPI_PYTHON=<one that has psycopg and pymysql too> python -m tools.postgres_eval --server mariadb --sessions 2
 
-VAmPI, with the same people in both databases and the same visitors with the same seeds. The stand-in for the real PostgreSQL server is one of its own; nothing here may write to it after it was filled.
-The attackers' SQL is said in PostgreSQL's words where these differ, and is otherwise the same.
+VAmPI, with the same people in both databases and the same visitors with the same seeds. The stand-in for the real server is one of its own; nothing here may write to it after it was filled.
+The attackers' SQL is said in the server's words where these differ, and is otherwise the same.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from adf.decoy import twin
-from adf.protect import postgres
+from adf.protect import mariadb, postgres
 from adf.protect.check import Trial
 from adf.protect.day import look
 from adf.protect.learn import Learner, Learnt
@@ -29,8 +29,8 @@ from adf.protect.teach import about_sites
 from tools import breach_eval, own_view_vampi, protect_eval
 
 #: 1_510_000 was used before own view worked with PostgreSQL.
-DEV_SEED, FRESH_SEED = 993_001, 1_520_000
-START = """{python} -c "import flask_sqlalchemy as f, sys; at = '{{database}}'.replace('postgresql:', 'postgresql+psycopg:'); first = f.SQLAlchemy.__init__
+DEV_SEED, FRESH_SEED = 993_001, {"postgresql": 1_520_000, "mariadb": 1_630_000}
+START = """{python} -c "import flask_sqlalchemy as f, sys; at = '{{database}}'.replace('postgresql:', 'postgresql+psycopg:').replace('mysql:', 'mysql+pymysql:'); first = f.SQLAlchemy.__init__
 def init(self, app, *a, **k): app.config['SQLALCHEMY_DATABASE_URI'] = at; first(self, app, *a, **k)
 f.SQLAlchemy.__init__ = init
 from config import vuln_app; vuln_app.run(host='127.0.0.1', port={{port}}, debug=False)" """
@@ -43,10 +43,30 @@ def in_postgres_words(sql: str) -> str:
     return re.sub(r"hex\((string_agg\([^)]*\))\)", r"encode(convert_to(\1, 'UTF8'), 'hex')", sql)
 
 
-def on_postgres(site: Site, real: postgres.Server, folder: Path) -> Site:
+def in_mariadb_words(sql: str) -> str:
+    return re.sub(r"--\s*$", "-- -", sql.replace("unicode(", "ascii("))
+
+
+def _fill(real, site: Site) -> None:
+    with contextlib.closing(sqlite3.connect(site.database)) as rows, contextlib.closing(real.admin("vampi")) as conn:
+        conn.execute("DELETE FROM books"), conn.execute("DELETE FROM users")
+        for table, columns in (("users", "id, username, password, email, admin"), ("books", "id, book_title, secret_content, user_id")):
+            for row in rows.execute(f"SELECT {columns} FROM {table} ORDER BY id").fetchall():
+                conn.execute(f"INSERT INTO {table} ({columns}) VALUES ({', '.join(['%s' if isinstance(real, postgres.Server) else '?'] * len(row))})",
+                             [bool(v) if c == "admin" else v for c, v in zip(columns.split(", "), row, strict=True)])
+            if isinstance(real, postgres.Server):
+                conn.execute(f"SELECT setval('{table}_id_seq', (SELECT max(id) FROM {table}))")
+
+
+def on_a_server(site: Site, real: postgres.Server | mariadb.Server, folder: Path) -> Site:
     """The same application with the same rows, in a database on `real`."""
-    with real.admin() as conn:
-        conn.execute("CREATE DATABASE vampi OWNER app")
+    if isinstance(real, postgres.Server):
+        with real.admin() as conn:
+            conn.execute("CREATE DATABASE vampi OWNER app")
+    else:
+        with contextlib.closing(real.admin("mysql")) as conn:
+            conn.execute("CREATE DATABASE vampi CHARACTER SET utf8mb4")
+            conn.execute("GRANT ALL ON vampi.* TO app@'127.0.0.1'")
     address = real.address("vampi")
     start = START.format(python=Path(os.environ["VAMPI_PYTHON"]).absolute())
     there = Site(start, address, folder=site.folder)
@@ -69,12 +89,7 @@ def on_postgres(site: Site, real: postgres.Server, folder: Path) -> Site:
     finally:
         process.terminate()
         process.wait(10)
-    with contextlib.closing(sqlite3.connect(site.database)) as rows, real.admin("vampi") as conn:
-        conn.execute("DELETE FROM books"), conn.execute("DELETE FROM users")
-        for table, columns in (("users", "id, username, password, email, admin"), ("books", "id, book_title, secret_content, user_id")):
-            for row in rows.execute(f"SELECT {columns} FROM {table} ORDER BY id"):
-                conn.execute(f"INSERT INTO {table} ({columns}) VALUES ({', '.join(['%s'] * len(row))})", [bool(v) if c == "admin" else v for c, v in zip(columns.split(", "), row, strict=True)])
-            conn.execute(f"SELECT setval('{table}_id_seq', (SELECT max(id) FROM {table}))")
+    _fill(real, site)
     return there
 
 
@@ -105,27 +120,28 @@ def one(which: str, site: Site, learnt: Learnt, seed: int, many: int, only: str)
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--server", choices=("postgresql", "mariadb"), default="postgresql")
     ap.add_argument("--sessions", type=int, default=1, help="per kind of visitor")
     ap.add_argument("--kinds", default="")
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside; use them once")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
-    seed = FRESH_SEED if args.fresh_seeds else DEV_SEED
-    out = Path(args.out or f"data/eval/postgres_view{'' if args.fresh_seeds else '_dev'}.json")
+    other, seed = args.server, FRESH_SEED[args.server] if args.fresh_seeds else DEV_SEED
+    out = Path(args.out or f"data/eval/{'postgres_view' if other == 'postgresql' else other}{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: these seeds are used once.")
     with tempfile.TemporaryDirectory(prefix="adf-pg-site-") as d:
         (Path(d) / "s").mkdir()
         lite = protect_eval.SITES["vampi"][0](Path(d) / "s")
-        real = postgres.Server()
+        real, in_its_words = (postgres.Server(), in_postgres_words) if other == "postgresql" else (mariadb.Server(), in_mariadb_words)
         try:
-            there = on_postgres(lite, real, Path(d))
-            learnt = {"sqlite": learn(lite, seed + 1), "postgresql": learn(there, seed + 1)}
+            there = on_a_server(lite, real, Path(d))
+            learnt = {"sqlite": learn(lite, seed + 1), other: learn(there, seed + 1)}
             same = {k: v.finish() for k, v in learnt.items()}
-            print("settings alike:", same["sqlite"] == same["postgresql"], {k: (same["sqlite"].get(k), same["postgresql"].get(k)) for k in same["sqlite"].keys() | same["postgresql"].keys() if same["sqlite"].get(k) != same["postgresql"].get(k)}, flush=True)
+            print("settings alike:", same["sqlite"] == same[other], {k: (same["sqlite"].get(k), same[other].get(k)) for k in same["sqlite"].keys() | same[other].keys() if same["sqlite"].get(k) != same[other].get(k)}, flush=True)
             inject, results = own_view_vampi._inject, []
-            for which, site in (("sqlite", lite), ("postgresql", there)):
-                own_view_vampi._inject = inject if which == "sqlite" else lambda v, sql: inject(v, in_postgres_words(sql))
+            for which, site in (("sqlite", lite), (other, there)):
+                own_view_vampi._inject = inject if which == "sqlite" else lambda v, sql: inject(v, in_its_words(sql))
                 results.append(one(which, site, learnt[which], seed, args.sessions, args.kinds))
                 r, began = results[-1], time.monotonic()
                 tried = Trial(site, learnt[which], seed=seed + 2).run()
@@ -137,7 +153,7 @@ def main() -> None:
         finally:
             real.stop()
     a, b = results
-    alike = {"hostile": a["hostile"] == b["hostile"], "named": a["named"] == b["named"], "learnt": a["learnt"] == b["learnt"], "settings": same["sqlite"] == same["postgresql"],
+    alike = {"hostile": a["hostile"] == b["hostile"], "named": a["named"] == b["named"], "learnt": a["learnt"] == b["learnt"], "settings": same["sqlite"] == same[other],
              "own_view": all(a["own_view"][k] == b["own_view"][k] for k in ("passed", "asked", "same", "values_out", "values_out_without", "holes"))}
     print("alike:", alike)
     for k in sorted(a["named"].keys() | b["named"].keys()):

@@ -105,7 +105,7 @@ stopped with an error, and now 96 of 96 honest answers are unchanged. Rules, fir
 - While the twin does not answer, nobody reads anything (503). Until 2026-12-30 the real application answered then, and one slow injection was enough to bring that about: 50 private values
   ([SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow").
 - A list of public pages written by hand may be wrong. A page listed by mistake is shown as it is, except passwords, tokens and card numbers.
-- SQLite, and since 2026-12-30 PostgreSQL (tried on two small applications); no WebSocket. A page that sends events as they happen arrives when it has ended. The secret that an HTML form carries against forged requests is not paired.
+- SQLite, and since 2026-12-30 PostgreSQL and MariaDB (tried on two small applications); no WebSocket. A page that sends events as they happen arrives when it has ended. The secret that an HTML form carries against forged requests is not paired.
 
 **Why not simply hide other people's values in the real answer?** That was measured too (a proxy on FlowWatcher's principle, given more than it had;
 [SEM8_PLAN.md](SEM8_PLAN.md)). It stops plain dumps as well as own view does and changes slightly fewer honest answers (98.3% against 98.0% unchanged). But 588

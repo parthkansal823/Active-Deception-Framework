@@ -22,7 +22,7 @@ from pathlib import Path
 import httpx
 
 from adf.decoy.twin import Plan, _q, load_script
-from adf.protect import postgres
+from adf.protect import mariadb, postgres
 
 #: Folders an application only reads. They are linked and not copied, where the file system allows it.
 _READ_ONLY = ("node_modules", ".venv", "venv", "vendor", "site-packages")
@@ -32,7 +32,7 @@ _READ_ONLY = ("node_modules", ".venv", "venv", "vendor", "site-packages")
 class Site:
     #: How to start it. {port}, {data} (a folder of its own) and {database} are filled in.
     start: str
-    #: The file the application keeps its data in, now, or postgresql://user:password@host/name. Read only.
+    #: The file the application keeps its data in, now, or postgresql://user:password@host/name, or mysql://user:password@host/name. Read only.
     database: str
     #: The application's own folder, if it runs from there and keeps its data there: every copy gets one.
     folder: str = ""
@@ -41,13 +41,14 @@ class Site:
     environment: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if not self.inside and not self.postgres:
+        if not self.inside and not self.server:
             live, folder = Path(self.database).resolve(), Path(self.folder).resolve() if self.folder else None
             self.inside = str(live.relative_to(folder)) if folder and live.is_relative_to(folder) else live.name
 
     @property
-    def postgres(self) -> bool:
-        return postgres.is_postgres(self.database)
+    def server(self):
+        """What this site keeps its data in, if that is no file: a module with a `server()` of ours for the copies."""
+        return postgres if postgres.is_postgres(self.database) else mariadb if mariadb.is_mariadb(self.database) else None
 
     def save(self, path: Path) -> None:
         path.write_text(json.dumps(asdict(self), indent=1) + "\n", encoding="utf-8")
@@ -58,8 +59,8 @@ class Site:
 
     def snapshot(self, to: Path) -> None:
         """The database as it is now, also while the application is writing."""
-        if self.postgres:
-            return postgres.server().template(self.database, to)
+        if self.server:
+            return self.server.server().template(self.database, to)
         with contextlib.closing(sqlite3.connect(f"{Path(self.database).resolve().as_uri()}?mode=ro", uri=True, timeout=10)) as a, contextlib.closing(sqlite3.connect(to)) as b:
             a.backup(b)
 
@@ -160,8 +161,8 @@ class Copy:
             self._fill(Path(site.folder))
         self.data.mkdir(parents=True, exist_ok=True)
         self.name, more = "", {}
-        if site.postgres:
-            here = postgres.server()
+        if site.server:
+            here = site.server.server()
             with contextlib.closing(sqlite3.connect(database)) as conn:
                 self.number = conn.execute("PRAGMA user_version").fetchone()[0]
             self.name = here.copy(database)
@@ -182,7 +183,7 @@ class Copy:
             with self.look() as conn:
                 anew = rows(conn, plan) != rows(database, plan)
             if anew and self.name:
-                raise RuntimeError("the application changes its data whenever it starts, and that is not provided for with PostgreSQL")
+                raise RuntimeError("the application changes its data whenever it starts, and that is provided for with SQLite only")
             if anew:                                                    # it makes its database anew whenever it starts
                 with contextlib.closing(sqlite3.connect(self.database, timeout=20)) as conn:
                     conn.executescript(load_script(database, plan))
@@ -194,7 +195,7 @@ class Copy:
     def look(self):
         """What this copy holds now, to be read with SQLite. Open it again to see what has changed since."""
         if self.name:
-            with contextlib.closing(postgres.server().store(self.name, self.number)) as here, contextlib.closing(here.mirror(":memory:")) as conn:
+            with contextlib.closing(self.store()) as here, contextlib.closing(here.mirror(":memory:")) as conn:
                 yield conn
         else:
             with contextlib.closing(sqlite3.connect(self.database, timeout=10)) as conn:
@@ -202,12 +203,12 @@ class Copy:
 
     def store(self):
         """To compare its rows with another copy's, and to put them right."""
-        return postgres.server().store(self.name, self.number) if self.name else Store(self.database)
+        return self.site.server.server().store(self.name, self.number) if self.name else Store(self.database)
 
     def _fill(self, folder: Path) -> None:
         self.data.mkdir(parents=True)
         for entry in folder.iterdir():
-            if entry.name == ".git" or not self.site.postgres and entry.resolve() == Path(self.site.database).resolve():
+            if entry.name == ".git" or not self.site.server and entry.resolve() == Path(self.site.database).resolve():
                 continue
             if not (entry.name in _READ_ONLY and subprocess.run(["cp", "-rl", str(entry), str(self.data)], capture_output=True).returncode == 0):
                 subprocess.run(["cp", "-r", str(entry), str(self.data)], check=True)
@@ -235,6 +236,6 @@ class Copy:
                 self.process.wait(8)
                 break
         if self.name:
-            postgres.server().drop(self.name)
+            self.site.server.server().drop(self.name)
         subprocess.run(["rm", "-rf", str(self.home)], capture_output=True)      # ten times as fast as shutil when several copies stop at once
         shutil.rmtree(self.home, ignore_errors=True)

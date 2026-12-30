@@ -421,16 +421,17 @@ class _Faker:
             return f"{rng.choice(_TEXTS)[:-1]} (ref {rng.randint(1000, 9999)})."
         return self.shape(rng, text)
 
-    def other(self, kind: str, real, uid: int | None, low, high, taken: set | frozenset = frozenset()):
+    def other(self, kind: str, real, uid: int | None, low, high, taken: set | frozenset = frozenset(), most: int | None = None):
         """A value that is not the real one. There are few towns: drawn by chance, a person's own came back as the invented one,
         was taken for a value that everybody shares, and a guess of it was left as it is. Nor one of `taken`, for a column
-        that allows each value once."""
-        out = self.value(kind, real, uid, low, high)
+        that allows each value once. Nor longer than `most` letters."""
+        short = lambda v: v[:most] if isinstance(v, str) else v
+        out = short(self.value(kind, real, uid, low, high))
         for n in range(60):
             if out not in taken and (str(out) != str(real) or kind in ("number", "password")):
                 break
             again = _Faker(f"{self.seed}:again{n}", self.domain)
-            out = again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real)
+            out = short(again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real))
         return out
 
     def role(self, real, taken: set) -> str | None:
@@ -505,6 +506,10 @@ def _vacuum(conn: sqlite3.Connection, plan: Plan) -> None:
         raise RuntimeError("SQLite has numbered the rows of the copy anew")
 
 
+#: How a mirror (adf/protect/postgres.py) says how long a text may be. SQLite itself does not mind, whatever an application has declared.
+_AT_MOST = re.compile(r"TEXT\((\d+)\)")
+
+
 def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = None,
                overrides: dict[str, str] | None = None) -> Plan:
     """Write a copy of `source` with every personal value replaced."""
@@ -523,6 +528,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                                 f"{', '.join(map(_q, columns))} FROM {_q(t.name)}").fetchall()
             shared, span, taken, held = {}, {}, {}, {}
             together, stands_for = _unique_together(conn, t.name), {}           # column -> invented value -> the real one
+            longest = {c: int(m[1]) for c in columns if (m := _AT_MOST.fullmatch(t.columns[c]))}
             for i, c in enumerate(columns, start=2):
                 values = [r[i] for r in rows if r[i] not in (None, "")]
                 taken[c] = set(values) if c in once else set()          # the real ones too: they stand there until their row is written
@@ -542,7 +548,7 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                         also |= {fake for fake, of in stands_for.setdefault(c, {}).items() if of != real}
                     new.append(real if real in (None, "") or keepable else
                                c in held and faker.role(real, taken[c] | also | held[c]) or
-                               faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c] | also))
+                               faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c] | also, longest.get(c)))
                     if kind in ("name", "username"):
                         called[new[-1]] = real
                     if c in together or c in held:

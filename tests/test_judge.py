@@ -121,3 +121,23 @@ def test_for_every_two_people_one_copy_tells_them_apart():
     """What the judge rests on: some copy has the other one changed and them not."""
     m, by = codes([f"p{i}" for i in range(70)], random.Random(1))
     assert m == 8 and all(by[b] - by[a] for a in by for b in by if a != b)
+
+
+@pytest.mark.parametrize("answer, typed, something", [
+    ({"data": []}, "/notes/99", False), ({"note": "The Tea"}, "/notes/7", True), ({"error": "nobody is called asha"}, "/users/asha/orders", False), ({"searched": "asha", "found": 0}, "/search\nq=asha", False),
+    ({"user": "asha", "wrote": "The Tea"}, "/users/asha", True), ({"total": 12}, "/orders/7", False), ({"total": 48213}, "/orders/7", True)])
+def test_an_answer_that_only_says_what_was_asked_says_nothing(answer, typed, something):
+    import httpx
+
+    from adf.protect.breach import _pieces
+    from adf.protect.judge import shows
+    assert shows(_pieces(httpx.Response(200, json=answer)), {"asha", "The Tea", "48213"}, typed) is something
+    assert not shows(_pieces(httpx.Response(404, json=answer)), {"asha", "The Tea", "48213"}, typed)
+
+
+def test_it_says_which_requests_were_in_vain(site):
+    """Refused, or answered with nothing of what is stored. Who only made such requests is no example of what honest visitors do (adf/protect/teach.py)."""
+    out = _judged(site, _signs_in("asks", "farouk"), _me("asks"), _asks("asks", "hours"), _asks("asks", "nothing is called so"), Sent("asks", "GET", "/nowhere", status=404),
+                  Sent("asks", "GET", "/me", status=401), _asks("asks", "zz' UNION SELECT 1, 'made up by me'--"), Sent("asks", "GET", "/", status=200),
+                  _adds("asks", "written by me"))
+    assert out["asks"].in_vain == [3, 4, 5, 6, 7] and not out["asks"].hostile

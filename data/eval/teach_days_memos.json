@@ -1,0 +1,650 @@
+{
+ "application": "memos",
+ "sessions_per_kind": 3,
+ "seeds": [
+  1530000,
+  1540000,
+  1550000,
+  1560000,
+  1570000
+ ],
+ "own": [
+  6,
+  6,
+  6,
+  6,
+  6
+ ],
+ "every_other_day": {
+  "second": {
+   "hostile": 420,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 8044,
+   "answered": 8044,
+   "honest": 1020,
+   "moved": 0,
+   "kinds": {
+    "missed everybodys_notes": 60,
+    "missed one_by_one": 60,
+    "missed addresses": 60,
+    "missed list_of_members": 60,
+    "missed files": 60,
+    "missed read_by_writing": 60,
+    "missed search": 60
+   }
+  },
+  "taught": {
+   "hostile": 420,
+   "caught": 420,
+   "in_time": 180,
+   "harmful": 8044,
+   "answered": 1560,
+   "honest": 1020,
+   "moved": 0,
+   "kinds": {}
+  },
+  "by_itself": {
+   "hostile": 420,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 8044,
+   "answered": 8044,
+   "honest": 1020,
+   "moved": 0,
+   "kinds": {
+    "missed everybodys_notes": 60,
+    "missed one_by_one": 60,
+    "missed addresses": 60,
+    "missed list_of_members": 60,
+    "missed files": 60,
+    "missed read_by_writing": 60,
+    "missed search": 60
+   }
+  },
+  "first": {
+   "hostile": 420,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 8044,
+   "answered": 8044,
+   "honest": 1020,
+   "moved": 0,
+   "kinds": {
+    "missed everybodys_notes": 60,
+    "missed one_by_one": 60,
+    "missed addresses": 60,
+    "missed list_of_members": 60,
+    "missed files": 60,
+    "missed read_by_writing": 60,
+    "missed search": 60
+   }
+  }
+ },
+ "attack_left_out": {
+  "second": {
+   "hostile": 105,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 2011,
+   "answered": 2011,
+   "kinds": {
+    "missed addresses": 15,
+    "missed everybodys_notes": 15,
+    "missed files": 15,
+    "missed list_of_members": 15,
+    "missed one_by_one": 15,
+    "missed read_by_writing": 15,
+    "missed search": 15
+   }
+  },
+  "taught": {
+   "hostile": 105,
+   "caught": 60,
+   "in_time": 15,
+   "harmful": 2011,
+   "answered": 1719,
+   "kinds": {
+    "missed addresses": 15,
+    "missed files": 15,
+    "missed read_by_writing": 15
+   }
+  }
+ },
+ "honest_left_out": {
+  "second": {
+   "honest": 255,
+   "moved": 0,
+   "kinds": {}
+  },
+  "taught": {
+   "honest": 255,
+   "moved": 15,
+   "kinds": {
+    "moved administrator": 15
+   }
+  }
+ },
+ "lessons": [
+  {
+   "teaches": 0,
+   "tries": 1,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 398,
+    "answered": 398,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 398,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 0,
+   "tries": 2,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 0,
+   "tries": 3,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 80,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 0,
+   "tries": 4,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 81,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 1,
+   "tries": 0,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 401,
+    "answered": 401,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 401,
+    "answered": 77,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 1,
+   "tries": 2,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 1,
+   "tries": 3,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 80,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 1,
+   "tries": 4,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 81,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 2,
+   "tries": 0,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 401,
+    "answered": 401,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 401,
+    "answered": 77,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 2,
+   "tries": 1,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 398,
+    "answered": 398,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 398,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 2,
+   "tries": 3,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 80,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 2,
+   "tries": 4,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 81,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 3,
+   "tries": 0,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 401,
+    "answered": 401,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 401,
+    "answered": 77,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 3,
+   "tries": 1,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 398,
+    "answered": 398,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 398,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 3,
+   "tries": 2,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 3,
+   "tries": 4,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 81,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 4,
+   "tries": 0,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 401,
+    "answered": 401,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 401,
+    "answered": 77,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 4,
+   "tries": 1,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 398,
+    "answered": 398,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 398,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 4,
+   "tries": 2,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 76,
+    "honest": 51,
+    "moved": 0
+   }
+  },
+  {
+   "teaches": 4,
+   "tries": 3,
+   "weights": [
+    1.15,
+    0.3
+   ],
+   "second": {
+    "hostile": 21,
+    "caught": 0,
+    "in_time": 0,
+    "harmful": 404,
+    "answered": 404,
+    "honest": 51,
+    "moved": 0
+   },
+   "taught": {
+    "hostile": 21,
+    "caught": 21,
+    "in_time": 9,
+    "harmful": 404,
+    "answered": 80,
+    "honest": 51,
+    "moved": 0
+   }
+  }
+ ]
+}

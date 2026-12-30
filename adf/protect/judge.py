@@ -27,6 +27,7 @@ import contextlib
 import itertools
 import random
 import re
+import sqlite3
 import tempfile
 import time
 import urllib.parse
@@ -36,7 +37,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from adf.protect.breach import _SAME, Investigation, Sent, _drawn, _pieces, _short, codes
+from adf.decoy.twin import _q
+from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _drawn, _pieces, _short, codes
 from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
 from adf.proxy.ownview import expand
@@ -53,12 +55,46 @@ class Verdict:
     of_others: list[int] = field(default_factory=list)          # its requests whose answer depended on somebody else, counted from 0
     looked_up: list[int] = field(default_factory=list)          # the same on a page declared to show public values among others
     people_looked_up: int = 0                                   # at least so many people that was
+    in_vain: list[int] = field(default_factory=list)            # its requests that were refused, or changed nothing and were answered with nothing of what is stored
     unsure: int = 0                                             # answers that could not be compared
     unlike: int = 0                                             # answered with another status than in the log
 
     @property
     def hostile(self) -> bool:
         return bool(self.of_others)
+
+
+def _plain(text: str) -> str:
+    return " ".join(filter(None, _WORDS.split(text)))[:80]
+
+
+def stored(conn: sqlite3.Connection) -> set[str]:
+    """Everything a site can show from its database that is not a small number."""
+    out: set[str] = set()
+    for (t,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'").fetchall():
+        for c in [c[1] for c in conn.execute(f"PRAGMA table_info({_q(t)})")]:
+            out |= {_plain(str(v)) for (v,) in conn.execute(f"SELECT DISTINCT {_q(c)} FROM {_q(t)} WHERE typeof({_q(c)}) = 'text' OR typeof({_q(c)}) IN ('integer', 'real') AND abs({_q(c)}) >= 1000")}
+    return {v for v in out if len(v) >= 2}
+
+
+def shows(pieces: tuple[int, dict[str, list[str]]], texts: set[str], typed: str) -> bool:
+    """Is there anything in this answer that is stored and was not typed by whoever asked?"""
+    status, places = pieces
+    if status >= 400:
+        return False
+    if "file" in places:
+        return True
+    typed = _spaced(typed) + _spaced(re.sub(r"[/=&+]", " ", urllib.parse.unquote(typed)))          # /users/asha/orders and q=asha as well
+    for words in places.values():
+        words = list(filter(None, words))
+        found = {" ".join(words)[:80], *(" ".join(words[i:i + n]) for n in range(1, 5) for i in range(len(words) - n + 1))} & texts
+        if any(f" {x} " not in typed for x in found):
+            return True
+    return False
+
+
+def _spaced(text: str) -> str:
+    return f" {' '.join(filter(None, _WORDS.split(text)))} "
 
 
 def _moment(text: str) -> float:
@@ -189,9 +225,12 @@ class Judge(Investigation):
                     meant = [{(t, r, n) for t, rows in here.items() for r, row in rows.items() for n, v in enumerate(row) if v != at_first[0][t].get(r, row)[n]} for here in at_first]
                     version: list = [0] * len(copies)
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
-                    for _ in self.sent:
+                    self.wrote: set[int] = set()            # requests that changed something
+                    for i in range(len(self.sent)):
                         answers.append(list(pool.map(next, runs)))
                         now = [s.version() for s in stores]
+                        if now != version:
+                            self.wrote.add(i)
                         left.append(self._put_right(stores, meant) if now != version else set())
                         version = [s.version() for s in stores]
             finally:
@@ -225,6 +264,8 @@ class Judge(Investigation):
         with tempfile.TemporaryDirectory(prefix="adf-judge-") as d:
             self.folder = Path(d)
             self._read()
+            with contextlib.closing(sqlite3.connect(self.source)) as conn:
+                texts = stored(conn)
             units = sorted(self.units, key=str)
             m, by = codes(units, random.Random(self.seed))
             worlds = [{cell for cell, u in self.unit_of.items() if g in by[u]} for g in range(m)]
@@ -244,6 +285,8 @@ class Judge(Investigation):
             v.requests = n + 1
             v.unsure += "*" in self.noise[i]
             v.unlike += i in unlike
+            if i not in self.wrote and not (i in self.logins and s.came_in) and not shows(self.first[i], texts, s.text()):
+                v.in_vain.append(n)
             counts = [g for g in range(m) if not any(g in by.get(k, ()) for k in self.accounts.get(s.session, ()))]
             if left[i] & set(counts):
                 v.of_others.append(n)
