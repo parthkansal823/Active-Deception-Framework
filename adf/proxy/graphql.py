@@ -9,8 +9,9 @@ Whatever is not certainly a question counts as a change: a change taken for a qu
 
 from __future__ import annotations
 
-import json
 import re
+
+from adf import nested
 
 _NOT_CODE = re.compile(r'"""(?:\\"""|.)*?"""|"(?:\\.|[^"\\\n])*"|#[^\n]*', re.S)
 
@@ -18,7 +19,7 @@ _NOT_CODE = re.compile(r'"""(?:\\"""|.)*?"""|"(?:\\.|[^"\\\n])*"|#[^\n]*', re.S)
 def only_reads(text: str) -> bool:
     """`text`: the body of a request to an address declared to answer questions. A GraphQL document in it decides, if there is one."""
     try:
-        sent = json.loads(text)
+        sent = nested.loads(text)
     except ValueError:
         return False
     asked = sent if isinstance(sent, list) else [sent]

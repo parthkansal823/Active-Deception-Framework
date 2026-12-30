@@ -45,6 +45,7 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
 
+from adf import nested
 from adf.config import system
 from adf.features import SessionFeatureExtractor
 from adf.logstore import LogStore, default_log_path
@@ -104,9 +105,9 @@ def _redact_json(value):
 
 def _claims(authorization: str) -> str:
     """What a signed token says, without the signature: whose it was can be read later, and nobody can sign in with it."""
-    parts = authorization.split()[-1].split(".") if authorization else []
+    parts = (authorization.split() or [""])[-1].split(".")
     try:
-        said = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4))) if len(parts) == 3 else None
+        said = nested.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4))) if len(parts) == 3 else None
     except ValueError:
         return ""
     return json.dumps(_redact_json(said), ensure_ascii=False)[:2000] if isinstance(said, dict) else ""
@@ -116,7 +117,7 @@ def _redact_form_secrets(body: str, content_type: str) -> str:
     """Drop credential values from a form or JSON body, keeping the field names."""
     if body and "json" in content_type:
         try:
-            sent = json.loads(body)
+            sent = nested.loads(body)
         except ValueError:
             return body
         kept = _redact_json(sent)
@@ -291,7 +292,8 @@ class Proxy:
         self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
                                str(self.cfg.get("application.username_field", "username")),
                                str(self.cfg.get("application.object_path", "") or ""),
-                               bool(self.cfg.get("application.names_with_apostrophe", False)))
+                               bool(self.cfg.get("application.names_with_apostrophe", False)),
+                               int(self.cfg.get("application.longest_input", 0) or 0))
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -363,7 +365,7 @@ class Proxy:
     def _state_of(self, session_id: str) -> SessionState:
         state = self._state.get(session_id)
         if state is None:
-            state = self._state[session_id] = SessionState()
+            state = self._state[session_id] = SessionState(extractor=self.dialect.extractor())
             if self.store is not None and session_id in self.store.caught:      # by an earlier run
                 state.diverted = state.announced = True
                 state.authenticated = self.store.caught[session_id]
@@ -446,6 +448,14 @@ class Proxy:
         state._last_bait = None      # type: ignore[attr-defined]
         state._last_bite = None      # type: ignore[attr-defined]
         state._last_vector = None    # type: ignore[attr-defined]
+
+        if nested.too_deep(body):
+            # Neither the detector nor own view can follow it, and what is not judged must not be answered.
+            self._log(request, b"", None, state, session_id, fingerprint, decision=None, fail_open=False,
+                      elapsed_ms=(time.perf_counter() - started) * 1000.0, note=f"refused: JSON nested deeper than {nested.MOST}")
+            refused = Response(content=b"Bad Request", status_code=400, media_type="text/plain")
+            self.sessions.attach(refused, session_id)
+            return refused
 
         if self.own_view is not None:
             await self.own_view.recognise(request, body, state)
@@ -582,6 +592,11 @@ class Proxy:
                     shut = self._closed()
                     upstream_response = httpx.Response(shut.status_code, headers=dict(shut.headers), content=shut.body)
                     withheld, by = True, "decoy unreachable: closed"
+        if fail_open_triggered and from_target and not withheld and self.closed:
+            # Whoever makes the detector stumble would otherwise be served without being looked at.
+            shut = self._closed()
+            upstream_response = httpx.Response(shut.status_code, headers=dict(shut.headers), content=shut.body)
+            withheld, by = True, "it could not be judged: closed"
         self._learn(session_id, state, request, upstream_response)
         if self.twin is not None and from_target and not withheld:
             self._remember_values(state, request, body, upstream_response)

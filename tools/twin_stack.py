@@ -40,7 +40,7 @@ DATABASE = "data/juiceshop.sqlite"
 NODE = "nodejs/bin/node"
 APP_COOKIE = "token"
 #: What this application calls its login (adf/proxy/dialect.py).
-DIALECT = {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__USERNAME_FIELD": "email",
+DIALECT = {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LONGEST_INPUT": "83", "ADF_APPLICATION__LOGIN_PATH": "/rest/user/login", "ADF_APPLICATION__USERNAME_FIELD": "email",
            "ADF_APPLICATION__OBJECT_PATH": r"^/(?:rest/basket|api/(?:Users|Cards|Addresss|BasketItems|Complaints))/\d+"}
 #: Baits that fit an application whose pages are drawn from JSON, and the proof that they
 #: are invisible in it (tools/certify_twin.py). Without that file no bait is shown.

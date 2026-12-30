@@ -18,7 +18,7 @@ import statistics
 from pathlib import Path
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, breach_eval, own_view_eval, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, breach_eval, own_view_eval, padded_portal, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
 from tools.paper_tables import require
@@ -109,6 +109,10 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     else:
         lines.append(f"{met['application']}: IT FAILED, and the paper must say so: {met.get('failed') or met.get('missing')}")
     say("Who writes the settings?", *lines)
+    hidden = read("padded_portal.json", padded_portal.FRESH_SEED)["summary"]
+    say("Can an injection hide behind filler? (portal)",
+        *(f"{arm}: caught by letters of filler " + "; ".join(f"{n}: {x}" for n, x in d["caught_by_filler"].items()) + f"; got hashes of others {d['sessions_that_got_real_hashes']} ({d['real_hashes']} in all); honest moved "
+          + "; ".join(f"{w}: {x}" for w, x in d["honest_moved_by_text"].items()) for arm, d in (("the meter as it was", hidden["as_fitted"]), ("with the limit", hidden["with_limit"]))))
     left = {called: read(f"breach_{name}.json", breach_eval.FRESH_SEED)["summary"] for name, called in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"))}
     total = lambda key: sum(x["attack"][key] for x in left.values())
     say("Whose data had left?",

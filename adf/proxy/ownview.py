@@ -74,6 +74,7 @@ from fnmatch import fnmatchcase
 import httpx
 from fastapi import Request
 
+from adf import nested
 from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
 from adf.proxy import graphql, multipart
@@ -88,7 +89,7 @@ def _json(answer: httpx.Response | httpx.HTTPError):
         return None
     try:
         return answer.json() if "json" in answer.headers.get("content-type", "") else None
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
 
 
@@ -466,7 +467,7 @@ class OwnView:
         if not values or not body:
             return path, body
         try:
-            sent = json.loads(body)
+            sent = nested.loads(body)
         except ValueError:
             return path, body
 

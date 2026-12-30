@@ -83,6 +83,9 @@ application:
   object_path: ""                # Juice Shop: see tools/twin_stack.py
   # A search for O'Brien breaks many a search box. Score it without the apostrophe and without the error (adf/proxy/names.py).
   names_with_apostrophe: false
+  # The frozen meter was fitted on inputs of at most 83 characters and takes length for a good sign, so a long comment hides an injection.
+  # 83: it is told no longer length than that. 0: every length, as in semester 7 (adf/proxy/dialect.py).
+  longest_input: 0
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.

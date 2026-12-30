@@ -54,6 +54,7 @@ STEPS = [
          "tools.containment_eval --seeds 2 --attack 20 --benign 15 --out-dir {folder}"),
     Step("Portal, honest searches with an apostrophe", "apostrophe_portal.json", "tools.apostrophe_portal --sessions 20 --fresh-seeds --out {out}",
          "tools.apostrophe_portal --sessions 4 --out {out}"),
+    Step("Portal, injections behind filler", "padded_portal.json", "tools.padded_portal --sessions 10 --fresh-seeds --out {out}", "tools.padded_portal --sessions 1 --out {out}"),
     Step("Juice Shop, scripts", "twin_juiceshop.json", "tools.twin_eval --sessions 48 --fresh-seeds --out {out}",
          "tools.twin_eval --sessions 12 --out {out}", "juiceshop"),
     Step("Own view, Juice Shop", "own_view.json", _OWN, _OWN_SMALL, "juiceshop"),

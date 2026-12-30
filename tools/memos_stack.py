@@ -37,7 +37,7 @@ from tools import learnt_settings
 from tools.twin_stack import wait
 
 #: All that is said about memos, from its routes and its tables (docs/SEM8_PLAN.md, "a real application").
-DIALECT = {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LOGIN_PATH": "/api/auth/signin", "ADF_APPLICATION__USERNAME_FIELD": "username",
+DIALECT = {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LONGEST_INPUT": "83", "ADF_APPLICATION__LOGIN_PATH": "/api/auth/signin", "ADF_APPLICATION__USERNAME_FIELD": "username",
            "ADF_APPLICATION__OBJECT_PATH": r"^/api/(memo|resource|user)/\d+"}
 #: As corrected after the first run, which had a list of numbered pages instead of the rows, and no word about the key.
 OWN_VIEW = {

@@ -22,7 +22,7 @@ def environment(settings: dict[str, str], folder: Path, *, real: str, decoy: str
     """Nothing of an earlier configuration is left in it."""
     clean = {k: v for k, v in os.environ.items() if not k.startswith("ADF_")}
     return clean | ALL_ON | {
-        "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false", "ADF_BAIT__ENABLED": "false", "ADF_CONTAINMENT__OWN_VIEW": "true", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_SESSION__FINGERPRINT_FALLBACK": "false",
+        "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false", "ADF_BAIT__ENABLED": "false", "ADF_CONTAINMENT__OWN_VIEW": "true", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LONGEST_INPUT": "83", "ADF_SESSION__FINGERPRINT_FALLBACK": "false",
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_REPRODUCIBILITY__SEED": (folder / "seed.txt").read_text(encoding="utf-8").strip(), "ADF_DECOY__LIVE_DATABASE": live, "ADF_NETWORK__PROXY_PORT": str(port), "ADF_NETWORK__TARGET_UPSTREAM": real,
         "ADF_NETWORK__DECOY_UPSTREAM": decoy, "ADF_DECOY__VIEW_UPSTREAM": view, "ADF_LOGGING__LOG_DIR": str(logs), "ADF_LOGGING__LABEL_DIR": str(logs),
         "NO_PROXY": "*", "no_proxy": "*"} | settings | extra

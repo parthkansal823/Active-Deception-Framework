@@ -20,7 +20,9 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 
+from adf import nested
 from adf.decoy.twin import _strings
+from adf.features import SessionFeatureExtractor
 from adf.proxy import multipart, names
 from adf.schema import Record
 
@@ -33,6 +35,15 @@ class Dialect:
     object_path: str = ""
     #: A search for O'Brien, and the error it causes, are no evidence.
     names: bool = False
+    #: The longest input the meter was fitted on. 0: it is told every length, as in semester 7.
+    longest: int = 0
+
+    def extractor(self) -> SessionFeatureExtractor:
+        """What measures a new session for the meter."""
+        out = _Within() if self.longest else SessionFeatureExtractor()
+        if self.longest:
+            out.longest = float(self.longest)
+        return out
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -77,11 +88,22 @@ class Dialect:
 
     def _username(self, body: str, is_json: bool) -> str:
         try:
-            fields = json.loads(body) if is_json else dict(urllib.parse.parse_qsl(body))
+            fields = nested.loads(body) if is_json else dict(urllib.parse.parse_qsl(body))
         except ValueError:
             return body
         value = fields.get(self.username_field, "") if isinstance(fields, dict) else body
         return value if isinstance(value, str) else json.dumps(value)
+
+
+class _Within(SessionFeatureExtractor):
+    """The frozen meter takes a long input for a good sign, and goes on doing so far beyond any length it has seen: a thousand letters
+    in a comment outweighed the UNION SELECT beside them. It is told no longer length than any it was fitted on."""
+    longest: float
+
+    def observe(self, record: Record) -> dict[str, float]:
+        out = super().observe(record)
+        out["mal_input_length"] = min(out["mal_input_length"], self.longest)
+        return out
 
 
 def _in_json(value) -> list[str]:
@@ -108,7 +130,7 @@ def _without_apostrophe(record: Record) -> Record:
     if sent.body:
         try:
             if "json" in kind:
-                fields = json.loads(sent.body)
+                fields = nested.loads(sent.body)
             elif "x-www-form-urlencoded" in kind:
                 fields = {k: v for k, v in urllib.parse.parse_qs(sent.body, keep_blank_values=True, strict_parsing=True).items()}
         except ValueError:

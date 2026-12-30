@@ -53,6 +53,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from adf import nested
 from adf.decoy import since, stored_password, xml_body
 from adf.decoy.credential import honey_password
 from adf.decoy.world import _FIRST, _LAST
@@ -277,7 +278,7 @@ def _json_in(value):
     if not isinstance(value, str) or value[:1] not in ("{", "["):
         return None
     try:
-        return json.loads(value)
+        return nested.loads(value)
     except ValueError:
         return None
 
@@ -1206,7 +1207,7 @@ class Overlay:
         """A body, value by value, so that no way of writing a value (an escaped letter, a plus for a
         space, a number) lets the real one through."""
         try:
-            sent = json.loads(body)
+            sent = nested.loads(body)
         except ValueError:
             if xml_body.is_xml(body):
                 return xml_body.rewritten(body, lambda name, value: self.into_twin(known, value, name))
@@ -1383,7 +1384,7 @@ def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
 def _fields(body: str) -> list[tuple[str, object]]:
     """Every (name, value) in a body: JSON, XML or a form."""
     try:
-        todo, out = [("", json.loads(body))], []
+        todo, out = [("", nested.loads(body))], []
     except ValueError:
         return xml_body.fields(body) if xml_body.is_xml(body) else list(urllib.parse.parse_qsl(body))
     while todo:
@@ -1537,7 +1538,7 @@ def _any_of(values) -> re.Pattern:
 def _strings(body: str) -> list[str]:
     """Every string value in a body: JSON, XML or a form."""
     try:
-        todo, out = [json.loads(body)], []
+        todo, out = [nested.loads(body)], []
     except ValueError:
         return [v for _, v in (xml_body.fields(body) if xml_body.is_xml(body) else urllib.parse.parse_qsl(body))]
     while todo:
