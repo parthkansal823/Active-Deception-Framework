@@ -15,8 +15,11 @@ import argparse
 import contextlib
 import json
 import re
+import shlex
+import shutil
 import sqlite3
 import statistics
+import subprocess
 import tempfile
 import time
 import urllib.parse
@@ -100,7 +103,7 @@ def real_values_in(folder: Path, site: Site, learnt: Learnt) -> int:
     while todo:
         x = todo.pop()
         if isinstance(x, dict | list):
-            todo += x.values() if isinstance(x, dict) else x
+            todo += [v for k, v in x.items() if k not in ("how", "forged")] if isinstance(x, dict) else x          # our own words: "forged with the key admin"
             continue
         text = x.decode("utf-8", "replace") if isinstance(x, bytes) else str(x)
         with contextlib.suppress(ValueError):               # a body, which is JSON itself
@@ -133,7 +136,64 @@ def compare(met: list[dict], after: list[dict], kinds: dict[str, list[str]], rep
             "honest_differ": report.differ, "honest_requests": report.asked, "said": said(report), "seconds": round(report.seconds, 1)}
 
 
-REPAIRS = {"vampi": vampi}
+#: Those of the makers' challenges whose attack is a request that reads private data from the database, and where that code is.
+CHALLENGES = {"dbSchemaChallenge": "search", "unionSqlInjectionChallenge": "search", "loginAdminChallenge": "login", "loginBenderChallenge": "login", "loginJimChallenge": "login"}
+ROUTES = {"search": "/rest/products/search", "login": "/rest/user/login"}
+_NAMED = re.compile(r"^import\s*\{([^}]*)\}\s*from\s*('[^']+')", re.M)
+
+
+def compiled(source: str, site: Site) -> str:
+    """TypeScript as the shop's own build leaves it, near enough: without types, and with `require`. Its compiler is not part of what is delivered."""
+    node = shlex.split(site.start)[:-1]
+    done = subprocess.run([*node, "-e", "const m = require('node:module'); let s = ''; process.stdin.on('data', d => s += d).on('end', () => process.stdout.write(m.stripTypeScriptTypes(s)))"], input=source, capture_output=True, text=True, check=True)
+    text = _NAMED.sub(lambda m: f"const {{ {', '.join(n.strip().replace(' as ', ': ') for n in m[1].split(',') if n.strip())} }} = require({m[2]})", done.stdout)
+    text = re.sub(r"^import\s*\*\s*as\s+(\w+)\s+from\s*('[^']+')", r"const \1 = require(\2)", text, flags=re.M)
+    text = re.sub(r"^import\s+(\w+)\s+from\s*('[^']+')", r"const \1 = (m => m && m.__esModule ? m.default : m)(require(\2))", text, flags=re.M)
+    return '"use strict";\n' + re.sub(r"^export\s+(async\s+)?function\s+(\w+)", r"exports.\2 = \2; \1function \2", text, flags=re.M)
+
+
+def shop_with(site: Site, route: str, repair: str | None, folder: Path) -> Site:
+    """The shop with one of its makers' repairs, or with the code as it is, taken the same way."""
+    shop = Path(site.folder)
+    source = (shop / f"routes/{route}.ts").read_text(encoding="utf-8")
+    if repair is not None:
+        lines = source.split("\n")
+        a, b = (next(i for i, x in enumerate(lines) if f"vuln-code-snippet {what}" in x) for what in ("start", "end"))
+        source = "\n".join([*lines[:a], repair, *lines[b + 1:]])
+    subprocess.run(["cp", "-rl", str(shop), str(folder)], check=True)
+    target = folder / f"build/routes/{route}.js"
+    target.unlink()                                         # it is the same file as in the original until here
+    target.write_text(compiled(source, site), encoding="utf-8")
+    return replace(site, folder=str(folder))
+
+
+def juiceshop(site: Site, learnt: Learnt, tests: Tests, kinds: dict, met: list[dict], folder: Path, seed: int, many: int, only: str = "", jobs: int = 3) -> dict:
+    fixes = Path(site.folder) / "data/static/codefixes"
+    todo = [(f"{route}, as it is", route, None, None) for route in ROUTES]
+    todo += [(f.stem.replace("_correct", ""), route, f.read_text(encoding="utf-8"), f.stem.endswith("_correct")) for c, route in CHALLENGES.items() for f in sorted(fixes.glob(f"{c}_*.ts"))]
+
+    def one(x) -> dict:
+        name, route, code, right = x
+        here = shop_with(site, route, code, folder / name.replace(" ", "_").replace(",", ""))
+        try:
+            report = retest(folder / "holes", here, only=lambda h: h.steps[-1].path == ROUTES[route])
+            row = {"repair": name, "makers_say_right": right, "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "honest_differ": report.differ, "holes": len(report.results), "said": said(report), "seconds": round(report.seconds)}
+        except RuntimeError as e:
+            row = {"repair": name, "makers_say_right": right, "does_not_run": str(e)[-300:], "as_used": False, "open": False, "honest_differ": [], "holes": 0, "said": []}
+        finally:
+            shutil.rmtree(here.folder, ignore_errors=True)
+        row["refused"] = row["open"] or bool(row["honest_differ"]) or "does_not_run" in row
+        print(f"   {name:32} makers: {'right' if right else 'as it is' if right is None else 'wrong':8} old attack: {'open' if row['as_used'] else 'closed':7} all ways: {'open' if row['open'] else 'closed':7} "
+              f"honest differ: {len(row['honest_differ']):3}  {row.get('does_not_run', '')[-120:]}", flush=True)
+        return row
+    with ThreadPoolExecutor(jobs) as pool:
+        rows = list(pool.map(one, [t for t in todo if not only or any(o in t[0] for o in only.split(","))]))
+    right, wrong = ([r for r in rows if r["makers_say_right"] is x] for x in (True, False))
+    return {"repairs": rows, "right": len(right), "right_refused": sum(r["refused"] for r in right), "wrong": len(wrong), "wrong_refused": sum(r["refused"] for r in wrong),
+            "wrong_refused_by_the_old_attack_alone": sum(r["as_used"] for r in wrong), "wrong_refused_for_a_hole": sum(r["open"] for r in wrong)}
+
+
+REPAIRS = {"vampi": vampi, "juiceshop": juiceshop}
 
 
 def main() -> None:
