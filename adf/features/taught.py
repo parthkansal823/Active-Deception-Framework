@@ -115,7 +115,7 @@ class Taught:
 
     def evidence(self, look: Look) -> tuple[float, str]:
         """(how harmful this form of request has been, the object it asks for if such objects have shown data of others)"""
-        return self.harm.get(look.form, 0.0), f"{look.route}\x1f{look.target}" if look.route in self._personal and look.target else ""
+        return self.harm.get(look.form, 0.0), look.target if look.route in self._personal else ""
 
     def of(self, record: Record) -> tuple[float, str]:
         ask = record.request

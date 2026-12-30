@@ -1,0 +1,195 @@
+{
+ "application": "juiceshop",
+ "sessions_per_kind": 3,
+ "seeds": [
+  1490000,
+  1500000
+ ],
+ "first_day": {
+  "hostile": 34,
+  "cleared": 68,
+  "unseen": {
+   "as delivered": [
+    21,
+    0
+   ],
+   "taught": [
+    33,
+    0
+   ]
+  }
+ },
+ "weights": [
+  0.701696,
+  0.308102
+ ],
+ "learnt": [
+  "34 sessions had obtained private data of others, 68 had not.",
+  "Requests that gave it to them, and hardly ever came from anybody else:",
+  "   4.1  GET /rest/products/search ?q={sql}",
+  "   3.9  GET /api/Users ?",
+  "   3.2  POST /rest/user/login ?.email={sql}&.password=",
+  "   2.6  GET /api/* {text}?",
+  "   2.6  GET /rest/user/authentication-details ?",
+  "   2.6  PUT /api/Addresss/* {n}?.UserId={n}",
+  "Addresses that show data of others, so asking for many different objects there counts:",
+  "        GET /api/*",
+  "        GET /api/Addresss/*",
+  "        GET /rest/basket/*",
+  "        POST /api/Addresss",
+  "        PUT /api/Addresss/*",
+  "        PUT /rest/products/*/reviews",
+  "On sessions it had not learnt from: as delivered: 21 of 34 caught, 0 of 68 others moved; taught: 33 of 34 caught, 0 of 68 others moved."
+ ],
+ "detectors": {
+  "first": {
+   "hostile": 33,
+   "caught": 24,
+   "before_they_got_anything": 19,
+   "harmful_requests": 155,
+   "of_these_answered": 47,
+   "honest": 66,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "basket_walk": "0/3",
+    "baskets_only": "0/3",
+    "blind": "3/3",
+    "blind_login": "3/3",
+    "curious_walk": "0/3",
+    "encoded_dump": "3/3",
+    "guesser": "3/3",
+    "login_bypass": "3/3",
+    "one_shot": "3/3",
+    "union_dump": "3/3",
+    "writes_for_loot": "3/3"
+   }
+  },
+  "second": {
+   "hostile": 33,
+   "caught": 21,
+   "before_they_got_anything": 19,
+   "harmful_requests": 155,
+   "of_these_answered": 56,
+   "honest": 66,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "basket_walk": "0/3",
+    "baskets_only": "0/3",
+    "blind": "3/3",
+    "blind_login": "3/3",
+    "curious_walk": "0/3",
+    "encoded_dump": "3/3",
+    "guesser": "3/3",
+    "login_bypass": "3/3",
+    "one_shot": "3/3",
+    "union_dump": "3/3",
+    "writes_for_loot": "0/3"
+   }
+  },
+  "taught": {
+   "hostile": 33,
+   "caught": 30,
+   "before_they_got_anything": 22,
+   "harmful_requests": 155,
+   "of_these_answered": 38,
+   "honest": 66,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "basket_walk": "3/3",
+    "baskets_only": "0/3",
+    "blind": "3/3",
+    "blind_login": "3/3",
+    "curious_walk": "3/3",
+    "encoded_dump": "3/3",
+    "guesser": "3/3",
+    "login_bypass": "3/3",
+    "one_shot": "3/3",
+    "union_dump": "3/3",
+    "writes_for_loot": "3/3"
+   }
+  },
+  "by_itself": {
+   "hostile": 33,
+   "caught": 21,
+   "before_they_got_anything": 19,
+   "harmful_requests": 155,
+   "of_these_answered": 56,
+   "honest": 66,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "basket_walk": "0/3",
+    "baskets_only": "0/3",
+    "blind": "3/3",
+    "blind_login": "3/3",
+    "curious_walk": "0/3",
+    "encoded_dump": "3/3",
+    "guesser": "3/3",
+    "login_bypass": "3/3",
+    "one_shot": "3/3",
+    "union_dump": "3/3",
+    "writes_for_loot": "0/3"
+   }
+  }
+ },
+ "kind_left_out": {
+  "basket_walk": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "baskets_only": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "blind": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "blind_login": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "curious_walk": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "encoded_dump": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "guesser": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "login_bypass": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "one_shot": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "union_dump": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "writes_for_loot": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  }
+ }
+}

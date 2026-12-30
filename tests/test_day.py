@@ -54,11 +54,12 @@ def written(tmp_path_factory) -> tuple[str, Path, int]:
 def test_the_page_says_who_got_whose_data(written):
     text, folder, code = written
     assert code == 1 and "<h1>1 visitor got private data of 3 people</h1>" in text
-    table = text[text.index("Whose data it was"):text.index("Who got it")]
-    assert len(re.findall(r"<tr><td>[^<]*@clinic\.example</td>", table)) == 3 and "users.email" in table and "farouk" not in table
+    table = text[text.index("Whose data it was"):text.index("What this page cannot know")]
+    assert len(re.findall(r"<tr><td>[^<]*@clinic\.example<div", table)) == 3 and "users.email" in table and "farouk" not in table
     assert "Session <code>dump</code>" in text and not re.search(r"Session <code>(own|words|plain)", text)
     assert "1 of 2 requests gave them data of others" in text and "The detector would have moved them" in text
-    assert (folder / "today.html").stat().st_mode & 0o77 == 0 and (folder / "taught.json").stat().st_mode & 0o77 == 0, "both say something about people or the site"
+    assert (folder / "today.html").stat().st_mode & 0o77 == 0, "it names people"
+    assert not (folder / "taught.json").exists() and "What the detector can learn" not in text, "the second detector had stopped the only one in time"
 
 
 def test_what_an_attacker_typed_stays_text(written):
@@ -88,15 +89,21 @@ def test_whoever_was_allowed_to_is_left_out(written, monkeypatch):
     assert command.main() == 0 and "Nobody got private data" in (folder / "b.html").read_text(encoding="utf-8")
 
 
-def test_teach_writes_what_serve_asks_for(written, monkeypatch, tmp_path):
+def test_teach_writes_what_serve_asks_for(written, monkeypatch, tmp_path, capsys):
     _, folder, _ = written
     (tmp_path / "site.json").write_bytes((folder / "site.json").read_bytes()), (tmp_path / "learnt.json").write_bytes((folder / "learnt.json").read_bytes())
     (tmp_path / "passed").write_text("yes")
     monkeypatch.setattr(sys, "argv", ["adf.protect", "serve", "--site", str(tmp_path), "--application", "http://127.0.0.1:9", "--taught"])
     with pytest.raises(SystemExit, match="Nothing has been learnt yet"):
         command.main()
-    monkeypatch.setattr(sys, "argv", ["adf.protect", "teach", "--site", str(tmp_path), "--log", str(folder / "proxy.jsonl")])
-    assert command.main() == 0 and json.loads((tmp_path / "taught.json").read_text(encoding="utf-8"))["site"]["harm"]
+    more = tmp_path / "more.jsonl"
+    more.write_text("".join(_line(100 + n, "found_it", "GET", path) for n, path in enumerate(("/", "/export"))), encoding="utf-8")
+    argv = ["adf.protect", "teach", "--site", str(tmp_path), "--log", str(folder / "proxy.jsonl")]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert command.main() == 1 and "It stays as it is" in capsys.readouterr().out and not (tmp_path / "taught.json").exists(), "nothing the detector did not know"
+    monkeypatch.setattr(sys, "argv", [*argv, "--log", str(more)])
+    assert command.main() == 0 and "GET /export ?" in json.loads((tmp_path / "taught.json").read_text(encoding="utf-8"))["site"]["harm"]
+    assert (tmp_path / "taught.json").stat().st_mode & 0o77 == 0
 
 
 def test_watching_changes_nothing_and_a_day_later_the_page_is_there(written, tmp_path):

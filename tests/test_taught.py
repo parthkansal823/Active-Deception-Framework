@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import random
 import sqlite3
@@ -15,11 +16,12 @@ from adf.features.taught import HARM, TARGETS, Memory, Taught, TaughtExtractor, 
 from adf.meter import DualMeter
 from adf.protect.breach import Sent
 from adf.protect.judge import Verdict
-from adf.protect.teach import SECOND, first_moved, learn, limit, names_in, save, teach, verdicts_on, visits
+from adf.protect.teach import SECOND, About, first_moved, learn, limit, names_in, save, teach, verdicts_on, visits
 from adf.proxy.dialect import Dialect
 from adf.schema import Record
 
 NAMES = {"asha", "bela", "chand", "Asha Rao"}
+SITE = About(NAMES)
 PEOPLE = sorted(NAMES - {"Asha Rao"})
 SECOND_ONLY = Dialect(names=True, second=True)
 
@@ -64,7 +66,7 @@ def a_day(seed: int, honest_ones: int = 40, walkers: int = 5, exporters: int = 5
 
 @pytest.fixture(scope="module")
 def lesson():
-    return teach(a_day(1), NAMES)
+    return teach(a_day(1), SITE)
 
 
 def test_what_the_second_detector_cannot_see_is_learnt_from_the_judge(lesson):
@@ -91,7 +93,7 @@ def test_names_and_numbers_are_left_out_of_an_address(lesson):
 def test_a_word_of_the_program_stays_and_a_secret_is_never_kept():
     seen = visits([record("s", n, "POST", "/notes", body=json.dumps({"visibility": v, "password": "hunter2", "title": t}))
                    for n, (v, t) in enumerate([("PRIVATE", "a b"), ("PUBLIC", "c d")])], {"s": set()}, SECOND_ONLY)
-    taught, _ = learn(seen, set())
+    taught, _ = learn(seen, About())
     form = taught.look("POST", "/notes", "", '{"visibility": "PUBLIC", "password": "x", "title": "other"}', "application/json").form
     assert form == "POST /notes ?.password=&.title={text}&.visibility=PUBLIC"
     assert "hunter2" not in json.dumps(taught.as_dict())
@@ -125,15 +127,15 @@ def test_a_log_full_of_harmless_copies_takes_the_lesson_back_and_no_more():
     seen = a_day(4, walkers=0)
     poison = [record(f"p{i}", 0, "GET", "/users/_debug", status=404) for i in range(400)]
     more = visits(poison, {f"p{i}": set() for i in range(400)}, SECOND_ONLY)
-    taught, w = learn(seen + more, NAMES)
-    assert taught.harm.get("GET /users/_debug ?", 0) < learn(seen, NAMES)[0].harm["GET /users/_debug ?"]
+    taught, w = learn(seen + more, SITE)
+    assert taught.harm.get("GET /users/_debug ?", 0) < learn(seen, SITE)[0].harm["GET /users/_debug ?"]
     assert (w >= 0).all() and not any(first_moved(v, taught, w) is not None for v in seen + more if not v.hostile)
 
 
 def test_nobody_the_judge_cleared_is_moved_in_the_log_it_learnt_from():
     for seed in range(5, 9):
         seen = a_day(seed, honest_ones=12)
-        taught, w = learn(seen, NAMES)
+        taught, w = learn(seen, SITE)
         assert [v.session for v in seen if not v.hostile and first_moved(v, taught, w) is not None] == []
 
 
@@ -141,9 +143,9 @@ def test_a_visitor_with_a_lot_to_do_is_not_moved_for_it():
     """She has fourteen orders of her own and opens all of them. The weights would move her, so they are made smaller, and not to nothing."""
     seen = a_day(4)
     busy = visits([record("busy", n, "GET", f"/orders/{n}") for n in range(14)], {"busy": set()}, SECOND_ONLY)
-    alone, w = learn(seen, NAMES)
+    alone, w = learn(seen, SITE)
     assert first_moved(busy[0], alone, w) is not None
-    taught, w = learn(seen + busy, NAMES)
+    taught, w = learn(seen + busy, SITE)
     assert first_moved(busy[0], taught, w) is None and w.max() > 0
 
 
@@ -156,7 +158,7 @@ def test_no_weight_ever_speaks_for_a_visitor():
     for i in range(4):
         here = [record(f"a{i}", n, "GET", f"/orders/{5000 + 2 * i + n}") for n in range(2)]
         records, harmful = records + here, harmful | {f"a{i}": {here[0].ts}}
-    taught, w = learn(visits(records, harmful, SECOND_ONLY), NAMES)
+    taught, w = learn(visits(records, harmful, SECOND_ONLY), SITE)
     assert taught.personal == ["GET /orders/*"] and (w >= 0).all()
 
 
@@ -172,12 +174,12 @@ def test_an_injection_makes_no_personal_page_of_a_search_box():
     """The search showed data of others because of what was typed. Searching for many different things is what it is for."""
     here = [record("a", 0, "GET", "/books", "q=x%27+UNION+SELECT+name,2+FROM+people--")]
     seen = visits([*here, *honest("h", random.Random(1))], {"a": {here[0].ts}, "h": set()}, SECOND_ONLY)
-    taught, _ = learn(seen, NAMES)
+    taught, _ = learn(seen, SITE)
     assert taught.personal == [] and list(taught.harm) == ["GET /books ?q={sql}"]
 
 
 def test_a_day_without_attackers_teaches_nothing():
-    lesson = teach(a_day(1, walkers=0, exporters=0), NAMES)
+    lesson = teach(a_day(1, walkers=0, exporters=0), SITE)
     assert lesson.weights == (0.0, 0.0) and "Nothing to learn from" in lesson.lines()[-1]
 
 
@@ -238,3 +240,52 @@ def test_the_proxy_takes_the_taught_detector_and_refuses_to_start_without_it(les
             assert isinstance(app.state.proxy.dialect.extractor(), TaughtExtractor)
             assert app.state.proxy.meter.malice.weights[0] == lesson.weights[0]
     monkeypatch.setattr(adf.config, "_SYSTEM", None)
+
+
+# -- what one day does not show (docs/SEM8_PLAN.md, H: found by leaving out each honest kind of visitor) -------------------
+
+def reader(session: str, rng: random.Random, many: int) -> list[Record]:
+    """Signed in and opens what is their own: so many files, where nobody cleared was on the day the detector learnt from."""
+    return [record(session, n, "GET", p) for n, p in enumerate(["/", *(f"/files/{rng.randrange(900)}" for _ in range(many))])]
+
+
+def with_file_thieves(seed: int):
+    rng, records, harmful = random.Random(seed), [], {}
+    for i in range(5):
+        here = [record(f"files{i}", 0, "GET", "/"), *(record(f"files{i}", n, "GET", f"/files/{rng.randrange(900)}") for n in range(1, 9))]
+        records += here
+        harmful[f"files{i}"] = {r.ts for r in here[1:]}
+    return a_day(seed) + visits(records, harmful, SECOND_ONLY)
+
+
+@pytest.mark.parametrize("own", [2, 4])
+def test_somebody_who_opens_their_own_things_is_not_moved_for_being_the_first_who_does(own):
+    """The thieves were the only ones at /files on that day. Then its first honest visitor was moved at the first file."""
+    taught, w = learn(with_file_thieves(3), About(NAMES, own=own))
+    assert "GET /files/* {n}?" not in taught.harm and "GET /files/*" in taught.personal
+    here, = visits(reader("anna", random.Random(5), own), {"anna": set()}, SECOND_ONLY)
+    assert first_moved(here, taught, w) is None
+    thief, = visits(reader("eve", random.Random(6), 12), {"eve": set()}, SECOND_ONLY)
+    assert own < first_moved(thief, taught, w) <= 2 * own + 1, "somebody who opens many is moved all the same"
+
+
+def test_a_way_of_asking_counts_where_cleared_visitors_have_been_and_never_asked_so():
+    records = [record(f"all{i}", n, "GET", *a) for i in range(4) for n, a in enumerate([("/",), ("/users/asha/orders", "show=everything&of=77")])]
+    harmful = {f"all{i}": {records[2 * i + 1].ts} for i in range(4)}
+    taught, w = learn(a_day(1) + visits(records, harmful, SECOND_ONLY), SITE)
+    form, = (f for f in taught.harm if f.startswith("GET /users/*/orders"))
+    assert "show=" in form and taught.harm[form] > 2 and all(first_moved(v, taught, w) == 1 for v in visits(records, harmful, SECOND_ONLY))
+
+
+def test_how_much_is_somebody_s_own_is_read_from_the_database(tmp_path):
+    from adf.protect.learn import Learnt
+    from adf.protect.teach import about
+    path = tmp_path / "shop.db"
+    with contextlib.closing(sqlite3.connect(path)) as conn:
+        conn.executescript("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, email TEXT, password TEXT); CREATE TABLE notes (id INTEGER PRIMARY KEY, person INTEGER REFERENCES people(id), said TEXT);")
+        for i in range(1, 21):
+            conn.execute("INSERT INTO people VALUES (?, ?, ?, ?)", (i, f"Person {i}", f"p{i}@shop.example", f"{i:064x}"))
+            conn.executemany("INSERT INTO notes (person, said) VALUES (?, ?)", [(i, f"note {i} {k}") for k in range(300 if i == 20 else i % 6)])
+        conn.commit()
+    known = about(Learnt(pages={"/api/notes/{id}": {}}), path)
+    assert known.own == 5 and known.words == {"api", "notes"} and "Person 7" in known.names, "one person with 300 notes does not open the door to everybody"

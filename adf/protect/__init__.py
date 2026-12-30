@@ -14,5 +14,5 @@ copy, and is attacked.
 WHEN IN DOUBT IT HIDES. What cannot be decided becomes a question with the answer "no" until a person says otherwise. A wrong "no" shows somebody invented
 data where the real one was meant to be seen; a wrong "yes" would be a leak.
 
-WHAT IT NEEDS: the program, its database (SQLite), and the right to start copies. It is not for a site one does not run.
+WHAT IT NEEDS: the program, its database (SQLite or PostgreSQL), and the right to start copies. It is not for a site one does not run.
 """

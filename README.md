@@ -74,10 +74,13 @@ semester 7 number can still be reproduced.
 | Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Off by default. Reported run done: 0 of 4,935 values of others out on Juice Shop, 98% of honest answers unchanged |
 | An attacker with two identities, against own view | It confirmed guesses; repaired. Reported run: 1 of 179, by chance |
 | Own view's proposition as a test: two databases that differ only in others' data | Reported run done: 0 of 1,440 answers differ on each of two applications (290 and 368 without a defence) |
-| `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. SQLite only |
+| `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. All four use SQLite; PostgreSQL is said below |
 | `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Reported run done: of 973 people in 54 attacks 0 missing, 0 named without reason; searching the answers finds 721 |
 | `python -m adf.protect judge`: who got data of others? It makes all requests of a log again on copies in which half of the people have other data, and names whoever's answers depended on somebody else | Reported run done: 52 of 54 attack sessions named that had obtained something, also those that read one record after the other; of 108 honest ones 2 (administrator) |
 | A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Off by default. Reported run done: 1,179 of 1,200 attackers on the portal (the first: 1,147), no honest visitor moved on any of four applications (the first: up to 6 of 26). It decides later, and is **weaker** on injections others collected: 1,034 of 1,670 against 1,459 |
+| `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. One run on fresh seeds: attack sessions caught on three applications 30 of 78 before, 72 of 78 after, no honest visitor moved (0 of 150). One goal of five missed on Juice Shop |
+| `python -m adf.protect watch` and `day`: change nothing, write everything down, and one page a day of who took what | New, tested, no measurement of its own |
+| PostgreSQL for `learn`, `watch`, `day`, `judge`, `breach`, `teach` | One run on a fresh seed: the same 16 attackers and the same people named as on SQLite, on one application |
 | A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
 | Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired, and shown in the third reported run ([SEM8_PLAN.md](docs/SEM8_PLAN.md), section 5c) |
 | An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 240 of 240 pass (it is semester 7's). Repaired without refitting it: 240 of 240 caught in the third reported run |
@@ -154,7 +157,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1112 tests
+pytest                                    # 1166 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -240,10 +243,28 @@ python -m adf.protect breach --site site --log <the proxy's log, proxy.*.jsonl> 
 python -m adf.protect judge --site site --log <the proxy's log> --database <a backup from that day>
 ```
 
+**The harmless way to begin** is to change nothing at all:
+
+```bash
+# watch: stands in front of the site, lets everything through as it is and writes it down
+python -m adf.protect watch --site site --application http://127.0.0.1:5230 --port 8080
+
+# day: one page for one day. Who got data of others, whose, who has to be told, and what the detector would learn from it
+python -m adf.protect day --site site --database <a backup from the start of that day> --out day.html
+
+# teach: the detector learns from what the judge found on this site. Then: serve --taught
+python -m adf.protect teach --site site --database <a backup from the start of that day>
+```
+
+The page is one file without scripts or anything from outside. It holds private data, like the report. Somebody whose work it is to read other people's data (an administrator) is named once with `--not-hostile`.
+
+**PostgreSQL:** give `--database postgresql://user:password@host/name`, and in the start command `{database}` or `{db_host}`, `{db_port}`, `{db_user}`, `{db_password}`, `{db_name}`. `learn`, `watch`, `day`, `judge`, `breach`, `teach`, `check` and `serve` work with it. The real server is only read: by `pg_dump`, and while `serve` runs by transactions that may not write. All copies are on a server
+of its own that runs as long as the command does, so PostgreSQL's programs have to be installed here (`ADF_POSTGRES_BIN` says where, if they are not found). An address in a command can be seen by other users of the same computer, so rather start the site with `env DATABASE_URL={database} ./board --port {port}`. Tables have to be in the schema `public`.
+
 `breach` names the people, and which of the attacker's answers it could not get again. It does not see what was read outside the database or guessed from times. The report itself holds private data.
 
 Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
-an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite databases only; no WebSocket; changes still reach the real site, so an attack that destroys something is
+an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite, or PostgreSQL (tried on two small applications only); no WebSocket; changes still reach the real site, so an attack that destroys something is
 not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name); it needs two extra copies of the site, and if one of them stops, the site is closed until `serve` is started again; Linux or macOS (on Windows inside WSL or Docker); the folder `site` holds real private data and must be guarded like the database.
 
 ## What is where
@@ -305,7 +326,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1112 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1166 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

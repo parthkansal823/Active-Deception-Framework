@@ -4,7 +4,7 @@ What people have shared, read from the application's own database (semester 8, `
 A site where people decide who sees what keeps that decision in a column: a note is PUBLIC, for members, or private. The page that shows public
 notes is no safe source for them: the same page may show the private ones too, given one word more in its address. The column is.
 
-    decoy.live_database   the file the application itself writes. It is opened for reading only
+    decoy.live_database   the file the application itself writes, or postgresql://user:password@host/name. It is opened for reading only (adf/decoy/live.py)
     decoy.shared_rows     memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members, user.nickname, user.email@/team
 
 `table[column=value]` is every private value in those rows, `table.column` one column of all rows, `:members` for people who are signed in.
@@ -16,13 +16,14 @@ can do so in the real one has published it without us.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import sqlite3
 import threading
 import time
-from pathlib import Path
 
 from adf.decoy import let_in
+from adf.decoy.live import open_live
 from adf.decoy.twin import Own, _q
 
 _RULE = re.compile(r"(\w+)(?:\[(\w+)=([^\]]*)\])?(?:\.(\w+))?(:members)?(?:@(/\S*))?")
@@ -40,21 +41,21 @@ class Shared:
             if not m or not (m[2] or m[4]):
                 raise ValueError(f"decoy.shared_rows: {text!r} is neither table[column=value] nor table.column")
             self._rules.append(m.groups())
-        if self._rules and not Path(database).is_file():
-            raise ValueError(f"decoy.shared_rows needs decoy.live_database, and {database!r} is no file")
-        self._db = sqlite3.connect(f"{Path(database).resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False, timeout=2) if self._rules else None
+        self._db = open_live(database, "decoy.shared_rows") if self._rules else None
         for table, *_ in self._rules:
             if table not in twin.replaced:
                 raise ValueError(f"decoy.shared_rows: there is nothing private in a table {table!r}")
 
     def due(self) -> bool:
-        """Has the application written anything since? A look costs some microseconds."""
+        """Has the application written anything since? A look costs some microseconds. A server is only asked by `read`, which nobody else waits for."""
         if self._db is None or time.monotonic() < self._due:
             return False
         self._due = time.monotonic() + self._seconds
+        if self._db.remote:
+            return True
         try:
             with self._lock:
-                return self._db.execute("PRAGMA data_version").fetchone()[0] != self._version
+                return self._db.version() != self._version
         except sqlite3.Error:
             return True
 
@@ -65,18 +66,17 @@ class Shared:
     def read(self) -> None:
         """May take a while: call it in a thread."""
         found: dict[tuple[str | None, bool], Own] = {}
-        with self._lock:
-            try:
-                version = self._db.execute("PRAGMA data_version").fetchone()[0]
-                for table, flag, value, column, who, page in self._rules:
-                    out = found.setdefault((page, bool(who)), Own(0))
-                    columns = [column] if column else self._twin.replaced[table]
-                    where = f" WHERE {_q(flag)} = ?" if flag else ""
-                    for row in self._db.execute(f"SELECT {', '.join(map(_q, columns))} FROM {_q(table)}{where}", (value,) if flag else ()):
-                        for v in row:
-                            out.values |= self._twin.keys_of(v)
-            except sqlite3.Error:           # being rebuilt: what was known stays, and it is tried again
+        with self._lock, contextlib.suppress(sqlite3.Error), self._db.at_once():        # being rebuilt: what was known stays, and it is tried again
+            version = self._db.version()
+            if version == self._version:
                 return
+            for table, flag, value, column, who, page in self._rules:
+                out = found.setdefault((page, bool(who)), Own(0))
+                columns = [column] if column else self._twin.replaced[table]
+                where = f" WHERE {_q(flag)} = ?" if flag else ""
+                for row in self._db.execute(f"SELECT {', '.join(map(_q, columns))} FROM {_q(table)}{where}", (value,) if flag else ()):
+                    for v in row:
+                        out.values |= self._twin.keys_of(v)
             self._version, self._found = version, found
 
     def on(self, path: str, signed_in: bool, everywhere: bool = True) -> list[Own]:
@@ -90,9 +90,7 @@ class Members:
 
     def __init__(self, database: str, rules: str, twin) -> None:
         self._twin, self._lock, self.rules = twin, threading.Lock(), let_in.rules(rules, twin.plan)
-        if self.rules and not Path(database).is_file():
-            raise ValueError(f"decoy.member_rows needs decoy.live_database, and {database!r} is no file")
-        self._db = sqlite3.connect(f"{Path(database).resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False, timeout=2) if self.rules else None
+        self._db = open_live(database, "decoy.member_rows") if self.rules else None
         #: whose -> (the state of the database it was read in, what is open to them)
         self._found: dict[object, tuple[int, Own]] = {}
         self._due: dict[object, float] = {}
@@ -112,12 +110,10 @@ class Members:
                 if time.monotonic() < self._due.get(own.key, 0.0):
                     continue
                 self._due[own.key] = time.monotonic() + 0.5
-                try:
-                    version = self._db.execute("PRAGMA data_version").fetchone()[0]
+                with contextlib.suppress(sqlite3.Error), self._db.at_once():           # being rebuilt: what was known stays, and it is tried again
+                    version = self._db.version()
                     if self._found.get(own.key, (None, None))[0] != version:
                         self._found[own.key] = version, self._read(own)
-                except sqlite3.Error:       # being rebuilt: what was known stays, and it is tried again
-                    continue
 
     def _read(self, own: Own) -> Own:
         out, person = Own(0), self._row(own)

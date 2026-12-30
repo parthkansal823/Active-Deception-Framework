@@ -347,6 +347,10 @@ Read [S34] and [S35] in full before the paper says more than this.
 **The judge** (2026-12-30): that a copy with other data shows what an answer depends on is TightLip's [S40]. It runs a second process with scrubbed data inside the operating system, compares what the two send, and stops or swaps the output of *one program*. It does not say which visitor was
 to blame and does not ask whose data it was. We use the same principle on the visitors of a web application: many at once, from the log, after the answer, and a visitor's own data does not count against them. That it may come after the answer is due to own view. We found no paper that does this; a search cannot show that there is none.
 
+**The judge teaches the detector** (2026-12-30): that deception gives a detector its labels for nothing is Araujo et al.'s *crook-sourcing* [S43], and [S44] trains on what traps collect. There a label comes from a *known hole*: whoever triggers a bug that has a honey-patch is moved to a decoy, "traces extracted from decoys
+are always contexts of true malicious activity", and a detector on network packets and system calls learns from them. With a new exploit whose payload resembled known ones it still worked. Without a patched bug there is no label, so a visitor who opens fifteen strangers' records one after the other, with requests that are correct in form, gives none.
+Ours comes from the answer: did it depend on private data of somebody else? That needs no known hole and marks the single request. We claim this source of labels and its measurement. Not ours: teaching a detector by deception, and learning in small steps [S43].
+
 **The second detector** (2026-12-30): asking a parser instead of a list of words is not ours. Su and Wassermann [S41] compare the parsed statement inside the application, which needs the application's code. libinjection [S42] looks at token patterns and needs none. Ours needs none either and asks a real SQL parser about a few typical places. We claim only the measurement beside the frozen detector.
 
 **Filler** (2026-12-30): that a learned filter can be talked round by rewriting an injection without changing what it does is known [S39]. New to us was only that our own could. We claim the measurement and a repair that needs no refitting, not the attack.
@@ -487,6 +491,10 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S41]** Z. Su, G. Wassermann, "The Essence of Command Injection Attacks in Web Applications," in *POPL*, 2006, pp. 372–382 [not read; from the abstract and from papers that cite it]. doi:10.1145/1111037.1111070
 
 **[S42]** N. Galbreath, libinjection: a tokeniser that recognises SQL injection by the pattern of its first tokens [its code and its collection of inputs, commit 40946c5c]. https://github.com/libinjection/libinjection
+
+**[S43]** F. Araujo, G. Ayoade, K. Al-Naami, Y. Gao, K. W. Hamlen, L. Khan, "Crook-sourced Intrusion Detection as a Service," *Journal of Information Security and Applications*, 2021 [parts: approach, results, discussion; the authors' preprint, read on 2026-12-30]. https://www.utdallas.edu/~hamlen/araujo21jisa.pdf. First at *ACSAC* 2019.
+
+**[S44]** "A Deception and Continuous Training Approach for Web Attack Detection using Cyber Traps and MLOps," 2023 [abstract]. https://inseclab.uit.edu.vn/a-deception-and-continuous-training-approach-for-web-attack-detection-using-cyber-traps-and-mlops
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

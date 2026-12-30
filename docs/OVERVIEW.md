@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **1112 tests pass** (`pytest`).
+are the authoritative record. All **1166 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -918,13 +918,17 @@ over in the same moment; only the *next* request went to the fake room. Semester
 5. **Nobody has to be caught any more.** With *own view* every visitor gets the fake room's answer, with their own things put back into it. An honest visitor sees the normal
    site. A thief sees invented people, found out or not.
 6. **It can be put in front of a website nobody has described to it** (`python -m adf.protect`). It starts copies of the site with invented people, finds out how one signs in, what is
-   public and who has let whom into what, asks what it cannot decide, and attacks its own result before a real visitor comes. For one's own website only, with an SQLite database.
+   public and who has let whom into what, asks what it cannot decide, and attacks its own result before a real visitor comes. For one's own website only, with an SQLite or a PostgreSQL database.
+   Whoever does not want to begin with that can put it in front as a mere observer (`watch`). It changes nothing.
 7. **When somebody was caught, it says whose data they already have** (`python -m adf.protect breach`). What left before cannot be fetched back, but the people can be told. It makes the thief's requests again on
    copies of the site in which half of the people have other private values, each time another half. If an answer changes, it depended on somebody in that half, and a few such halves are enough to name them.
    This also works when the data left encoded, or one letter at a time, where searching the answers finds nothing.
 8. **It says who the thief was, without having to know what theft looks like** (`python -m adf.protect judge`). The same copies are asked about *every* visitor of the day: did somebody get answers that depended on other people's data? That also finds the visitor who opens one record after the other and never does anything
    strange. It takes about as long as the visits did, and that is no harm: with own view nothing real had left.
 9. **There is a second guard at the door** (`application.meter: second`). The first counts suspicious words. The second tries whether the words would really work as a command. It disturbs honest visitors less, and it knows fewer of the tricks that others have collected, so the first one stays on duty unless you choose.
+10. **The guard learns from what was stolen yesterday** (`python -m adf.protect teach`). Point 8 finds out at night which requests gave somebody other people's data. The guard keeps in mind what they looked like *on this site*, and that nobody needs to ask for so many different people. No person has to
+    mark anything as an attack. What it knew before it does not forget.
+11. **In the morning there is one page to read** (`python -m adf.protect day`): who took something, whose it was, who has to be told, and what the guard has learnt. All of this works for websites with a PostgreSQL database too, and so does own view.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
@@ -988,7 +992,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 1112 tests
+pytest                                          # 1166 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

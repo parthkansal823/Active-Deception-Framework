@@ -28,18 +28,14 @@ import tempfile
 import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from decimal import Decimal
 from pathlib import Path
 
+from adf.decoy.live import as_written, is_postgres, plain  # noqa: F401
 from adf.decoy.twin import _q
 
 #: The counters that number new rows, as if they were a table: they have to be the same in all copies as well.
 COUNTERS = "(counters)"
 _WHOLE, _FRACTION = {"int2", "int4", "int8", "oid"}, {"float4", "float8", "numeric"}
-
-
-def is_postgres(database: str) -> bool:
-    return str(database).startswith(("postgresql://", "postgres://"))
 
 
 def programs() -> Path:
@@ -88,15 +84,8 @@ class Table:
                 return n
         raise RuntimeError(f"too many equal rows in {self.name}")
 
-    def read(self) -> str:
-        return ", ".join(_q(c) if t in _WHOLE | _FRACTION | {"bool", "bytea"} else f"{_q(c)}::text" for c, t in self.columns.items())
-
     def written(self, column: str, value: object) -> object:
         return bool(value) if self.columns[column] == "bool" and value is not None else value if value is None or isinstance(value, bytes) else str(value)
-
-
-def _plain(v: object) -> object:
-    return int(v) if isinstance(v, bool) else float(v) if isinstance(v, Decimal) else v
 
 
 def tables_of(conn) -> dict[str, Table]:
@@ -145,6 +134,7 @@ class Store:
         self.conn, self.about = conn, tables
         conn.execute("SET session_replication_role = replica")          # no triggers, no references checked while rows are put right
         conn.execute("SET TIME ZONE 'UTC'")
+        as_written(conn)
 
     def tables(self) -> list[str]:
         return [*self.about, COUNTERS]
@@ -164,8 +154,8 @@ class Store:
                 out[name] = self._counters()
                 continue
             t, here = self.about[name], {}
-            for row in self.conn.execute(f"SELECT {t.read()} FROM {_q(name)} ORDER BY ctid"):              # as they lie there
-                row = tuple(map(_plain, row))
+            for row in self.conn.execute(f"SELECT {', '.join(map(_q, t.columns))} FROM {_q(name)} ORDER BY ctid"):              # as they lie there
+                row = tuple(map(plain, row))
                 here[t.row_number(row, here.keys())] = row
             out[name] = here
         return out
@@ -235,10 +225,16 @@ class Server:
         with self.admin() as conn:
             conn.execute(f"CREATE ROLE app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '{self.app_password}'")
 
-    def _run(self, program: str, *words, **more) -> str:
+    def _on(self, address: str) -> dict:
+        """For `_run`: which database. The password is handed over where other users of this computer cannot see it, as they can see a command."""
+        about = self.psycopg.conninfo.conninfo_to_dict(address)
+        secret = {"PGPASSWORD": str(about.pop("password"))} if "password" in about else {}
+        return {"on": self.psycopg.conninfo.make_conninfo(**about), "env": secret}
+
+    def _run(self, program: str, *words, on: str = "", **more) -> str:
         env = {k: v for k, v in os.environ.items() if not k.startswith("PG")} | {"LC_ALL": "C.UTF-8"} | more.pop("env", {})
         with tempfile.TemporaryFile() as said:               # pg_ctl leaves the server behind, which would keep a pipe open
-            code = subprocess.run([self.bin / program, *map(str, words)], stdout=more.pop("stdout", said), stderr=said, env=env, **more).returncode
+            code = subprocess.run([self.bin / program, *map(str, words), *(["-w", "-d", on] if on else [])], stdout=more.pop("stdout", said), stderr=said, env=env, **more).returncode
             said.seek(0)
             text = said.read().decode("utf-8", "replace")
         if code:
@@ -258,7 +254,7 @@ class Server:
             number = self.made
         name, dump = f"real_{number}", self.folder / f"{number}.sql"
         with dump.open("wb") as out:
-            self._run("pg_dump", "--no-owner", "--no-acl", "--no-comments", "--no-publications", "--no-subscriptions", "-d", real, stdout=out)
+            self._run("pg_dump", "--no-owner", "--no-acl", "--no-comments", "--no-publications", "--no-subscriptions", stdout=out, **self._on(real))
         with self.admin() as conn:
             conn.execute(f"CREATE DATABASE {name} OWNER app TEMPLATE template0")
         try:
@@ -266,7 +262,7 @@ class Server:
                 conn.execute("ALTER SCHEMA public OWNER TO app")
                 for extension in re.findall(rb"^CREATE EXTENSION IF NOT EXISTS (\S+)", dump.read_bytes(), re.M):       # only an administrator may
                     conn.execute(f"CREATE EXTENSION IF NOT EXISTS {extension.decode()}")
-            self._run("psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", self.address(name), "-f", dump)
+            self._run("psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-f", dump, **self._on(self.address(name)))
         finally:
             dump.unlink()
         with self.admin(name) as conn:

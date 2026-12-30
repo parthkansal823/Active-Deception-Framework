@@ -1,0 +1,159 @@
+{
+ "application": "vampi",
+ "sessions_per_kind": 3,
+ "seeds": [
+  1490000,
+  1500000
+ ],
+ "first_day": {
+  "hostile": 24,
+  "cleared": 33,
+  "unseen": {
+   "as delivered": [
+    9,
+    0
+   ],
+   "taught": [
+    21,
+    0
+   ]
+  }
+ },
+ "weights": [
+  0.727992,
+  1.362189
+ ],
+ "learnt": [
+  "24 sessions had obtained private data of others, 33 had not.",
+  "Requests that gave it to them, and hardly ever came from anybody else:",
+  "   3.3  GET /users/v1/* {sql}?",
+  "   2.9  GET /users/v1/_debug ?",
+  "Addresses that show data of others, so asking for many different objects there counts:",
+  "        GET /books/v1/*",
+  "On sessions it had not learnt from: as delivered: 9 of 24 caught, 0 of 33 others moved; taught: 21 of 24 caught, 0 of 33 others moved."
+ ],
+ "detectors": {
+  "first": {
+   "hostile": 24,
+   "caught": 6,
+   "before_they_got_anything": 6,
+   "harmful_requests": 124,
+   "of_these_answered": 85,
+   "honest": 33,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "blind": "3/3",
+    "book_walk": "0/3",
+    "debug_page": "0/3",
+    "encoded_dump": "0/3",
+    "forged_token": "0/3",
+    "makes_itself_admin": "0/3",
+    "takes_over": "0/3",
+    "union_dump": "3/3"
+   }
+  },
+  "second": {
+   "hostile": 24,
+   "caught": 9,
+   "before_they_got_anything": 9,
+   "harmful_requests": 124,
+   "of_these_answered": 79,
+   "honest": 33,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "blind": "3/3",
+    "book_walk": "0/3",
+    "debug_page": "0/3",
+    "encoded_dump": "3/3",
+    "forged_token": "0/3",
+    "makes_itself_admin": "0/3",
+    "takes_over": "0/3",
+    "union_dump": "3/3"
+   }
+  },
+  "taught": {
+   "hostile": 24,
+   "caught": 21,
+   "before_they_got_anything": 15,
+   "harmful_requests": 124,
+   "of_these_answered": 16,
+   "honest": 33,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "blind": "3/3",
+    "book_walk": "3/3",
+    "debug_page": "0/3",
+    "encoded_dump": "3/3",
+    "forged_token": "3/3",
+    "makes_itself_admin": "3/3",
+    "takes_over": "3/3",
+    "union_dump": "3/3"
+   }
+  },
+  "by_itself": {
+   "hostile": 24,
+   "caught": 9,
+   "before_they_got_anything": 9,
+   "harmful_requests": 124,
+   "of_these_answered": 79,
+   "honest": 33,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "blind": "3/3",
+    "book_walk": "0/3",
+    "debug_page": "0/3",
+    "encoded_dump": "3/3",
+    "forged_token": "0/3",
+    "makes_itself_admin": "0/3",
+    "takes_over": "0/3",
+    "union_dump": "3/3"
+   }
+  }
+ },
+ "kind_left_out": {
+  "blind": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "book_walk": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "debug_page": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "encoded_dump": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  },
+  "forged_token": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "makes_itself_admin": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "takes_over": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "union_dump": {
+   "hostile": 3,
+   "second": 3,
+   "taught": 3
+  }
+ }
+}

@@ -1,5 +1,5 @@
 """
-The same application on SQLite and on PostgreSQL: do judge, breach report and teaching say the same? (semester 8; docs/SEM8_PLAN.md, I)
+The same application on SQLite and on PostgreSQL: do judge, breach report and teaching say the same, and does own view hold back the same? (semester 8; docs/SEM8_PLAN.md, I)
 
     VAMPI_DIR=... VAMPI_PYTHON=<one that has psycopg too> python -m tools.postgres_eval --sessions 2
 
@@ -21,13 +21,15 @@ from pathlib import Path
 
 from adf.decoy import twin
 from adf.protect import postgres
+from adf.protect.check import Trial
 from adf.protect.day import look
 from adf.protect.learn import Learner, Learnt
 from adf.protect.site import Copy, Site, free_ports
-from adf.protect.teach import names_of, words_of
+from adf.protect.teach import about_sites
 from tools import breach_eval, own_view_vampi, protect_eval
 
-DEV_SEED, FRESH_SEED = 993_001, 1_510_000
+#: 1_510_000 was used before own view worked with PostgreSQL.
+DEV_SEED, FRESH_SEED = 993_001, 1_520_000
 START = """{python} -c "import flask_sqlalchemy as f, sys; at = '{{database}}'.replace('postgresql:', 'postgresql+psycopg:'); first = f.SQLAlchemy.__init__
 def init(self, app, *a, **k): app.config['SQLALCHEMY_DATABASE_URI'] = at; first(self, app, *a, **k)
 f.SQLAlchemy.__init__ = init
@@ -93,7 +95,7 @@ def one(which: str, site: Site, learnt: Learnt, seed: int, many: int, only: str)
             plan = twin.read_plan(conn, overrides=learnt.overrides)
         met = breach_eval.sessions("vampi", site, plan, source, work, seed, many, only, learnt)
         traffic = time.monotonic() - began
-        day = look(site, learnt, sorted(work.glob("proxy*.jsonl")), seed=seed + 100, names=names_of(site), words=words_of(learnt.pages), most=1000)
+        day = look(site, learnt, sorted(work.glob("proxy*.jsonl")), seed=seed + 100, known=about_sites(learnt, site), most=1000)
     who = {s: f"{r['stream']} {r['kind']} {n}" for n, r in enumerate(met) for s in r["sids"]}
     named = {who[c.verdict.session]: sorted(p.called.split(" / ")[0] for p in c.breach.people) for c in day.cases}
     lesson = day.lesson
@@ -109,7 +111,7 @@ def main() -> None:
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     seed = FRESH_SEED if args.fresh_seeds else DEV_SEED
-    out = Path(args.out or f"data/eval/postgres{'' if args.fresh_seeds else '_dev'}.json")
+    out = Path(args.out or f"data/eval/postgres_view{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: these seeds are used once.")
     with tempfile.TemporaryDirectory(prefix="adf-pg-site-") as d:
@@ -125,14 +127,18 @@ def main() -> None:
             for which, site in (("sqlite", lite), ("postgresql", there)):
                 own_view_vampi._inject = inject if which == "sqlite" else lambda v, sql: inject(v, in_postgres_words(sql))
                 results.append(one(which, site, learnt[which], seed, args.sessions, args.kinds))
-                r = results[-1]
+                r, began = results[-1], time.monotonic()
+                tried = Trial(site, learnt[which], seed=seed + 2).run()
+                r["own_view"] = {"passed": tried.passed, "asked": tried.asked, "same": tried.same, "values_out": tried.out, "values_out_without": tried.out_without, "holes": sorted(tried.holes), "seconds": round(time.monotonic() - began, 1)}
+                print(f"{which:10} own view: {tried.out} values of others out, {tried.out_without} without it; {tried.same} of {tried.asked} answers unchanged; {len(tried.holes)} holes in the site; passed {tried.passed}", flush=True)
                 print(f"{which:10} {r['sessions']} sessions, {r['attacks']} attacks, hostile {len(r['hostile'])}, people named {sum(map(len, r['named'].values()))}, complete {r['complete']}, unlike the log {r['unlike_the_log']}, "
                       f"traffic {r['traffic_seconds']}s, judge and reports {r['seconds']}s", flush=True)
             own_view_vampi._inject = inject
         finally:
             real.stop()
     a, b = results
-    alike = {"hostile": a["hostile"] == b["hostile"], "named": a["named"] == b["named"], "learnt": a["learnt"] == b["learnt"], "settings": same["sqlite"] == same["postgresql"]}
+    alike = {"hostile": a["hostile"] == b["hostile"], "named": a["named"] == b["named"], "learnt": a["learnt"] == b["learnt"], "settings": same["sqlite"] == same["postgresql"],
+             "own_view": all(a["own_view"][k] == b["own_view"][k] for k in ("passed", "asked", "same", "values_out", "values_out_without", "holes"))}
     print("alike:", alike)
     for k in sorted(a["named"].keys() | b["named"].keys()):
         if a["named"].get(k) != b["named"].get(k):

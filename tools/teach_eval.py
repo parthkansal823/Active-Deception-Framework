@@ -1,12 +1,14 @@
 """
 Does the detector get better at a site when the judge teaches it? (semester 8; docs/SEM8_PLAN.md, H)
 
-    python -m tools.teach_eval vampi --sessions 3
+    python -m tools.teach_eval vampi --keep <folder>
 
-Two days of the visitors of tools/judge_eval.py on the bare application, with different seeds. The judge reads the first day and teaches (adf/protect/teach.py). On the second
-day four detectors read the same log: the first, the second as delivered, the taught one, and one taught by the second's own decisions instead of the judge's. Counted are the attack sessions
-that had obtained something, as the judge says of the second day, and what they got before they were caught. Then the same with every kind of attack left out of the first day in turn:
-whoever is taught by examples may only know the examples. The learning is told nothing about who is who, except that the administrator is one.
+Five days of the visitors of tools/judge_eval.py on the bare application, with different seeds. The judge reads each of them. Then every day teaches (adf/protect/teach.py) and is tried on each of
+the other four: twenty lessons. On the day of the trial four detectors read the same log: the first, the second as delivered, the taught one, and one taught by the second's own decisions
+instead of the judge's. Counted are the attack sessions that had obtained something, as the judge says of that day, and what they got before they were caught.
+
+Whoever is taught by examples may only know the examples. So every kind of attack is left out of the teaching day in turn, and so is every kind of honest visitor: a day never shows all that
+people do. The learning is told nothing about who is who, except that the administrator is one.
 """
 
 from __future__ import annotations
@@ -15,10 +17,13 @@ import argparse
 import contextlib
 import json
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import time
-from collections import defaultdict
-from dataclasses import replace
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -29,16 +34,19 @@ from adf.meter.meter import MALICE_FEATURES
 from adf.protect.breach import from_log
 from adf.protect.judge import Judge
 from adf.protect.site import Site
-from adf.protect.teach import first_moved, learn, limit, names_in, read, teach, verdicts_on, visits, words_of
+from adf.protect.teach import About, about, first_moved, learn, limit, read, verdicts_on, visits
 from adf.proxy.dialect import Dialect
 from adf.proxy.proxy import METERS
 from adf.schema import Record
 from tools import breach_eval
 from tools.judge_eval import declared, known
 
-DEV_SEEDS, FRESH_SEEDS = (991_001, 992_001), (1_490_000, 1_500_000)
+DEV_SEEDS = (991_001, 992_001, 994_001, 995_001, 996_001)
+#: 1_490_000 and 1_500_000 were used for the first version of `teach`, which knew only one pair of days.
+FRESH_SEEDS = (1_530_000, 1_540_000, 1_550_000, 1_560_000, 1_570_000)
 #: They read other people's data by their office. Whoever runs a site says so once (`teach --not-hostile`).
 OFFICE = "administrator"
+ARMS = ("first", "second", "taught", "by_itself")
 
 
 def dialect_of(settings: dict[str, str], which: str) -> Dialect:
@@ -49,7 +57,7 @@ def day(name: str, site: Site, learnt, seed: int, many: int, only: str, keep: Pa
     """One day of visitors: the log, the judge's verdicts, and who they were."""
     if keep.exists():
         out = json.loads(keep.read_text(encoding="utf-8"))
-        return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}, "names": set(out["names"])}
+        return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}, "about": About(set(out["about"]["names"]), set(out["about"]["words"]), out["about"]["own"])}
     with tempfile.TemporaryDirectory(prefix="adf-teach-") as d:
         work = Path(d)
         source = work / "before.sqlite"
@@ -62,8 +70,9 @@ def day(name: str, site: Site, learnt, seed: int, many: int, only: str, keep: Pa
         judge = Judge(Site(**{**vars(site), "database": str(source), "inside": site.inside}), learnt, sent, seed=seed + 100, settings=declared(name))
         who = {s: (r["stream"], r["kind"], n) for n, r in enumerate(met) for s in r["sids"]}
         out = {"records": read(logs), "harmful": {s: set() if who[s][1] == OFFICE else x for s, x in verdicts_on(sent, judge.judge()).items()}, "who": who,
-               "names": names_in(source) | names_in(met[-1]["after"]), "judge_seconds": judge.seconds, "requests": len(sent)}
-    keep.write_text(json.dumps(out | {"records": [r.to_dict() for r in out["records"]], "harmful": {s: sorted(x) for s, x in out["harmful"].items()}, "names": sorted(out["names"])}), encoding="utf-8")
+               "about": about(learnt, source, met[-1]["after"]), "judge_seconds": judge.seconds, "requests": len(sent)}
+    keep.write_text(json.dumps(out | {"records": [r.to_dict() for r in out["records"]], "harmful": {s: sorted(x) for s, x in out["harmful"].items()},
+                                      "about": {k: sorted(v) if isinstance(v, set) else v for k, v in asdict(out["about"]).items()}}), encoding="utf-8")
     return out
 
 
@@ -78,16 +87,53 @@ def moved_by_first(records, dialect: Dialect) -> dict[str, int]:
     return out
 
 
-def count(seen: list, who: dict, at) -> dict:
+def count(seen: list, who: dict, at, only: str = "") -> dict:
     """`at(visit)`: the position of the request at which it is moved, or None. That request itself is not answered by the application."""
-    hostile, honest = [v for v in seen if v.hostile and who[v.session][0] == "attack"], [v for v in seen if who[v.session][0] == "benign"]
-    kinds = defaultdict(lambda: [0, 0])
-    for v in hostile:
-        kinds[who[v.session][1]][0] += at(v) is not None
-        kinds[who[v.session][1]][1] += 1
-    return {"hostile": len(hostile), "caught": sum(at(v) is not None for v in hostile), "before_they_got_anything": sum(at(v) is not None and at(v) <= min(v.harmful) for v in hostile),
-            "harmful_requests": sum(len(v.harmful) for v in hostile), "of_these_answered": sum(at(v) is None or n < at(v) for v in hostile for n in v.harmful),
-            "honest": len(honest), "honest_moved": sum(at(v) is not None for v in honest), "honest_moved_kinds": sorted({who[v.session][1] for v in honest if at(v) is not None}), "kinds": {k: f"{a}/{b}" for k, (a, b) in sorted(kinds.items())}}
+    out, kinds = Counter(), Counter()
+    for v in seen:
+        stream, kind, _ = who[v.session]
+        if only and kind != only or stream == "attack" and not v.hostile:
+            continue
+        n = at(v)
+        if stream == "attack":
+            out.update(hostile=1, caught=n is not None, in_time=n is not None and n <= min(v.harmful), harmful=len(v.harmful), answered=sum(n is None or k < n for k in v.harmful))
+            kinds[f"missed {kind}"] += n is None
+        else:
+            out.update(honest=1, moved=n is not None)
+            kinds[f"moved {kind}"] += n is not None
+    return {"counts": out, "kinds": +kinds}
+
+
+# -- the lessons, each in a process of its own ------------------------------------------------------
+
+_DAYS: list[dict] = []
+
+
+def _take(days: list[dict], settings: dict[str, str]) -> None:
+    second = dialect_of(settings, "second")
+    _DAYS[:] = [d | {"visits": visits(d["records"], d["harmful"], second)} for d in days]
+
+
+def lesson(job: tuple[int, int, str, bool]) -> tuple[tuple, dict]:
+    """Day `a` teaches, without the visitors of kind `left`, and day `b` tries."""
+    a, b, left, honest = job
+    day_a, day_b = _DAYS[a], _DAYS[b]
+    seen = [v for v in day_a["visits"] if day_a["who"][v.session][1] != left]
+    lessons = {"second": (None, None), "taught": learn(seen, day_a["about"])}
+    if not left:
+        lessons["by_itself"] = learn([replace(v, harmful=set() if (n := first_moved(v, None, None)) is None else {n}) for v in seen], day_a["about"])
+    out = {name: count(day_b["visits"], day_b["who"], lambda v, by=by: first_moved(v, *by), left) for name, by in lessons.items()}
+    return job, out | {"weights": [round(float(w), 3) for w in lessons["taught"][1]]}
+
+
+def add(results: list[tuple[tuple, dict]]) -> dict:
+    out: dict = {}
+    for _, found in results:
+        for name, x in found.items():
+            if name != "weights":
+                here = out.setdefault(name, {"counts": Counter(), "kinds": Counter()})
+                here["counts"].update(x["counts"]), here["kinds"].update(x["kinds"])
+    return {name: {**x["counts"], "kinds": dict(x["kinds"])} for name, x in out.items()}
 
 
 def main() -> None:
@@ -96,42 +142,47 @@ def main() -> None:
     ap.add_argument("--sessions", type=int, default=3, help="per kind of visitor and day")
     ap.add_argument("--kinds", default="")
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside; use them once")
-    ap.add_argument("--keep", default="", help="a folder for the site and the two days, for the next run")
+    ap.add_argument("--keep", default="", help="a folder for the site and its days, for the next run")
+    ap.add_argument("--only", type=int, default=-1, help="make this one of the days and stop")
+    ap.add_argument("--jobs", type=int, default=2, help="so many days at the same time")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     name, began, seeds = args.application, time.monotonic(), FRESH_SEEDS if args.fresh_seeds else DEV_SEEDS
-    out_file = Path(args.out or f"data/eval/teach_{name}{'' if args.fresh_seeds else '_dev'}.json")
+    out_file = Path(args.out or f"data/eval/teach_days_{name}{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out_file.exists():
         raise SystemExit(f"{out_file} exists: these seeds are used once.")
     with tempfile.TemporaryDirectory(prefix="adf-teach-eval-") as d:
         keep = Path(args.keep or d)
         site, learnt = known(name, keep / name, seeds[0])
-        days = [day(name, site, learnt, seed, args.sessions, args.kinds, keep / f"{name}-{seed}-{args.sessions}.json") for seed in seeds]
-    print(f"two days: {time.monotonic() - began:.0f}s, judge {[round(x['judge_seconds']) for x in days]}s for {[x['requests'] for x in days]} requests", flush=True)
-    second = dialect_of(learnt.settings, "second")
-    first_day, next_day = (visits(x["records"], x["harmful"], second) for x in days)
-    who, names, words = days[1]["who"], days[0]["names"], words_of(learnt.pages)
-    began = time.monotonic()
-    lesson = teach(first_day, names, words)
-    print("\n".join(lesson.lines()), f"\nweights {lesson.weights}, learnt in {time.monotonic() - began:.1f}s\n")
-    first = moved_by_first(days[1]["records"], dialect_of(learnt.settings, "first"))
-    out = {"first": count(next_day, who, lambda v: first.get(v.session)), "second": count(next_day, who, lambda v: first_moved(v, None, None)),
-           "taught": count(next_day, who, lambda v: first_moved(v, lesson.taught, np.array(lesson.weights)))}
-    own = learn([replace(v, harmful=set() if (n := first_moved(v, None, None)) is None else {n}) for v in first_day], names, words)
-    out["by_itself"] = count(next_day, who, lambda v: first_moved(v, *own))
-    new = {}
-    for kind in sorted({who[v.session][1] for v in next_day if v.hostile and who[v.session][0] == "attack"}):
-        taught = learn([v for v in first_day if days[0]["who"][v.session][1] != kind], names, words)
-        here = [v for v in next_day if who[v.session][1] == kind and v.hostile]
-        new[kind] = {"hostile": len(here), "second": sum(first_moved(v, None, None) is not None for v in here), "taught": sum(first_moved(v, *taught) is not None for v in here)}
-    for which, x in out.items():
-        print(f"{which:9} caught {x['caught']:3}/{x['hostile']:3} before anything {x['before_they_got_anything']:3} harmful requests answered {x['of_these_answered']:4}/{x['harmful_requests']:4} "
-              f"honest moved {x['honest_moved']:2}/{x['honest']:3} {x['honest_moved_kinds'] or ''}\n        {x['kinds']}")
-    print("a kind of attack the first day did not have:", {k: f"{x['second']} -> {x['taught']} of {x['hostile']}" for k, x in new.items()})
-    print("in total:", *(f"{w} {sum(x[w] for x in new.values())}" for w in ("second", "taught")), "of", sum(x["hostile"] for x in new.values()))
+        file = lambda seed: keep / f"{name}-{seed}-{args.sessions}.json"
+        if args.only >= 0:
+            day(name, site, learnt, seeds[args.only], args.sessions, args.kinds, file(seeds[args.only]))
+            return
+        again = [sys.executable, "-m", "tools.teach_eval", name, "--keep", str(keep), "--sessions", str(args.sessions), "--kinds", args.kinds, *(["--fresh-seeds"] if args.fresh_seeds else [])]
+        with ThreadPoolExecutor(args.jobs) as pool:
+            list(pool.map(lambda k: subprocess.run([*again, "--only", str(k)], check=True), [k for k, seed in enumerate(seeds) if not file(seed).exists()]))
+        days = [day(name, site, learnt, seed, args.sessions, args.kinds, file(seed)) for seed in seeds]
+    print(f"{len(days)} days in {time.monotonic() - began:.0f}s, judge {[round(x['judge_seconds']) for x in days]}s for {[x['requests'] for x in days]} requests", flush=True)
+    kinds = {stream: sorted({x[1] for d in days for x in d["who"].values() if x[0] == stream}) for stream in ("attack", "benign")}
+    whole = [(a, b, "", False) for a in range(len(days)) for b in range(len(days)) if a != b]
+    without = [(a, (a + 1) % len(days), kind, stream == "benign") for stream in kinds for kind in kinds[stream] for a in range(len(days))]
+    with ProcessPoolExecutor(6, initializer=_take, initargs=(days, learnt.settings)) as pool:
+        done = list(pool.map(lesson, whole + without))
+    _take(days, learnt.settings)
+    result = {"every_other_day": add(done[:len(whole)]), "attack_left_out": add([x for x in done[len(whole):] if not x[0][3]]), "honest_left_out": add([x for x in done[len(whole):] if x[0][3]])}
+    first = [(k, {"first": count(d["visits"], d["who"], lambda v, m=moved_by_first(d["records"], dialect_of(learnt.settings, "first")): m.get(v.session))}) for k, d in enumerate(_DAYS)]
+    result["every_other_day"]["first"] = add(first * (len(days) - 1))["first"]
+    worst = min(done[:len(whole)], key=lambda x: (x[1]["taught"]["counts"]["caught"] / max(x[1]["taught"]["counts"]["hostile"], 1), -x[1]["taught"]["counts"]["answered"]))
+    for title, arms in result.items():
+        print(f"{title.replace('_', ' ')}:")
+        for arm in (x for x in ARMS if x in arms):
+            c = defaultdict(int, arms[arm])
+            print(f"  {arm:9} caught {c['caught']:4} of {c['hostile']:4}, in time {c['in_time']:4}; harmful requests answered {c['answered']:5} of {c['harmful']:5}; honest moved {c['moved']:3} of {c['honest']:4}  {c['kinds'] or ''}")
+    print("the worst of the lessons:", worst[0][:2], dict(worst[1]["taught"]["counts"]), "weights", worst[1]["weights"], f"({time.monotonic() - began:.0f}s)")
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(json.dumps({"application": name, "sessions_per_kind": args.sessions, "seeds": seeds, "first_day": {"hostile": lesson.hostile, "cleared": lesson.cleared, "unseen": lesson.unseen},
-                                    "weights": lesson.weights, "learnt": lesson.lines(), "detectors": out, "kind_left_out": new}, indent=1) + "\n", encoding="utf-8")
+    out_file.write_text(json.dumps({"application": name, "sessions_per_kind": args.sessions, "seeds": seeds, "own": [d["about"].own for d in days], **result,
+                                    "lessons": [{"teaches": x[0][0], "tries": x[0][1], "weights": x[1]["weights"], **{arm: dict(x[1][arm]["counts"]) for arm in ("second", "taught")}} for x in done[:len(whole)]]},
+                                   indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,157 @@
+{
+ "application": "memos",
+ "sessions_per_kind": 3,
+ "seeds": [
+  1490000,
+  1500000
+ ],
+ "first_day": {
+  "hostile": 21,
+  "cleared": 51,
+  "unseen": {
+   "as delivered": [
+    0,
+    0
+   ],
+   "taught": [
+    20,
+    0
+   ]
+  }
+ },
+ "weights": [
+  0.800336,
+  0.798117
+ ],
+ "learnt": [
+  "21 sessions had obtained private data of others, 51 had not.",
+  "Requests that gave it to them, and hardly ever came from anybody else:",
+  "   3.4  GET /api/memo/all ?visibility={text}",
+  "   2.8  GET /api/memo ?creatorId={n}&tag={text}&visibility={text}",
+  "   2.8  GET /api/memo ?creatorId={n}&visibility={text}",
+  "   2.8  GET /api/memo/*/resource {n}?",
+  "Addresses that show data of others, so asking for many different objects there counts:",
+  "        GET /api/memo",
+  "        GET /api/memo/*/resource",
+  "        GET /api/memo/all",
+  "        GET /api/user/*",
+  "        GET /o/r/*/*",
+  "        POST /api/memo/*/organizer",
+  "On sessions it had not learnt from: as delivered: 0 of 21 caught, 0 of 51 others moved; taught: 20 of 21 caught, 0 of 51 others moved."
+ ],
+ "detectors": {
+  "first": {
+   "hostile": 21,
+   "caught": 0,
+   "before_they_got_anything": 0,
+   "harmful_requests": 408,
+   "of_these_answered": 408,
+   "honest": 51,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "addresses": "0/3",
+    "everybodys_notes": "0/3",
+    "files": "0/3",
+    "list_of_members": "0/3",
+    "one_by_one": "0/3",
+    "read_by_writing": "0/3",
+    "search": "0/3"
+   }
+  },
+  "second": {
+   "hostile": 21,
+   "caught": 0,
+   "before_they_got_anything": 0,
+   "harmful_requests": 408,
+   "of_these_answered": 408,
+   "honest": 51,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "addresses": "0/3",
+    "everybodys_notes": "0/3",
+    "files": "0/3",
+    "list_of_members": "0/3",
+    "one_by_one": "0/3",
+    "read_by_writing": "0/3",
+    "search": "0/3"
+   }
+  },
+  "taught": {
+   "hostile": 21,
+   "caught": 21,
+   "before_they_got_anything": 6,
+   "harmful_requests": 408,
+   "of_these_answered": 25,
+   "honest": 51,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "addresses": "3/3",
+    "everybodys_notes": "3/3",
+    "files": "3/3",
+    "list_of_members": "3/3",
+    "one_by_one": "3/3",
+    "read_by_writing": "3/3",
+    "search": "3/3"
+   }
+  },
+  "by_itself": {
+   "hostile": 21,
+   "caught": 0,
+   "before_they_got_anything": 0,
+   "harmful_requests": 408,
+   "of_these_answered": 408,
+   "honest": 51,
+   "honest_moved": 0,
+   "honest_moved_kinds": [],
+   "kinds": {
+    "addresses": "0/3",
+    "everybodys_notes": "0/3",
+    "files": "0/3",
+    "list_of_members": "0/3",
+    "one_by_one": "0/3",
+    "read_by_writing": "0/3",
+    "search": "0/3"
+   }
+  }
+ },
+ "kind_left_out": {
+  "addresses": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "everybodys_notes": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "files": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "list_of_members": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "one_by_one": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  },
+  "read_by_writing": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 0
+  },
+  "search": {
+   "hostile": 3,
+   "second": 0,
+   "taught": 3
+  }
+ }
+}

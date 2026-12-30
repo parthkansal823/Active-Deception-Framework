@@ -32,7 +32,7 @@ from adf.protect.judge import Judge, lines
 from adf.protect.learn import Learner, Learnt, make_twin
 from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
-from adf.protect.teach import names_of, read, save, site_dialect, verdicts_on, visits, words_of
+from adf.protect.teach import about_sites, read, save, site_dialect, verdicts_on, visits
 from adf.protect.teach import teach as learn_from
 
 
@@ -74,10 +74,6 @@ def learn(args) -> int:
     folder.chmod(0o700)
     site.save(folder / "site.json")
     learnt.save(folder / "learnt.json")
-    if site.postgres:
-        print("\nThe data is in PostgreSQL. Judge, breach report and teaching work with it; own view does not yet, so there is no trial and `serve` will refuse.\n"
-              f"Next: python -m adf.protect watch --site {folder} --application http://... --port 8080, and later: python -m adf.protect day --site {folder}")
-        return 0
     return check(args, site, learnt, folder)
 
 
@@ -101,8 +97,6 @@ def watch(args) -> int:
 def check(args, site: Site | None = None, learnt: Learnt | None = None, folder: Path | None = None) -> int:
     folder = folder or Path(args.site)
     site, learnt = site or Site.load(folder / "site.json"), learnt or Learnt.load(folder / "learnt.json")
-    if site.postgres:
-        raise SystemExit("Own view needs SQLite so far, so there is nothing to try. `watch`, `day`, `judge`, `breach` and `teach` work with PostgreSQL.")
     print("\nOn trial, in front of a copy:")
     report = Trial(site, learnt, seed=secrets.randbelow(2**31)).run()
     print("\n".join(report.lines()))
@@ -116,8 +110,6 @@ def check(args, site: Site | None = None, learnt: Learnt | None = None, folder: 
 
 def serve(args) -> int:
     folder = Path(args.site)
-    if Site.load(folder / "site.json").postgres:
-        raise SystemExit("`serve` needs SQLite so far. `watch`, `day`, `judge`, `breach` and `teach` work with PostgreSQL.")
     if not (folder / "passed").exists():
         raise SystemExit("This site has not passed its trial: python -m adf.protect check --site " + str(folder))
     site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
@@ -193,7 +185,7 @@ def teach(args) -> int:
     for v in verdicts:
         if v.session in args.not_hostile:           # staff, for example, whose work it is to see everybody
             v.of_others.clear()
-    lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish())), names_of(site, now), words_of(learnt.pages))
+    lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish())), about_sites(learnt, site, now))
     print("\n".join([*lines([v for v in verdicts if v.hostile]), "", *lesson.lines()]))
     if not any(lesson.weights):
         return 1
@@ -209,7 +201,7 @@ def day(args) -> int:
     site, learnt, now = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json"), Site.load(folder / "site.json")
     if args.database:
         site.database = args.database
-    found = look(site, learnt, logs_of(args), seed=secrets.randbelow(2**31), names=names_of(site, now), words=words_of(learnt.pages), not_hostile=args.not_hostile, most=args.most)
+    found = look(site, learnt, logs_of(args), seed=secrets.randbelow(2**31), known=about_sites(learnt, site, now), not_hostile=args.not_hostile, most=args.most)
     with open(args.out, "w", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:         # it names people
         f.write(page(found))
     if found.lesson and any(found.lesson.weights):

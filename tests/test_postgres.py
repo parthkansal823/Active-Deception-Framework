@@ -168,12 +168,20 @@ def test_the_mirror_knows_what_a_column_does_not_take(site, tmp_path):
         here.drop(name)
 
 
-@pytest.mark.parametrize("what", ["check", "serve"])
-def test_what_needs_sqlite_says_so(site, monkeypatch, tmp_path, what):
-    from adf.protect import __main__ as command
-    from adf.protect.learn import Learnt
-    site.save(tmp_path / "site.json")
-    Learnt().save(tmp_path / "learnt.json")
-    monkeypatch.setattr(sys, "argv", ["adf.protect", what, "--site", str(tmp_path), *(["--application", "http://127.0.0.1:9"] if what == "serve" else [])])
-    with pytest.raises(SystemExit, match="needs SQLite so far"):
-        command.main()
+def test_no_command_shows_a_password(site, monkeypatch, tmp_path):
+    """Every user of a computer can see the commands of all others."""
+    import subprocess
+    said, run = [], subprocess.run
+    monkeypatch.setattr(postgres.subprocess, "run", lambda words, **more: said.append(" ".join(map(str, words))) or run(words, **more))
+    site.snapshot(tmp_path / "now.sqlite")
+    ours = postgres.server()
+    assert [w.split()[0].rsplit("/")[-1] for w in said] == ["pg_dump", "psql"]
+    assert not [w for w in said if ours.password in w or ours.app_password in w or site.database.split(":")[2].split("@")[0] in w]
+
+
+def test_a_missing_password_is_an_error_and_no_question(site, tmp_path):
+    """pg_dump would ask at the terminal, and whoever started this from a timer would wait for ever."""
+    user, rest = site.database.split("://")[1].split("@")
+    without = Site(site.start, f"postgresql://{user.split(':')[0]}@{rest}")
+    with pytest.raises(RuntimeError, match="no password supplied"):
+        without.snapshot(tmp_path / "now.sqlite")

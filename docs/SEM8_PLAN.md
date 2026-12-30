@@ -345,7 +345,7 @@ second run stands beside them.
 
 **A fault found after it, which it does not touch.** SQLite numbers the rows of a table anew when its file is cleaned, if the table has neither a key nor an index. The twin's rows then no longer stand for the rows of the same number in the real database. Nobody saw data of others, since only
 a visitor's own values are ever put back, but they would have seen invented ones in place of some of their own, and the breach report and the judge stopped with an error. It showed when the first PostgreSQL table without a key was tried. The portal, Juice Shop, VAmPI and memos have no such table, and the
-tagged code and the repaired one make the same copies of the last three, row by row. Vikunja was not looked at again; its answers were right in 96 of 96 cases.
+tagged code and the repaired one make the same copies of the last three, row by row. In Vikunja only one of 44 tables is of this kind, a list of its own versions, and nothing had been deleted from it.
 
 ## 6. Work left, in order
 
@@ -1203,7 +1203,7 @@ Written on 2026-12-30, after the code and its unit tests and before it had seen 
 **The idea (H).** The judge's verdicts are labels, made by nobody. They say *which request* obtained private data of somebody else, on *this* site. From one day the second detector learns two numbers more: how much more often requests of this form gave data of others away than were made by
 anybody else, and how many different objects a session has asked for where data of others has been seen (`adf/features/taught.py`, `adf/protect/teach.py`). Both weights are at least 0 and are added to the detector as delivered, so it cannot become blinder, whatever stands in the log.
 
-*Closest:* Shadow honeypots (2005) say that what the shadow finds can be used to update the detector, and do not build it. Their shadow finds memory errors, one request at a time; here the label is whose data an answer depended on.
+*Closest:* crook-sourcing (Araujo et al., 2019 and 2021, found after this was written) teaches a detector from whoever triggers a bug that has a honey-patch, so its labels need a known hole. Shadow honeypots (2005) say that what the shadow finds can be used to update the detector, and do not build it. Here the label is whose data an answer depended on ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8).
 
 `python -m tools.teach_eval <application> --sessions 3`: two days of the visitors of G with different seeds, development 991_001 and 992_001, kept aside 1_490_000 and 1_500_000. The judge reads the first day, the detectors are compared on the second.
 
@@ -1229,6 +1229,47 @@ nothing and was taken back.
 
 Not caught on VAmPI: whoever opens the public debug page. It gives away everything at the first request, and one request is not enough for the limit.
 
+**Result of H on the seeds kept aside** (2026-12-30, tag `sem8-eval-6`, one run, `data/eval/teach_*.json`):
+
+| Second day | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Attack sessions caught: second as delivered; taught | 9; **21** of 24 | 0; **21** of 21 | 21; **30** of 33 | 1 met |
+| Requests that obtain data of others, answered | 79; **16** of 124 | 408; **25** of 408 | 56; **38** of 155 | 2 **missed on Juice Shop**: half would be 28 |
+| Honest sessions moved | 0; 0 of 33 | 0; 0 of 51 | 0; 0 of 66 | 3 met |
+| Kinds left out of the first day, caught | 9; 21 of 24 | 0; 9 of 21 | 21; 27 of 33 | 4 met: 30 to 57 of 78 |
+| Taught by its own decisions, caught | 9 | 0 | 21 | 5: no gain without the judge |
+
+Missed on Juice Shop: whoever opens one stranger's basket after the other and does nothing else, 0 of 3. In the development runs they were caught 3 of 3. The weight for "many different objects" came out as 0.31 on this first day and as 0.50 on the other. So what is learnt from one day depends on the day more than the development
+runs had shown, because there was only one pair of days.
+
+### Fixed in advance: the second version of teaching
+
+Written on 2026-12-30 after the result above and after development, before the seeds below were used. The result above stays as it is.
+
+**What was wrong.** The missed goal showed that one pair of days says little. So five days were made on each application, every day taught and was tried on the other four, and every kind of *honest* visitor was left out of the teaching day in turn, which we had not done before. That showed something worse
+than the missed goal: **an honest visitor of a kind that had not come on the teaching day was moved**, every time, for three of 53 kinds (administrators apart: memos `looks_around` and `uploads_a_file`, VAmPI `signs_in`). A real site has such visitors every day.
+
+**What was changed** (`adf/protect/teach.py`, general rules, none made for one application):
+
+- `GET /orders/7` is also what the owner of number 7 asks. That nobody cleared has asked so counts against a visitor only where cleared visitors have been. Elsewhere only the number of *different* things counts.
+- How many different things somebody may open without being suspected is read from the database: as many as nine of ten people have of one kind (2, 4 and 3 on the three applications).
+- The weights are not fitted any more but chosen for the decision they are used for: of all that move nobody cleared, those that leave the fewest harmful requests answered, and of these the smallest.
+
+`python -m tools.teach_eval <application>`: five days, twenty lessons, then each kind left out. Development 991_001, 992_001, 994_001, 995_001, 996_001, kept aside 1_530_000 to 1_570_000.
+
+1. On each application the taught detector catches more attack sessions than the second as delivered, summed over the twenty lessons.
+2. On each application at most half as many requests that obtain data of others are answered as with the second.
+3. At most 1 in 50 honest sessions is moved on each application, and also at most 1 in 50 of those whose kind was left out of the teaching day, administrators apart, who are reported.
+4. Kinds of attack left out: in total it catches more than the second.
+
+| Development, summed over all lessons | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Attack sessions caught: second; taught | 180; **480** of 480 | 0; **420** of 420 | 420; **660** of 660 |
+| Harmful requests answered | 1,632; **340** of 2,348 | 8,032; **896** of 8,032 | 1,084; **408** of 3,196 |
+| Honest sessions moved | 0; 0 of 660 | 0; 0 of 1,020 | 0; 0 of 1,304 |
+| Attack kinds left out, caught | 45; 105 of 120 | 0; 60 of 105 | 105; 150 of 165 |
+| Honest kinds left out, moved | 0; 0 of 165 | 0; 15 of 255, all administrators | 0; 0 of 326 |
+
 ### Fixed in advance: PostgreSQL
 
 Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.
@@ -1244,7 +1285,15 @@ Copies are therefore written in the same order and with the same counters. *A da
 2. `learn` finds the same settings on both.
 3. Nothing is written to the real server (a test).
 
-Own view and `serve` still need SQLite: they read the running database for people who have joined since. For PostgreSQL, and for anybody who wants to begin without risk, there is `watch`: it stands in front of the site, changes nothing and writes the log that judge, report and teaching need.
+**Result of I on the seed kept aside** (2026-12-30, tag `sem8-eval-6`, one run, `data/eval/postgres.json`): all three met. 42 visitors, 16 of them attackers: on both databases the judge names the same 16, the reports name the same people (350 names in total, each list complete), `learn` finds the same settings and the detector would learn the
+same. It took 91 seconds against 75. Still, it is one application with two tables.
+
+For anybody who wants to begin without risk there is `watch`: it stands in front of the site, changes nothing and writes the log that judge, report and teaching need.
+
+**Own view on PostgreSQL** (added on the same day, after the result of I). While it runs, own view reads one thing from the real database: what people have shared, and whom they have let in. `adf/decoy/live.py` asks a PostgreSQL server for it, reading only, in one transaction, and asks again when another transaction
+has finished. `check` and `serve` therefore work with PostgreSQL too. `python -m tools.postgres_eval --sessions 2`, kept aside 1_520_000: goals 1 to 3 as above, and
+
+4. The trial of own view lets no value of others out on either database, and leaves the same answers unchanged.
 
 ## 7. Paper outline
 
@@ -1354,7 +1403,7 @@ CCGE if it allows online presentation, otherwise ICCCA. The user wrote to CCGE o
   before (0.12 for such a one now). Without that it is 0.83 to 0.86, just at the limit, and then even the length of the name decides: `d'Angelo` is moved and `O'Connell` is not. Semester 7
   reported no such diversions because its honest visitors search often. The number was measured correctly; the claim must say so. Fixing it means refitting the meter.
   *Since 2026-12-30:* or telling the meter that O'Brien is a name (`application.names_with_apostrophe`, `adf/proxy/names.py`): 0 of 20 in every row. The meter itself is as it was.
-- The generated twin covers SQLite only. It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
+- The generated twin is worked out in SQLite; PostgreSQL goes through a mirror (I). It recognises a password stored as it is, as a plain digest, or salted by Werkzeug, Django
   or bcrypt (`adf/decoy/stored_password.py`). Salted ones are covered by tests only: neither test application uses one.
 - An account registered *after* the twin was built does not exist in it. Its token still
   works there, but signing in again does not. (Without own view. With it they are in the twin too.)

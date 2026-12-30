@@ -20,7 +20,7 @@ from adf.protect.breach import Breach, Sent, from_log, investigate
 from adf.protect.judge import Judge, Verdict
 from adf.protect.learn import Learnt
 from adf.protect.site import Site
-from adf.protect.teach import Lesson, Visit, first_moved, names_in, read, site_dialect, teach, verdicts_on, visits
+from adf.protect.teach import About, Lesson, Visit, first_moved, read, site_dialect, teach, verdicts_on, visits
 
 MOST = 20
 
@@ -68,7 +68,7 @@ def _seen_by_detector(v: Visit | None) -> str:
     return "would have moved them" if first_moved(v, None, None) is not None else "had not noticed them"
 
 
-def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, names: set[str], words: set[str] = frozenset(), not_hostile: Iterable[str] = (), most: int = MOST) -> Day:
+def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: About, not_hostile: Iterable[str] = (), most: int = MOST) -> Day:
     logs = list(logs)
     sent = from_log(logs, everybody=True)
     if not sent:
@@ -87,7 +87,7 @@ def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, names: 
     with ThreadPoolExecutor(2) as pool:                 # each of them has copies of its own
         found = list(pool.map(lambda x: investigate(site, learnt, by[x[1].session], seed=seed + 1 + x[0]), enumerate(hostile[:most])))
     cases = [Case(v, by[v.session], found[n] if n < len(found) else None, _seen_by_detector(of.get(v.session))) for n, v in enumerate(hostile)]
-    return Day(len(sent), len(verdicts), sent[0].at, max(s.at for s in sent), cases, teach(seen, names, words), len(judge.unlike_the_log), judge.seconds + sum(b.seconds for b in found), bool(learnt.settings))
+    return Day(len(sent), len(verdicts), sent[0].at, max(s.at for s in sent), cases, teach(seen, known), len(judge.unlike_the_log), judge.seconds + sum(b.seconds for b in found), bool(learnt.settings))
 
 
 # -- the page ---------------------------------------------------------------------------------
@@ -102,8 +102,8 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;font-weight:600;margin:0 0
 h2{font-size:1.2rem;font-weight:600;margin:2.75rem 0 .75rem;padding-top:.75rem;border-top:2px solid var(--ink)}
 h3{font-size:1rem;margin:0 0 .35rem;overflow-wrap:anywhere}
 p,li{max-width:44rem}
-.soft{color:var(--soft)}.bad{color:var(--mark)}.good{color:var(--good)}
-code,td.what,.asks{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.soft,.what{color:var(--soft)}.bad{color:var(--mark)}.good{color:var(--good)}
+code,.what,.asks{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line)}
@@ -151,18 +151,20 @@ def page(day: Day) -> str:
         head, first = "Nobody got private data of anybody else", ""
     else:
         head = f"{n} visitor{'s' if n > 1 else ''} got private data of {len(people)} {'people' if len(people) != 1 else 'person'}"
-        first = "<p>Tell the people in the first table. Then look at each visitor: somebody whose work it is to see others' data is named here too, and can be excused with <code>--not-hostile</code>.</p>"
+        first = "<p>Look at each visitor first: somebody whose work it is to see others' data is named here too, and can be excused with <code>--not-hostile</code>. Then tell the people in the table.</p>"
         if day.own_view:
             first += ('<p class="good">If the site was served with own view at the time, what these visitors saw was invented, and this page says what would have left without it. '
                       "Then nobody has to be told anything.</p>")
     parts = [f"<h1>{head}</h1>", f'<p class="soft">{day.requests} requests of {day.visitors} visitors, {_e(day.began[:16].replace("T", " "))} to {_e(day.ended[:16].replace("T", " "))}. '
              f"All of them were made again on copies of the site in {day.seconds:.0f} seconds. The site itself was not touched.</p>", first]
     if people:
-        rows = "".join(f'<tr><td>{_e(who)}</td><td class="what">{_e(", ".join(sorted(what)))}</td><td>{len(set().union(*what.values()))}</td></tr>' for who, what in sorted(people.items()))
-        parts.append(f'<h2>Whose data it was</h2><div class="scroll"><table><tr><th>Person</th><th>What</th><th>Visitors who got it</th></tr>{rows}</table></div>')
+        number = {c.verdict.session: k for k, c in enumerate(day.cases, 1)}
+        by_whom = lambda what: ", ".join(map(str, sorted(number[s] for s in set().union(*what.values()))))
+        rows = "".join(f'<tr><td>{_e(who)}<div class="what">{_e(", ".join(sorted(what)))}</div></td><td>{by_whom(what)}</td></tr>' for who, what in sorted(people.items()))
+        table = f'<h2>Whose data it was</h2><div class="scroll"><table><tr><th>Person, and what of theirs</th><th>Got by visitor</th></tr>{rows}</table></div>'
     if n:
-        parts += ["<h2>Who got it</h2>", *(_case(c, k) for k, c in enumerate(day.cases, 1))]
-    if day.lesson and day.lesson.hostile:
+        parts += ["<h2>Who got it</h2>", *(_case(c, k) for k, c in enumerate(day.cases, 1)), table if people else ""]
+    if day.lesson and any(day.lesson.weights):
         said = day.lesson.lines()
         parts.append("<h2>What the detector can learn from it</h2><p>Requests like these are dangerous on this site. <code>serve --taught</code> uses it from then on.</p>"
                      f'<ul class="asks">{"".join(f"<li>{_e(x.strip())}</li>" for x in said[2:-1])}</ul><p>{_e(said[-1])}</p>')

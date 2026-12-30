@@ -3,6 +3,7 @@ A small website as they are built now, for the tests: one page drawn by a script
 files, GraphQL. People decide who sees a post, and let others into their rooms. It has one hole, of a kind found in real ones: the page of posts believes the address.
 
     python tests/modern_app.py PORT FOLDER      (its database is FOLDER/board.db)
+    python tests/modern_app.py PORT postgresql://...
 """
 
 from __future__ import annotations
@@ -65,10 +66,36 @@ def fill(path: Path) -> Path:
     return path
 
 
-def make(path: Path) -> FastAPI:
+def fill_postgres(address: str, source: Path) -> None:
+    """What `fill` has put into a SQLite file. Who may see a post is a type of its own here, and the numbers come from counters."""
+    import psycopg
+    schema = SCHEMA.replace("id INTEGER PRIMARY KEY", "id SERIAL PRIMARY KEY").replace("BLOB", "BYTEA").replace("audience TEXT NOT NULL CHECK (audience IN ('PUBLIC', 'TEAM', 'SECRET'))", "audience seen_by NOT NULL")
+    with psycopg.connect(address) as to, sqlite3.connect(source) as db:
+        to.execute("CREATE TYPE seen_by AS ENUM ('PUBLIC', 'TEAM', 'SECRET');" + schema)
+        for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+            found = db.execute(f"SELECT * FROM {table} ORDER BY rowid")
+            for row in found.fetchall():
+                to.execute(f"INSERT INTO {table} VALUES ({', '.join(['%s'] * len(row))})", row)
+            if found.description[0][0] == "id":
+                to.execute(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), (SELECT max(id) FROM {table}))")
+
+
+def _asked_of_postgres(address: str, q: str, a: tuple) -> list[tuple]:
+    import psycopg
+    try:
+        with psycopg.connect(address) as conn:
+            done = conn.execute(q.replace("?", "%s"), a)
+            return done.fetchall() if done.description else []
+    except psycopg.IntegrityError as e:
+        raise sqlite3.IntegrityError(str(e)) from None
+
+
+def make(path: Path | str) -> FastAPI:
     app, tokens = FastAPI(openapi_url=None), {}
 
     def db(q: str, *a) -> list[tuple]:
+        if str(path).startswith("postgresql:"):
+            return _asked_of_postgres(str(path), q, a)
         with sqlite3.connect(path, timeout=10) as conn:
             rows = conn.execute(q, a).fetchall()
         conn.close()
@@ -198,4 +225,4 @@ def make(path: Path) -> FastAPI:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(make(Path(sys.argv[2]) / "board.db"), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+    uvicorn.run(make(sys.argv[2] if sys.argv[2].startswith("postgresql:") else Path(sys.argv[2]) / "board.db"), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

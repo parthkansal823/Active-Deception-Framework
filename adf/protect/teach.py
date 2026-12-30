@@ -10,8 +10,12 @@ What is learnt (adf/features/taught.py) is two numbers per request and one weigh
 
     log-odds = the second detector's + w1 * harm + w2 * targets,        w1, w2 >= 0
 
-so whoever the second detector catches is caught by this one too, and not later. Then the weights are made smaller until nobody whom the judge has cleared and the second
-detector let pass would have been moved in that log. How it does on sessions it has not learnt from is measured by leaving out a fifth of them at a time, and printed.
+so whoever the second detector catches is caught by this one too, and not later. Of all weights with which nobody whom the judge has cleared would have been moved in that log, and
+nobody either who opens everything that is their own, those are taken with which the fewest requests that gave away data would have been answered. How it does on sessions it
+has not learnt from is measured by leaving out a fifth of them at a time, and printed.
+
+One day never shows everything honest visitors do. So what nobody cleared has done counts against somebody only where cleared visitors have been: "GET /orders/7" is what the owner
+of number 7 asks too, and there only how many different ones somebody asks for says something. (Measured by leaving out each honest kind of visitor in turn, docs/SEM8_PLAN.md, H.)
 
 What it cannot know: a session that tried and obtained nothing counts as cleared. Somebody who sends many such requests can make a form of request look harmless,
 and gets back to the second detector as it was, never below it.
@@ -33,7 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
-from adf.decoy.twin import _q
+from adf.decoy.twin import _owners, _q, read_plan
 from adf.features.second import SecondExtractor
 from adf.features.taught import _KEY, _NUMBER, _WORD, ANY, HARM, TARGETS, Memory, Taught, fields_of, kind_of
 from adf.meter import DualMeter
@@ -41,12 +45,15 @@ from adf.meter.meter import MALICE_FEATURES
 from adf.config import costs
 from adf.protect.breach import Sent
 from adf.protect.judge import Verdict
+from adf.protect.learn import Learnt
 from adf.protect.site import Site
 from adf.proxy.dialect import Dialect
 from adf.schema import Record
 
 SECOND = "data/models/meter_second.json"
-FEW, STRENGTH, FOLDS = 4, 10.0, 5
+FEW, FOLDS = 4, 5
+#: What the two weights may be.
+GRID = np.array([(a, b) for a in np.linspace(0, 2, 41) for b in np.linspace(0, 2, 41)])
 
 
 @dataclass
@@ -74,6 +81,8 @@ class Lesson:
         out = [f"{self.hostile} sessions had obtained private data of others, {self.cleared} had not."]
         if not self.hostile:
             return [*out, "Nothing to learn from: the detector stays as it is."]
+        if not any(self.weights):
+            return [*out, "The detector as delivered would have stopped them in time, or nothing would without moving somebody who was cleared. It stays as it is."]
         out += ["Requests that gave it to them, and hardly ever came from anybody else:"]
         out += [f"  {odds:4.1f}  {form}" for form, odds in sorted(self.taught.harm.items(), key=lambda x: -x[1])[:12] if odds > 1]
         out += ["Addresses that show data of others, so asking for many different objects there counts:", *(f"        {r}" for r in self.taught.personal)] if self.taught.personal else []
@@ -94,19 +103,32 @@ def site_dialect(settings: dict[str, str]) -> Dialect:
     return Dialect(settings.get("ADF_APPLICATION__LOGIN_PATH", ""), settings.get("ADF_APPLICATION__USERNAME_FIELD", "username"), names=True, second=True)
 
 
-def names_of(*sites: Site) -> set[str]:
-    """As it was when the log began, and as it is now: somebody who joined in between, or a file they brought, is a name as well."""
-    out: set[str] = set()
-    with tempfile.TemporaryDirectory(prefix="adf-teach-") as d:
-        for n, site in enumerate(sites):
-            site.snapshot(Path(d) / f"{n}.sqlite")
-            out |= names_in(Path(d) / f"{n}.sqlite")
+@dataclass
+class About:
+    """What the database and `learn` say about the site."""
+    names: set[str] = field(default_factory=set)        # what stands in the database
+    words: set[str] = field(default_factory=set)        # the program's own words in its addresses, also if somebody has called a note by one of them
+    own: int = 2                                        # so many things of one kind may be somebody's own: nine of ten people have no more
+
+
+def about(learnt: Learnt, *databases: str | Path) -> About:
+    """The database as it was when the log began, and as it is now: somebody who joined in between, or a file they brought, is a name as well."""
+    out = About(set().union(*map(names_in, databases)), {urllib.parse.unquote(part) for page in learnt.pages for part in page.partition("?")[0].split("/") if part and "{" not in part})
+    for database in databases:
+        with contextlib.closing(sqlite3.connect(f"file:{urllib.parse.quote(str(database))}?mode=ro", uri=True)) as conn:
+            of = _owners(conn, read_plan(conn, overrides=learnt.overrides))
+        most = Counter()
+        for rows in of.values():
+            most |= Counter(person for person in rows.values() if person is not None)
+        out.own = max(out.own, math.ceil(np.quantile(list(most.values()), .9)) if most else 0)
     return out
 
 
-def words_of(pages: Iterable[str]) -> set[str]:
-    """What stands in the addresses `learn` has found. These are the program's words, also if somebody has called a note by one of them."""
-    return {urllib.parse.unquote(part) for page in pages for part in page.partition("?")[0].split("/") if part and "{" not in part}
+def about_sites(learnt: Learnt, *sites: Site) -> About:
+    with tempfile.TemporaryDirectory(prefix="adf-teach-") as d:
+        for n, site in enumerate(sites):
+            site.snapshot(Path(d) / f"{n}.sqlite")
+        return about(learnt, *sorted(Path(d).glob("*.sqlite")))
 
 
 def read(logs: Iterable[str | Path]) -> list[Record]:
@@ -144,7 +166,7 @@ def names_in(database: str | Path, most: int = 200_000) -> set[str]:
     return out
 
 
-def shape_of(seen: list[Visit], names: set[str], words: set[str] = frozenset()) -> Taught:
+def shape_of(seen: list[Visit], known: About) -> Taught:
     """The addresses with names and numbers left out, and the fields that take one of a few words."""
     asks = [r.request for v in seen for r in v.records]
     typed = {value for a in asks for _, value in fields_of(a.query or "", a.body or "", a.content_type or "")}
@@ -153,14 +175,14 @@ def shape_of(seen: list[Visit], names: set[str], words: set[str] = frozenset()) 
         node = tree
         for part in filter(None, a.path.split("/")):
             part = urllib.parse.unquote(part)
-            fixed = part in words or not (_NUMBER.fullmatch(part) or _KEY.fullmatch(part) or part in names or part in typed or part == ANY or kind_of(part) != "{text}" or len(part) > 60)
+            fixed = part in known.words or not (_NUMBER.fullmatch(part) or _KEY.fullmatch(part) or part in known.names or part in typed or part == ANY or kind_of(part) != "{text}" or len(part) > 60)
             node = node.setdefault(part if fixed else ANY, {})
     taught, values = Taught(tree), defaultdict(set)
     for a in asks:
         route = taught.look(a.method, a.path, "").route
         for name, value in fields_of(a.query or "", a.body or "", a.content_type or ""):
             values[f"{route} {name}"].add(value)
-    taught.words = {at: sorted(vs) for at, vs in values.items() if len(vs) <= FEW and all(_WORD.fullmatch(x) and x not in names and kind_of(x) == "{text}" for x in vs)}
+    taught.words = {at: sorted(vs) for at, vs in values.items() if len(vs) <= FEW and all(_WORD.fullmatch(x) and x not in known.names and kind_of(x) == "{text}" for x in vs)}
     return taught
 
 
@@ -177,15 +199,20 @@ def _measure(taught: Taught, seen: list[Visit]) -> list[np.ndarray]:
 
 def _harm(taught: Taught, seen: list[Visit]) -> None:
     hostile, cleared = [v for v in seen if v.hostile], [v for v in seen if not v.hostile]
-    did, got, personal = Counter(), Counter(), set()
+    did, been, got, personal, objects = Counter(), set(), Counter(), set(), set()
     for v in cleared:
-        did.update({taught.look(r.request.method, r.request.path, r.request.query or "", r.request.body or "", r.request.content_type or "").form for r in v.records})
+        looks = [taught.look(r.request.method, r.request.path, r.request.query or "", r.request.body or "", r.request.content_type or "") for r in v.records]
+        did.update({x.form for x in looks})
+        been |= {x.route for x in looks}
     for v in hostile:
         looks = [taught.look(r.request.method, r.request.path, r.request.query or "", r.request.body or "", r.request.content_type or "") for n, r in enumerate(v.records) if n in v.harmful]
         got.update({x.form for x in looks})
         # an injection shows data of others at an address that never does so by itself
-        personal |= {x.route for x in looks if x.target and "{sql}" not in x.form and "{quote}" not in x.form}
-    odds = {form: math.log((n + .5) / (len(hostile) + 1)) - math.log((did[form] + .5) / (len(cleared) + 1)) for form, n in got.items()}
+        named = [x for x in looks if x.target and "{sql}" not in x.form and "{quote}" not in x.form]
+        personal |= {x.route for x in named}
+        objects |= {x.form for x in named if x.route not in been or did[x.form]}
+    # "GET /orders/7" is what its owner asks too. How often is no evidence, only how many different ones. Another way of asking is, if cleared visitors have been there and none of them asked so
+    odds = {form: math.log((n + .5) / (len(hostile) + 1)) - math.log((did[form] + .5) / (len(cleared) + 1)) for form, n in got.items() if form not in objects}
     taught.harm = {form: round(x, 4) for form, x in sorted(odds.items()) if x > 0}
     taught.personal = sorted(personal)
     taught.__post_init__()
@@ -201,36 +228,29 @@ def limit() -> float:
     return high
 
 
-def _weights(seen: list[Visit], measured: list[np.ndarray]) -> np.ndarray:
-    """Logistic regression with the second detector as it is for a start, classes balanced, no weight below 0."""
-    from scipy.optimize import minimize
-    X, z0, y = [], [], []
-    for v, m in zip(seen, measured, strict=True):
-        X.append(m), z0.extend(v.base), y.extend([v.hostile] * len(v.records))
-    X, z0, y = np.vstack(X), np.array(z0), np.array(y, dtype=float)
-    if not 0 < y.sum() < len(y):
+def _weights(seen: list[Visit], measured: list[np.ndarray], own: int) -> np.ndarray:
+    """Of the weights that would have moved nobody cleared, those that leave the fewest harmful requests answered, every session counting the same. Of these the smallest."""
+    border, may, answered = limit() - 1e-3, np.ones(len(GRID), dtype=bool), np.zeros(len(GRID))
+    if not any(v.hostile for v in seen):
         return np.zeros(2)
-    weight, sign = np.where(y == 1, len(y) / (2 * y.sum()), len(y) / (2 * (len(y) - y.sum()))), 2 * y - 1
-
-    def loss(w):
-        z = sign * (z0 + X @ w)
-        return (weight * np.logaddexp(0, -z)).sum() + w @ w / (2 * STRENGTH), -(X.T @ (weight * sign / (1 + np.exp(np.clip(z, -500, 500))))) + w / STRENGTH
-    w = minimize(loss, np.zeros(2), jac=True, method="L-BFGS-B", bounds=[(0, None)] * 2).x
-    # nobody who was cleared, and whom the second detector let pass, is moved in the log it learns from
-    border = limit() - 1e-3
+    usual = [max(v.base) for v in seen if not v.hostile]
+    may &= (float(np.median(usual)) if usual else 0.0) + GRID[:, 1] * (own - 1) <= border              # somebody who opens all that is their own
     for v, m in zip(seen, measured, strict=True):
-        if not v.hostile and max(v.base) < border:
-            more = m @ w
-            with np.errstate(divide="ignore"):
-                room = np.where(more > 0, (border - np.array(v.base)) / np.where(more > 0, more, 1), np.inf)
-            w = w * min(1.0, float(room.min()))
-    return w
+        z = np.array(v.base)[:, None] + m @ GRID.T                                                  # request x weights
+        if v.hostile:
+            over = z > limit() + 1e-3
+            at = np.where(over.any(0), over.argmax(0), len(v.base))                                 # this one is not answered any more
+            answered += (np.array(sorted(v.harmful))[:, None] < at).mean(0)
+        elif max(v.base) < border:                                                                  # or the second detector had moved them already
+            may &= (z <= border).all(0)
+    best = np.lexsort((GRID.sum(1), np.where(may, answered.round(9), np.inf)))[0]
+    return GRID[best] if may[best] else np.zeros(2)
 
 
-def learn(seen: list[Visit], names: set[str], words: set[str] = frozenset()) -> tuple[Taught, np.ndarray]:
-    taught = shape_of(seen, names, words)
+def learn(seen: list[Visit], known: About) -> tuple[Taught, np.ndarray]:
+    taught = shape_of(seen, known)
     _harm(taught, seen)
-    return taught, _weights(seen, _measure(taught, seen))
+    return taught, _weights(seen, _measure(taught, seen), known.own)
 
 
 def first_moved(v: Visit, taught: Taught | None, w: np.ndarray | None) -> int | None:
@@ -240,16 +260,16 @@ def first_moved(v: Visit, taught: Taught | None, w: np.ndarray | None) -> int | 
     return int(over[0]) if len(over) else None
 
 
-def teach(seen: list[Visit], names: set[str], words: set[str] = frozenset(), seed: int = 0) -> Lesson:
+def teach(seen: list[Visit], known: About, seed: int = 0) -> Lesson:
     hostile, cleared = sum(v.hostile for v in seen), sum(not v.hostile for v in seen)
-    taught, w = learn(seen, names, words)
+    taught, w = learn(seen, known)
     lesson = Lesson(taught, (round(float(w[0]), 6), round(float(w[1]), 6)), hostile, cleared)
     if hostile:
         order = random.Random(seed).sample(seen, len(seen))
         caught, moved = Counter(), Counter()
         for k in range(FOLDS):
             out = order[k::FOLDS]
-            left = learn([v for v in seen if v not in out], names, words)
+            left = learn([v for v in seen if v not in out], known)
             for v in out:
                 for name, by in (("as delivered", (None, None)), ("taught", left)):
                     (caught if v.hostile else moved)[name] += first_moved(v, *by) is not None

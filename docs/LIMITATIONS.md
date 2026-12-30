@@ -181,6 +181,24 @@ by their office. It cannot name who obtained nothing, who only wrote or destroye
 to everybody. People who joined after its copies were made are not told apart. The first account somebody signs in to counts as
 their own, also when the password was stolen.
 
+**The taught detector** (`python -m adf.protect teach`, `application.meter: taught`) knows what the judge found on one
+site, and nothing of it holds on another. A thief whose first request already gets everything has it before anybody is
+moved: one request is not enough for the limit. A day without an attack teaches nothing. Whoever is allowed to read
+other people's data has to be named once by a person, or the detector learns that their work is an attack. Somebody who
+knows of it could ask, for days, for things that make honest requests look dangerous; the second detector alone is then
+what is left, since nothing learnt can weaken it, but honest visitors could be moved. We have not tried this.
+
+**What one day shows is not all that honest visitors do.** The first version of the taught detector moved honest visitors of
+three kinds that had not come on the day it learnt from. The second version leaves out each kind in turn and moves none of
+them, except administrators, whom somebody has to name. That was found with visitors we wrote ourselves; people may do things
+we did not think of. Somebody who owns far more than nine of ten people do, and opens all of it at once, can be moved.
+
+**PostgreSQL** works with all commands. Judge, report and teaching were compared on one application, VAmPI, which has two tables
+and is not made for PostgreSQL, and own view on that one and on a small test board. Only the schema `public` is read. Types of an
+extension and partitions were not tried, nor a large database: `learn` copies all of it. While `serve` runs, every
+transaction on that server, also of other databases on it, makes own view ask again what has been shared. A killed command
+leaves its copy, with real data in it, in the temporary folder. MySQL is not supported.
+
 ### 4. Scale
 One machine, seeded; a controlled laboratory measurement (spec §17), not an
 internet-scale one. The sample is no longer "hundreds of sessions per arm": a
