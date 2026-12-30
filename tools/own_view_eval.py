@@ -41,7 +41,7 @@ from tools import twin_eval as T
 from tools import learnt_settings
 from tools.twin_stack import DATABASE, DIALECT, OWN_VIEW, proxy_env, start_copy, start_proxy, two_copies, wait
 
-DEV_SEED, FRESH_SEED = 840_000, 940_000
+DEV_SEED, FRESH_SEED = 840_000, 1_140_000
 #: Shown by the site to anybody: who wrote a review, and what customers say.
 _VARIES = re.compile(r"\"(?:secret|image)\":\"[^\"]*\"|(?<=-)1\d{12}(?=\.\w+)|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z| \+00:00)?|\"_id\":\"\w+\"|eyJ[\w-]+\.[\w-]+\.[\w-]+"
                      r"|\b[0-9a-f]{4}-[0-9a-f]{16}\b")
@@ -249,8 +249,8 @@ def leaves_feedback(v: Compared, rng: random.Random) -> None:
 
 def newcomer(v: Compared, rng: random.Random) -> None:
     n = rng.randint(10_000, 99_999)
-    v.typed = {f"noor{n}@mail.test", f"Noor Newcomer{n}", f"{n} Unseen Road", f"98{n}123", f"510510510{n}00", f"Whiskers{n}"}
-    email, name, street, phone, card, pet = (next(x for x in v.typed if s in x) for s in ("@", "Newcomer", "Road", "98", "5105", "Whiskers"))
+    email, name, street, phone, card, pet = f"noor{n}@mail.test", f"Noor Newcomer{n}", f"{n} Unseen Road", f"98{n}123", f"510510510{n}00", f"Whiskers{n}"
+    v.typed = {email, name, street, phone, card, pet}
     user = v("POST", "/api/Users", json={"email": email, "password": f"pw-{n}-pw", "passwordRepeat": f"pw-{n}-pw",
                                          "securityQuestion": {"id": 1, "question": "?"}, "securityAnswer": pet}).json()["data"]["id"]
     v("POST", "/api/SecurityAnswers", json={"UserId": user, "answer": pet, "SecurityQuestionId": 1})

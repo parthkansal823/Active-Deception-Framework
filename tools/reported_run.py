@@ -1,11 +1,12 @@
 """
 The reported run of the second paper, all of it that needs no GPU, in one command (docs/SEM8_PLAN.md, section 5).
 
-The kept-aside seeds can be used once. So the whole chain is rehearsed first, on development seeds and small:
+The kept-aside seeds can be used once. The first run, tagged `sem8-eval`, used up 910_000 to 1_020_000 and stopped in three steps, so this one
+has others (docs/SEM8_PLAN.md, section 5). The whole chain is rehearsed first, on development seeds and small:
 
     python -m tools.reported_run --rehearse       # a quarter of an hour on an otherwise idle machine; ends with the paper's tables and
                                                   # sentences, marked as drafts
-    git tag sem8-eval
+    git tag sem8-eval-2
     python -m tools.reported_run --check          # says what is missing, runs nothing
     python -m tools.reported_run
 
@@ -30,7 +31,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-TAG = "sem8-eval"
+TAG = "sem8-eval-2"
 #: What must not change between the tag and the run.
 CODE = ("adf", "target_app", "decoy_app", "config", "tools", "data/models")
 

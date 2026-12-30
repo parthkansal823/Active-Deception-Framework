@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -35,12 +36,40 @@ SEEDS_IN_USE = {s for m in (shop, own_view_eval, own_view_vampi, two_identities,
 
 def test_seeds_do_not_meet():
     dev = {portal.DEV_BASE, shop.DEV_SEED, own_view_eval.DEV_SEED, own_view_vampi.DEV_SEED, two_identities.DEV_SEED, apostrophe_portal.DEV_SEED, two_worlds.DEV_SEED,
-           own_view_memos.DEV_SEED, protect_eval.DEV_SEED}
+           own_view_memos.DEV_SEED, protect_eval.DEV_SEED, stranger_eval.DEV_SEED}
     fresh = {portal.FRESH_BASE, shop.FRESH_SEED, own_view_eval.FRESH_SEED, own_view_vampi.FRESH_SEED, two_identities.FRESH_SEED,
              apostrophe_portal.FRESH_SEED, two_worlds.FRESH_SEED, own_view_memos.FRESH_SEED, protect_eval.FRESH_SEED, stranger_eval.FRESH_SEED}
-    assert len(dev) == 8 and len(fresh) == 10, "memos and protect_eval share the seed of their development runs"
-    assert stranger_eval.DEV_SEED - own_view_vampi.FRESH_SEED == 1, "too near, seen on 2026-12-30. Another application and other people: nothing of VAmPI's kept-aside visitors was used"
+    assert len(dev) == 9 and len(fresh) == 10, "memos and protect_eval share the seed of their development runs"
     assert all(abs(a - b) >= 10_000 for a in dev | fresh for b in dev | fresh if a != b)
+
+
+def test_the_seeds_of_the_first_reported_run_are_not_used_again():
+    """It stopped in three steps on 2026-12-30. Only the AI agents (930_000) had not run on theirs."""
+    spent = {910_000, 920_000, *range(940_000, 1_030_000, 10_000)}
+    now = {portal.FRESH_BASE, two_worlds_vampi.SEEDS[1], *(m.FRESH_SEED for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos,
+                                                                                protect_eval, stranger_eval, agents))}
+    assert len(now) == 12 and all(abs(a - b) >= 10_000 for a in now for b in spent | now if a != b) and not now & spent
+    assert R.TAG != "sem8-eval", "that one stays where it is"
+
+
+def test_a_newcomer_fills_every_field_with_what_belongs_in_it():
+    """The first reported run stopped here: 59851 has the 98 in it by which the visitor looked for their telephone number."""
+    for n in (n for n in range(10_000, 100_000) if "98" in str(n) or "510" in str(n) or n % 1000 == 7):
+        sent = {}
+
+        class Visitor:
+            typed: set = set()
+            login = staticmethod(lambda *_: None)
+
+            def __call__(self, method, path, json=None):
+                sent[method, path] = json
+                return SimpleNamespace(json=lambda: {"data": {"id": 1}})
+        v = Visitor()
+        own_view_eval.newcomer(v, SimpleNamespace(randint=lambda a, b, n=n: n))
+        home, card, account = sent["POST", "/api/Addresss"], sent["POST", "/api/Cards"], sent["POST", "/api/Users"]
+        assert (home["mobileNum"], home["streetAddress"], card["cardNum"], account["email"], account["securityAnswer"]) == (
+            int(f"98{n}123"), f"{n} Unseen Road", int(f"510510510{n}00"), f"noor{n}@mail.test", f"Whiskers{n}")
+        assert home["fullName"] == card["fullName"] == f"Noor Newcomer{n}" and len(v.typed) == 6
 
 
 def test_every_file_is_written_once():

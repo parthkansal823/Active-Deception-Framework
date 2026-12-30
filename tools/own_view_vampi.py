@@ -38,7 +38,7 @@ from tools.twin_stack import start_proxy
 from tools import learnt_settings
 from tools.vampi_stack import DATABASE, DIALECT, OWN_VIEW, PEOPLE, copies, proxy_env
 
-DEV_SEED, FRESH_SEED = 850_000, 950_000
+DEV_SEED, FRESH_SEED = 850_000, 1_150_000
 ATTACKER = PEOPLE[-1]
 #: Whose password somebody else changes. Honest visitors never use these accounts.
 VICTIMS = PEOPLE[-7:-1]

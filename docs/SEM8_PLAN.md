@@ -199,7 +199,7 @@ uses are still the portal's.
 Fixed now, before any final number exists.
 
 1. **Rehearse, then tag.** `python -m tools.reported_run --rehearse` runs everything below that needs no GPU, small and on development seeds, up to the paper's
-   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval`.
+   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-2` (`sem8-eval` is the first run, see below).
 2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used. **`python -m tools.reported_run` does the whole first table.** It refuses
    to start on code that differs from the tag, does not repeat a finished step, and writes down every attempt, also a failed one (`data/eval/reported_run.json`).
 
@@ -234,8 +234,13 @@ Fixed now, before any final number exists.
    *Added on 2026-12-30, before any reported run:* memos, Vikunja, and the settings nobody wrote. The paper has a sentence about them, and until now it could only have been filled with development numbers.
    Fixed with it: all of them are reported, whatever comes out, also a trial that does not pass and an application that cannot be done; the questions are answered as `tools/protect_eval.py` has them since 2026-12-29; what is
    compared with the settings by hand is the same visitors. For Vikunja the new seed changes names and texts, not what people do, so it says little more than the run before it.
-   Seeds: 1_000_000 for the visitors of memos, 1_010_000 and 1_020_000 for what `adf.protect` draws. The development runs of Vikunja had 950_001, one beside VAmPI's kept-aside 950_000. That was careless and used nothing up: it is another
+   Seeds: 1_000_000 for the visitors of memos, 1_010_000 and 1_020_000 for what `adf.protect` draws (since the first run: 1_200_000, 1_210_000, 1_220_000). The development runs of Vikunja had 950_001, one beside VAmPI's kept-aside 950_000. That was careless and used nothing up: it is another
    application, with people drawn in another way.
+
+   **The first reported run (2026-12-30, tag `sem8-eval`) stopped in 3 of 21 steps**, because of a fault in a test script: an honest visitor looked for their own telephone number by the "98" in it, and one had been given the number
+   59851. The rehearsal could not show it, with 2 visitors of each kind instead of 12. By rule 4 below the whole run is made again on new seeds: what was 9n0_000 is now 11n0_000, and 1_200_000 to 1_220_000 for memos and
+   `adf.protect`; the AI agents keep 930_000, which nobody has used. Decided when only exit codes and errors had been read, no result. The first run is kept in `data/eval/reported_run_first/`, and the paper says that there was one.
+   Before the second one the steps that broke ran in full size on development seeds.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*

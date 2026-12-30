@@ -27,7 +27,7 @@ from tools.containment_eval import _records
 from tools.timing_equivalence import Portal
 
 #: Development seeds and the ones kept aside for the reported run.
-DEV_SEED, FRESH_SEED = 870_000, 970_000
+DEV_SEED, FRESH_SEED = 870_000, 1_170_000
 #: What they do before the search: so many pages, and whether an ordinary search is one of them.
 BEFORE = {"0": (0, False), "2": (2, False), "5": (5, False), "5, one of them a search": (5, True)}
 PAGES = ["/dashboard", "/directory", "/profile/1", "/files", "/profile/3", "/api/profile/4"]

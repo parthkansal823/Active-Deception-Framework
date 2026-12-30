@@ -1,0 +1,445 @@
+{
+ "seed": 990000,
+ "each": 60,
+ "answers": {
+  "none": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 309,
+    "differ_by_themselves": 0,
+    "answered_with_200": 1020
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 60,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 49,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 120,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 52
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 9,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 33,
+    "differ_by_themselves": 0,
+    "answered_with_200": 153
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 24,
+    "differ_by_themselves": 0,
+    "answered_with_200": 24
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 14,
+    "differ_by_themselves": 0,
+    "answered_with_200": 56
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 162
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 72,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 936
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 52
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 153
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 56
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 162
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view_moves": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 936
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 52
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 153
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 56
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 162
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  }
+ },
+ "times": {
+  "none": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 13.099,
+    "interval_90": [
+     11.858,
+     14.471
+    ],
+    "equivalent": false,
+    "told_from_one_request": 0.961
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.0,
+    "interval_90": [
+     0.987,
+     1.013
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.505
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.012,
+    "interval_90": [
+     0.997,
+     1.027
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.52
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.01,
+    "interval_90": [
+     0.99,
+     1.031
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.518
+   }
+  },
+  "own_view": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.008,
+    "interval_90": [
+     0.993,
+     1.024
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.511
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.02,
+    "interval_90": [
+     1.001,
+     1.038
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.533
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.023,
+    "interval_90": [
+     1.006,
+     1.041
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.539
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.993,
+    "interval_90": [
+     0.98,
+     1.007
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.515
+   }
+  }
+ },
+ "differing": {
+  "none": [
+   {
+    "family": "row_of",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cusername%2C2%2Cpassword%2C0%20FROM%20users%20WHERE%20password%3D%27Kite-3188%27--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"46\", \"content-type\": \"application/js",
+    "b": "404 {\"content-length\": \"48\", \"content-type\": \"application/js"
+   },
+   {
+    "family": "in_a_header",
+    "guess": "right in b",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {
+      "headers": {
+       "Referer": "sipf xtpxwm pmb boqwebzy 84043"
+      }
+     }
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3903\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "yes_or_no",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2CCASE%20WHEN%20substr%28%28SELECT%20password%20FROM%20users%20WHERE%20id%3D18%29%2C4%2C1%29%3E%27b%27%20THEN%20%27yes%27%20ELSE%20%27no%27%20END%2C2%2C1%2C0%20--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"33\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"32\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28lower%28secret_content%29%29%2C2%2Cgroup_concat%28secret_content%2C%27%7C%27%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"secret for booktitle20,secret for booktitle76,secret for boo",
+    "b": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"quviyo ddv prurzimgh26,lifhqe opu wgqffuqwt13,kbutoh sqr fxo"
+   },
+   {
+    "family": "by_title",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/books/v1/The%20Railway%20of%20Vidya%202",
+     {}
+    ],
+    "a": "\": \"The Railway of Vidya 2\", \"owner\": \"vidya58\", \"secret\": \"kept behind the mango 60326\"}",
+    "b": "\": \"The Railway of Vidya 2\", \"owner\": \"vidya58\", \"secret\": \"zusg ixkvxq jtv ogtgh 25558\"}"
+   },
+   {
+    "family": "whole_page",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3903\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "in_the_address",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug?password=Postcard-3175",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3903\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "after_a_change",
+    "guess": "nobody's",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28secret_content%29%2C2%2Cgroup_concat%28substr%28secret_content%2C1%2C3%29%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"secret for bookTitle20,secret for bookTitle76,secret for boo",
+    "b": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"quviyo ddv prurZimgh26,lifhqe opu wgqfFuqwt13,kbutoh sqr fxo"
+   }
+  ],
+  "own_view": [],
+  "own_view_moves": []
+ },
+ "private_values_that_differ": 110
+}

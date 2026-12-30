@@ -32,7 +32,7 @@ from tools.memos_stack import DIALECT, OVERRIDES, OWN_VIEW, PEOPLE, Browser, cop
 from tools.own_view_vampi import summarise
 from tools.twin_stack import start_proxy
 
-DEV_SEED, FRESH_SEED = 900_000, 1_000_000
+DEV_SEED, FRESH_SEED = 900_000, 1_200_000
 ATTACKER, HOST, HONEST = PEOPLE[-1], PEOPLE[0], PEOPLE[1:-1]
 _TIMES = re.compile(r'"dbSize":\d+|<(?:pubDate|updated|created|lastBuildDate)>[^<]*')
 _SECONDS = re.compile(r"\b1[789]\d{8}\b")

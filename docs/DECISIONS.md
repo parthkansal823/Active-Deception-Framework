@@ -2276,4 +2276,8 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow".
   guesses confirmed, by chance. The tool had not been run since that change: the rehearsal is there for this.
 - **memos, Vikunja and the settings nobody wrote are part of the reported run** (decided by the team the same day): five steps more, 21 in all. "It can be put in front of a website it does not know" is a claim of the paper, and
   a claim needs numbers from the reported run like the others. Without them only the two applications made for practice would have had any. All five passed on development seeds.
+- **The first reported run broke off and is made again on new seeds.** 18 of 21 steps finished. Three stopped at an honest visitor whose number, 59851, has in it the "98" by which the script looked for their telephone
+  number (`tools/own_view_eval.py`, `newcomer`; it picked from a set, so it went well in one process and not in another). *Rejected:* starting the three steps again until the order happens to be right, which needs no change
+  of the code but hides a fault; and repairing it while keeping the other 18, which would mix two versions of the code in one table. Rule 4 had been written for this. Nobody had read a result when it was decided.
+  *Lesson:* a rehearsal with 2 visitors of a kind tries the chain, not the visitors. One in twenty-five of these numbers has a 98 in it. A run in full size on development seeds would have found it.
 - **A copy that does not answer still closes the site.** It was asked once more whether it should, since that costs availability. It stays: an error for some seconds can be explained to people, their data in a stranger's hands cannot.

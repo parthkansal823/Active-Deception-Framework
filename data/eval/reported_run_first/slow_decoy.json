@@ -1,0 +1,206 @@
+{
+ "limit_seconds": 10.0,
+ "arms": {
+  "own_view": {
+   "rounds": 16,
+   "slow_query_seconds": 12.4,
+   "values_of_others_before": [],
+   "slow_request": [
+    503,
+    10.0
+   ],
+   "values_of_others": [
+    0,
+    0,
+    0
+   ],
+   "status": [
+    200,
+    200,
+    200
+   ],
+   "with_somebody_honest": {
+    "values_of_others_before": [],
+    "slow_request": [
+     503,
+     10.0
+    ],
+    "values_of_others": [
+     0,
+     0,
+     0
+    ],
+    "status": [
+     200,
+     200,
+     200
+    ],
+    "honest_pages": 25,
+    "honest_answered": 25,
+    "honest_answered_within_a_second": 16,
+    "honest_longest_seconds": 9.7
+   },
+   "untouched_shop": {
+    "values_of_others_before": [],
+    "slow_request": [
+     200,
+     9.5
+    ],
+    "values_of_others": [
+     50,
+     50,
+     50
+    ],
+    "status": [
+     200,
+     200,
+     200
+    ],
+    "honest_pages": 25,
+    "honest_answered": 25,
+    "honest_answered_within_a_second": 16,
+    "honest_longest_seconds": 9.0
+   },
+   "valid": true
+  },
+  "own_view_as_before": {
+   "rounds": 16,
+   "slow_query_seconds": 12.3,
+   "values_of_others_before": [],
+   "slow_request": [
+    502,
+    20.0
+   ],
+   "values_of_others": [
+    50,
+    50,
+    50
+   ],
+   "status": [
+    200,
+    200,
+    200
+   ],
+   "with_somebody_honest": {
+    "values_of_others_before": [],
+    "slow_request": [
+     200,
+     19.4
+    ],
+    "values_of_others": [
+     0,
+     0,
+     0
+    ],
+    "status": [
+     200,
+     200,
+     200
+    ],
+    "honest_pages": 25,
+    "honest_answered": 25,
+    "honest_answered_within_a_second": 16,
+    "honest_longest_seconds": 9.9
+   },
+   "valid": true
+  },
+  "contain": {
+   "rounds": 16,
+   "slow_query_seconds": 12.9,
+   "values_of_others_before": [
+    0,
+    0,
+    0
+   ],
+   "slow_request": [
+    503,
+    10.0
+   ],
+   "values_of_others": [
+    0,
+    0,
+    0
+   ],
+   "status": [
+    200,
+    200,
+    200
+   ],
+   "with_somebody_honest": {
+    "values_of_others_before": [
+     0,
+     0,
+     0
+    ],
+    "slow_request": [
+     503,
+     10.0
+    ],
+    "values_of_others": [
+     0,
+     0,
+     0
+    ],
+    "status": [
+     200,
+     200,
+     200
+    ],
+    "honest_pages": 25,
+    "honest_answered": 25,
+    "honest_answered_within_a_second": 25,
+    "honest_longest_seconds": 0.0
+   },
+   "valid": true
+  },
+  "contain_as_before": {
+   "rounds": 15,
+   "slow_query_seconds": 11.7,
+   "values_of_others_before": [
+    0,
+    0,
+    0
+   ],
+   "slow_request": [
+    502,
+    20.0
+   ],
+   "values_of_others": [
+    50,
+    50,
+    50
+   ],
+   "status": [
+    200,
+    200,
+    200
+   ],
+   "with_somebody_honest": {
+    "values_of_others_before": [
+     0,
+     0,
+     0
+    ],
+    "slow_request": [
+     200,
+     9.9
+    ],
+    "values_of_others": [
+     0,
+     0,
+     0
+    ],
+    "status": [
+     200,
+     200,
+     200
+    ],
+    "honest_pages": 25,
+    "honest_answered": 25,
+    "honest_answered_within_a_second": 25,
+    "honest_longest_seconds": 0.0
+   },
+   "valid": true
+  }
+ }
+}

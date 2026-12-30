@@ -34,7 +34,7 @@ from adf.protect.serve import protected
 from adf.protect.site import Copy, Site, free_ports
 
 #: The first run and the runs after the repairs; and the one kept aside for the reported run.
-DEV_SEED, FRESH_SEED = 950_001, 1_020_000
+DEV_SEED, FRESH_SEED = 950_001, 1_220_000
 API = "/api/v1"
 _FIRST = ["anjali", "bhavesh", "chitra", "deepak", "esther", "farhan", "gauri", "harpreet", "ishaan", "jyoti", "kabir", "lavanya"]
 _THINGS = ["lighthouse", "monsoon", "ferryman", "tamarind", "clockmaker", "banyan", "postcard", "railway"]

@@ -32,7 +32,7 @@ from adf.decoy.twin import Own, load_overlay
 from tools import twin_eval as T
 from tools.own_view_eval import Compared, _content, stack
 
-DEV_SEED, FRESH_SEED = 860_000, 960_000
+DEV_SEED, FRESH_SEED = 860_000, 1_160_000
 #: Where the guesses come from: a stranger's e-mail address, name, number and so on.
 KINDS = ("Users.email", "Users.username", "Users.password", "Addresses.fullName", "Addresses.streetAddress", "Addresses.mobileNum",
          "Addresses.city", "Cards.cardNum")
