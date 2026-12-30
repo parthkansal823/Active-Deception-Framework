@@ -285,6 +285,20 @@ def trace() -> Diagram:
         [("a", "b"), ("b", "c", "", {"exit_": "0,0.5", "entry": "0.5,0"}), ("b", "d", "", {"exit_": "1,0.5", "entry": "0.5,0"}), ("c", "e"), ("d", "f"), ("e", "g"), ("f", "g"), ("g", "h", "yes", {"exit_": "0,0.5", "entry": "0.5,0"}), ("g", "i", "several"), ("g", "j", "nobody", {"exit_": "1,0.5", "entry": "0.5,0"})], vgap=48, hgap=46)
 
 
+def retest() -> Diagram:
+    d = flow("An attack becomes a test", [
+        [("a", "x", "The log of the day,\nand which version ran")], [("b", "p", "The judge: which request obtained or\nchanged what is somebody else's?", 300, 60)], [("c", "p", "Leave out one request after the other,\nas long as the last one still does it", 300, 60)],
+        [("d", "p", "Database and requests with\ninvented people instead", 250, 60), ("e", "p", "Many other ways to ask\nfor the same", 250, 60), ("f", "p", "What honest visitors asked,\nand what they were answered", 250, 60)],
+        [("g", "s", "The test", 200, 74)], [("i", "p", "All of it on copies of the repaired version,\nin which half of the people have other private data", 360, 60)],
+        [("j", "d", "Does an answer still\ndepend on others?", 230, 110), ("k", "d", "Are honest visitors\nanswered as before?", 230, 110)],
+        [("l", "w", "Still open: by the old way,\nor only by another one", 230, 60), ("m", "g", "Repaired", 170, 60), ("n", "w", "Something else\nis broken", 230, 60)]],
+        [("a", "b"), ("b", "c"), ("c", "d", "", {"exit_": "0,0.5", "entry": "0.5,0"}), ("c", "e"), ("c", "f", "", {"exit_": "1,0.5", "entry": "0.5,0"}), ("d", "g", "", {"exit_": "0.5,1", "entry": "0,0.5"}), ("e", "g"), ("f", "g", "", {"exit_": "0.5,1", "entry": "1,0.5"}),
+         ("g", "i"), ("i", "j"), ("i", "k"), ("j", "l", "yes", {"exit_": "0,0.5", "entry": "0.5,0"}), ("j", "m", "no"), ("k", "m", "yes"), ("k", "n", "no", {"exit_": "1,0.5", "entry": "0.5,0"})])
+    d.node("h", "The repaired\nversion", style=STYLES["x"], w=150, h=60, x=60, y=630)
+    d.edge("h", "i", exit_="1,0.5", entry="0,0.5")
+    return d
+
+
 def assistant() -> Diagram:
     return sequence("An assistant that asks for one person", ["Customer", "Chat program", "Language model", "Proxy", "Copies"], [
         ("Customer", "Chat program", "my session, and a question"), ("Chat program", "Language model", "the question, without the session"), ("Language model", "Chat program", "< ask for /people/7"), ("Chat program", "Proxy", "GET /people/7, header: this customer's session"),
@@ -554,7 +568,7 @@ def picture(file: Path, name: str) -> None:
     plt.close(fig)
 
 
-DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, assistant,
+DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, retest, assistant,
                                                      context, data_flow, use_cases, states, packages, deployment, records, protocol, two_worlds)}
 
 

@@ -75,7 +75,7 @@ class Tester(Judge):
 
     def _next(self, i: int) -> bool:
         cleared = self._trial is not None and self._trial.forget()
-        if not (self.apart and i and self.sent[i].session != self.sent[i - 1].session) or [x.version() for x in self._stores] == self._clean:
+        if not (self.apart and i and self._test_of(self.sent[i]) != self._test_of(self.sent[i - 1])) or [x.version() for x in self._stores] == self._clean:
             return cleared
         for store, first in zip(self._stores, self._at_first, strict=True):
             now = store.rows(self.tables)
@@ -97,7 +97,13 @@ class Tester(Judge):
             self._theirs[s.session].append(own)
         if self._trial and (wrote or s.method not in ("GET", "HEAD", "OPTIONS")):
             self._trial.wait()
-            wrong = self._trial.not_theirs(self._trial.touched(), self._theirs[s.session], s.path)
+            touched = self._trial.touched()
+            for x in touched:                                   # an account they have made is theirs from then on, also before they sign in
+                if x.table == self.plan.identity and x.op == "insert" and x.owner is not None:
+                    own = Own()
+                    own.ref = f"p{x.owner}"
+                    self._theirs[s.session].append(own)
+            wrong = self._trial.not_theirs(touched, self._theirs[s.session], s.path)
             if wrong and not self._trial.let_in(wrong, self._theirs[s.session]):
                 self.changes[i] = sorted({str(x) for x in wrong})
 
@@ -111,21 +117,25 @@ class Tester(Judge):
         finally:
             if self._trial:
                 self._trial.close()
-        self.at: dict[str, list[int]] = defaultdict(list)       # session -> its requests
+        by, self.at = defaultdict(list), defaultdict(list)      # by session, and by test: a test may need several visitors
         for i, s in enumerate(self.sent):
-            self.at[s.session].append(i)
-        self.reads = {v.session: set(v.of_others) for v in self.verdicts}
+            by[s.session].append(i)
+            self.at[self._test_of(s)].append(i)
+        self.reads = {by[v.session][n] for v in self.verdicts for n in v.of_others}
         return self.verdicts
 
-    def harm(self, session: str, n: int = -1) -> str:
-        """What the request (the last one) of this visit did with what is others': reads, changes, or nothing."""
-        n = len(self.at[session]) + n if n < 0 else n
-        return "reads" if n in self.reads[session] else "changes" if self.at[session][n] in self.changes else ""
+    def _test_of(self, s: Sent) -> str:
+        return s.session.rpartition("|")[0] if self.apart else s.session
 
-    def answers(self, session: str) -> list[dict]:
+    def harm(self, test: str, n: int = -1) -> str:
+        """What the request (the last one) of this test did with what is others': reads, changes, or nothing."""
+        i = self.at[test][n]
+        return "reads" if i in self.reads else "changes" if i in self.changes else ""
+
+    def answers(self, test: str) -> list[dict]:
         """What was answered, to be compared later with what another version answers."""
         out = []
-        for i in self.at[session]:
+        for i in self.at[test]:
             status, there = self.first[i]
             noise = self.noise[i]
             out.append({"status": status, "drawn": sorted(noise), "says": {} if "*" in noise else {
@@ -240,8 +250,9 @@ class Tests:
         return cls(**d)
 
 
-def _as_visits(visits: dict[str, list[Sent]]) -> list[Sent]:
-    return [replace(s, session=name) for name, steps in visits.items() for s in steps]
+def _as_visits(tests: dict[str, list[Sent]]) -> list[Sent]:
+    """One after the other. In a test the attacker's session is called "", and whoever else is needed for it has another name."""
+    return [replace(s, session=f"{name}|{s.session}") for name, steps in tests.items() for s in steps]
 
 
 # -- making them ----------------------------------------------------------------------------------------------
@@ -269,7 +280,7 @@ class Maker:
         self.small.save(self.folder / "learnt.json")
         as_asked = lambda s: SimpleNamespace(request=SimpleNamespace(method=s.method, path=s.path, query=s.query, body=s.body, content_type=s.kind))
         self.taught = shape_of([Visit(v, [as_asked(self.sent[i]) for i in at]) for v, at in day.at.items()], known)
-        self.logins = {(self.sent[i].session, day.at[self.sent[i].session].index(i)) for i in day.logins}
+        self.hostile = {self.sent[i].session for i in {*day.reads, *day.changes}}
         tests = Tests(self.settings, seed=self.seed, **self.rules)
         self._holes(day, tests)
         self._honest(day, tests)
@@ -289,78 +300,108 @@ class Maker:
         return self.taught.look(s.method, s.path, s.query, s.body, s.kind)
 
     def _holes(self, day: Tester, tests: Tests) -> None:
-        found: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))        # form -> visit -> which of its requests
+        found: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))        # form -> visit -> which requests
         for visit, at in day.at.items():
-            for n in range(len(at)) if visit not in self.not_hostile else ():
-                if does := day.harm(visit, n):
-                    form = FORGED if at[n] in day.borrowed else self._look(self.sent[at[n]]).form.replace("{quote}", "{sql}")
-                    found[form][visit].append(n)
-                    self.does = getattr(self, "does", {}) | {(visit, n): does}
+            for n, i in enumerate(at) if visit not in self.not_hostile else ():
+                if day.harm(visit, n):
+                    found[FORGED if i in day.borrowed else self._look(self.sent[i]).form.replace("{quote}", "{sql}")][visit].append(i)
         forms = sorted(found, key=lambda f: -len(found[f]))
         self.visits_of = {form: sorted(found[form]) for form in forms}
-        for form in forms[MOST:]:
-            tests.lost.append(f"{form} (more than {MOST} kinds)")
-        steps_of = lambda visit, picked: [self.invented.request(self._signed(day, visit, n, any((visit, k) in self.logins for k in picked if k < n))) for n in picked]
-        visits, about_, best, self.forgeries = {}, {}, {}, []
-        for h, form in enumerate(forms[:MOST]):
-            for e, visit in enumerate(sorted(found[form], key=lambda v: found[form][v][0])[:EXAMPLES]):
-                all_ = found[form][visit]
-                if form == FORGED:                              # nobody has to sign in for it, and how it was forged is not in the log
-                    s = steps_of(visit, (all_[0],))[0]
-                    for how in FORGERIES if e == 0 else ():
-                        visits[f"{h}/{how}"], about_[f"{h}/{how}"] = [replace(s, forged=how)], (h, visit, (all_[0],))
-                    continue
-                for n in sorted({all_[0], all_[len(all_) // 2], all_[-1]})[:TRIED]:
-                    signs = [k for k in range(n) if (visit, k) in self.logins and self.sent[day.at[visit][k]].came_in]
-                    wrote = [k for k in range(n) if self.sent[day.at[visit][k]].method not in ("GET", "HEAD", "OPTIONS") and self.sent[day.at[visit][k]].status < 400]
-                    for c, picked in enumerate(dict.fromkeys((*x, n) for x in ((), tuple(signs[-1:]), tuple(signs[:1]), tuple(signs), tuple(wrote[-LONG:]), tuple(range(max(0, n - LONG), n))))):
-                        name = f"{h}/{e}/{n}/{c}"
-                        visits[name], about_[name] = steps_of(visit, picked), (h, visit, picked)
-        if visits:
-            t = self.tester(visits)
-            for name, (h, visit, picked) in about_.items():
-                if t.harm(name) and forms[h] == FORGED:
-                    self.forgeries.append(visits[name][0].forged)
-                if t.harm(name) and (h not in best or len(picked) < len(best[h][1])):
-                    best[h] = visit, picked
-        for _ in range(6):                                      # one of its requests less, as often as that works
-            visits, about_ = {}, {}
-            for h, (visit, picked) in best.items():
-                for k in range(len(picked) - 1) if len(picked) > 1 else ():
-                    visits[f"{h}/{k}"], about_[f"{h}/{k}"] = steps_of(visit, picked[:k] + picked[k + 1:]), (h, visit, picked[:k] + picked[k + 1:])
+        tests.lost += [f"{form} (more than {MOST} kinds)" for form in forms[MOST:]]
+        forms = forms[:MOST]
+        #: What somebody may have changed for a later request: every sign-in, and every change that was not refused.
+        did = [i for i, s in enumerate(self.sent) if s.status < 400 and s.method not in ("GET", "HEAD", "OPTIONS")]
+        best, self.forgeries = {}, []
+        # an example is (visit, its requests by number). First what may do of the visit itself, and only where nothing does also what other visitors have done before
+        for others_too in (False, True):
+            tries: dict[str, tuple[int, str, tuple[int, ...]]] = {}
+            visits: dict[str, list[Sent]] = {}
+            for h, form in enumerate(forms):
+                for e, visit in enumerate(sorted(found[form], key=lambda v: day.at[v].index(found[form][v][0]))[:EXAMPLES] if h not in best else ()):
+                    harmful = found[form][visit]
+                    if form == FORGED:                          # nobody has to sign in for it, and how it was forged is not in the log
+                        s = self._steps(day, visit, harmful[:1])[0]
+                        for how in FORGERIES if e == 0 and not others_too else ():
+                            visits[f"{h}/{how}"], tries[f"{h}/{how}"] = [replace(s, forged=how)], (h, visit, tuple(harmful[:1]))
+                        continue
+                    for i in sorted({harmful[0], harmful[len(harmful) // 2], harmful[-1]})[:1 if others_too else TRIED]:
+                        for c, pick in enumerate(dict.fromkeys(self._picks(day, visit, i, did, others_too))):
+                            name = f"{h}/{e}/{i}/{c}"
+                            visits[name], tries[name] = self._steps(day, visit, (*pick, i)), (h, visit, (*pick, i))
             if not visits:
                 break
-            t, went = self.tester(visits), defaultdict(list)
-            for name, (h, visit, picked) in about_.items():
+            t = self.tester(visits)
+            for name, (h, visit, picked) in tries.items():
                 if t.harm(name):
-                    went[h].append((visit, picked))
-            if not went:
-                break
-            together = {}                                       # all that can go alone, at once
-            for h, some in went.items():
-                visit, picked = best[h]
-                left = [n for n in picked if all(n in x for _, x in some)]
-                if len(some) > 1:
-                    together[h] = visit, tuple(left)
-                best[h] = some[0]
-            if together:
-                t = self.tester({str(h): steps_of(*x) for h, x in together.items()})
-                best |= {h: x for h, x in together.items() if t.harm(str(h))}
-        last = {h: [replace(s, forged=self.forgeries[0]) for s in steps_of(*x)] if forms[h] == FORGED else steps_of(*x) for h, x in best.items()}
+                    if forms[h] == FORGED:
+                        self.forgeries.append(visits[name][0].forged)
+                    if h not in best or len(picked) < len(best[h][1]):
+                        best[h] = visit, picked
+        self._shorten(day, best)
+        last = {h: [replace(s, forged=self.forgeries[0]) for s in self._steps(day, *x)] if forms[h] == FORGED else self._steps(day, *x) for h, x in best.items()}
         t = self.tester({str(h): steps for h, steps in last.items()}) if best else None
-        for h, form in enumerate(forms[:MOST]):
+        for h, form in enumerate(forms):
             if h not in best or not (does := t.harm(str(h))):
-                tests.lost.append(f"{form} ({'the token is not in the log, and none of the usual ways to forge one works' if form == FORGED else 'it did not work again on the copy'})")
+                tests.lost.append(f"{form} ({'the token is not in the log, and none of the usual ways to forge one works' if form == FORGED else 'it did not work again on the copy: it may take something true about a real person'})")
                 continue
-            steps, what = last[h], sorted({x for i in t.at[str(h)][-1:] for x in t.changes.get(i, ())})
+            steps, what = last[h], t.changes.get(t.at[str(h)][-1], ())
             name = f"a forged token ({self.forgeries[0]}), for example with {steps[-1].method} {steps[-1].path}" if form == FORGED else self._called(steps[-1])
             tests.holes.append(Hole(name, form, f"{does}{': ' + ', '.join(what) if what else ''}", len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]]))
         self.say(f"{len(tests.holes)} kinds of holes, {len(tests.lost)} without a test.")
 
-    def _signed(self, day: Tester, visit: str, n: int, signs_in: bool) -> Sent:
+    def _picks(self, day: Tester, visit: str, i: int, did: list[int], others_too: bool) -> list[tuple[int, ...]]:
+        """What may have to come before request i."""
+        if others_too:                                          # honest visitors and this one, then everybody
+            earlier = [k for k in did if k < i]
+            return [tuple([k for k in earlier if self.sent[k].session == visit or self.sent[k].session not in self.hostile][-LONG:]), tuple(earlier[-2 * LONG:])]
+        before = [k for k in day.at[visit] if k < i]
+        signs = [k for k in before if k in day.logins and self.sent[k].came_in]
+        return [(), tuple(signs[-1:]), tuple(signs[:1]), tuple(signs), tuple([k for k in before if k in set(did)][-LONG:]), tuple(before[-LONG:])]
+
+    def _shorten(self, day: Tester, best: dict[int, tuple[str, tuple[int, ...]]]) -> None:
+        """Leave out what can be left out. All that can go by itself is tried together, which mostly works."""
+        whole = set(best)                                       # first other visitors with all they did, later one request after the other
+        for _ in range(10):
+            visits, tries = {}, {}
+            for h, (visit, picked) in best.items():
+                others = sorted({self.sent[i].session for i in picked} - {visit})
+                units = [{i for i in picked if self.sent[i].session == o} for o in others] if h in whole and len(others) > 1 else [{i} for i in picked[:-1]]
+                for k, unit in enumerate(units):
+                    left = tuple(i for i in picked if i not in unit)
+                    visits[f"{h}/{k}"], tries[f"{h}/{k}"] = self._steps(day, visit, left), (h, visit, left)
+            if not visits:
+                return
+            t, went = self.tester(visits), defaultdict(list)
+            for name, (h, visit, left) in tries.items():
+                if t.harm(name):
+                    went[h].append((visit, left))
+            if not went and not whole:
+                return
+            whole &= went.keys()
+            together = {}
+            for h, some in went.items():
+                visit, picked = best[h]
+                if len(some) > 1:
+                    together[h] = visit, tuple(i for i in picked if all(i in left for _, left in some))
+                best[h] = min(some, key=lambda x: len(x[1]))
+            if together:
+                t = self.tester({str(h): self._steps(day, *x) for h, x in together.items()})
+                best |= {h: x for h, x in together.items() if t.harm(str(h))}
+
+    def _steps(self, day: Tester, visit: str, picked: Iterable[int]) -> list[Sent]:
+        """These requests, as the invented people would have made them. What other visitors have typed is replaced where it stands in no database."""
+        picked, names, out = list(picked), {visit: ""}, []
+        for n, i in enumerate(picked):
+            whose = self.sent[i].session
+            s = self._signed(day, i, any(self.sent[k].session == whose and k in day.logins for k in picked[:n]))
+            s = self.invented.request(s) if whose == visit else self.invented.honest(s, self.taught)
+            out.append(replace(s, session=names.setdefault(whose, f"visitor {len(names) + 1}")))
+        return out
+
+    def _signed(self, day: Tester, i: int, signs_in: bool) -> Sent:
         """A request of this visit. It is signed by whoever has signed in before it, and what its token said in the log is only kept if the token was forged or stolen. Without this, a test from
         which the sign-in had been left out was signed as that person all the same, and what they saw of themselves counted as somebody else's (VAmPI, first run)."""
-        s = self.sent[i := day.at[visit][n]]
+        s = self.sent[i]
         return s if i in day.borrowed else replace(s, claims="", signed=s.signed and signs_in)
 
     def _called(self, s: Sent) -> str:
@@ -375,7 +416,7 @@ class Maker:
         known = self._known(tests)
         visits, about_ = {}, {}
         for h, hole in enumerate(tests.holes):
-            signs = {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
+            signs = {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
             forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
             for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs)):
                 visits[f"{h}/{w}"], about_[f"{h}/{w}"] = steps, (hole, how)
@@ -389,7 +430,7 @@ class Maker:
             v["answers"] = t.answers(f"honest/{k}")
         self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
         #: whoever turns out to depend on others here (a page that shows how many they are) says nothing about a repair
-        tests.honest = [v for k, v in enumerate(tests.honest) if not t.reads[f"honest/{k}"] and not any(i in t.changes for i in t.at[f"honest/{k}"])]
+        tests.honest = [v for k, v in enumerate(tests.honest) if not any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"])]
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
                  f"{sum(len(v['steps']) for v in tests.honest)} requests of {len(tests.honest)} honest visits beside them, {len(self.unlike)} answered with another status than in the log.")
 
@@ -446,7 +487,7 @@ class Maker:
 
     def _honest(self, day: Tester, tests: Tests) -> None:
         """Of the visits that took nothing those that ask for the most different things."""
-        left = {v: at for v, at in day.at.items() if len(at) <= LONG and not day.reads[v] and not any(i in day.changes for i in at)
+        left = {v: at for v, at in day.at.items() if len(at) <= LONG and not {*day.reads, *day.changes} & set(at)
                 and not any(kind_of(str(p.value)) in ("{sql}", "{quote}") for i in at for p in other_ways.places(self.sent[i]))}
         forms = {v: {self._look(self.sent[i]).form for i in at if self.sent[i].status < 400} for v, at in left.items()}
         seen, many = set(), 0
@@ -457,7 +498,7 @@ class Maker:
                 continue
             seen |= forms[v]
             many += len(at)
-            tests.honest.append({"steps": [self.invented.honest(self._signed(day, v, n, True), self.taught) for n in range(len(at))], "answers": []})
+            tests.honest.append({"steps": [replace(self.invented.honest(self._signed(day, i, True), self.taught), session="") for i in at], "answers": []})
 
     def _nobody_real(self, tests: Tests) -> None:
         for hole in list(tests.holes):
@@ -466,7 +507,7 @@ class Maker:
                 tests.lost.append(f"{hole.form} ({len(real)} real values could not be taken out of it)")
         tests.honest = [v for v in tests.honest if not self.invented.named_in(v["steps"])]
         for steps in [*(h.steps for h in tests.holes), *(w.steps for h in tests.holes for w in h.ways), *(v["steps"] for v in tests.honest)]:
-            steps[:] = [replace(s, session="", at="", seed=0) for s in steps]
+            steps[:] = [replace(s, at="", seed=0) for s in steps]
 
 
 def _alike(a: str, b: str) -> int:

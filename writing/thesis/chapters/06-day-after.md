@@ -57,6 +57,38 @@ Later, a file turns up: in a forum, or in a mail to people who are told that the
 
 If the guard was put up in the middle of a day, some visitors were answered with real people and later ones with invented people. The log says who answered whom. Without looking at that, real data would be held against somebody who had only ever seen invented people (@sec:res-trace).
 
+## "It is repaired." Is it? {#sec:retest}
+
+Own view keeps an attacker from other people's data, and the hole in the website is still there. Somebody repairs it and says so. The usual proof is to make the old request once more. If it fails, the hole counts as closed, and often it is not: only *that text* is refused now.
+
+The log can do better, because the judge knows which request obtained what belongs to somebody else.
+
+![Flowchart: an attack becomes a test](dia-retest)
+**Figure: An attack becomes a test.** `holes` makes the test from the log, `retest` puts the repaired version through it. Nobody says at any point what the attack was, or what a right answer would be.
+
+**1. Short.** A session may hold a hundred requests. One after the other is left out, as long as the last one still does what it did. What stays is mostly one request, or a sign-in and one request. If what was taken had been written by another visitor on the same day, that visitor's request stays in the test as well.
+
+**2. Without anybody real.** The database of the test holds invented people, and the requests name them too. Whoever repairs the site need not see a patient to do so. What an honest visitor typed freely is replaced as well, because it may be about them.
+
+**3. In many forms.** Beside the request that was used stand others that ask for the same: another person's number, the same in another notation, comments for spaces, each quote twice, a field given two times, another method, another address for the same page. They are taken from what testers generally try, and not from any repair we have seen.
+
+**4. With honest visitors beside them.** What honest visitors asked that day is asked again. Otherwise the best repair would be to switch the page off.
+
+**Table: What `retest` can say of a hole** {tab:retest-words}
+
+| Word | Meaning |
+|---|---|
+| STILL OPEN | The old request still gets, or changes, what is somebody else's |
+| NOT CLOSED | The old request fails, and another way to ask works |
+| UNKNOWN | The test could not begin, for example because nobody can sign in any more |
+| closed | Neither the old request nor any other way gets anything |
+
+The question asked of an answer is the one of @prop:codes: *does it depend on private data of others?* So the test needs no list of right answers, and a repaired version may look quite different. For a request that changes something, the question is whose rows it touched (@sec:trialcopy).
+
+**Forged tokens** need care. The log keeps what a token said and never the token, or the log itself would be a key. If the test signed in properly instead, it would find every version open. So it forges the token as an attacker does: without a signature, with the algorithm "none", with keys that are found in lists. If none of these works on the version that was attacked, there is no test, and the output says so.
+
+A test can show that a hole is open. That it is closed it can only make likely: *there may be a way to ask that nobody has thought of.*
+
 ## One page a day
 
 `python -m adf.protect day` puts all this on one page: who got data of others, whose, who has to be told, and what the detector would learn from it. Together with `watch`, which stands in front of a site and changes nothing, this is the way to begin without risk.

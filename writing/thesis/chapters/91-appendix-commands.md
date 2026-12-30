@@ -13,6 +13,8 @@
 | `teach` | log, backup | two weights and a list of forms | no |
 | `day` | log, backup | one page of all that | no |
 | `trace` | a file, log, backup | whose data it is, and who had it | no |
+| `holes` | log, backup | tests made of the attacks, with invented people only | no |
+| `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
 **Table: Options of `serve`** {tab:options}
 

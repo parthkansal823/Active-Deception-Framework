@@ -598,10 +598,11 @@ class Investigation:
         worlds = self._worlds([(c, seed) for c in cells.values()])
         return {u: {i for i, x in enumerate(self._differs(w)) if x} for u, w in zip(cells, worlds, strict=True)}
 
-    def _differs(self, answers: list[httpx.Response]) -> list[set[tuple]]:
+    def _differs(self, answers: list[httpx.Response], pages: Iterable[httpx.Response] = ()) -> list[set[tuple]]:
+        """`pages`: those of the first copy. Whoever holds one answer for both has compared them already."""
         out = []
-        for a, r, noise in zip(self.first, answers, self.noise, strict=True):
-            out.append(set() if "*" in noise else {p for p in _where(a, _pieces(r)) if re.sub(r"\[\d+\]", "[]", p[0]) not in noise})
+        for a, r, noise, page in zip(self.first, answers, self.noise, pages or [None] * len(answers), strict=True):
+            out.append(set() if "*" in noise or r is page else {p for p in _where(a, _pieces(r)) if re.sub(r"\[\d+\]", "[]", p[0]) not in noise})
         return out
 
     def _readable(self, first, changed, report: Breach) -> dict[object, dict[str, list[int]]]:

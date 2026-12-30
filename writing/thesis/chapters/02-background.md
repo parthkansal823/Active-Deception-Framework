@@ -86,6 +86,9 @@ Language models can be told the wrong thing by whoever writes to them. That a mo
 | Answering only when an answer is due | [@askarov2010predictive], [@zhang2011predictive] |
 | Exchanging values between rows | [@dalenius1982swapping]; that a uniform group gives its members away: [@machanavajjhala2006diversity] |
 | Asking agents about the real site as a control | [@vero2026honeyval] |
+| Making old requests again on a version with a patch and one without | [@kim2012poirot], to find earlier break-ins |
+| That the old attack alone says too little about a repair | [@yu2026patch], [@chen2026blocked], both for programs in C |
+| Leaving out what a failure does not need | [@zeller2002simplifying] |
 
 What we searched, with which words and when, is in `docs/LITERATURE_REVIEW_SEM8.md`. A search cannot show that nobody did a thing. Several papers were read in part or as an abstract only, and that review says which.
 

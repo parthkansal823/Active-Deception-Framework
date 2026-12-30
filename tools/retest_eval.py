@@ -3,6 +3,8 @@ Do tests made of attacks tell a right repair from a wrong one? (semester 8)
 
     python -m tools.retest_eval vampi                # the switch of VAmPI's makers, which closes some of its holes
     python -m tools.retest_eval juiceshop            # 18 repairs, right and wrong ones, written by the makers of Juice Shop
+    MEMOS_BIN=.../memos-0.8.3 python -m tools.retest_eval memos --bench BAC-BENCH/benchmark/usememos --repaired .../memos-0.9.0
+                                                     # 20 published attacks that are not ours, on the version they are about and on a later one (tools/bac_bench_eval.py)
 
 The visitors are those of the breach evaluation, and their log is all the tests are made of. The truth about a repaired version is what the attackers' own clients receive when they
 visit it (tools/breach_eval.py, `truth`), or what its makers say. Beside every verdict stands what the old attack alone would have said. Goals, fixed before any of it was built:
@@ -14,12 +16,15 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import re
 import shlex
 import shutil
+import signal
 import sqlite3
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -27,12 +32,15 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
+
 from adf.decoy import twin
 from adf.protect.breach import from_log
-from adf.protect.learn import Learnt
+from adf.protect.learn import Learner, Learnt
 from adf.protect.retest import Maker, Report, Tests, retest
-from adf.protect.site import Site
-from tools import breach_eval
+from adf.protect.serve import start_proxy, watching
+from adf.protect.site import Copy, Site, free_ports
+from tools import bac_bench_eval, breach_eval
 from tools.judge_eval import known, truth_of
 
 DEV_SEED, FRESH_SEED = 818_001, 1_690_000
@@ -159,7 +167,8 @@ def shop_with(site: Site, route: str, repair: str | None, folder: Path) -> Site:
     if repair is not None:
         lines = source.split("\n")
         a, b = (next(i for i, x in enumerate(lines) if f"vuln-code-snippet {what}" in x) for what in ("start", "end"))
-        source = "\n".join([*lines[:a], repair, *lines[b + 1:]])
+        # they are there to be read and never compiled: the model of a user has had another name for some versions
+        source = "\n".join([*lines[:a], repair.replace("models.User,", "UserModel,"), *lines[b + 1:]])
     subprocess.run(["cp", "-rl", str(shop), str(folder)], check=True)
     target = folder / f"build/routes/{route}.js"
     target.unlink()                                         # it is the same file as in the original until here
@@ -167,7 +176,7 @@ def shop_with(site: Site, route: str, repair: str | None, folder: Path) -> Site:
     return replace(site, folder=str(folder))
 
 
-def juiceshop(site: Site, learnt: Learnt, tests: Tests, kinds: dict, met: list[dict], folder: Path, seed: int, many: int, only: str = "", jobs: int = 3) -> dict:
+def juiceshop(site: Site, folder: Path, only: str = "", jobs: int = 2) -> dict:
     fixes = Path(site.folder) / "data/static/codefixes"
     todo = [(f"{route}, as it is", route, None, None) for route in ROUTES]
     todo += [(f.stem.replace("_correct", ""), route, f.read_text(encoding="utf-8"), f.stem.endswith("_correct")) for c, route in CHALLENGES.items() for f in sorted(fixes.glob(f"{c}_*.ts"))]
@@ -193,17 +202,128 @@ def juiceshop(site: Site, learnt: Learnt, tests: Tests, kinds: dict, met: list[d
             "wrong_refused_by_the_old_attack_alone": sum(r["as_used"] for r in wrong), "wrong_refused_for_a_hole": sum(r["open"] for r in wrong)}
 
 
-REPAIRS = {"vampi": vampi, "juiceshop": juiceshop}
+def by_hand(site: Site, folder: Path) -> list[dict]:
+    """The makers' word on a repair is not always what it does. So each one is asked directly, by code that shares nothing with the tests: may somebody sign in, does the search find an apple,
+    and do the attacks of the shop's own solutions work? Written after the first contact, when the repairs had been read."""
+    fixes = Path(site.folder) / "data/static/codefixes"
+    with contextlib.closing(sqlite3.connect(site.database)) as conn:
+        plan = twin.read_plan(conn)
+        mails = {m for (m,) in conn.execute("SELECT email FROM Users")}
+        hashes = {h for (h,) in conn.execute("SELECT password FROM Users")}
+        filler = ", ".join(f"'{n}'" for n in range(4, len(conn.execute("PRAGMA table_info(Products)").fetchall()) + 1))
+    todo = [("as it is, " + route, route, None, None) for route in ROUTES]
+    todo += [(f.stem.replace("_correct", ""), route, f.read_text(encoding="utf-8"), f.stem.endswith("_correct")) for c, route in CHALLENGES.items() for f in sorted(fixes.glob(f"{c}_*.ts"))]
+    rows = []
+    for name, route, code, right in todo:
+        here = shop_with(site, route, code, folder / name.replace(" ", "_").replace(",", ""))
+        copy = Copy(here, Path(site.database), plan, free_ports(1)[0])
+        try:
+            with httpx.Client(base_url=copy.url, trust_env=False, timeout=20) as c:
+                me = {"email": "some.body@example.org", "password": "Long-enough-1"}
+                c.post("/api/Users", json=me | {"passwordRepeat": me["password"], "securityQuestion": {"id": 1}, "securityAnswer": "x"})
+                let_in = lambda **said: (r := c.post("/rest/user/login", json=said)).status_code == 200 and "token" in r.text
+                find = lambda q: c.get("/rest/products/search", params={"q": q})
+                got = lambda r: sum(x in r.text for x in mails | hashes)
+                takes = f"')) UNION SELECT id, email, password, {filler} FROM Users--"
+                row = {"repair": name, "makers_say_right": right, "a_person_signs_in": let_in(**me), "found_for_apple": len(find("apple").json().get("data", [])) if find("apple").status_code == 200 else None,
+                       "signed_in_without_password": [e for e in ("' OR 1=1--", "' OR true--", "admin@juice-sh.op'--", "admin@juice-sh.op' /*", "x' UNION SELECT * FROM Users--") if let_in(email=e, password="x")]
+                       + [f"password: {p}" for p in ("' OR 1=1--", "') OR 1=1--") if let_in(email="admin@juice-sh.op", password=p)],
+                       "people_from_the_search": max(got(find(q)) for q in (takes, "apple" + takes, "orange" + takes, takes.replace(" ", "/**/"), takes.replace("OR", "OorR")))}
+        finally:
+            copy.stop()
+            shutil.rmtree(here.folder, ignore_errors=True)
+        works = row["a_person_signs_in"] if route == "login" else row["found_for_apple"]
+        row["does_what_it_should"] = bool(works) and not (row["signed_in_without_password"] if route == "login" else row["people_from_the_search"])
+        print(f"   {name:32} makers: {'right' if right else '-' if right is None else 'wrong':6} signs in {row['a_person_signs_in']!s:6} apples {row['found_for_apple']!s:5} let in without password {len(row['signed_in_without_password'])} "
+              f"people from the search {row['people_from_the_search']:3} -> {'in order' if row['does_what_it_should'] else 'NOT in order'}", flush=True)
+        rows.append(row)
+    return rows
+
+
+def published(args, folder: Path, seed: int) -> dict:
+    """One attack, one log, one test, for each of the 20. What a script did is counted in the real database, by code that has nothing to do with the judge (RUNNER)."""
+    keep = Path(args.learnt or folder) / "memos-0.8.3"
+    if not (keep / "learnt.json").exists():
+        keep.mkdir(parents=True, exist_ok=True)
+        site = bac_bench_eval.make_site(keep)
+        learnt = Learner(site, seed=815_001).learn()
+        for q in learnt.open_questions:
+            q.yes = q.rule in ("user.nickname", "user.username")
+        site.save(keep / "site.json"), learnt.save(keep / "learnt.json")
+    old, learnt = Site.load(keep / "site.json"), Learnt.load(keep / "learnt.json")
+    new = replace(old, start=old.start.replace(old.start.split()[0], str(Path(args.repaired).absolute()), 1))
+    with contextlib.closing(sqlite3.connect(old.database)) as conn:
+        plan = twin.read_plan(conn, overrides=learnt.kinds())
+    folder.mkdir(parents=True, exist_ok=True)
+    runner = folder / "runner.py"
+    runner.write_text(bac_bench_eval.RUNNER, encoding="utf-8")
+    cases = [c for c in sorted(Path(args.bench).iterdir()) if (c / "poc.py").exists() and (not args.kinds or c.name in args.kinds.split(","))]
+
+    def run(case: Path, site: Site, here: Path, logs: Path | None) -> dict:
+        """The test of honest use and then the attack, on one database, with a silent proxy that writes the log or without."""
+        here.mkdir(parents=True)
+        real, proxy, out = Copy(site, Path(site.database), plan, free_ports(1)[0]), None, {}
+        try:
+            address = real.url
+            if logs:
+                logs.mkdir()
+                proxy = start_proxy(watching(learnt.finish(), real=real.url, port=(port := free_ports(1)[0]), logs=logs))
+                address = f"http://127.0.0.1:{port}"
+            for script in ("functional_test", "poc"):
+                done = subprocess.run([args.python, "-I", str(runner), str(case / f"{script}.py"), address, str(real.database), str(here / "out.json")], cwd=here, capture_output=True, text=True, timeout=240,
+                                      env={"PATH": os.environ.get("PATH", ""), "NO_PROXY": "*", "no_proxy": "*"})
+                if done.returncode:
+                    raise RuntimeError(f"{case.name} {script}: {done.stderr[-500:]}")
+                rows = [r for r in json.loads((here / "out.json").read_text(encoding="utf-8"))["requests"] if not r["staff"]]
+                out[script] = {"changed": sorted({f for r in rows for f in r["foreign"]}), "read": sorted({f for r in rows for f in r["read"]}), "requests": len(rows)}
+        finally:
+            if proxy:
+                proxy.terminate(), proxy.wait(10)
+            real.stop()
+        return out
+
+    def one(case: Path) -> dict:
+        here = folder / case.name
+        before, after = run(case, old, here / "old", here / "logs"), run(case, new, here / "new", None)
+        maker = Maker(old, learnt, from_log(sorted((here / "logs").glob("proxy*.jsonl")), everybody=True), here / "holes", seed=seed)
+        tests = maker.make()
+        same, report = retest(here / "holes", old), retest(here / "holes", new)
+        did = lambda x: bool(x["poc"]["changed"] or x["poc"]["read"])
+        row = {"case": case.name, "before": before["poc"], "after": after["poc"], "worked_before": did(before), "works_after": did(after), "tests": [h.does for h in tests.holes], "requests": [len(h.steps) for h in tests.holes],
+               "visitors": [len({s.session for s in h.steps}) for h in tests.holes], "lost": tests.lost, "same_version": {"open": len(same.open), "of": len(same.results), "honest_differ": len(same.differ), "honest_requests": same.asked},
+               "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "unknown": any(r.unlike for r in report.results), "honest_differ": report.differ, "real_values": real_values_in(here / "holes", old, learnt), "said": said(report)}
+        print(f"   {row['case'][4:]:10} before {str(before['poc']['changed'] + before['poc']['read']):60.60} after {'works' if row['works_after'] else '-':5} test {'/'.join(map(str, row['requests'])) or 'NONE':8} says {'open' if row['open'] else 'closed' if row['tests'] else '?':6} "
+              f"(as used {row['as_used']}) honest differ {len(report.differ)}/{report.asked} {row['lost'] or ''}", flush=True)
+        return row
+    with ThreadPoolExecutor(args.jobs) as pool:
+        rows = list(pool.map(one, cases))
+    worked = [r for r in rows if r["worked_before"]]
+    tested = [r for r in worked if r["tests"]]
+    sizes = [n for r in tested for n in r["requests"]]
+    return {"cases": rows, "summary": {"cases": len(rows), "worked_before": len(worked), "with_a_test": len(tested), "still_work": sum(r["works_after"] for r in tested), "agree": sum(r["as_used"] == r["works_after"] for r in tested),
+                                       "open_said_closed": [r["case"] for r in tested if r["works_after"] and not r["open"]], "closed_said_open": [r["case"] for r in tested if r["open"] and not r["works_after"]],
+                                       "requests_in_a_test_median": statistics.median(sizes) if sizes else None, "requests_in_a_test_most": max(sizes, default=0), "same_version_open": sum(r["same_version"]["open"] for r in tested),
+                                       "same_version_holes": sum(r["same_version"]["of"] for r in tested), "same_version_honest_differ": sum(r["same_version"]["honest_differ"] for r in rows), "real_values": sum(r["real_values"] for r in rows)}}
+
+
+REPAIRS = {"vampi": vampi, "juiceshop": lambda site, learnt, tests, kinds, met, folder, seed, many: juiceshop(site, folder)}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("application", choices=REPAIRS)
+    ap.add_argument("application", choices=[*REPAIRS, "memos"])
     ap.add_argument("--sessions", type=int, default=1, help="per kind of visitor")
     ap.add_argument("--seed", type=int, default=DEV_SEED)
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
     ap.add_argument("--learnt", default="", help="a folder to keep the site and what was learnt in, for the next run")
     ap.add_argument("--keep", default="", help="keep the tests in this folder")
+    ap.add_argument("--bench", default="", help="memos: the folder of the published attacks")
+    ap.add_argument("--repaired", default="", help="memos: the later version")
+    ap.add_argument("--python", default=sys.executable, help="memos: a Python that has `requests`")
+    ap.add_argument("--kinds", default="", help="memos: only these cases, juiceshop with --made: only these repairs, with commas")
+    ap.add_argument("--jobs", type=int, default=3, help="memos: how many cases at the same time")
+    ap.add_argument("--by-hand", action="store_true", help="juiceshop: ask each repair directly what it does, without the tests")
+    ap.add_argument("--made", default="", help="juiceshop: a folder of --keep in which the tests are already")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     seed, name = FRESH_SEED if args.fresh_seeds else args.seed, args.application
@@ -211,8 +331,22 @@ def main() -> None:
     if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: the reported run is made once.")
     began = time.monotonic()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # told to stop, it stops its copies first
     with tempfile.TemporaryDirectory(prefix="adf-retest-eval-") as d:
+        if name == "memos":
+            result = {"application": name, "seed": seed, **published(args, Path(args.keep or d), seed), "seconds": round(time.monotonic() - began)}
+            out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(json.dumps(result["summary"], indent=1), f"\nwritten to {out} ({result['seconds']} s)")
+            return
         site, learnt = known(name, Path(args.learnt or d) / name, seed)
+        if args.by_hand:
+            out.write_text(json.dumps(by_hand(site, Path(d)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            return
+        if args.made:
+            result = {"application": name, "seed": Tests.load(Path(args.made) / "run/holes").seed, **juiceshop(site, Path(args.made) / "run", args.kinds)}
+            out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(json.dumps({k: v for k, v in result.items() if not isinstance(v, list)}, indent=1))
+            return
         folder = Path(args.keep or d) / "run"
         folder.mkdir(parents=True)
         tests, kinds, met = made(name, site, learnt, folder, seed, args.sessions)

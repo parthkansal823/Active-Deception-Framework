@@ -376,6 +376,7 @@ def main() -> int:
     p.add_argument("--most", type=int, default=50, help="so many visitors are looked into, those who got most first")
     p.set_defaults(do=trace)
     args = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))      # told to stop, a command stops the copies it has started
     return args.do(args)
 
 

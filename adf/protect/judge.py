@@ -96,6 +96,16 @@ def shows(pieces: tuple[int, dict[str, list[str]]], texts: set[str], typed: str)
     return False
 
 
+def _stop(copy) -> None:
+    with contextlib.suppress(Exception):                    # it did not start, and that has been told already
+        copy.result().stop()
+
+
+def _the_same(a, b) -> bool:
+    """Nothing that `_pieces` looks at is different."""
+    return a.status_code == b.status_code and a.content == b.content and a.headers.get("content-type") == b.headers.get("content-type")
+
+
 def _spaced(text: str) -> str:
     return f" {' '.join(filter(None, _WORDS.split(text)))} "
 
@@ -244,7 +254,8 @@ class Judge(Investigation):
                         if [x.version() for x in stores] != version:            # written after the last answer: nobody's evidence, but all copies start from the same
                             self._put_right(stores, meant)
                             version = [x.version() for x in stores]
-                        answers.append(list(pool.map(next, runs)))
+                        said = list(pool.map(next, runs))
+                        answers.append([r if k == 0 or not _the_same(said[0], r) else said[0] for k, r in enumerate(said)])     # kept once: a day of a shop took 5 GB
                         now = [x.version() for x in stores]
                         if now == version and s.method not in ("GET", "HEAD", "OPTIONS"):
                             time.sleep(0.03)                                    # one of them will have begun to write by then, and it is waited for the others
@@ -260,9 +271,7 @@ class Judge(Investigation):
                 for r in runs:
                     with contextlib.suppress(ValueError):               # one of them failed while this one was still asking: that failure is the one to be told
                         r.close()
-                for f in started:
-                    with contextlib.suppress(Exception):
-                        f.result().stop()
+                list(pool.map(_stop, started))                          # all at once: one after the other took a third of the time of a small test
         return answers, left
 
     # adf/protect/retest.py does something at these three moments
@@ -331,8 +340,8 @@ class Judge(Investigation):
             #: Whoever signed in has another password in these copies, since theirs is not in the log, unless the site keeps it as it is: (person, column) -> what stood there
             self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password" and k not in self._as_stored()
                               if (v := self._other(self.seed).get((who.name, c, r))) is not None}
-            self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
-            differs = [self._differs(w) for w in changed]
+            self.noise = [_drawn([a, *(_pieces(r) for r in more if r is not page)]) for a, page, *more in zip(self.first, first, *again, strict=True)]
+            differs = [self._differs(w, first) for w in changed]
         self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
         self.seconds, self.people_there = time.monotonic() - began, len(units)
         unlike = set(self.unlike_the_log)

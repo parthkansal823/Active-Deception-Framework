@@ -360,6 +360,13 @@ Ours comes from the answer: did it depend on private data of somebody else? That
 **An assistant behind own view** (2026-12-30, not in the present paper): that a language model cannot tell what it was never given, and that this is noninterference by construction, is Adams' [S45], who applies [S30] to agents. There the tool is taken away; we leave it and answer with invented people. The comparison is in [IDEAS_SEM8.md](IDEAS_SEM8.md), 5b.
 Adams also describes [S30] in two pages: a program is run once per level, "outputs are produced only in the execution linked to their level; inputs are replaced by default values except in executions at that level or above". That agrees with the sentence in our paper. It is a second hand, so the mark at that sentence stays until somebody has opened [S30] itself.
 
+**A test made of an attack** (2026-12-30, not in the present paper): most parts have parents.
+Making old requests again on a version with a patch and one without is POIROT's [S50], which asks who had used a hole *before* it was closed. We ask afterwards whether it is closed.
+That the old attack alone says too little about a repair is well measured for programs in C: over 40% of the repairs that passed the usual checks failed the tests of the developers [S51], and [S52] looks for the ways round a repair that its makers forgot. Incomplete repairs happen to people too [S53].
+[S54] compares what honest input does before and after. Leaving out what is not needed is delta debugging [S55].
+All of these know that something is wrong by a *crash*, or by a test that somebody wrote. A website that shows a stranger's record does not crash, and the right answer is written nowhere.
+What we have not found: tests made from an ordinary day's log without anybody naming an attack, whose only question is whether an answer *depends on private data of others*, and which contain no real person. That combination is what we claim.
+
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
 ---
@@ -508,6 +515,18 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S48]** R. S. Stanley et al., "An AI Agent Execution Environment to Safeguard User Data" (GAAP), arXiv:2604.19657, 2026 [abstract]. https://arxiv.org/abs/2604.19657
 
 **[S49]** Y. H. Rassul, T. A. Rashid, "AgentShield: Deception-based Compromise Detection for Tool-using LLM Agents," arXiv:2605.11026, 2026 [abstract]. https://arxiv.org/abs/2605.11026
+
+**[S50]** T. Kim, R. Chandra, N. Zeldovich, "Efficient Patch-based Auditing for Web Application Vulnerabilities" (POIROT), *OSDI*, 2012 [abstract]. https://www.usenix.org/conference/osdi12/technical-sessions/presentation/kim
+
+**[S51]** Z. Yu et al., "Patch Validation in Automated Vulnerability Repair" (PVBench, "PoC+" tests), arXiv:2603.06858, 2026 [abstract]. https://arxiv.org/abs/2603.06858
+
+**[S52]** Y. Chen et al., "Blocked Is Not Fixed: Evidence-Aware Selective Acceptance of Cross-Function C/C++ Spatial Out-of-Bounds Patches," arXiv:2612.01207, 2026 [abstract]. https://arxiv.org/abs/2612.01207
+
+**[S53]** Q. Liu et al., "Characteristics, Root Causes, and Detection of Incomplete Security Bug Fixes in the Linux Kernel," arXiv:2511.17799, 2025 [abstract]. https://arxiv.org/abs/2511.17799
+
+**[S54]** L. Sarker, S. K. Lahiri, "DeepDiff: Neuro-Dynamic Regression-Freedom Checking for Security Patch Validation," arXiv:2610.39066, 2026 [abstract]. https://arxiv.org/abs/2610.39066
+
+**[S55]** A. Zeller, R. Hildebrandt, "Simplifying and Isolating Failure-Inducing Input," *IEEE Trans. Software Engineering* 28(2), 2002, pp. 183–200 [known, not read again]. https://doi.org/10.1109/32.988498
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled
