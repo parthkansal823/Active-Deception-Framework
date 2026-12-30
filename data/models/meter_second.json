@@ -1,0 +1,101 @@
+{
+  "fitted_by": "tools/train_second.py, seeds from 700000, 6 parts",
+  "meter_version": "meter-1",
+  "feature_set_version": 4,
+  "automation": {
+    "feature_names": [
+      "auto_interarrival_last",
+      "auto_interarrival_cv",
+      "auto_requests_per_min",
+      "auto_asset_fetch_ratio",
+      "auto_fetched_assets",
+      "auto_browser_header_ratio",
+      "auto_header_count",
+      "auto_ua_is_tool",
+      "auto_ua_stable",
+      "auto_cookie_carried"
+    ],
+    "mean": [
+      0.7485175318315398,
+      1.2170674583741432,
+      2578.4556804603326,
+      0.7640497795540147,
+      0.7590597453476984,
+      0.9254073947111165,
+      8.021057786483839,
+      0.1985798237022527,
+      1.0,
+      0.938050930460333
+    ],
+    "scale": [
+      2.509255528190683,
+      0.7911915149237155,
+      17026.44416122071,
+      0.5642939492698906,
+      0.4276541223236241,
+      0.13891601268036313,
+      0.7640600209170354,
+      0.39893091798033403,
+      1.0,
+      0.24106302562367377
+    ],
+    "weights": [
+      -0.1540310159755226,
+      -0.4369711247662754,
+      -0.0460885379993847,
+      -0.0455701088517058,
+      -0.597777882756425,
+      -4.289803682258667,
+      -1.2564008033523786,
+      1.3683575528586016,
+      0.0,
+      0.6103116557017955
+    ],
+    "bias": -3.837261769315229,
+    "fitted": true
+  },
+  "malice": {
+    "feature_names": [
+      "mal_input_length",
+      "mal_special_char_ratio",
+      "mal_db_keyword_hits",
+      "mal_db_keyword_any",
+      "mal_failed_auth",
+      "mal_error_ratio",
+      "mal_param_mutation",
+      "mal_distinct_usernames"
+    ],
+    "mean": [
+      0.0,
+      0.0,
+      0.03121,
+      0.05585,
+      0.856634,
+      0.01268,
+      0.040518,
+      1.009217
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      0.173885,
+      0.229631,
+      2.206028,
+      0.07984,
+      0.197172,
+      1.268487
+    ],
+    "weights": [
+      0.0,
+      0.0,
+      0.330276,
+      1.602699,
+      0.0,
+      2.798965,
+      0.0,
+      1.990206
+    ],
+    "bias": 0.806979,
+    "fitted": true
+  }
+}

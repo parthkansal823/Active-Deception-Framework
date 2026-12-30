@@ -1,4 +1,4 @@
-"""A small site with a search box that pastes what it is given into its query. For tests/test_breach.py.
+"""A small site with a search box that pastes what it is given into its query. For tests/test_breach.py and tests/test_judge.py.
 
     python -B tests/leaky_app.py PORT DATABASE
 """
@@ -80,6 +80,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         said = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         with sqlite3.connect(sys.argv[2]) as db:
+            if self.path == "/pages":                   # a new page, pasted into the statement as well
+                try:
+                    db.execute(f"INSERT INTO pages (title) VALUES ('{said['title']}')")
+                    return self.answer(200, {"number": db.execute("SELECT max(id) FROM pages").fetchone()[0]})
+                except sqlite3.Error:
+                    return self.answer(500, "error")
             row = db.execute("SELECT username FROM users WHERE username = ? AND password = ?", (said.get("username"), digest(str(said.get("password"))))).fetchone()
         self.answer(*((200, {"token": token(row[0])}) if row else (401, {})))
 

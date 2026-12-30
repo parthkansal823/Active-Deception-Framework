@@ -1,0 +1,104 @@
+{
+ "kept_aside": false,
+ "attacks": {
+  "inputs": 1270,
+  "first": 1037,
+  "second": 705
+ },
+ "mean_share_per_file": {
+  "first": 0.811,
+  "second": 0.465
+ },
+ "harmless": {
+  "inputs": 206,
+  "first": 20,
+  "second": 7
+ },
+ "files": {
+  "sqli-1.e.txt": {
+   "inputs": 11,
+   "first": 8,
+   "second": 0
+  },
+  "sqli-@ru_raz0-20160705.txt": {
+   "inputs": 28,
+   "first": 24,
+   "second": 0
+  },
+  "sqli-arithmetic_blind_sqli.txt": {
+   "inputs": 5,
+   "first": 2,
+   "second": 4
+  },
+  "sqli-arithmetic_variations.txt": {
+   "inputs": 53,
+   "first": 43,
+   "second": 36
+  },
+  "sqli-arneswinnen.net-boolean.txt": {
+   "inputs": 12,
+   "first": 12,
+   "second": 12
+  },
+  "sqli-arneswinnen.net-time.txt": {
+   "inputs": 41,
+   "first": 37,
+   "second": 27
+  },
+  "sqli-comparitiveprecomputation.txt": {
+   "inputs": 14,
+   "first": 3,
+   "second": 0
+  },
+  "sqli-forums.txt": {
+   "inputs": 300,
+   "first": 299,
+   "second": 287
+  },
+  "sqli-fullqueries.txt": {
+   "inputs": 113,
+   "first": 113,
+   "second": 0
+  },
+  "sqli-fuzz-ischi.txt": {
+   "inputs": 300,
+   "first": 294,
+   "second": 42
+  },
+  "sqli-github-123.txt": {
+   "inputs": 1,
+   "first": 1,
+   "second": 0
+  },
+  "sqli-insert_attacks.txt": {
+   "inputs": 5,
+   "first": 5,
+   "second": 0
+  },
+  "sqli-left.txt": {
+   "inputs": 1,
+   "first": 1,
+   "second": 1
+  },
+  "sqli-phpids.txt": {
+   "inputs": 260,
+   "first": 127,
+   "second": 181
+  },
+  "sqli-spiderlabs-201112.txt": {
+   "inputs": 19,
+   "first": 19,
+   "second": 19
+  },
+  "sqli-spiderlabs-201205.txt": {
+   "inputs": 9,
+   "first": 9,
+   "second": 0
+  },
+  "sqli-sqlmap-20160724.txt": {
+   "inputs": 98,
+   "first": 40,
+   "second": 96
+  }
+ }
+}

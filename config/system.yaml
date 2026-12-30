@@ -86,6 +86,8 @@ application:
   # The frozen meter takes long input and failed logins for good signs, so a thousand letters or 150 failures hide an injection.
   # true: it is told no more of them than it was fitted on (adf/proxy/dialect.py). false: everything, as in semester 7.
   within_fitted: false
+  # first: the meter of semester 7, frozen. second: asks a parser whether an input is SQL, instead of counting words and letters (adf/meter/sql_shape.py)
+  meter: "first"
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.

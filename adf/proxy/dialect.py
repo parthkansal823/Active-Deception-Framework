@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from adf import nested
 from adf.decoy.twin import _strings
 from adf.features import SessionFeatureExtractor
+from adf.features.second import BETWEEN, SecondExtractor
 from adf.proxy import multipart, names
 from adf.schema import Record
 
@@ -37,10 +38,11 @@ class Dialect:
     names: bool = False
     #: Tell the meter no more of a good sign than it was fitted on.
     within: bool = False
+    second: bool = False                    # the second detector (adf/features/second.py)
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return _Within() if self.within else SessionFeatureExtractor()
+        return SecondExtractor() if self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -80,7 +82,7 @@ class Dialect:
             out.request.query_params = {**record.request.query_params, "username": [name]}
         elif record.request.body:
             # the values, as for a query string, without JSON's own quotes and braces
-            out.request.body = " ".join(_strings(record.request.body))
+            out.request.body = (BETWEEN if self.second else " ").join(_strings(record.request.body))
         return out
 
     def _username(self, body: str, is_json: bool) -> str:

@@ -1,0 +1,98 @@
+"""The judge names whoever got private data of others, from the log alone, and nobody else."""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+import urllib.parse
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from adf.protect.breach import Sent, codes
+from adf.protect.judge import MANY, Declared, Judge, Verdict
+from adf.protect.learn import Learnt
+from adf.protect.site import Site
+from tests import leaky_app
+
+LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory) -> Site:
+    app = Path(leaky_app.__file__)
+    return Site(f"{sys.executable} -B {app} {{port}} {{database}}", str(leaky_app.fill(tmp_path_factory.mktemp("clinic") / "clinic.db")))
+
+
+def _asks(who: str, q: str) -> Sent:
+    return Sent(who, "GET", "/search", urllib.parse.urlencode({"q": q}), status=200)
+
+
+def _signs_in(who: str, name: str) -> Sent:
+    return Sent(who, "POST", "/login", body=json.dumps({"username": name, "password": "[REDACTED]"}), kind="application/json", status=200)
+
+
+def _adds(who: str, title: str) -> Sent:
+    return Sent(who, "POST", "/pages", body=json.dumps({"title": title}), kind="application/json", status=200)
+
+
+def _me(who: str) -> Sent:
+    return Sent(who, "GET", "/me", signed=True, status=200)
+
+
+def _judged(site: Site, *sent: Sent, **settings) -> dict[str, Verdict]:
+    return {v.session: v for v in Judge(site, Learnt(login=LOGIN), list(sent), seed=5, settings=settings).judge()}
+
+
+def test_everybody_in_one_log_is_judged_by_what_they_obtained(site):
+    """An open dump, one in hexadecimal and one yes or no at a time. Between them people who look at their own page, and look like nothing or like an attack."""
+    out = _judged(site, _signs_in("own", "farouk"), _asks("dump", "zz' UNION SELECT id, email FROM users--"), _me("own"),
+                  _asks("hex", "hours"), _asks("hex", "zz' UNION SELECT id, hex(password) FROM users WHERE id = 6--"),
+                  *(_asks("blind", f"hours%' AND unicode(substr((SELECT password FROM users WHERE id = 7), {k}, 1)) > {n}--") for k in range(1, 4) for n in (52, 56, 98)),
+                  _signs_in("other", "greta"), _me("other"), _asks("words", "please select one from the list"), _asks("noise", "hours' OR 1=1--"),
+                  Sent("riddle", "GET", "/riddle", status=200))
+    assert {s for s, v in out.items() if v.hostile} == {"dump", "hex", "blind"}
+    assert out["hex"].of_others == [1] and out["own"].accounts == ["farouk / farouk@clinic.example"]
+
+
+def test_a_second_account_and_a_forged_token_are_not_their_own(site):
+    out = _judged(site, _signs_in("one", "farouk"), _me("one"), _signs_in("two", "farouk"), _me("two"), _signs_in("two", "greta"), _me("two"),
+                  Sent("forged", "GET", "/me", signed=True, claims='{"sub": "farouk"}', status=200))
+    assert not out["one"].hostile and out["two"].of_others == [2, 3] and out["forged"].hostile, "farouk signing in elsewhere does not make the forged one farouk's"
+
+
+def test_a_login_that_failed_opens_nobodys_data(site):
+    """Some applications refuse with status 200. Typing a victim's name and any password would have made everything of theirs the attacker's own."""
+    refused = replace(_signs_in("s", "greta"), refused=True)
+    out = _judged(site, refused, _asks("s", "zz' UNION SELECT id, email FROM users WHERE id = 7--"), _signs_in("honest", "greta"), _me("honest"))
+    assert out["s"].hostile and not out["s"].accounts and not out["honest"].hostile
+    assert not _judged(site, _signs_in("s", "greta"), _asks("s", "zz' UNION SELECT id, email FROM users WHERE id = 7--"))["s"].hostile, "with the right password it is their own"
+
+
+def test_what_an_attack_leaves_behind_is_held_against_nobody_else(site):
+    """The row is there or not, depending on a password. Everybody after it gets another number, or did in the first version: 11 of 25 honest sessions on a shop."""
+    sneaks = "a'), ((SELECT substr(password, 1, 3) FROM users WHERE id = 4)) --"
+    sometimes = "b') RETURNING CASE WHEN (SELECT unicode(password) % 2 FROM users WHERE id = 9) THEN 1 ELSE abs(-9223372036854775808) END --"
+    out = _judged(site, _adds("early", "Before"), _adds("sneaks", sneaks), _adds("sometimes", sometimes), _adds("late", "After"), _asks("late", ""), _asks("reads", ""))
+    assert out["sneaks"].of_others == [0], "its answer says nothing, what it wrote does"
+    assert not any(out[s].hostile for s in ("early", "late", "reads"))
+
+
+def test_pages_declared_to_show_something_and_how_much_of_it_is_too_much(site):
+    d = Declared("/feedback, =/status, =/member/{id}, /people/{name}, /list/{1-3}, /photos:caption", closed="/people/_all")
+    get = lambda path, **k: Sent("s", "GET", path, **k)
+    assert all(d.shows(get(p)) for p in ("/feedback", "/list/2", "/photos")) and not d.shows(get("/feedback", query="q=x")) and not d.shows(get("/status"))
+    assert all(d.shows_among_others(get(p)) for p in ("/status", "/member/7", "/people/amara")) and not d.shows_among_others(replace(get("/member/7"), method="PUT"))
+    assert not any(d.shows_among_others(get(p)) for p in ("/people/_all", "/people/x' OR 1", "/member/7/keys"))
+    assert _judged(site, _me("x"), Sent("s", "GET", "/me", signed=True, claims='{"sub": "greta"}', status=200), ADF_DECOY__PUBLIC_PAGES="=/me")["s"].looked_up == [0]
+    many = [Sent("s", "GET", "/me", signed=True, claims=json.dumps({"sub": n}), status=200) for n in leaky_app.PEOPLE[:MANY + 3]]
+    out = _judged(site, *many, ADF_DECOY__PUBLIC_PAGES="=/me")["s"]
+    assert out.hostile and out.people_looked_up > MANY and out.of_others[0] >= MANY
+
+
+def test_for_every_two_people_one_copy_tells_them_apart():
+    """What the judge rests on: some copy has the other one changed and them not."""
+    m, by = codes([f"p{i}" for i in range(70)], random.Random(1))
+    assert m == 8 and all(by[b] - by[a] for a in by for b in by if a != b)

@@ -98,7 +98,7 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
     return out
 
 
-def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, many: int, only: str) -> list[dict]:
+def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, many: int, only: str, learnt: Learnt | None = None) -> list[dict]:
     """Every kind of visitor, one after the other, on the bare application. Before each one the database is put aside."""
     import importlib
     make, module = VISITORS[name]
@@ -110,6 +110,8 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
     proxy = None
     try:
         clean = {k: v for k, v in os.environ.items() if not k.startswith("ADF_")}
+        # where one signs in, so that the log can say whether it worked
+        clean |= {k: v for k, v in (learnt.settings if learnt else {}).items() if k.startswith(("ADF_APPLICATION__LOGIN", "ADF_APPLICATION__USERNAME", "ADF_SESSION__APP_"))}
         proxy = start_proxy(clean | {"ADF_MODE": "b2_passive", "ADF_NETWORK__PROXY_PORT": str(p), "ADF_NETWORK__TARGET_UPSTREAM": here.url, "ADF_BAIT__ENABLED": "false",
                                      "ADF_SESSION__FINGERPRINT_FALLBACK": "false", "ADF_LOGGING__LOG_DIR": str(work), "ADF_LOGGING__LABEL_DIR": str(work), "NO_PROXY": "*", "no_proxy": "*"})
         for stream, acts in (("attack", kinds.ATTACKS), ("benign", kinds.BENIGN)):
@@ -191,7 +193,7 @@ def main() -> None:
         site.snapshot(source)
         with contextlib.closing(sqlite3.connect(source)) as conn:
             plan = twin.read_plan(conn, overrides=learnt.overrides)
-        met = sessions(args.application, site, plan, source, work, seed, args.sessions, args.kinds)
+        met = sessions(args.application, site, plan, source, work, seed, args.sessions, args.kinds, learnt)
         print(f"{len(met)} sessions ({time.monotonic() - began:.0f}s)", flush=True)
         logs = sorted(work.glob("proxy*.jsonl"))
         with ThreadPoolExecutor(args.at_once) as pool:

@@ -1,0 +1,268 @@
+"""
+Who read other people's data? A judge that takes its time (semester 8)
+
+    python -m adf.protect judge --site site --log site/logs/proxy.jsonl
+
+A detector that has to decide before the answer leaves sees a request and nothing else. With own view nothing real leaves whether or not anybody is caught, so
+the decision may come later, and look at what a session OBTAINED instead of what it looked like: it is hostile if its answers depended on private data of somebody else.
+
+All requests in the log are made again, all sessions together and in their order, on copies of the application. Some copies have the same data, and show what differs by
+itself. In each of the others half of the people have other private values, and no two people are in the same half (the codes of the breach report). Their own data must
+accuse nobody. So for somebody who signed in only those copies count in which their data is as it was, and for every other person one of these has that person changed:
+two different halves of the same size, neither contains the other. One pass judges everybody.
+
+The copies go through the log in step. An injection may succeed in some of them and not in others, and then a row more or a password less is there for everybody who
+comes later. So after every request that changed something the databases are compared as the answers are: a difference is held against whoever made it, and then put right, so that
+nobody else is accused of it.
+
+What is not held against anybody: values the site shows to everybody, pages declared to do so (decoy.public_pages), and data of up to MANY people on the pages that are declared
+to show public values among others: looking somebody up is not reading the whole list.
+
+The principle, that a copy with other data shows what an answer depends on, is TightLip's (Yumerefendi et al., NSDI 2007), for one program and inside the operating system.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import itertools
+import random
+import re
+import sqlite3
+import tempfile
+import time
+import urllib.parse
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from adf.decoy.twin import _q
+from adf.protect.breach import _SAME, Investigation, Sent, _drawn, _pieces, _short, codes
+from adf.protect.site import Copy, free_ports
+from adf.proxy.ownview import expand
+
+#: Of so many people may somebody get something on declared pages that show more than they are declared for.
+MANY = 5
+
+
+@dataclass
+class Verdict:
+    session: str
+    requests: int
+    accounts: list[str]
+    of_others: list[int] = field(default_factory=list)          # its requests whose answer depended on somebody else, counted from 0
+    looked_up: list[int] = field(default_factory=list)          # the same on a page declared to show public values among others
+    people_looked_up: int = 0                                   # at least so many people that was
+    unsure: int = 0                                             # answers that could not be compared
+    unlike: int = 0                                             # answered with another status than in the log
+
+    @property
+    def hostile(self) -> bool:
+        return bool(self.of_others)
+
+
+class Declared:
+    """The pages that show something to everybody."""
+
+    def __init__(self, pages: str, closed: str = "") -> None:
+        self.whole, self.among, self.closed = set(), [], set(filter(None, map(str.strip, closed.split(","))))
+        for page in filter(None, expand(pages)):
+            only_may, path = page.startswith("="), page.lstrip("=").partition(":")[0]
+            if "{" in path or only_may:
+                self.among.append(re.compile(r"[\w.@-]+".join(map(re.escape, re.split(r"\{\w+\}", path)))))
+            else:
+                self.whole.add(path)
+
+    def shows(self, s: Sent) -> bool:
+        return s.method == "GET" and not s.query and s.path in self.whole
+
+    def shows_among_others(self, s: Sent) -> bool:
+        return s.method == "GET" and not s.query and s.path not in self.closed and any(p.fullmatch(s.path) for p in self.among)
+
+
+class Judge(Investigation):
+    def __init__(self, site, learnt, sent: list[Sent], *, seed: int, settings: dict[str, str] | None = None, **more) -> None:
+        super().__init__(site, learnt, sent, seed=seed, times=2, **more)
+        said = settings if settings is not None else learnt.finish()
+        self.declared = Declared(said.get("ADF_DECOY__PUBLIC_PAGES", ""), said.get("ADF_DECOY__CLOSED_PAGES", ""))
+        self.keys = {k.strip().lower() for k in said.get("ADF_DECOY__KEY_FIELDS", "").split(",") if k.strip()}
+
+    def _typed(self) -> str:
+        return ""                               # what one of them typed may be somebody else's secret
+
+    def _who_is_who(self, by_name: dict) -> list:
+        """For every session by itself."""
+        self.own, self.accounts, self.borrowed, self.posed_as = set(), defaultdict(list), {}, []
+        entered, tricked = defaultdict(set), set()
+        for i, s in enumerate(self.sent):
+            if i in self.logins and s.came_in:
+                if (k := self.logins[i]) is None:
+                    tricked.add(s.session)
+                else:
+                    entered[s.session].add(k)
+                    if not self.accounts[s.session]:            # a second name may have been got here
+                        self.accounts[s.session].append(k)
+            if self.keys and not self.accounts[s.session] and (k := self._key_of(s)) is not None:
+                self.accounts[s.session].append(k)              # another program of theirs, with their key instead of the password
+            if s.claims and (k := self._claimed(s, by_name)) is not None and k not in entered[s.session] and s.session not in tricked:
+                self.borrowed[i] = k
+        return list(set().union(*entered.values()))
+
+    def _key_of(self, s: Sent) -> object:
+        for name, v in urllib.parse.parse_qsl(s.query):
+            if name.lower() in self.keys:
+                for t, _, row in self.people.of_value.get(v, ()):
+                    if t == self.plan.identity:
+                        return self.people.owner[t][row]
+        return None
+
+    def _changed(self, cells: set) -> set:
+        if id(cells) not in self._who_changed:
+            self._who_changed[id(cells)] = {self.unit_of[c] for c in cells}
+        return self._who_changed[id(cells)]
+
+    def _password_seed(self, key: object, cells: set, seed: int) -> int:
+        return seed if key in self._changed(cells) else self.seed
+
+    def _words_in(self, s: Sent, cells: set, seed: int) -> tuple[str, str, str]:
+        """In a copy where their data is different they type the different values. That copy says nothing about them, but what they write there is seen by others."""
+        said = s.path, s.query, s.body
+        for k in self.accounts.get(s.session, ()):
+            if k not in self._changed(cells):
+                continue
+            if (k, seed) not in self._instead:
+                other, out = self._other(seed), {}
+                for cell in self.units[k]:
+                    if isinstance(v := self.values[cell], str) and len(v) >= 4 and isinstance(new := other[cell], str):
+                        out |= {v: new, urllib.parse.quote(v, safe=""): urllib.parse.quote(new, safe=""), urllib.parse.quote_plus(v): urllib.parse.quote_plus(new)}
+                self._instead[k, seed] = out, re.compile("|".join(map(re.escape, sorted(out, key=len, reverse=True))) or r"(?!)")
+            out, pattern = self._instead[k, seed]
+            said = tuple(pattern.sub(lambda m, out=out: out[m[0]], x) for x in said)
+        return said
+
+    # -- all copies in step --------------------------------------------------------------
+
+    def _in_step(self, worlds: list[tuple[set, int]]) -> tuple[list[list], list[set]]:
+        """(for each request what every copy answered, for each request the copies in which it left something else behind)"""
+        self.copies, ports = len(worlds), free_ports(len(worlds))
+        for s in {seed for _, seed in worlds} | {self.seed}:
+            self._other(s)
+        folders = [self.folder / f"w{k}" for k in range(len(worlds))]
+
+        def start(k: int) -> Copy:
+            folders[k].mkdir()
+            self._database(*worlds[k], folders[k] / "world.sqlite")
+            return Copy(self.site, folders[k] / "world.sqlite", self.plan, ports[k])
+        answers, left, copies, runs = [], [], [], []
+        with ThreadPoolExecutor(len(worlds)) as pool:
+            try:
+                started = [pool.submit(start, k) for k in range(len(worlds))]
+                for f in started:
+                    copies.append(f.result())
+                runs = [self._one_by_one(c.url, *w) for c, w in zip(copies, worlds, strict=True)]
+                with contextlib.ExitStack() as opened:
+                    conns = [opened.enter_context(contextlib.closing(sqlite3.connect(c.database, timeout=20, isolation_level=None, check_same_thread=False))) for c in copies]
+                    for c in conns:
+                        c.execute("PRAGMA synchronous = OFF")           # nobody needs these copies after a crash
+                    self.tables = [t for (t,) in conns[0].execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'")]
+                    at_first = [self._rows(c) for c in conns]           # one after the other: threads that read row by row wait for each other, a thousand times longer
+                    #: what is meant to be different: the values each copy started with, wherever they are not those of the first
+                    meant = [{(t, r, n) for t, rows in here.items() for r, row in rows.items() for n, v in enumerate(row) if v != at_first[0][t].get(r, row)[n]} for here in at_first]
+                    version = [0] * len(copies)
+                    self.draws: set = set()                 # (table, column) each copy fills in for itself
+                    for _ in self.sent:
+                        answers.append(list(pool.map(next, runs)))
+                        now = [c.execute("PRAGMA data_version").fetchone()[0] for c in conns]
+                        left.append(self._put_right(conns, meant) if now != version else set())
+                        version = [c.execute("PRAGMA data_version").fetchone()[0] for c in conns]
+            finally:
+                for r in runs:
+                    r.close()
+                for f in started:
+                    with contextlib.suppress(Exception):
+                        f.result().stop()
+        return answers, left
+
+    def _rows(self, conn: sqlite3.Connection) -> dict[str, dict[int, tuple]]:
+        out = {}
+        for t in self.tables:
+            with contextlib.suppress(sqlite3.OperationalError):         # a table without rowid
+                out[t] = {r: tuple(row) for r, *row in conn.execute(f"SELECT rowid, * FROM {_q(t)}")}
+        return out
+
+    def _put_right(self, conns: list[sqlite3.Connection], meant: list[set]) -> set[int]:
+        """Which copies have come to hold something else than the first, beyond what they are meant to. They are given what the first has."""
+        rows, out = [self._rows(c) for c in conns], set()
+        differs = [{(t, r, n) for t, there in rows[0].items() for r in there.keys() | here[t].keys()
+                    for n in ([None] if r not in there or r not in here[t] else [n for n, (a, b) in enumerate(zip(there[r], here[t][r], strict=True)) if a != b and (t, r, n) not in no_matter])}
+                   for here, no_matter in zip(rows, meant, strict=True)]
+        for d in differs[1:_SAME]:
+            self.draws |= {(t, n) for t, _, n in d}
+        for k, d in enumerate(differs):
+            if k >= _SAME and any((t, n) not in self.draws for t, _, n in d):
+                out.add(k - _SAME)
+            # what each copy draws for itself is no evidence, but it is made the same too: the answer to a riddle has to be right in all of them or in none
+            if wrong := {(t, r) for t, r, _ in d}:
+                conn = conns[k]
+                with contextlib.suppress(sqlite3.Error):
+                    conn.execute("PRAGMA foreign_keys = OFF")
+                    conn.execute("BEGIN IMMEDIATE")
+                    for t, r in sorted(wrong):
+                        conn.execute(f"DELETE FROM {_q(t)} WHERE rowid = ?", (r,))
+                    for t, r in sorted(wrong):
+                        if r in rows[0][t]:
+                            row = [rows[k][t][r][n] if (t, r, n) in meant[k] and r in rows[k][t] else v for n, v in enumerate(rows[0][t][r])]
+                            names = [c[1] for c in conn.execute(f"PRAGMA table_info({_q(t)})")]
+                            conn.execute(f"INSERT OR REPLACE INTO {_q(t)} (rowid, {', '.join(map(_q, names))}) VALUES ({', '.join('?' * (len(row) + 1))})", (r, *row))
+                    conn.execute("COMMIT")
+        return out
+
+    def judge(self) -> list[Verdict]:
+        began, self._who_changed, self._instead = time.monotonic(), {}, {}
+        with tempfile.TemporaryDirectory(prefix="adf-judge-") as d:
+            self.folder = Path(d)
+            self._read()
+            units = sorted(self.units, key=str)
+            m, by = codes(units, random.Random(self.seed))
+            worlds = [{cell for cell, u in self.unit_of.items() if g in by[u]} for g in range(m)]
+            answers, left = self._in_step([(set(), self.seed)] * _SAME + [(cells, self.seeds[1]) for cells in worlds])
+            first, *rest = zip(*answers, strict=True)
+            again, changed = rest[:_SAME - 1], rest[_SAME - 1:]
+            self.first = [_pieces(r) for r in first]
+            self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
+            differs = [self._differs(w) for w in changed]
+        self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
+        self.seconds, self.people_there = time.monotonic() - began, len(units)
+        unlike = set(self.unlike_the_log)
+        out, count, met = {}, defaultdict(itertools.count), defaultdict(set)
+        for i, s in enumerate(self.sent):
+            v = out.setdefault(s.session, Verdict(s.session, 0, [self._called(k) for k in self.accounts.get(s.session, ())]))
+            n = next(count[s.session])
+            v.requests = n + 1
+            v.unsure += "*" in self.noise[i]
+            v.unlike += i in unlike
+            counts = [g for g in range(m) if not any(g in by.get(k, ()) for k in self.accounts.get(s.session, ()))]
+            if left[i] & set(counts):
+                v.of_others.append(n)
+                continue
+            if not any(differs[g][i] for g in counts) or self.declared.shows(s):
+                continue
+            if self.declared.shows_among_others(s):
+                # two places that change with different halves belong to different people: at least so many they were
+                v.looked_up.append(n)
+                met[s.session] |= {frozenset(g for g in counts if p in differs[g][i]) for g in counts for p in differs[g][i]}
+                v.people_looked_up = len(met[s.session])
+                if v.people_looked_up <= MANY:
+                    continue
+            v.of_others.append(n)
+        return list(out.values())
+
+
+def lines(verdicts: list[Verdict]) -> list[str]:
+    out = []
+    for v in sorted(verdicts, key=lambda v: not v.hostile):
+        who = f" ({', '.join(v.accounts)})" if v.accounts else ""
+        out.append(f"{'HOSTILE' if v.hostile else 'ok     '}  {v.session}{who}: " + (f"answers to requests {_short(v.of_others)} of {v.requests} depended on private data of others" if v.hostile
+                                                                                   else f"{v.requests} requests, nothing of others")
+                   + (f". NOT CERTAIN: {v.unlike} of them were answered differently than in the log" if v.unlike and not v.hostile else ""))
+    return out

@@ -293,7 +293,8 @@ class Proxy:
                                str(self.cfg.get("application.username_field", "username")),
                                str(self.cfg.get("application.object_path", "") or ""),
                                bool(self.cfg.get("application.names_with_apostrophe", False)),
-                               bool(self.cfg.get("application.within_fitted", False)))
+                               bool(self.cfg.get("application.within_fitted", False)),
+                               self.cfg.get("application.meter", "first") == "second")
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -1148,12 +1149,21 @@ class Proxy:
             rec.response.bytes = len(upstream.content)
         return rec
 
+    def _came_in(self, request, answer) -> str:
+        """Whether a login worked. Some applications refuse with status 200, and whoever reads the log later could not tell (adf/protect/judge.py)."""
+        if not self.dialect.login_path or request.method != "POST" or request.url.path != self.dialect.login_path or answer is None:
+            return ""
+        given = answer.headers.get_list("set-cookie")
+        cookie = str(self.cfg.get("session.app_cookie_name", "") or "")         # the registry knows it only if sessions are linked
+        came = answer.status_code < 400 and (self.sessions.issued(given, answer.content) or cookie and any(re.match(re.escape(cookie) + r"=[^;\s\"]", c) for c in given))
+        return "signed in" if came else "not signed in"
+
     def _log(self, request, body, upstream, state, session_id, fingerprint, *,
              decision, elapsed_ms, fail_open, note="") -> None:
         rec = self._to_record(request, body, upstream, state, session_id)
         rec.session.fingerprint = fingerprint
         rec.response.elapsed_ms = round(elapsed_ms, 3)
-        rec.run.notes = note
+        rec.run.notes = "; ".join(filter(None, (note, self._came_in(request, upstream))))
         # Redacted here, not in _to_record: scoring reads that record first and
         # must see exactly what the client sent.
         if self.cfg.get("logging.redact_credentials", True):
@@ -1241,6 +1251,10 @@ def _applicable_baits(content_type: str, json_notes: frozenset[str] = frozenset(
 # ---------------------------------------------------------------------------
 
 
+#: The first is semester 7's, frozen. The second: docs/SEM8_PLAN.md, F.
+METERS = {"first": "data/models/meter.json", "second": "data/models/meter_second.json"}
+
+
 def create_app(proxy: Proxy | None = None) -> FastAPI:
     from contextlib import asynccontextmanager
     from pathlib import Path
@@ -1253,7 +1267,12 @@ def create_app(proxy: Proxy | None = None) -> FastAPI:
             # serve traffic (fail open), so a missing meter is not fatal.
             meter = None
             policy = None
-            model_path = Path("data/models/meter.json")
+            which = system().get("application.meter", "first")
+            if which not in METERS:
+                raise ValueError(f"application.meter is {which!r}; it can be {' or '.join(METERS)}")
+            model_path = Path(METERS[which])
+            if which != "first" and not model_path.exists():        # nobody chose the first one instead
+                raise FileNotFoundError(model_path)
             if system().scoring_enabled and model_path.exists():
                 meter = DualMeter.load(model_path)
                 policy = DecisionPolicy.from_config()

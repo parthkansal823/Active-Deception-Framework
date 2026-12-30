@@ -34,7 +34,7 @@ import tempfile
 import time
 import urllib.parse
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -75,6 +75,11 @@ class Sent:
     claims: str = ""                        # what the token in it said. The token itself is not in the log
     status: int = 0
     at: str = ""
+    refused: bool = False                   # a login that did not work, whatever its status was
+
+    @property
+    def came_in(self) -> bool:
+        return self.status < 400 and not self.refused
 
     def text(self) -> str:
         """Everything they typed, as the application will have read it."""
@@ -84,10 +89,10 @@ class Sent:
         return "\n".join(said)
 
 
-def from_log(files: Iterable[Path], sessions: Iterable[str] = ()) -> list[Sent]:
-    """The requests of these sessions that the application itself answered. Without `sessions`: of all that were caught."""
+def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: bool = False) -> list[Sent]:
+    """The requests of these sessions that the application itself answered. Without `sessions`: of all that were caught, or of `everybody`."""
     records = [json.loads(line) for f in files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
-    wanted = set(sessions) or {r["session"]["session_id"] for r in records if r["session"].get("in_decoy") or r["decision"]["action"] == "divert"}
+    wanted = set(sessions) or {r["session"]["session_id"] for r in records if everybody or r["session"].get("in_decoy") or r["decision"]["action"] == "divert"}
     out, moved = [], set()
     for r in records:
         who, ask, notes = r["session"]["session_id"], r["request"], r["run"].get("notes") or ""
@@ -100,7 +105,7 @@ def from_log(files: Iterable[Path], sessions: Iterable[str] = ()) -> list[Sent]:
             continue
         cookies = dict(c.strip().partition("=")[::2] for c in ask["headers"].get("cookie", "").split(";") if "=" in c)
         out.append(Sent(who, ask["method"], ask["path"], ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
-                        "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or ""))
+                        "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or "", "not signed in" in notes))
     return out
 
 
@@ -281,19 +286,8 @@ class Investigation:
                           conn.execute(f"SELECT {', '.join(map(_q, [who.key, *(c for c, k in who.kinds.items() if k in ('username', 'email'))]))} FROM {_q(who.name)}")}
             by_name = {n.lower(): k for k, names in self.names.items() for n in names}
             self.logins = {i: by_name.get(self._name_in(s).lower()) for i, s in enumerate(self.sent) if s.method == "POST" and login and s.path == login["path"]}
-            entered = list(dict.fromkeys(k for i, k in self.logins.items() if k is not None and self.sent[i].status < 400))
-            # whoever comes in with a second name may have got that one here: only the first is taken for their own, unless somebody knows better
-            says = lambda k, names: bool(names & {str(k), *self.names[k]})
-            self.own = {k for n, k in enumerate(entered) if not says(k, self.not_theirs) and (n == 0 or says(k, self.theirs))}
-            self.borrowed, self.posed_as, tricked = {}, [], set()
-            for i, s in enumerate(self.sent):
-                if s.status < 400 and i in self.logins and self.logins[i] is None:
-                    tricked.add(s.session)              # the same words will open the copies too
-                if s.claims and (k := next((by_name[str(v).lower()] for _, v in twin._fields(s.claims) if str(v).lower() in by_name), None)) is not None and k not in entered:
-                    self.posed_as += [k] if k not in self.posed_as else []
-                    if s.session not in tricked:
-                        self.borrowed[i] = k
-            typed = "\n".join(s.text() for s in self.sent)
+            entered = self._who_is_who(by_name)
+            typed = self._typed()
             words = set(re.split(r"[\s&=,;:\"'{}\[\]()<>]+", typed.lower()))
             self.guessed = {k for k, names in self.names.items() if k not in entered and any(n.lower() in words for n in names)}
             open_, public = self._for_everybody(conn), twin.public_text(conn, self.plan)
@@ -311,6 +305,29 @@ class Investigation:
                 self.units[person if person is not None else f"rows of {cell[0]} that belong to nobody"].add(cell)
         self.unit_of = {cell: u for u, cells in self.units.items() for cell in cells}
         self.values = values
+
+    def _typed(self) -> str:
+        return "\n".join(s.text() for s in self.sent)
+
+    def _who_is_who(self, by_name: dict) -> list:
+        """Whose data is their own, and as whom they acted. Returns the accounts whose password was typed."""
+        entered = list(dict.fromkeys(k for i, k in self.logins.items() if k is not None and self.sent[i].came_in))
+        # whoever comes in with a second name may have got that one here: only the first is taken for their own, unless somebody knows better
+        says = lambda k, names: bool(names & {str(k), *self.names[k]})
+        self.own = {k for n, k in enumerate(entered) if not says(k, self.not_theirs) and (n == 0 or says(k, self.theirs))}
+        self.borrowed, self.posed_as, tricked = {}, [], set()
+        for i, s in enumerate(self.sent):
+            if s.came_in and i in self.logins and self.logins[i] is None:
+                tricked.add(s.session)              # the same words will open the copies too
+            if s.claims and (k := self._claimed(s, by_name)) is not None and k not in entered:
+                self.posed_as += [k] if k not in self.posed_as else []
+                if s.session not in tricked:
+                    self.borrowed[i] = k
+        return entered
+
+    @staticmethod
+    def _claimed(s: Sent, by_name: dict) -> object:
+        return next((by_name[str(v).lower()] for _, v in twin._fields(s.claims) if str(v).lower() in by_name), None)
 
     def _name_in(self, s: Sent) -> str:
         return next((str(v) for n, v in twin._fields(s.body) if n == self.learnt.login["name"]), "") if s.body else ""
@@ -351,20 +368,28 @@ class Investigation:
         return self.twins[seed]
 
     def _database(self, cells: Iterable[Cell], seed: int, out: Path) -> None:
-        other, mine = self._other(seed), self._other(self.seed)
+        other = self._other(seed)
         kinds = self.plan.tables[self.plan.identity].kinds
         passwords = [(self.plan.identity, c, r) for r, k in self.people.owner[self.plan.identity].items() if k in self._signs_in()
                      for c, kind in kinds.items() if kind == "password"]
         shutil.copyfile(self.source, out)
         with contextlib.closing(sqlite3.connect(out)) as conn:
-            for (t, c, r), v in [*((cell, other[cell]) for cell in cells if cell not in passwords), *((cell, mine[cell]) for cell in passwords)]:
+            for (t, c, r), v in [*((cell, other[cell]) for cell in cells if cell not in passwords), *((cell, self._other(self._password_seed(self.people.owner[cell[0]][cell[2]], cells, seed))[cell]) for cell in passwords)]:
                 with contextlib.suppress(sqlite3.IntegrityError):
                     conn.execute(f"UPDATE {_q(t)} SET {_q(c)} = ? WHERE rowid = ?", (v, r))
             conn.commit()
 
+    def _password_seed(self, key: object, cells: set, seed: int) -> int:
+        """Which invented password this account has in a copy where `cells` are different."""
+        return self.seed
+
+    def _words_in(self, s: Sent, cells: set, seed: int) -> tuple[str, str, str]:
+        """Address, query and body, as they are to be sent to such a copy."""
+        return s.path, s.query, s.body
+
     def _signs_in(self) -> set:
         """Accounts whose password was typed. It is not in the log, so in the copies they have one that is known."""
-        return {k for i, k in self.logins.items() if k is not None and self.sent[i].status < 400} | set(self.borrowed.values())
+        return {k for i, k in self.logins.items() if k is not None and self.sent[i].came_in} | set(self.borrowed.values())
 
     def _worlds(self, wanted: list[tuple[set, int]]) -> list[list[httpx.Response]]:
         """All requests, made again on one copy for each (cells that are different, seed)."""
@@ -377,7 +402,7 @@ class Investigation:
                 self._database(cells, seed, Path(d) / "world.sqlite")
                 copy = Copy(self.site, Path(d) / "world.sqlite", self.plan, ports[k])
                 try:
-                    out = self._again(copy.url)
+                    out = self._again(copy.url, cells, seed)
                     if k == 0 and not cells:
                         self.made = self._new_in(copy.database)
                     return out
@@ -398,41 +423,45 @@ class Investigation:
                     out |= {twin._in_json(str(v)) for r, *row in after.execute(f"SELECT rowid, * FROM {_q(t.name)}") if r not in there for v in row if v not in (None, "")}
         return out
 
-    def _again(self, url: str) -> list[httpx.Response]:
+    def _again(self, url: str, cells: set, seed: int) -> list[httpx.Response]:
+        return list(self._one_by_one(url, cells, seed))
+
+    def _one_by_one(self, url: str, cells: set, seed: int) -> Iterator[httpx.Response]:
         browsers: dict[str, Browser] = {}
-        tokens, account, changed, out = {}, {}, {}, []
+        tokens, account, changed = {}, {}, set()
         login = self.learnt.login
         for i, s in enumerate(self.sent):
             b = browsers.setdefault(s.session, Browser(url))
             secrets = [_PASSWORD]
-            if i in self.logins and (key := self.logins[i]) is not None:            # somebody may have changed it a moment ago
-                secrets = [changed[key]] if key in changed else [honey_password(self.seed, key), _PASSWORD] if s.status < 400 else ["wrong-7731"]
+            if i in self.logins and (key := self.logins[i]) is not None:            # somebody may have changed it a moment ago, or somebody else's
+                theirs_now = [honey_password(self._password_seed(key, cells, seed), key), _PASSWORD]
+                secrets = (theirs_now[::-1] if key in changed else theirs_now) if s.came_in else ["wrong-7731"]
             if i in self.borrowed and (s.session, self.borrowed[i]) not in tokens:
-                tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i])
+                tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i], cells, seed)
             token, jar = tokens.get((s.session, self.borrowed[i]) if i in self.borrowed else s.session, ""), dict(b.cookies)
             theirs = {k: token if token and _JWT.fullmatch(v) else v for k, v in s.cookies.items() if k not in jar and k != self.session_cookie}
             b.cookies, b.token = theirs | jar, token if s.signed else ""
-            path = urllib.parse.quote(s.path, safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>") + ("?" + s.query if s.query else "")
+            where, query, body = self._words_in(s, cells, seed)
+            path = urllib.parse.quote(where, safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>") + ("?" + query if query else "")
             for secret in secrets:
                 put = lambda m, secret=secret: urllib.parse.quote(secret) if m[0].startswith("%") else secret
                 try:
-                    r = b(s.method, path, content=_HIDDEN.sub(put, s.body).encode() if s.body else None, headers={"Content-Type": s.kind} if s.kind else {})
+                    r = b(s.method, path, content=_HIDDEN.sub(put, body).encode() if body else None, headers={"Content-Type": s.kind} if s.kind else {})
                 except httpx.HTTPError as e:
                     r = httpx.Response(599, text=type(e).__name__)
-                if r.status_code < 400:
+                if worked := r.status_code < 400 and (i not in self.logins or login["gives"] not in ("jwt", "field") or bool(self._token_in(r))):
                     break
             for name in theirs.keys() & b.cookies.keys():
                 if b.cookies[name] == theirs[name]:
                     del b.cookies[name]
-            if r.status_code < 400 and i in self.logins:
+            if worked and i in self.logins:
                 account[s.session] = self.logins[i]
                 tokens[s.session] = self._token_in(r) or token
             elif r.status_code < 400 and s.method != "GET" and _HIDDEN.search(s.body) and account.get(s.session) is not None:
-                changed[account[s.session]] = _PASSWORD
-            out.append(r)
+                changed.add(account[s.session])
+            yield r
         for b in browsers.values():
             b.close()
-        return out
 
     def _token_in(self, r: httpx.Response) -> str:
         login = self.learnt.login
@@ -440,13 +469,14 @@ class Investigation:
             return (_JWT.search(r.text) or [""])[0]
         return next((str(v) for n, v in twin._fields(r.text) if n == login["called"]), "") if login["gives"] == "field" else ""
 
-    def _token_of(self, url: str, key: object) -> str:
+    def _token_of(self, url: str, key: object, cells: set, seed: int) -> str:
         """A real one, for requests that came with a forged or stolen one."""
         login, b = self.learnt.login, Browser(url)
         try:
             row = next(r for r, k in self.people.owner[self.plan.identity].items() if k == key)
-            name = self.values.get((self.plan.identity, login["column"], row), "")
-            return self._token_in(b("POST", login["path"], **{login["as"]: {login["name"]: name, login["password"]: honey_password(self.seed, key)}}))
+            cell = self.plan.identity, login["column"], row
+            name = self._other(seed)[cell] if cell in cells else self.values.get(cell, "")
+            return self._token_in(b("POST", login["path"], **{login["as"]: {login["name"]: name, login["password"]: honey_password(self._password_seed(key, cells, seed), key)}}))
         finally:
             b.close()
 

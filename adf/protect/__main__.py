@@ -6,6 +6,7 @@ Protect a website with own view, without describing it first.
 
 `learn` starts copies of the application with invented people in them, finds out how it works, asks what it cannot decide, and puts the result on trial.
 `breach` says, when somebody was caught, whose data they had got before that.
+`judge` reads the log and says who got data of others at all, also those nobody had noticed.
 `serve` stands in front of the real one. The folder of the site holds real private data while it serves: protect it like the database.
 """
 
@@ -23,6 +24,7 @@ from pathlib import Path
 
 from adf.protect.breach import from_log, investigate
 from adf.protect.check import Trial
+from adf.protect.judge import Judge, lines
 from adf.protect.learn import Learner, Learnt, make_twin
 from adf.protect.serve import protected
 from adf.protect.site import Site
@@ -118,6 +120,24 @@ def breach(args) -> int:
     return 0 if found.complete else 1
 
 
+def judge(args) -> int:
+    """Everybody in the log, by what they obtained."""
+    folder = Path(args.site)
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.database:
+        site.database = args.database
+    sent = from_log([Path(f) for f in args.log], everybody=True)
+    if not sent:
+        print("The log has no request in it that was answered.")
+        return 0
+    j = Judge(site, learnt, sent, seed=secrets.randbelow(2**31))
+    verdicts = j.judge()
+    print("\n".join(lines(verdicts)))
+    print(f"\n{len(sent)} requests of {len(verdicts)} sessions, made again on {j.copies} copies in {j.seconds:.0f} seconds. {len(j.unlike_the_log)} were answered with another status than in the log.\n"
+          "Not seen: attacks that obtained nothing, and pages everybody may open. Staff who may see everybody are named too. Whose data it was: `breach --session`.")
+    return 1 if any(v.hostile for v in verdicts) else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m adf.protect", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     todo = ap.add_subparsers(required=True)
@@ -151,6 +171,11 @@ def main() -> int:
     p.add_argument("--quiet", action="store_true", help="without the remark about own view")
     p.add_argument("--out", default="", help="write the report there as well, readable by you only")
     p.set_defaults(do=breach)
+    p = todo.add_parser("judge", help="who in the log got private data of others? Takes its time, and needs no detector to have noticed them")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", required=True, help="the proxy's log, proxy.*.jsonl. May be given several times")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.set_defaults(do=judge)
     args = ap.parse_args()
     return args.do(args)
 
