@@ -207,7 +207,7 @@ Fixed now, before any final number exists.
    |---|---|
    | Portal, scripts | `tools.containment_eval --seeds 20 --fresh-seeds` |
    | Portal, honest searches with an apostrophe | `tools.apostrophe_portal --sessions 20 --fresh-seeds` |
-   | Portal, injections behind filler | `tools.padded_portal --sessions 10 --fresh-seeds` (from the third run on) |
+   | Portal, injections behind filler and failed logins | `tools.padded_portal --sessions 10 --fresh-seeds` (from the third run on) |
    | Juice Shop, scripts | `tools.twin_eval --sessions 48 --fresh-seeds` |
    | Own view, Juice Shop, suspects moved; and with `--nobody-moved` | `tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds` |
    | Hiding values instead | the same with `--redact` |
@@ -1015,14 +1015,17 @@ program and needs the repair, its own framework and marks set by the developer; 
 **E. Two ways past the detector** *(written on 2026-12-30 after A to D, when the code was read once more before the third run; a few single tries had been made, no measurement).*
 
 1. **Padding.** The frozen meter takes long input for a sign of an honest visitor: the length of the input has a negative weight, and it was fitted on inputs of at most 83 characters. Beyond that the weight goes on counting. A `UNION SELECT` with 1,000 letters in a comment was
-   let through on the portal and returned all 12 password hashes. In semester 7 and in both reported runs this was open and nobody had tried it. The meter stays frozen. *Repair:* the proxy tells it no longer length than any it was fitted on (`application.longest_input: 83`; off by
-   default, as every earlier number was made without it). *Goal:* an injection with filler is caught as often as the same one without, whatever its length; honest visitors who send long texts are moved no more often than before.
+   let through on the portal and returned all 12 password hashes. In semester 7 and in both reported runs this was open and nobody had tried it. The meter stays frozen. *Repair:* the proxy tells it no longer length than any it was fitted on (off by
+   default, as every earlier number was made without it). *Widened the same day, before the rehearsal:* failed logins have a negative weight too, and 150 of them did the same. So the rule is now about every good sign that can be piled up: the meter is told no more of it than the largest value
+   it was fitted on, 83 characters and 14 failures (`application.within_fitted`). A test fails if a refitted meter has another such feature. *Goal:* an injection with filler is caught as often as the same one without, whatever its length; honest visitors who send long texts are moved no more often than before.
 2. **JSON nested deeper than Python can follow.** The detector stumbles, and semester 7 decided that a detector that stumbles lets the request through ("fails open"). So a request with some thousand brackets beside the injection was answered and not judged. *Repair:* JSON deeper than
    100 levels is refused at the door, and with containment on an answer that could not be judged is not shown, whatever the reason. *Goal:* no request is answered by the real application unjudged; no honest request of any evaluation is refused.
 
+With this the search for ways past the detector ends. It is frozen, others will be found, and they will be written down and not repaired. What is claimed is what happens after its decision, and own view, which needs none.
+
 Own view does not depend on the detector, so neither gets anything out there. Both are measured in the third run (`tools/padded_portal.py`), with the meter as it was beside it.
 
-**What came of it, on development seeds** (2026-12-30, commits `37ca90a` to `80f3249`):
+**What came of it, on development seeds** (2026-12-30, commits `37ca90a` and after):
 
 | | Reported run 2 | Now, development | Goal |
 |---|---|---|---|
@@ -1036,8 +1039,8 @@ Own view does not depend on the detector, so neither gets anything out there. Bo
 | **D** People whose data an attacker got and whom the report does not name | | **0** of 489 in 27 attacks | 0: met |
 | Named without reason | | 0 | counted |
 | Found by searching the answers for the values in the database | | 363 of 489 | compared |
-| **E** Injections caught on the portal beside 1,000 or 5,000 letters of filler | 0 of 72 with the meter as it was | **72 of 72** | as without filler (12 of 12): met |
-| Sessions that got password hashes of others, of 156 with and without filler | 24 (264 hashes) | **0** | 0 |
+| **E** Injections caught on the portal beside 1,000 or 5,000 letters of filler, or after 150 or 400 failed logins | 0 of 96 with the meter as it was | **96 of 96** | as without (12 of 12): met |
+| Sessions that got password hashes of others, of all 204 | 32 (352 hashes) | **0** | 0 |
 | Honest visitors moved who paste long texts | 20 of 80 | 20 of 80 | no more: met |
 
 *What was changed on the way, so that nobody takes the table for a first try:*
@@ -1053,7 +1056,7 @@ Own view does not depend on the detector, so neither gets anything out there. Bo
   What must hold is that nobody is named without reason.
 
 - **E, the 20 honest visitors** all pasted the one sentence written to be difficult: "Please select one of the dates from the list and order by Friday". The frozen meter takes "select ... from" for SQL, with the limit and without. This is a false alarm of the detector that stays.
-- **E, the filler was found by accident.** The brackets of the second hole were let through on Juice Shop at a depth where nothing stumbled yet. They were simply long. On the unprotected order of things one such request returned 55 private facts there.
+- **E, the filler was found by accident.** The brackets of the second hole were let through on Juice Shop at a depth where nothing stumbled yet. They were simply long. Two such requests returned 55 private facts there, in the arm with both rules, and nobody was caught. With the repair they are refused.
 
 *What D cannot see:* data kept outside the database (it only finds values there that it knows), what is read from how long an answer takes, answers that come out differently from the log (it lists them), and columns the copy keeps, such as dates and states. An answer of one bit
 could by chance stay the same under all four other values of its owner: 1 in 16 for a single request, and much less for a reading of many.

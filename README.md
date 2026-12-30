@@ -77,7 +77,7 @@ semester 7 number can still be reproduced.
 | `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. SQLite only |
 | `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Built. Development runs: all 489 people in 27 attacks named, nobody without reason; searching the answers finds 363. In the third reported run |
 | Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired or answered on development seeds ([SEM8_PLAN.md](docs/SEM8_PLAN.md)). In the third reported run |
-| An attacker who hides an injection behind 1,000 letters of filler | Found by us: the frozen meter let 72 of 72 pass (also in semester 7). Repaired without refitting it: 72 of 72 caught on development seeds. In the third reported run |
+| An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 96 of 96 pass (it is semester 7's). Repaired without refitting it: 96 of 96 caught on development seeds. In the third reported run |
 | An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
 | Reported run on fresh seeds | **Done without the AI agents** (30 December 2026, tag `sem8-eval-2`): [all results](docs/SEM8_PLAN.md). The agents need a GPU and are still to come |
@@ -151,7 +151,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1037 tests
+pytest                                    # 1039 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -297,7 +297,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1037 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1039 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

@@ -163,7 +163,7 @@ def _results(folder, seeds_ok=True):
         counted = lambda n: {"sessions": n, "with_somebodys_data": n - 1, "people_in_truth": 100 + n, "named": 99 + n, "missing": k, "without_reason": 2, "found_by_searching": 60 + n,
                              "if_everybody_is_told": 300, "complete": n, "copies_median": 21.0, "seconds_median": 8.4}
         files[f"breach_{app}.json"] = {"seed": fresh(breach_eval), "summary": {"attack": counted(16 + k), "benign": counted(26)}}
-    arm = lambda n: {"caught_by_filler": {"0": "30/30", "1000": f"{n}/90"}, "sessions_that_got_real_hashes": f"{90 - n}/390", "real_hashes": 11 * (90 - n), "honest_moved_by_text": {"a table": "0/50", "a request": "49/50"}}
+    arm = lambda n: {"caught_by_filler": {"0": "30/30", "1000": f"{n}/90"}, "caught_by_failed_logins": {"150": f"{n // 3}/30"}, "sessions_that_got_real_hashes": f"{90 - n}/390", "real_hashes": 11 * (90 - n), "honest_moved_by_text": {"a table": "0/50", "a request": "49/50"}}
     files["padded_portal.json"] = {"seed": fresh(padded_portal), "summary": {"as_fitted": arm(3), "with_limit": arm(90)}}
     honest = lambda n: {"honest_answered": n, "honest_pages": 25, "honest_longest_seconds": n / 2}
     files["slow_decoy.json"] = {"arms": {"own_view": {"valid": True, "values_of_others": [0, 0, 0], "with_somebody_honest": honest(18), "untouched_shop": honest(19)},
@@ -179,7 +179,7 @@ def test_the_sentences_get_their_numbers(tmp_path):
     for part in ("90 attack, 41 honest", "forward_first: leaked at or after the decision 4 of 84 caught; private facts 104 after, 204 before, 304 to",
                  "0 of 131 paired sessions", "decided at another request: 2", "apostrophe 11/12", "before it: 0: 20/20; 5: 3/20; and when the proxy knows such names: 0: 1/20; 5: 0/20",
                  "memos, attack: 17 sessions, 16 with somebody's data; people in them 117, named 116, missing 1, without reason 2; searching finds 77, telling everybody would name 300",
-                 "the meter as it was: caught by letters of filler 0: 30/30; 1000: 3/90; got hashes of others 87/390 (957 in all); honest moved a table: 0/50; a request: 49/50", "with the limit: caught by letters of filler 0: 30/30; 1000: 90/90",
+                 "the meter as it was: caught by letters of filler 0: 30/30; 1000: 3/90; by failed logins before it 150: 1/30; got hashes of others 87/390 (957 in all); honest moved a table: 0/50; a request: 49/50", "with the limit: caught by letters of filler 0: 30/30; 1000: 90/90; by failed logins before it 150: 30/30",
                  "all attacks: 51 sessions, 351 people, missing 3, without reason 6, found by searching 231",
                  "GET: 8.1 with own view, 7.7 without", "other requests: 22.4 with own view, 17.1 without", "portal, new: ratio of times 0.88 to 1.02",
                  "juiceshop, read before: ratio of times 0.99 to 1.31 (90% intervals of all pages), NOT ALL WITHIN", "worst page: 0.64",

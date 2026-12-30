@@ -164,11 +164,12 @@ rate holds for that corpus, not for every order of the same honest requests.
 off by default so that this chapter's numbers can be reproduced). It then is not diverted; see
 [SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported run".
 
-**Long input hides an injection from the frozen meter** (found on 2026-12-30). `mal_input_length` has a
-negative weight, fitted on inputs of at most 83 characters, and counts without limit. With 1,000 letters of
-filler, 0 of 36 injections were caught, and a `UNION SELECT` returned every password hash. The recall
-reported for semester 7 holds for its corpora, in which no attacker did this. The proxy can cap the length
-that it tells the meter (`application.longest_input: 83`, off by default); then all 36 are caught.
+**Much of a good sign hides an injection from the frozen meter** (found on 2026-12-30). `mal_input_length`
+and `mal_failed_auth` have negative weights, fitted on at most 83 characters and 14 failures, and count without
+limit. Beside 1,000 letters of filler, or after 150 failed logins, 0 of 48 injections were caught, and a
+`UNION SELECT` returned every password hash. The recall reported for semester 7 holds for its corpora, in which
+no attacker did this. The proxy can tell the meter no more of either than it was fitted on
+(`application.within_fitted`, off by default); then all 48 are caught.
 
 ### 4. Scale
 One machine, seeded; a controlled laboratory measurement (spec §17), not an

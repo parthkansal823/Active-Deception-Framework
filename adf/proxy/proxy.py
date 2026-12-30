@@ -293,7 +293,7 @@ class Proxy:
                                str(self.cfg.get("application.username_field", "username")),
                                str(self.cfg.get("application.object_path", "") or ""),
                                bool(self.cfg.get("application.names_with_apostrophe", False)),
-                               int(self.cfg.get("application.longest_input", 0) or 0))
+                               bool(self.cfg.get("application.within_fitted", False)))
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:

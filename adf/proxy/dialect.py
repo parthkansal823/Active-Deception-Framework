@@ -35,15 +35,12 @@ class Dialect:
     object_path: str = ""
     #: A search for O'Brien, and the error it causes, are no evidence.
     names: bool = False
-    #: The longest input the meter was fitted on. 0: it is told every length, as in semester 7.
-    longest: int = 0
+    #: Tell the meter no more of a good sign than it was fitted on.
+    within: bool = False
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        out = _Within() if self.longest else SessionFeatureExtractor()
-        if self.longest:
-            out.longest = float(self.longest)
-        return out
+        return _Within() if self.within else SessionFeatureExtractor()
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -95,15 +92,17 @@ class Dialect:
         return value if isinstance(value, str) else json.dumps(value)
 
 
+#: What an attacker can send as much of as they like and the frozen meter takes for a good sign (its weight is negative), with the largest
+#: value in the data it was fitted on, data/corpus/round1. tests/test_padded.py checks that none is missing.
+FITTED = {"mal_input_length": 83.0, "mal_failed_auth": 14.0}
+
+
 class _Within(SessionFeatureExtractor):
-    """The frozen meter takes a long input for a good sign, and goes on doing so far beyond any length it has seen: a thousand letters
-    in a comment outweighed the UNION SELECT beside them. It is told no longer length than any it was fitted on."""
-    longest: float
+    """A linear meter does not know where its data ended. A thousand letters in a comment, or 150 failed logins, outweighed the UNION SELECT that came with them."""
 
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
-        out["mal_input_length"] = min(out["mal_input_length"], self.longest)
-        return out
+        return out | {name: min(out[name], most) for name, most in FITTED.items()}
 
 
 def _in_json(value) -> list[str]:

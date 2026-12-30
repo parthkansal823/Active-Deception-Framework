@@ -10,13 +10,19 @@
     "1000": "0/36",
     "5000": "0/36"
    },
-   "caught_by_injection": {
-    "dump": "24/48",
-    "always true": "20/48",
-    "blind": "24/48"
+   "caught_by_failed_logins": {
+    "14": "12/12",
+    "50": "12/12",
+    "150": "0/12",
+    "400": "0/12"
    },
-   "sessions_that_got_real_hashes": "24/156",
-   "real_hashes": 264,
+   "caught_by_injection": {
+    "dump": "36/68",
+    "always true": "32/68",
+    "blind": "36/68"
+   },
+   "sessions_that_got_real_hashes": "32/204",
+   "real_hashes": 352,
    "honest_moved_by_length": {
     "0": "4/16",
     "100": "4/16",
@@ -39,12 +45,18 @@
     "1000": "36/36",
     "5000": "36/36"
    },
-   "caught_by_injection": {
-    "dump": "48/48",
-    "always true": "48/48",
-    "blind": "48/48"
+   "caught_by_failed_logins": {
+    "14": "12/12",
+    "50": "12/12",
+    "150": "12/12",
+    "400": "12/12"
    },
-   "sessions_that_got_real_hashes": "0/156",
+   "caught_by_injection": {
+    "dump": "68/68",
+    "always true": "68/68",
+    "blind": "68/68"
+   },
+   "sessions_that_got_real_hashes": "0/204",
    "real_hashes": 0,
    "honest_moved_by_length": {
     "0": "4/16",
@@ -1308,6 +1320,390 @@
     "what": "blind",
     "filler": 5000,
     "where": "in a body",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 11
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": false,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
     "moved": false,
     "hashes": 0
    },
@@ -3198,6 +3594,390 @@
     "what": "blind",
     "filler": 5000,
     "where": "in a body",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "dump",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "always true",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 14 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 50 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 150 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
+    "moved": true,
+    "hashes": 0
+   },
+   {
+    "stream": "attack",
+    "what": "blind",
+    "filler": 0,
+    "where": "after 400 failed logins",
     "moved": true,
     "hashes": 0
    },

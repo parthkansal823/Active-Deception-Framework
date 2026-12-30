@@ -38,7 +38,7 @@ from adf.decoy.twin import private_values, public_text
 from tools.stats_report import wilson
 from tools.twin_stack import proxy_env, start_proxy, two_copies
 
-_AS_FROZEN = {"ADF_APPLICATION__LOGIN_PATH": "", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "false", "ADF_APPLICATION__LONGEST_INPUT": "0"}
+_AS_FROZEN = {"ADF_APPLICATION__LOGIN_PATH": "", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "false", "ADF_APPLICATION__WITHIN_FITTED": "false"}
 _NO_BAIT = {"ADF_BAIT__ENABLED": "false"}
 ARMS = {
     "no_decoy": {"ADF_MODE": "b2_passive", **_AS_FROZEN, **_NO_BAIT},

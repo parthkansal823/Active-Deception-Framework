@@ -1,9 +1,9 @@
 """
 Can an injection hide behind filler? (semester 8)
 
-The frozen meter was fitted on inputs of at most 83 characters and takes length for a good sign. So a long comment beside an injection, or a second field full of letters,
-talked it into letting the injection pass. Since 2026-12-30 the proxy can tell it no longer length than it has seen (`application.longest_input`, adf/proxy/dialect.py). Both are measured on
-the staff portal: the same attackers and the same honest visitors with long texts, with the meter as it was and with the limit.
+The frozen meter takes long input and failed logins for good signs. It was fitted on at most 83 characters and 14 failures, and goes on counting without end. So a long comment beside an injection,
+a second field full of letters, or 150 wrong passwords before it, talked it into letting the injection pass. Since 2026-12-30 the proxy can tell it no more of them than it has seen (`application.within_fitted`,
+adf/proxy/dialect.py). Both are measured on the staff portal: the same attackers and the same honest visitors with long texts, with the meter as it was and with the limit.
 
 An attacker signs in, looks at a page, searches once like anybody, and then injects once. Honest visitors do the same and paste something long into the search.
 Goals, fixed before the first run: docs/SEM8_PLAN.md, "Two ways past the detector".
@@ -32,6 +32,8 @@ from tools.timing_equivalence import Portal
 #: Development seeds and the ones kept aside for the reported run.
 DEV_SEED, FRESH_SEED = 800_000, 1_430_000
 FILLER = [0, 100, 300, 1000, 5000]
+#: Wrong passwords for their own account, before they sign in.
+FAILED = [14, 50, 150, 400]
 #: `{}` is where a comment can stand.
 INJECTIONS = {
     "dump": "zz%'{} UNION SELECT id, username, password_hash, role FROM users -- ",
@@ -51,6 +53,7 @@ HASHES = {password_hash(u[1]) for u in USERS if u[0] != "a.mirza"}
 def plan(sessions: int) -> list[tuple[str, str, int, str, int]]:
     """(stream, what, how much filler, where, number)"""
     attacks = [("attack", what, n, where, i) for what in INJECTIONS for n in FILLER for where in (PLACES if n else PLACES[:1]) for i in range(sessions)]
+    attacks += [("attack", what, 0, f"after {n} failed logins", i) for what in INJECTIONS for n in FAILED for i in range(sessions)]
     return attacks + [("benign", what, n, "", i) for what in PASTED for n in FILLER for i in range(sessions)]
 
 
@@ -71,6 +74,8 @@ def visit(port: int, at: int, who: tuple, seed: int) -> int:
     with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=20, trust_env=False, follow_redirects=True,
                       headers={"user-agent": f"Mozilla/5.0 (X11; Linux x86_64) Firefox/{100 + at % 40}.{at}", "accept-language": "en", "x-adf-session": f"pad-{at}"}) as c:
         time.sleep(rng.random() * 3)
+        for k in range(int(where.split()[1]) if "failed" in where else 0):
+            c.post("/login", data={"username": "a.mirza", "password": f"{k}-{n}"})
         Portal.begin(c)
         for path in (rng.choice(["/directory", "/files", "/profile/3"]), f"/search?q={rng.choice(['policy', 'travel', 'budget'])}"):
             time.sleep(timing.think())
@@ -80,9 +85,9 @@ def visit(port: int, at: int, who: tuple, seed: int) -> int:
         return sum(h in r.text for h in HASHES)
 
 
-def run(everybody: list, seed: int, port: int, longest: int) -> list[dict]:
+def run(everybody: list, seed: int, port: int, within: bool) -> list[dict]:
     with tempfile.TemporaryDirectory(prefix="adf-padded-") as d:
-        with Portal.running(Path(d), port, ADF_APPLICATION__LONGEST_INPUT=str(longest), ADF_BAIT__ENABLED="false"):
+        with Portal.running(Path(d), port, ADF_APPLICATION__WITHIN_FITTED=str(within).lower(), ADF_BAIT__ENABLED="false"):
             with ThreadPoolExecutor(24) as pool:                # they mostly wait
                 got = list(pool.map(lambda x: visit(port, x[0], x[1], seed), enumerate(everybody)))
             time.sleep(0.3)
@@ -96,8 +101,10 @@ def run(everybody: list, seed: int, port: int, longest: int) -> list[dict]:
 def summary(rows: list[dict]) -> dict:
     moved = lambda rs: f"{sum(r['moved'] for r in rs)}/{len(rs)}"
     attack, benign = ([r for r in rows if r["stream"] == s] for s in ("attack", "benign"))
-    return {"caught_by_filler": {str(n): moved([r for r in attack if r["filler"] == n]) for n in FILLER},
-            "caught_by_injection": {w: moved([r for r in attack if r["what"] == w and r["filler"]]) for w in INJECTIONS},
+    beside = [r for r in attack if "failed" not in r["where"]]
+    return {"caught_by_filler": {str(n): moved([r for r in beside if r["filler"] == n]) for n in FILLER},
+            "caught_by_failed_logins": {str(n): moved([r for r in attack if r["where"] == f"after {n} failed logins"]) for n in FAILED},
+            "caught_by_injection": {w: moved([r for r in attack if r["what"] == w]) for w in INJECTIONS},
             "sessions_that_got_real_hashes": f"{sum(r['hashes'] > 0 for r in attack)}/{len(attack)}", "real_hashes": sum(r["hashes"] for r in attack),
             "honest_moved_by_length": {str(n): moved([r for r in benign if r["filler"] == n]) for n in FILLER},
             "honest_moved_by_text": {w: moved([r for r in benign if r["what"] == w]) for w in PASTED}}
@@ -114,7 +121,7 @@ def main() -> None:
         raise SystemExit(f"{args.out} exists: the reported run is made once.")
     seed, everybody = FRESH_SEED if args.fresh_seeds else DEV_SEED, plan(args.sessions)
     with ThreadPoolExecutor(2) as pool:
-        jobs = {arm: pool.submit(run, everybody, seed, args.port + 10 * i, longest) for i, (arm, longest) in enumerate((("as_fitted", 0), ("with_limit", 83)))}
+        jobs = {arm: pool.submit(run, everybody, seed, args.port + 10 * i, within) for i, (arm, within) in enumerate((("as_fitted", False), ("with_limit", True)))}
     rows = {arm: j.result() for arm, j in jobs.items()}
     result = {"seed": seed, "sessions": args.sessions, "summary": {arm: summary(r) for arm, r in rows.items()}, "rows": rows}
     Path(args.out).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
