@@ -45,6 +45,7 @@ VERSIONS = {
     # what people do when they have one request before them
     "one quote taken out": [(SEARCH, '''q = q.replace("'", "", 1); ''' + SEARCH), (PATIENT, MINE + PATIENT)],
     "a word forbidden": [(SEARCH, '''q = "" if "UNION" in q else q; ''' + SEARCH), (PATIENT, MINE + PATIENT)],
+    "many words forbidden": [(SEARCH, '''q = "" if any(w in q.lower() for w in ("'", '"', "--", ";", "union", "select", "or")) else q; ''' + SEARCH), (PATIENT, MINE + PATIENT)],
     "one patient protected": [(SEARCH, '''q = q.replace("'", "''"); ''' + SEARCH), (PATIENT, '''if number == VICTIM:
             return JSONResponse({"error": "not yours"}, 403)
         ''' + PATIENT)],

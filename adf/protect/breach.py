@@ -497,7 +497,9 @@ class Investigation:
         tokens, account, changed = {}, {}, set()
         login = self.learnt.login
         for i, s in enumerate(self.sent):
-            b = browsers.setdefault(s.session, Browser(url))
+            if s.session not in browsers:
+                browsers[s.session] = Browser(url)
+            b = browsers[s.session]
             secrets = [_PASSWORD]
             if i in self.logins and (key := self.logins[i]) is not None:            # somebody may have changed it a moment ago, or somebody else's
                 theirs_now = [self._password_of(key, cells, seed), _PASSWORD]

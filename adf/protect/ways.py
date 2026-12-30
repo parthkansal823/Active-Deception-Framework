@@ -86,6 +86,18 @@ class Known:
     signs_in: object = None                                         # (login request, name) -> the login of somebody else
 
 
+#: What honest people type, and what a repair refuses that forbids signs or words: "orange" has "or" in it (a repair of Juice Shop, 2026-12-31).
+HARMLESS = ("orange", "sandals", "O'Neill", "rock & roll", "salt; pepper", "100% wool", "half-price -- today", "please select one", "drop me a line", "union jack", "#1", "I <3 it", "50/50", 'a "good" one')
+
+
+def harmless(steps: list[Sent]) -> Iterator[tuple[str, str, list[Sent]]]:
+    """(field, text, the last request with this text typed there)"""
+    for p in places(steps[-1]):
+        if p.where != "path" and isinstance(p.value, str) and kind_of(p.value) == "{text}" and not _HIDDEN.search(p.value):
+            for text in HARMLESS:
+                yield p.name, text, [*steps[:-1], replace(put(steps[-1], p, text), status=0)]
+
+
 # -- a command to the database --------------------------------------------------------------------------
 
 def disguised(p: str, usual: str) -> Iterator[tuple[str, str]]:

@@ -84,16 +84,19 @@ def test_nobody_real_is_in_the_tests(made):
             assert p[k] not in said and urllib.parse.quote_plus(p[k]) not in said, k
     assert "Zwergwuchs" not in said and "1987" in said and "Krankenhaus" not in said, "what an honest visitor typed is about them. A short number stays"
     assert "Heart" in said and "UNION SELECT username, diagnosis, phone" in urllib.parse.unquote_plus(said), "a word the site shows to everybody, and what the attacker typed"
-    assert len(tests.honest) == 3 and all(s.path.startswith("/api") or s.path == "/" for v in tests.honest for s in v["steps"])
+    whole = [v for v in tests.honest if not v.get("typed")]
+    assert len(whole) == 3 and all(s.path.startswith("/api") or s.path == "/" for v in whole for s in v["steps"])
 
 
 def test_a_right_repair_passes_and_wrong_ones_do_not(made):
-    versions = ["as it is", "right", "one quote taken out", "one patient protected", "search switched off", "nobody can sign in"]
+    versions = ["as it is", "right", "one quote taken out", "many words forbidden", "one patient protected", "search switched off", "nobody can sign in"]
     with ThreadPoolExecutor(3) as pool:
         found = dict(zip(versions, pool.map(lambda v: _with(made, v), versions), strict=True))
     word = lambda r: {x.hole.steps[-1].path.split("/")[2]: "open" if x.as_used else "other ways" if x.open else "unknown" if x.unlike else "closed" for x in r.results}
     assert word(found["as it is"]) == dict.fromkeys(("search", "patients", "notes"), "open") and not found["as it is"].differ
-    assert found["right"].passed, found["right"].lines()
+    assert found["right"].passed and found["right"].typed > 10, found["right"].lines()
+    many = found["many words forbidden"]
+    assert word(many)["search"] == "closed" and not many.differ and not many.passed and any("orange" in x for x in many.words), "nobody looked for an orange that day"
     assert word(found["one quote taken out"]) == {"search": "other ways", "patients": "closed", "notes": "open"}
     assert word(found["one patient protected"]) == {"search": "closed", "patients": "other ways", "notes": "open"}, "only the one whose number was used is safe"
     off = found["search switched off"]
@@ -158,6 +161,24 @@ def test_a_hidden_password_stays_a_password():
     s = _signs_in("", "x' OR 1=1--")
     for how, steps in W.ways([s], W.Known(names=["asha"])):
         assert "REDACTED" in steps[-1].body or steps[-1].method == "GET" or "password" in how, how
+
+
+def test_a_list_in_another_order_is_no_difference(made, monkeypatch):
+    """Juice Shop reads its languages from files and lists them as they come. Three right repairs were refused for it (first contact, 2026-12-31)."""
+    import adf.protect.retest as R
+    site, folder, tests = made
+    was = tests.honest[0]["steps"][0], {"status": 200, "drawn": [], "says": {"[0].key": "a1", "[0].name": "b1", "[1].key": "a2", "[1].name": "b2"}}
+    for says, same in (({"[0].key": "a2", "[0].name": "b2", "[1].key": "a1", "[1].name": "b1"}, True), ({"[0].key": "a2", "[0].name": "b2", "[1].key": "a2", "[1].name": "b1"}, False)):
+        class Told:
+            at, copies, first = {"honest/0": [0]}, 1, [(200, {})]
+            def __init__(self, *a, **k): pass
+            def judge(self): pass
+            def harm(self, *a): return ""
+            def answers(self, _, says=says): return [was[1] | {"says": says}]
+        monkeypatch.setattr(R, "Tester", Told)
+        monkeypatch.setattr(R.Tests, "load", staticmethod(lambda _: replace(tests, holes=[], honest=[{"steps": [was[0]], "answers": [was[1]]}])))
+        r = retest(folder, site)
+        assert (r.order, r.passed, len(r.differ)) == ((1, True, 0) if same else (0, False, 1))
 
 
 def test_the_same_field_twice_reaches_the_site_twice():

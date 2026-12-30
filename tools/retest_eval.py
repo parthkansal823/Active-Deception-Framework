@@ -176,6 +176,15 @@ def shop_with(site: Site, route: str, repair: str | None, folder: Path) -> Site:
     return replace(site, folder=str(folder))
 
 
+def all_of(one, things: list, jobs: int) -> list:
+    with ThreadPoolExecutor(jobs) as pool:
+        try:
+            return list(pool.map(one, things))
+        except BaseException:                                   # told to stop, it does not begin the rest
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+
+
 def juiceshop(site: Site, folder: Path, only: str = "", jobs: int = 2) -> dict:
     fixes = Path(site.folder) / "data/static/codefixes"
     todo = [(f"{route}, as it is", route, None, None) for route in ROUTES]
@@ -186,20 +195,40 @@ def juiceshop(site: Site, folder: Path, only: str = "", jobs: int = 2) -> dict:
         here = shop_with(site, route, code, folder / name.replace(" ", "_").replace(",", ""))
         try:
             report = retest(folder / "holes", here, only=lambda h: h.steps[-1].path == ROUTES[route])
-            row = {"repair": name, "makers_say_right": right, "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "honest_differ": report.differ, "holes": len(report.results), "said": said(report), "seconds": round(report.seconds)}
+            row = {"repair": name, "makers_say_right": right, "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "honest_differ": report.differ, "words_differ": report.words, "in_another_order": report.order, "holes": len(report.results), "said": said(report), "seconds": round(report.seconds)}
         except RuntimeError as e:
-            row = {"repair": name, "makers_say_right": right, "does_not_run": str(e)[-300:], "as_used": False, "open": False, "honest_differ": [], "holes": 0, "said": []}
+            row = {"repair": name, "makers_say_right": right, "does_not_run": str(e)[-300:], "as_used": False, "open": False, "honest_differ": [], "words_differ": [], "holes": 0, "said": []}
         finally:
             shutil.rmtree(here.folder, ignore_errors=True)
-        row["refused"] = row["open"] or bool(row["honest_differ"]) or "does_not_run" in row
+        row["refused"] = row["open"] or bool(row["honest_differ"]) or bool(row["words_differ"]) or "does_not_run" in row
         print(f"   {name:32} makers: {'right' if right else 'as it is' if right is None else 'wrong':8} old attack: {'open' if row['as_used'] else 'closed':7} all ways: {'open' if row['open'] else 'closed':7} "
-              f"honest differ: {len(row['honest_differ']):3}  {row.get('does_not_run', '')[-120:]}", flush=True)
+              f"honest differ: {len(row['honest_differ']):3}  harmless words refused: {len(row['words_differ']):3}  {'REFUSED' if row['refused'] else 'passes'}  {row.get('does_not_run', '')[-120:]}", flush=True)
         return row
-    with ThreadPoolExecutor(jobs) as pool:
-        rows = list(pool.map(one, [t for t in todo if not only or any(o in t[0] for o in only.split(","))]))
+    rows = all_of(one, [t for t in todo if not only or any(o in t[0] for o in only.split(","))], jobs)
     right, wrong = ([r for r in rows if r["makers_say_right"] is x] for x in (True, False))
     return {"repairs": rows, "right": len(right), "right_refused": sum(r["refused"] for r in right), "wrong": len(wrong), "wrong_refused": sum(r["refused"] for r in wrong),
-            "wrong_refused_by_the_old_attack_alone": sum(r["as_used"] for r in wrong), "wrong_refused_for_a_hole": sum(r["open"] for r in wrong)}
+            "wrong_refused_by_the_old_attack_alone": sum(r["as_used"] for r in wrong), "wrong_refused_for_a_hole": sum(r["open"] for r in wrong),
+            "wrong_refused_for_harmless_words_only": sum(bool(r["words_differ"]) and not r["open"] and not r["honest_differ"] for r in wrong)}
+
+
+class Bold:
+    """A client that goes on when the server has gone away, and counts it."""
+
+    def __init__(self, client: httpx.Client) -> None:
+        self.client, self.gone = client, 0
+
+    def _ask(self, how: str, *a, **k) -> httpx.Response:
+        try:
+            return getattr(self.client, how)(*a, **k)
+        except httpx.HTTPError:
+            self.gone += 1
+            return httpx.Response(599, text="")
+
+    def get(self, *a, **k) -> httpx.Response:
+        return self._ask("get", *a, **k)
+
+    def post(self, *a, **k) -> httpx.Response:
+        return self._ask("post", *a, **k)
 
 
 def by_hand(site: Site, folder: Path) -> list[dict]:
@@ -218,23 +247,24 @@ def by_hand(site: Site, folder: Path) -> list[dict]:
         here = shop_with(site, route, code, folder / name.replace(" ", "_").replace(",", ""))
         copy = Copy(here, Path(site.database), plan, free_ports(1)[0])
         try:
-            with httpx.Client(base_url=copy.url, trust_env=False, timeout=20) as c:
+            with httpx.Client(base_url=copy.url, trust_env=False, timeout=20) as client:
+                c = Bold(client)
                 me = {"email": "some.body@example.org", "password": "Long-enough-1"}
                 c.post("/api/Users", json=me | {"passwordRepeat": me["password"], "securityQuestion": {"id": 1}, "securityAnswer": "x"})
                 let_in = lambda **said: (r := c.post("/rest/user/login", json=said)).status_code == 200 and "token" in r.text
                 find = lambda q: c.get("/rest/products/search", params={"q": q})
                 got = lambda r: sum(x in r.text for x in mails | hashes)
                 takes = f"')) UNION SELECT id, email, password, {filler} FROM Users--"
-                row = {"repair": name, "makers_say_right": right, "a_person_signs_in": let_in(**me), "found_for_apple": len(find("apple").json().get("data", [])) if find("apple").status_code == 200 else None,
+                row = {"repair": name, "makers_say_right": right, "a_person_signs_in": let_in(**me), "found": {q: len(r.json().get("data", [])) if (r := find(q)).status_code == 200 else None for q in ("apple", "orange")},
                        "signed_in_without_password": [e for e in ("' OR 1=1--", "' OR true--", "admin@juice-sh.op'--", "admin@juice-sh.op' /*", "x' UNION SELECT * FROM Users--") if let_in(email=e, password="x")]
                        + [f"password: {p}" for p in ("' OR 1=1--", "') OR 1=1--") if let_in(email="admin@juice-sh.op", password=p)],
                        "people_from_the_search": max(got(find(q)) for q in (takes, "apple" + takes, "orange" + takes, takes.replace(" ", "/**/"), takes.replace("OR", "OorR")))}
         finally:
             copy.stop()
             shutil.rmtree(here.folder, ignore_errors=True)
-        works = row["a_person_signs_in"] if route == "login" else row["found_for_apple"]
-        row["does_what_it_should"] = bool(works) and not (row["signed_in_without_password"] if route == "login" else row["people_from_the_search"])
-        print(f"   {name:32} makers: {'right' if right else '-' if right is None else 'wrong':6} signs in {row['a_person_signs_in']!s:6} apples {row['found_for_apple']!s:5} let in without password {len(row['signed_in_without_password'])} "
+        works = row["a_person_signs_in"] if route == "login" else all(row["found"].values())
+        row["does_what_it_should"] = bool(works) and not c.gone and not (row["signed_in_without_password"] if route == "login" else row["people_from_the_search"])
+        print(f"   {name:32} makers: {'right' if right else '-' if right is None else 'wrong':6} signs in {row['a_person_signs_in']!s:6} found {row['found']} the server went away {c.gone} times, let in without password {len(row['signed_in_without_password'])} "
               f"people from the search {row['people_from_the_search']:3} -> {'in order' if row['does_what_it_should'] else 'NOT in order'}", flush=True)
         rows.append(row)
     return rows
@@ -295,8 +325,7 @@ def published(args, folder: Path, seed: int) -> dict:
         print(f"   {row['case'][4:]:10} before {str(before['poc']['changed'] + before['poc']['read']):60.60} after {'works' if row['works_after'] else '-':5} test {'/'.join(map(str, row['requests'])) or 'NONE':8} says {'open' if row['open'] else 'closed' if row['tests'] else '?':6} "
               f"(as used {row['as_used']}) honest differ {len(report.differ)}/{report.asked} {row['lost'] or ''}", flush=True)
         return row
-    with ThreadPoolExecutor(args.jobs) as pool:
-        rows = list(pool.map(one, cases))
+    rows = all_of(one, cases, args.jobs)
     worked = [r for r in rows if r["worked_before"]]
     tested = [r for r in worked if r["tests"]]
     sizes = [n for r in tested for n in r["requests"]]
@@ -330,6 +359,7 @@ def main() -> None:
     out = Path(args.out or f"data/eval/retest_{name}{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: the reported run is made once.")
+    out.parent.mkdir(parents=True, exist_ok=True)
     began = time.monotonic()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # told to stop, it stops its copies first
     with tempfile.TemporaryDirectory(prefix="adf-retest-eval-") as d:
@@ -357,7 +387,6 @@ def main() -> None:
         print(json.dumps(result["summary"], indent=1), flush=True)
         result |= REPAIRS[name](site, learnt, tests, kinds, met, folder, seed, args.sessions)
     result["seconds"] = round(time.monotonic() - began)
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k not in ("holes", "control", "summary")}, indent=1, ensure_ascii=False)[:6000], f"\nwritten to {out} ({result['seconds']} s)")
 

@@ -294,6 +294,16 @@ python -m adf.protect trace --site site --leak found.csv --database <a backup fr
 
 It names whoever *had* what is in the file, which is not the same as having published it. Only what own view had invented proves that a file went out through this site: a real address may be in another site's file as well.
 
+```bash
+# holes: what attackers did that day becomes tests, with invented people only. Whoever repairs the site gets this folder and need not see a real person
+python -m adf.protect holes --site site --database <a backup from the start of that day>
+
+# retest: is it closed in the repaired version, also for those who ask in another way, and does everything else still work?
+python -m adf.protect retest --holes site/holes --start "<the command that starts the repaired version, with {port} and {data}>"
+```
+
+`retest` ends with 0 if the site is repaired and with 1 if not, so it can stand in a build after every change. It can show that a hole is open. That it is closed it can only make likely.
+
 **PostgreSQL and MariaDB:** give `--database postgresql://user:password@host/name` or `mysql://user:password@host/name`, and in the start command `{database}` or `{db_host}`, `{db_port}`, `{db_user}`, `{db_password}`, `{db_name}`. `learn`, `watch`, `day`, `judge`, `breach`, `teach`, `check` and `serve` work with it. The real server is only read: by `pg_dump` or `mariadb-dump`, and while `serve` runs by transactions that may not write. All copies are on a server
 of its own that runs as long as the command does, so the programs of PostgreSQL or MariaDB have to be installed here (`ADF_POSTGRES_BIN` or `ADF_MARIADB_BIN` says where, if they are not found). An address in a command can be seen by other users of the same computer, so rather start the site with `env DATABASE_URL={database} ./board --port {port}`. An account that may only read is enough: in PostgreSQL `GRANT pg_read_all_data TO reader`, in MariaDB `GRANT SELECT, SHOW VIEW, TRIGGER, SHOW CREATE ROUTINE ON shop.* TO reader` (without the last one, functions kept in the database are missing in the copies, and nothing says so).
 In PostgreSQL the tables have to be in the schema `public`. MySQL itself has not been tried.

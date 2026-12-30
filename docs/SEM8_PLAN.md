@@ -1638,6 +1638,26 @@ that is a bias and is said here. VAmPI has a switch of its makers that closes so
 
 A reported run on seed 1_690_000 with tagged code follows after repairs. The Juice Shop repairs are no fresh cases then, and only the numbers of the first contact count for them.
 
+**The first contact with the repairs of Juice Shop's makers** (2026-12-31, commit `a04862a`, `data/eval/retest_juiceshop_first.json`). It counts as it came out, and was made once.
+
+| | Goal | First contact |
+|---|---|---|
+| Wrong repairs refused | at least 10 of 13 | **13 of 13** |
+| ... with the old attack alone, for comparison | | 2 of 13 |
+| Right repairs refused | 0 of 5 | **5 of 5, missed** |
+| Kinds of attack with a test, requests in a test, private values, honest differences on the same version | 9 of 10, 2, 0, 0 | 12 of 12, 2, 0, 0 |
+
+Both first numbers are partly luck, and one fault of ours is behind it. The shop reads its languages from files and lists them in the order in which they come. The tool took another order for another answer. Six repairs were refused for nothing else, three right ones and three wrong ones. Without that it would have been 10 of 13 and 2 of 5.
+
+*The two right repairs that remain are broken.* Both write `LIKE '%:criteria%'`. Sequelize 6.37.8, which this version of the shop comes with, replaces nothing inside quotes, so the search finds nothing any more, whatever one looks for. The makers' code is there to be read in a game and was never run.
+So every repair was asked directly, by code that shares nothing with the tests (`--by-hand`, `data/eval/retest_juiceshop_by_hand.json`: may somebody sign in, does the search find an apple and an orange, do the shop's own attacks work?). **On 4 of 18 the makers' word is not what the repair does:** two "right" ones break the search,
+and two "wrong" ones are in order. These bind the name and join only `hash(password)` to the command. The makers call that "still wide open", but an MD5 hash in hexadecimal has no quote in it.
+
+*What was changed after it, and is no first contact any more:*
+1. The same entries in another order are no difference. The report counts them apart.
+2. One wrong repair forbids every search with "or" in it, so nobody finds an orange. It had been refused for the languages only, since nobody had looked for an orange that day. Now fourteen harmless texts that look like an attack are typed where honest visitors had typed something: *orange, O'Neill, rock & roll, half-price -- today*.
+3. Equal answers of the copies are kept once. One run needed 5.5 GB and was killed by the system.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

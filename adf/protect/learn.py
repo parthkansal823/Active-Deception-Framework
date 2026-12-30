@@ -27,7 +27,7 @@ from adf.decoy import let_in, twin
 from adf.decoy.credential import honey_password
 from adf.decoy.twin import Plan, _any_of, _enumerated, _fields, _in_json, _plain, _q
 from adf.protect.pages import Page, Pages, discover
-from adf.protect.site import Copy, Site, free_ports
+from adf.protect.site import CERTIFICATES, Copy, Site, free_ports
 
 _LOGIN = re.compile(r"log[-_]?in|sign[-_]?in|session|authenticate|/auth\b|token", re.I)
 _JOIN = re.compile(r"sign[-_]?up|register|registration|join|/users?$|/accounts?$", re.I)
@@ -101,7 +101,7 @@ class Browser:
     """Keeps cookies itself: an application may mark its own as only for https."""
 
     def __init__(self, base: str) -> None:
-        self.http, self.cookies, self.token = httpx.Client(base_url=base, timeout=20, trust_env=False), {}, ""
+        self.http, self.cookies, self.token = httpx.Client(base_url=base, timeout=20, trust_env=False, verify=CERTIFICATES), {}, ""
         self.own = base.partition("//")[2].encode()             # where this copy happens to run: another one says something else there, and it means nothing
 
     def __call__(self, method: str, path: str, **kw) -> httpx.Response:

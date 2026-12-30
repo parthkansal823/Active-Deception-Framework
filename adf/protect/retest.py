@@ -53,6 +53,7 @@ from adf.proxy.trial import Trial
 MOST, EXAMPLES, TRIED, LONG = 12, 3, 3, 40
 #: So many honest visits, and requests in them.
 VISITS, REQUESTS = 25, 200
+FIELDS = 8                      # in so many different fields harmless texts are typed
 #: Requests with a token of somebody who had not signed in are one hole, wherever they went.
 FORGED = "a token of somebody they had not signed in as"
 _WORD = re.compile(r"[^\W\d_]{3,}|\d{5,}")
@@ -420,6 +421,7 @@ class Maker:
             forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
             for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs)):
                 visits[f"{h}/{w}"], about_[f"{h}/{w}"] = steps, (hole, how)
+        tests.honest += self._harmless(tests.honest)
         visits |= {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
         if not visits:
             return
@@ -430,9 +432,27 @@ class Maker:
             v["answers"] = t.answers(f"honest/{k}")
         self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
         #: whoever turns out to depend on others here (a page that shows how many they are) says nothing about a repair
-        tests.honest = [v for k, v in enumerate(tests.honest) if not any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"])]
+        tests.honest = [v for k, v in enumerate(tests.honest) if not any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) and not (v.get("typed") and v["answers"][-1]["status"] >= 400)]
+        whole = [v for v in tests.honest if not v.get("typed")]
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
-                 f"{sum(len(v['steps']) for v in tests.honest)} requests of {len(tests.honest)} honest visits beside them, {len(self.unlike)} answered with another status than in the log.")
+                 f"{sum(len(v['steps']) for v in whole)} requests of {len(whole)} honest visits beside them, {len(self.unlike)} answered with another status than in the log, "
+                 f"and {len(tests.honest) - len(whole)} times something harmless that looks like an attack.")
+
+    def _harmless(self, honest: list[dict]) -> list[dict]:
+        """A repair may forbid a sign or a word, and nobody has typed it that day. So it is typed into the fields in which honest visitors have written something."""
+        out, seen = [], set()
+        for v in honest:
+            for n, s in enumerate(v["steps"]):
+                signs = [x for x in v["steps"][:n] if self.learnt.login and x.method == "POST" and x.path == self.learnt.login["path"] and x.came_in][-1:]
+                new = {}
+                for name, text, steps in other_ways.harmless([*signs, s]):
+                    if (self._look(s).form, name) not in seen:
+                        new.setdefault(name, []).append({"steps": steps, "answers": [], "typed": f"{text} in the field {name}"})
+                for name, some in new.items():
+                    if len(seen) < FIELDS:
+                        seen.add((self._look(s).form, name))
+                        out += some
+        return out
 
     def _known(self, tests: Tests) -> other_ways.Known:
         typed: dict[str, list[str]] = defaultdict(list)
@@ -541,6 +561,9 @@ class Report:
     copies: int = 0
     seconds: float = 0.0
     lost: list[str] = field(default_factory=list)
+    words: list[str] = field(default_factory=list)              # harmless texts that look like an attack, and are answered differently
+    typed: int = 0                                              # of so many
+    order: int = 0                                              # honest requests that are answered with the same in another order
 
     @property
     def open(self) -> list[Result]:
@@ -548,7 +571,7 @@ class Report:
 
     @property
     def passed(self) -> bool:
-        return all(r.closed for r in self.results) and not self.differ
+        return all(r.closed for r in self.results) and not self.differ and not self.words
 
     def lines(self) -> list[str]:
         out = []
@@ -570,6 +593,10 @@ class Report:
         out += [f"NO TEST     {x}" for x in self.lost]
         out += ["", f"{self.asked - len(self.differ)} of {self.asked} requests of honest visitors are answered as before." + (" Not these:" if self.differ else "")]
         out += [f"  {x}" for x in self.differ[:20]] + ([f"  and {len(self.differ) - 20} more"] if len(self.differ) > 20 else [])
+        out += [f"  ({self.order} of them say the same in another order.)"] if self.order else []
+        if self.typed:
+            out += [f"{self.typed - len(self.words)} of {self.typed} harmless texts that look like an attack are answered as before." + (" Not these:" if self.words else "")]
+            out += [f"  {x}" for x in self.words[:10]] + ([f"  and {len(self.words) - 10} more"] if len(self.words) > 10 else [])
         return out
 
 
@@ -592,15 +619,19 @@ def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[
         if not used and (k := next((k for k, i in enumerate(t.at[f"{h}/used"][:-1]) if (t.first[i][0] < 400) != (hole.status[k] < 400)), None)) is not None:
             unlike = f"its request {k + 1} was answered with {hole.status[k]} and is answered with {t.first[t.at[f'{h}/used'][k]][0]} now: {_one_line(hole.steps[k])}"
         results.append(Result(hole, used, [(w, does) for n, w in enumerate(hole.ways) if (does := t.harm(f"{h}/{n}"))], unlike))
-    differ, asked = [], 0
+    differ, words, asked, typed, order = [], [], 0, 0, 0
     for k, v in enumerate(tests.honest):
-        for s, old, new in zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True):
-            asked += 1
+        for s, old, new in list(zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True))[-1 if v.get("typed") else 0:]:
+            typed, asked = typed + bool(v.get("typed")), asked + (not v.get("typed"))
             drawn = {*old["drawn"], *new["drawn"]}
             there = lambda x, drawn=drawn: {at: d for at, d in x["says"].items() if re.sub(r"\[\d+\]", "[]", at) not in drawn}
             a, b = there(old), there(new)
             if "*" in drawn and old["status"] == new["status"] or old["status"] == new["status"] and a == b:
                 continue
+            anywhere = lambda x: sorted((re.sub(r"\[\d+\]", "[]", at), d) for at, d in x.items())
+            if old["status"] == new["status"] and anywhere(a) == anywhere(b):
+                order += 1                                      # some lists come in the order in which files were read (Juice Shop's languages, 2026-12-31)
+                continue
             what = f"{old['status']} before, {new['status']} now" if old["status"] != new["status"] else f"{sum(a.get(x) != b.get(x) for x in {*a, *b})} of {max(len(a), len(b))} values are different"
-            differ.append(f"{_one_line(s)}: {what}")
-    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost)
+            (words if v.get("typed") else differ).append(f"{_one_line(s)}: {what}")
+    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, typed, order)

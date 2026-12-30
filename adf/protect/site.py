@@ -26,6 +26,8 @@ from adf.protect import mariadb, postgres
 
 #: Folders an application only reads. They are linked and not copied, where the file system allows it.
 _READ_ONLY = ("node_modules", ".venv", "venv", "vendor", "site-packages")
+#: Read once. Every new visitor on every copy read them again, a third of the time of a retest, and all addresses are http://127.0.0.1.
+CERTIFICATES = httpx.create_ssl_context()
 
 
 @dataclass
@@ -221,7 +223,7 @@ class Copy:
             if self.process.poll() is not None:
                 raise RuntimeError(f"the application stopped at once: {self.log.read_text('utf-8', 'replace')[-800:]}")
             with contextlib.suppress(httpx.HTTPError):
-                code = httpx.get(self.url + "/", timeout=5, trust_env=False).status_code
+                code = httpx.get(self.url + "/", timeout=5, trust_env=False, verify=CERTIFICATES).status_code
                 if last == code and code < 500:
                     return
                 last = code
