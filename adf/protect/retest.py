@@ -436,6 +436,10 @@ class Maker:
                 v["not_compared"] = True                        # and still asked, for the sake of those that come after it
         while tests.honest and tests.honest[-1].get("not_compared"):
             tests.honest.pop()
+        if tests.honest:
+            again = self.tester({f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, 3)
+            for k, v in enumerate(tests.honest):
+                v["answers"] = [_steady(a, b) for a, b in zip(v["answers"], again.answers(f"honest/{k}"), strict=True)]
         whole, typed = ([v for v in tests.honest if bool(v.get("typed")) is x and not v.get("not_compared")] for x in (False, True))
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
                  f"{sum(len(v['steps']) for v in whole)} requests of {len(whole)} honest visits beside them, {len(self.unlike)} answered with another status than in the log, "
@@ -608,6 +612,14 @@ def _one_line(s: Sent) -> str:
     return re.sub(r"\s+", " ", f"{s.method} {s.path}{'?' + s.query if s.query else ''}{' ' + s.body if s.body else ''}")[:220]
 
 
+def _steady(a: dict, b: dict) -> dict:
+    """What the same version answers each time. memos sorts by the second in which something was written, and one list in twenty cases came out in another order for it (2026-12-31)."""
+    if a["status"] != b["status"]:
+        return a | {"by_chance": True}
+    changing = {re.sub(r"\[\d+\]", "[]", at) for at in {*a["says"], *b["says"]} if a["says"].get(at) != b["says"].get(at)}
+    return a | {"drawn": sorted({*a["drawn"], *b["drawn"], *changing})}
+
+
 def _differing(tests: Tests, t: Tester) -> dict[tuple[int, int], str]:
     """(honest visit, its request) -> what is different about the answer."""
     out = {}
@@ -615,7 +627,7 @@ def _differing(tests: Tests, t: Tester) -> dict[tuple[int, int], str]:
         if v.get("not_compared"):
             continue
         for n, (s, old, new) in enumerate(zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True)):
-            if v.get("typed") and n < len(v["steps"]) - 1:
+            if old.get("by_chance") or v.get("typed") and n < len(v["steps"]) - 1:
                 continue
             drawn = {*old["drawn"], *new["drawn"]}
             there = lambda x, drawn=drawn: {at: d for at, d in x["says"].items() if re.sub(r"\[\d+\]", "[]", at) not in drawn}

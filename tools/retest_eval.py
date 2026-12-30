@@ -44,7 +44,7 @@ from adf.protect.site import Copy, Site, free_ports
 from tools import bac_bench_eval, breach_eval
 from tools.judge_eval import known, truth_of
 
-DEV_SEED, FRESH_SEED = 818_001, 1_690_000
+DEV_SEED, FRESH_SEED = 818_001, 1_700_000
 
 
 def visited(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many: int) -> tuple[list[dict], list[Path]]:

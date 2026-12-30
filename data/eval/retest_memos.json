@@ -1,0 +1,1299 @@
+{
+ "application": "memos",
+ "seed": 1690000,
+ "cases": [
+  {
+   "case": "cve-2022-4684",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "after": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.content+visibility"
+   ],
+   "requests": [
+    7
+   ],
+   "visitors": [
+    3
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 24
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/97: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 22,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4689",
+   "before": {
+    "changed": [
+     "update user"
+    ],
+    "read": [
+     "user.email",
+     "user.open_id"
+    ],
+    "requests": 7
+   },
+   "after": {
+    "changed": [],
+    "read": [
+     "user.email"
+    ],
+    "requests": 7
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "reads",
+    "reads: update user.updated_ts+password_hash"
+   ],
+   "requests": [
+    2,
+    2
+   ],
+   "visitors": [
+    1,
+    1
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 12
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "GET /api/user",
+     "as_used": "reads",
+     "others_open": 3,
+     "others": 11,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else"
+     ]
+    },
+    {
+     "hole": "PATCH /api/user/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 0,
+     "others": 48,
+     "unlike": "",
+     "for_example": []
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4796",
+   "before": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 5
+   },
+   "after": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 5
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete memo"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    3
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 32
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/97: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different",
+    "GET /api/memo/102: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different",
+    "GET /api/memo/102: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 5,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4797",
+   "before": {
+    "changed": [
+     "delete memo",
+     "update memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "after": {
+    "changed": [
+     "delete memo",
+     "update memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete memo",
+    "changes: update memo.content+visibility"
+   ],
+   "requests": [
+    8,
+    10
+   ],
+   "visitors": [
+    3,
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 27
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/97: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 5,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    },
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 5,
+     "others": 27,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4798",
+   "before": {
+    "changed": [
+     "update user"
+    ],
+    "read": [
+     "user.email",
+     "user.open_id"
+    ],
+    "requests": 2
+   },
+   "after": {
+    "changed": [],
+    "read": [],
+    "requests": 2
+   },
+   "worked_before": true,
+   "works_after": false,
+   "tests": [
+    "reads: update user.updated_ts+open_id"
+   ],
+   "requests": [
+    2
+   ],
+   "visitors": [
+    1
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 10
+   },
+   "as_used": false,
+   "open": false,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/user/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 0,
+     "others": 49,
+     "unlike": "",
+     "for_example": []
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4799",
+   "before": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "after": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 3
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete memo"
+   ],
+   "requests": [
+    9
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 24
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/97: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 4,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4801",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 5
+   },
+   "after": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 5
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.row_status"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    3
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 32
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/97: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/101: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 5,
+     "others": 27,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4802",
+   "before": {
+    "changed": [
+     "delete shortcut",
+     "update shortcut"
+    ],
+    "read": [
+     "shortcut.payload",
+     "shortcut.title"
+    ],
+    "requests": 4
+   },
+   "after": {
+    "changed": [
+     "delete shortcut",
+     "update shortcut"
+    ],
+    "read": [
+     "shortcut.payload",
+     "shortcut.title"
+    ],
+    "requests": 4
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update shortcut.updated_ts+title+payload",
+    "changes: delete shortcut"
+   ],
+   "requests": [
+    7,
+    9
+   ],
+   "visitors": [
+    3,
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 21
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "DELETE /api/shortcut/26: 5 of 69 values are different",
+    "DELETE /api/shortcut/27: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/shortcut/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 29,
+     "others": 49,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    },
+    {
+     "hole": "DELETE /api/shortcut/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 7,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4803",
+   "before": {
+    "changed": [
+     "delete resource"
+    ],
+    "read": [
+     "resource.filename"
+    ],
+    "requests": 3
+   },
+   "after": {
+    "changed": [
+     "delete resource"
+    ],
+    "read": [
+     "resource.filename"
+    ],
+    "requests": 3
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete resource"
+   ],
+   "requests": [
+    9
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 19
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/resource/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 4,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4804",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [],
+    "requests": 4
+   },
+   "after": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [],
+    "requests": 4
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.updated_ts+visibility"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 21
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 21,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4805",
+   "before": {
+    "changed": [
+     "delete shortcut",
+     "update memo",
+     "update shortcut"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 4
+   },
+   "after": {
+    "changed": [
+     "delete shortcut",
+     "update memo",
+     "update shortcut"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 4
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.updated_ts+row_status",
+    "changes: update shortcut.updated_ts+title+payload",
+    "changes: delete shortcut"
+   ],
+   "requests": [
+    8,
+    8,
+    10
+   ],
+   "visitors": [
+    4,
+    3,
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 3,
+    "of": 3,
+    "honest_differ": 0,
+    "honest_requests": 36
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/98: 5 of 69 values are different",
+    "DELETE /api/shortcut/27: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "DELETE /api/shortcut/28: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 21,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    },
+    {
+     "hole": "PATCH /api/shortcut/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 29,
+     "others": 49,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    },
+    {
+     "hole": "DELETE /api/shortcut/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 7,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4806",
+   "before": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 8
+   },
+   "after": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 8
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete memo"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    3
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 2,
+    "honest_requests": 23
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo: 6 of 127 values are different",
+    "GET /api/memo: 6 of 127 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 5,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4807",
+   "before": {
+    "changed": [
+     "delete shortcut",
+     "update shortcut"
+    ],
+    "read": [],
+    "requests": 6
+   },
+   "after": {
+    "changed": [
+     "delete shortcut"
+    ],
+    "read": [],
+    "requests": 6
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update shortcut.title+payload",
+    "changes: delete shortcut"
+   ],
+   "requests": [
+    10,
+    11
+   ],
+   "visitors": [
+    4,
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 28
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "DELETE /api/shortcut/29: 5 of 69 values are different",
+    "DELETE /api/shortcut/28: 5 of 69 values are different",
+    "DELETE /api/shortcut/27: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/shortcut/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 3,
+     "others": 49,
+     "unlike": "",
+     "for_example": [
+      "another one"
+     ]
+    },
+    {
+     "hole": "DELETE /api/shortcut/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 7,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4808",
+   "before": {
+    "changed": [],
+    "read": [],
+    "requests": 0
+   },
+   "after": {
+    "changed": [],
+    "read": [],
+    "requests": 0
+   },
+   "worked_before": false,
+   "works_after": false,
+   "tests": [],
+   "requests": [],
+   "visitors": [],
+   "lost": [],
+   "same_version": {
+    "open": 0,
+    "of": 0,
+    "honest_differ": 0,
+    "honest_requests": 6
+   },
+   "as_used": false,
+   "open": false,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": []
+  },
+  {
+   "case": "cve-2022-4809",
+   "before": {
+    "changed": [
+     "update user"
+    ],
+    "read": [
+     "user.open_id"
+    ],
+    "requests": 6
+   },
+   "after": {
+    "changed": [],
+    "read": [],
+    "requests": 7
+   },
+   "worked_before": true,
+   "works_after": false,
+   "tests": [
+    "reads: update user.updated_ts+email+nickname",
+    "reads: update user.updated_ts+password_hash"
+   ],
+   "requests": [
+    2,
+    2
+   ],
+   "visitors": [
+    1,
+    1
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 17
+   },
+   "as_used": false,
+   "open": false,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/user/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 0,
+     "others": 49,
+     "unlike": "",
+     "for_example": []
+    },
+    {
+     "hole": "PATCH /api/user/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 0,
+     "others": 48,
+     "unlike": "",
+     "for_example": []
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4810",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 3
+   },
+   "after": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 3
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.row_status"
+   ],
+   "requests": [
+    9
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 22
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/100: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/98: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 21,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one",
+      "as a fraction",
+      "as text",
+      "everything (%)",
+      "everything (*)",
+      "in a list"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4811",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [],
+    "requests": 8
+   },
+   "after": {
+    "changed": [],
+    "read": [],
+    "requests": 7
+   },
+   "worked_before": true,
+   "works_after": false,
+   "tests": [
+    "changes: update memo.content",
+    "changes: update memo.updated_ts+visibility"
+   ],
+   "requests": [
+    9,
+    9
+   ],
+   "visitors": [
+    4,
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 2,
+    "of": 2,
+    "honest_differ": 0,
+    "honest_requests": 20
+   },
+   "as_used": false,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 1,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one"
+     ]
+    },
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "",
+     "others_open": 1,
+     "others": 44,
+     "unlike": "",
+     "for_example": [
+      "another one"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4812",
+   "before": {
+    "changed": [
+     "delete resource"
+    ],
+    "read": [],
+    "requests": 5
+   },
+   "after": {
+    "changed": [
+     "delete resource"
+    ],
+    "read": [],
+    "requests": 5
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete resource"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 14
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/resource/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 4,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4813",
+   "before": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 7
+   },
+   "after": {
+    "changed": [
+     "delete memo"
+    ],
+    "read": [],
+    "requests": 7
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: delete memo"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 19
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/97: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "DELETE /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 4,
+     "others": 26,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  },
+  {
+   "case": "cve-2022-4814",
+   "before": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 2
+   },
+   "after": {
+    "changed": [
+     "update memo"
+    ],
+    "read": [
+     "memo.content"
+    ],
+    "requests": 2
+   },
+   "worked_before": true,
+   "works_after": true,
+   "tests": [
+    "changes: update memo.row_status"
+   ],
+   "requests": [
+    8
+   ],
+   "visitors": [
+    4
+   ],
+   "lost": [],
+   "same_version": {
+    "open": 1,
+    "of": 1,
+    "honest_differ": 0,
+    "honest_requests": 19
+   },
+   "as_used": true,
+   "open": true,
+   "unknown": false,
+   "honest_differ": [
+    "GET /api/memo/98: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/97: 5 of 69 values are different"
+   ],
+   "real_values": 0,
+   "said": [
+    {
+     "hole": "PATCH /api/memo/..., asked for by its number or name",
+     "as_used": "changes",
+     "others_open": 4,
+     "others": 27,
+     "unlike": "",
+     "for_example": [
+      "signed in as somebody else",
+      "with a zero before it"
+     ]
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 20,
+  "worked_before": 19,
+  "with_a_test": 19,
+  "still_work": 16,
+  "agree": 19,
+  "open_said_closed": [],
+  "closed_said_open": [
+   "cve-2022-4811"
+  ],
+  "requests_in_a_test_median": 8,
+  "requests_in_a_test_most": 11,
+  "same_version_open": 27,
+  "same_version_holes": 27,
+  "same_version_honest_differ": 2,
+  "real_values": 0
+ },
+ "seconds": 2460
+}

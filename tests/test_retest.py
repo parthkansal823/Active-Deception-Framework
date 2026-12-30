@@ -203,6 +203,24 @@ def test_what_is_different_by_chance_is_asked_again(made, monkeypatch):
         assert (r.passed, r.once, len(r.differ), next(answers, None)) == (passes, int(said == [now, was]), int(not passes), None)
 
 
+def test_what_the_same_version_answers_differently_is_not_compared(made):
+    """memos sorts by the second in which a note was written, so two notes come in one order or the other (reported run, 2026-12-31)."""
+    import adf.protect.retest as R
+    step = made[2].honest[0]["steps"][0]
+    one = {"status": 200, "drawn": [], "says": {"[0].id": "1", "[1].id": "2", "[0].by": "x", "[1].by": "x"}}
+    other, broken, gone = one | {"says": one["says"] | {"[0].id": "2", "[1].id": "1"}}, one | {"says": one["says"] | {"[1].by": "y"}}, {"status": 500, "drawn": [], "says": {}}
+
+    def differs(first, again, later):
+        class Told:
+            def answers(self, _):
+                return [later]
+        return bool(R._differing(R.Tests({}, honest=[{"steps": [step], "answers": [R._steady(first, again)]}]), Told()))
+    assert differs(one, one, other), "in the making it was the same twice"
+    assert not differs(one, other, other) and not differs(other, one, one)
+    assert differs(one, other, broken), "the rest of that answer is still compared"
+    assert differs(one, other, gone) and not differs(one, gone, one) and not differs(one, gone, gone)
+
+
 def test_honest_visitors_are_asked_first(made):
     """An application may remember something outside of its database, and then an answer depends on what was asked before (Juice Shop writes its translations while it runs)."""
     import adf.protect.retest as R

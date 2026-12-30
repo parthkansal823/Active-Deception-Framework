@@ -1663,6 +1663,25 @@ The question is part of `--by-hand` now, and these three are the only ones.
 2. One wrong repair forbids every search with "or" in it, so nobody finds an orange. It had been refused for the languages only, since nobody had looked for an orange that day. Now fourteen harmless texts that look like an attack are typed where honest visitors had typed something: *orange, O'Neill, rock & roll, half-price -- today*.
 3. Equal answers of the copies are kept once. One run needed 5.5 GB and was killed by the system.
 
+**The reported run and what it missed** (2026-12-31, seed 1_690_000, tag `sem8-eval-15`, files as of the commit after it: `data/eval/retest_vampi.json`, `retest_juiceshop.json`, `retest_memos.json`).
+
+| | Goal | VAmPI | Juice Shop | memos, the 20 cases of BAC-BENCH |
+|---|---|---|---|---|
+| Kinds of attack that obtained something, with a test | 9 of 10 | **8 of 8** | **12 of 12** | **19 of 19** |
+| ... found open again in the same version | | 6 of 6 holes | 10 of 10 | 27 of 27 |
+| Requests in a test, median (most) | at most 2 | **1** (2) | **2** (3) | 8 (11), **missed** |
+| Private values of the real database in the files | 0 | **0** | **0** | **0** |
+| The same version once more: honest answers that differ | 0 | **0** of 74 | **0** of 174 | 2 of 426, **missed** |
+| The repaired version: the request that was used ends as for the attacker's own client | 9 of 10 | **8 of 8** | | **19 of 19** |
+| The verdict is what the repaired shop does, asked directly | none, no fresh cases | | 18 of 18 | |
+
+*memos needs longer tests*, since it numbers its notes in order. The attack is on note 100, so the notes before it have to be written first.
+*Two honest answers of the same memos differed.* memos sorts its notes by the second in which they were written. One visitor had written two, and when the tests were made a new second began between them, so the list was in another order than ever after. Asking twice in `retest` cannot help if the odd answer is the one in the tests.
+So `holes` now asks honest visitors twice as well, and leaves out what the same version answers differently. **The code changed after this run, so everything is run again on seed 1_700_000 with the tag `sem8-eval-16`.**
+*One hole of Juice Shop has no test:* a password reset by a true answer to a question. The invented person has another one.
+*One verdict says more than the attacker's client:* CVE-2022-4811. memos 0.9.0 has closed the trick of this case (one's own number in the address, the other person's in the body). The same change still goes through with the other person's number in the address, and the clients of other cases do just that.
+*A second broken repair, on VAmPI.* 19 of 74 honest answers differ with its makers' switch turned to safe. Fourteen are the front page, which says which version runs, and two are failed sign-ins with another text. The other three are one honest visitor whose new address is refused. The safe version checks addresses with another pattern, which wants two or three letters at the end and allows one dot before the @ at most: `asha@clinic.info`, `asha@my-clinic.org` and `asha@clinic.co.in` are refused.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
