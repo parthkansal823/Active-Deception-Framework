@@ -256,9 +256,9 @@ Fixed now, before any final number exists.
 4. If the code changes after that run, say so and use new seeds again.
 5. Do not change the cost table, meter or bait rates. They are still the semester 7 freeze.
 
-## 5b. Results of the reported run (30 December 2026)
+## 5b. Results of the second reported run (30 December 2026)
 
-Tag `sem8-eval-2`, 21 of 21 steps, each started once (`data/eval/reported_run.json`), 34 minutes. Everything that needs no GPU; the AI agents are still to come. These numbers are in the paper.
+Tag `sem8-eval-2`, 21 of 21 steps, each started once (`data/eval/reported_run_second/`), 34 minutes. Everything that needs no GPU; the AI agents are still to come. These numbers are in the paper.
 
 | Question | Result |
 |---|---|
