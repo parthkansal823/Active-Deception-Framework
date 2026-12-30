@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from tools import build_thesis
+pytest.importorskip("matplotlib")                                    # one table takes its counts from the graphs' program
+from tools import build_thesis  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not (HERE / "writing/thesis/chapters").exists(), reason="the thesis is not here")
