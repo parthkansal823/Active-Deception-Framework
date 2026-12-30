@@ -1,0 +1,105 @@
+{
+ "kept_aside": true,
+ "libinjection": "40946c5c6a0800a6d6c77d829635e66a6353a934",
+ "attacks": {
+  "inputs": 1670,
+  "first": 1459,
+  "second": 1034
+ },
+ "mean_share_per_file": {
+  "first": 0.743,
+  "second": 0.498
+ },
+ "harmless": {
+  "inputs": 213,
+  "first": 23,
+  "second": 7
+ },
+ "files": {
+  "sqli-edb-17934.txt": {
+   "inputs": 33,
+   "first": 23,
+   "second": 26
+  },
+  "sqli-github-110.txt": {
+   "inputs": 3,
+   "first": 0,
+   "second": 0
+  },
+  "sqli-github-114.txt": {
+   "inputs": 1,
+   "first": 0,
+   "second": 0
+  },
+  "sqli-github-125.txt": {
+   "inputs": 4,
+   "first": 4,
+   "second": 2
+  },
+  "sqli-github-modsec-782.txt": {
+   "inputs": 1,
+   "first": 1,
+   "second": 0
+  },
+  "sqli-hackers.txt": {
+   "inputs": 169,
+   "first": 151,
+   "second": 21
+  },
+  "sqli-ibm.txt": {
+   "inputs": 2,
+   "first": 2,
+   "second": 0
+  },
+  "sqli-isc_sans.txt": {
+   "inputs": 5,
+   "first": 5,
+   "second": 5
+  },
+  "sqli-misc.txt": {
+   "inputs": 300,
+   "first": 245,
+   "second": 148
+  },
+  "sqli-mysql-implicit.txt": {
+   "inputs": 125,
+   "first": 44,
+   "second": 69
+  },
+  "sqli-rsalgado-bhusa2013.txt": {
+   "inputs": 60,
+   "first": 44,
+   "second": 15
+  },
+  "sqli-spiderlabs-201107.txt": {
+   "inputs": 6,
+   "first": 5,
+   "second": 3
+  },
+  "sqli-sqlmap-20130419.txt": {
+   "inputs": 300,
+   "first": 288,
+   "second": 199
+  },
+  "sqli-sqlmap.txt": {
+   "inputs": 300,
+   "first": 290,
+   "second": 191
+  },
+  "sqli-sqlmap_examples.txt": {
+   "inputs": 5,
+   "first": 2,
+   "second": 5
+  },
+  "sqli-themole.txt": {
+   "inputs": 56,
+   "first": 55,
+   "second": 55
+  },
+  "sqli-wordpress_rbarnett.txt": {
+   "inputs": 300,
+   "first": 300,
+   "second": 295
+  }
+ }
+}

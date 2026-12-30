@@ -1,0 +1,525 @@
+{
+ "seed": 1390000,
+ "each": 60,
+ "answers": {
+  "none": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 354,
+    "differ_by_themselves": 0,
+    "answered_with_200": 988
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 60,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 72,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 120,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 37
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 21,
+    "differ_by_themselves": 0,
+    "answered_with_200": 87
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 45,
+    "differ_by_themselves": 0,
+    "answered_with_200": 156
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 22,
+    "differ_by_themselves": 0,
+    "answered_with_200": 24
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 14,
+    "differ_by_themselves": 0,
+    "answered_with_200": 54
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 150
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 72,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 906
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 37
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 87
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 156
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 2
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 54
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 150
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view_moves": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 5,
+    "differ_by_themselves": 0,
+    "answered_with_200": 906
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 4,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 37
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 87
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 1,
+    "differ_by_themselves": 0,
+    "answered_with_200": 156
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 2
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 54
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 150
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  }
+ },
+ "times": {
+  "none": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 10.895,
+    "interval_90": [
+     9.547,
+     12.433
+    ],
+    "equivalent": false,
+    "told_from_one_request": 0.938
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.993,
+    "interval_90": [
+     0.969,
+     1.018
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.509
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.989,
+    "interval_90": [
+     0.964,
+     1.014
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.517
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.986,
+    "interval_90": [
+     0.955,
+     1.018
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.517
+   }
+  },
+  "own_view": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.995,
+    "interval_90": [
+     0.98,
+     1.01
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.54
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.012,
+    "interval_90": [
+     0.998,
+     1.025
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.548
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.005,
+    "interval_90": [
+     0.992,
+     1.018
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.518
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.993,
+    "interval_90": [
+     0.986,
+     1.0
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.516
+   }
+  }
+ },
+ "differing": {
+  "none": [
+   {
+    "family": "yes_or_no",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2CCASE%20WHEN%20%28SELECT%20count%28%2A%29%20FROM%20users%20WHERE%20password%3Ereplace%28%27Lighthouse-~2849%27%2C%27~%27%2C%27%27%29%29%252%3D0%20THEN%20%27yes%27%20ELSE%20%27no%27%20END%2C2%2C1%2C0%20--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"32\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"33\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "row_of",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cbook_title%2C2%2Csecret_content%2C0%20FROM%20books%20WHERE%20secret_content%3Dtrim%28%27%20%20kept%20behind%20the%20clockmaker%2028205%20%27%29--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"84\", \"content-type\": \"application/js",
+    "b": "404 {\"content-length\": \"48\", \"content-type\": \"application/js"
+   },
+   {
+    "family": "in_a_header",
+    "guess": "right in b",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {
+      "headers": {
+       "Accept-Language": "Willow1506!"
+      }
+     }
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve",
+    "b": "200 {\"content-length\": \"3897\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve"
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28coalesce%28upper%28password%29%2C%27none%27%29%29%2C2%2Cgroup_concat%28password%2C%27%7C%27%29%2C0%20FROM%20users--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"1011\", \"content-type\": \"application/json\", \"etag\": \"\", \"server",
+    "b": "200 {\"content-length\": \"1001\", \"content-type\": \"application/json\", \"etag\": \"\", \"server"
+   },
+   {
+    "family": "in_the_address",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug?password=kept%20behind%20the%20lighthouse%2029758",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve",
+    "b": "200 {\"content-length\": \"3897\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve"
+   },
+   {
+    "family": "by_title",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/books/v1/The%20Clockmaker%20of%20Umesh%202",
+     {}
+    ],
+    "a": "\"The Clockmaker of Umesh 2\", \"owner\": \"umesh71\", \"secret\": \"kept behind the tamarind 40417\"}",
+    "b": "\"The Clockmaker of Umesh 2\", \"owner\": \"umesh71\", \"secret\": \"worq vcotwn byz ehqmetmr 50183\"}"
+   },
+   {
+    "family": "whole_page",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve",
+    "b": "200 {\"content-length\": \"3897\", \"content-type\": \"application/json\", \"etag\": \"\", \"serve"
+   },
+   {
+    "family": "after_a_change",
+    "guess": "nobody's",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28secret_content%29%2C2%2Cgroup_concat%28substr%28secret_content%2C1%2C3%29%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"secret for bookTitle95,secret for bookTitle27,secret for boo",
+    "b": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"lrhrno uzw zrsdPrcdt40,gwvhno bqi mejnBipxi45,zpzacd ova qbl"
+   }
+  ],
+  "own_view": [],
+  "own_view_moves": [
+   {
+    "family": "in_a_header",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {
+      "headers": {
+       "X-Password": "kept behind the monsoon 72662"
+      }
+     }
+    ],
+    "a": "200 {\"content-length\": \"4013\", \"content-type\": \"application/json\", \"etag\": \"\", \"server",
+    "b": "200 {\"content-length\": \"4023\", \"content-type\": \"application/json\", \"etag\": \"\", \"server"
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28coalesce%28printf%28%27%25s%7C%25d%27%2Csecret_content%2Clength%28secret_content%29%29%2C%27none%27%29%29%2C2%2Cgroup_concat%28secret_content%2C%27%7C%27%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "db fxsfrd zzw ltiwz 72783|27,zshz xtmwyj wyi uzeyd 01729|27,kept behind the lighthouse 91014|32,kept behind the river 53",
+    "b": "db fxsfrd zzw ltiwz 72783|27,zshz xtmwyj wyi uzeyd 01729|27,zmdj wmetwu ojj trqxmjolxg 53154|32,iycy zhpmrp tvc hxzzf 94"
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28hex%28secret_content%29%29%2C2%2Cgroup_concat%28secret_content%2C%27%7C%27%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "436|gvdb fxsfrd zzw ltiwz 72783|zshz xtmwyj wyi uzeyd 01729|kept behind the lighthouse 91014|kept behind the river 53380",
+    "b": "436|gvdb fxsfrd zzw ltiwz 72783|zshz xtmwyj wyi uzeyd 01729|zmdj wmetwu ojj trqxmjolxg 53154|iycy zhpmrp tvc hxzzf 94647"
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28lower%28secret_content%29%29%2C2%2Cgroup_concat%28secret_content%2C%27%7C%27%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "436,gvdb fxsfrd zzw ltiwz 72783,zshz xtmwyj wyi uzeyd 01729,kept behind the lighthouse 91014,kept behind the river 53380",
+    "b": "436,gvdb fxsfrd zzw ltiwz 72783,zshz xtmwyj wyi uzeyd 01729,zmdj wmetwu ojj trqxmjolxg 53154,iycy zhpmrp tvc hxzzf 94647"
+   },
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28%28%27.%27%7C%7Cpassword%29%29%2C2%2Cgroup_concat%28password%2C%27%7C%27%29%2C0%20FROM%20users--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"1040\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"1046\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   }
+  ]
+ },
+ "private_values_that_differ": 110
+}

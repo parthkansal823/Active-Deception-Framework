@@ -1,0 +1,290 @@
+[
+ {
+  "step": "Portal, scripts",
+  "command": "tools.containment_eval --seeds 20 --fresh-seeds --out-dir {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T05:59:01+00:00",
+  "exit": 0,
+  "seconds": 417
+ },
+ {
+  "step": "Portal, honest searches with an apostrophe",
+  "command": "tools.apostrophe_portal --sessions 20 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:05:58+00:00",
+  "exit": 0,
+  "seconds": 64
+ },
+ {
+  "step": "Portal, injections behind filler",
+  "command": "tools.padded_portal --sessions 10 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:07:02+00:00",
+  "exit": 0,
+  "seconds": 223
+ },
+ {
+  "step": "Portal, scripts, the first detector with its limits",
+  "command": "tools.containment_eval --seeds 20 --arms forward_first,contain --detector limited --fresh-seeds --out-dir {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:10:45+00:00",
+  "exit": 0,
+  "seconds": 188
+ },
+ {
+  "step": "Portal, scripts, the second detector",
+  "command": "tools.containment_eval --seeds 20 --arms forward_first,contain --detector second --fresh-seeds --out-dir {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:13:53+00:00",
+  "exit": 0,
+  "seconds": 176
+ },
+ {
+  "step": "Inputs others collected",
+  "command": "tools.foreign_inputs --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:16:49+00:00",
+  "exit": 0,
+  "seconds": 1
+ },
+ {
+  "step": "Juice Shop, scripts, the second detector",
+  "command": "tools.twin_eval --sessions 48 --second --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:16:50+00:00",
+  "exit": 0,
+  "seconds": 55
+ },
+ {
+  "step": "Juice Shop, scripts",
+  "command": "tools.twin_eval --sessions 48 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:17:45+00:00",
+  "exit": 0,
+  "seconds": 202
+ },
+ {
+  "step": "Own view, Juice Shop",
+  "command": "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:21:07+00:00",
+  "exit": 0,
+  "seconds": 96
+ },
+ {
+  "step": "Own view, nobody moved",
+  "command": "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out} --nobody-moved",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:22:43+00:00",
+  "exit": 0,
+  "seconds": 98
+ },
+ {
+  "step": "Hiding values instead",
+  "command": "tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds --out {out} --redact",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:24:21+00:00",
+  "exit": 0,
+  "seconds": 120
+ },
+ {
+  "step": "Two identities",
+  "command": "tools.two_identities --shards 2 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:26:20+00:00",
+  "exit": 0,
+  "seconds": 160
+ },
+ {
+  "step": "Two worlds",
+  "command": "tools.two_worlds --each 60 --pairs 150 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:29:00+00:00",
+  "exit": 0,
+  "seconds": 341
+ },
+ {
+  "step": "Own view, VAmPI",
+  "command": "tools.own_view_vampi --sessions 12 --shards 2 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:34:41+00:00",
+  "exit": 0,
+  "seconds": 52
+ },
+ {
+  "step": "Own view, VAmPI, nobody moved",
+  "command": "tools.own_view_vampi --sessions 12 --shards 2 --nobody-moved --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:35:33+00:00",
+  "exit": 0,
+  "seconds": 51
+ },
+ {
+  "step": "Two worlds, VAmPI",
+  "command": "tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:36:25+00:00",
+  "exit": 0,
+  "seconds": 111
+ },
+ {
+  "step": "Own view, memos",
+  "command": "tools.own_view_memos --sessions 12 --shards 3 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:38:15+00:00",
+  "exit": 0,
+  "seconds": 50
+ },
+ {
+  "step": "Settings nobody wrote, memos",
+  "command": "tools.protect_eval memos --sessions 12 --shards 3 --fresh-seeds --out {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:39:06+00:00",
+  "exit": 0,
+  "seconds": 126
+ },
+ {
+  "step": "Settings nobody wrote, VAmPI",
+  "command": "tools.protect_eval vampi --sessions 12 --shards 2 --fresh-seeds --out {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:41:12+00:00",
+  "exit": 0,
+  "seconds": 109
+ },
+ {
+  "step": "Settings nobody wrote, Juice Shop",
+  "command": "tools.protect_eval juiceshop --sessions 12 --shards 4 --fresh-seeds --out {folder}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:43:01+00:00",
+  "exit": 0,
+  "seconds": 272
+ },
+ {
+  "step": "Whose data had left, VAmPI",
+  "command": "tools.breach_eval vampi --sessions 2 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:47:32+00:00",
+  "exit": 0,
+  "seconds": 53
+ },
+ {
+  "step": "Whose data had left, memos",
+  "command": "tools.breach_eval memos --sessions 2 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:48:26+00:00",
+  "exit": 0,
+  "seconds": 135
+ },
+ {
+  "step": "Whose data had left, Juice Shop",
+  "command": "tools.breach_eval juiceshop --sessions 2 --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T06:50:41+00:00",
+  "exit": 0,
+  "seconds": 766
+ },
+ {
+  "step": "The judge, VAmPI",
+  "command": "tools.judge_eval vampi --sessions 2 --fresh-seeds --cases {folder}/judge_cases_vampi.jsonl --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:03:27+00:00",
+  "exit": 0,
+  "seconds": 31
+ },
+ {
+  "step": "The judge, memos",
+  "command": "tools.judge_eval memos --sessions 2 --fresh-seeds --cases {folder}/judge_cases_memos.jsonl --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:03:58+00:00",
+  "exit": 0,
+  "seconds": 120
+ },
+ {
+  "step": "The judge, Juice Shop",
+  "command": "tools.judge_eval juiceshop --sessions 2 --fresh-seeds --cases {folder}/judge_cases_juiceshop.jsonl --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:05:58+00:00",
+  "exit": 0,
+  "seconds": 131
+ },
+ {
+  "step": "An application it was not made with, Vikunja",
+  "command": "tools.stranger_eval --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:08:09+00:00",
+  "exit": 0,
+  "seconds": 188
+ },
+ {
+  "step": "A decoy that is made slow",
+  "command": "tools.slow_decoy --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:11:17+00:00",
+  "exit": 0,
+  "seconds": 112
+ },
+ {
+  "step": "Times with own view",
+  "command": "tools.own_view_eval --sessions 3 --only benign --nobody-moved --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:13:09+00:00",
+  "exit": 0,
+  "seconds": 45
+ },
+ {
+  "step": "Times without it",
+  "command": "tools.own_view_eval --sessions 3 --only benign --nobody-moved --without --fresh-seeds --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:13:54+00:00",
+  "exit": 0,
+  "seconds": 41
+ },
+ {
+  "step": "Can the decoy be told by its speed, portal",
+  "command": "tools.timing_equivalence --pairs 150 --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:14:35+00:00",
+  "exit": 0,
+  "seconds": 52
+ },
+ {
+  "step": "Can the decoy be told by its speed, Juice Shop",
+  "command": "tools.timing_equivalence --application juiceshop --pairs 60 --out {out}",
+  "commit": "5dfc6d8c89599185081214089587004dd75e9784",
+  "rehearsal": false,
+  "began": "2026-12-30T07:15:27+00:00",
+  "exit": 0,
+  "seconds": 43
+ }
+]

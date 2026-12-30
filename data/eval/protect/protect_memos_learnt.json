@@ -1,0 +1,145 @@
+{
+ "application": "memos",
+ "seed": 1410000,
+ "seconds_to_learn": 5.0,
+ "addresses": 15,
+ "settings": {
+  "ADF_APPLICATION__LOGIN_PATH": "/api/auth/signin",
+  "ADF_APPLICATION__USERNAME_FIELD": "username",
+  "ADF_SESSION__APP_COOKIE_NAME": "memos_session",
+  "ADF_DECOY__NAME_PAGES": "/api/auth/signin, /api/auth/signup",
+  "ADF_DECOY__CHANGING_GETS": "/add, /remove, /removeAll",
+  "ADF_APPLICATION__OBJECT_PATH": "^(?:/api/memo|/api/user|/u)/\\d+",
+  "ADF_DECOY__SHARED_ROWS": "memo[visibility=PUBLIC], memo[visibility=PROTECTED]:members",
+  "ADF_DECOY__PUBLIC_PAGES": "=/api/memo, =/api/memo/all, =/api/memo/{id}, =/api/status, =/api/user, =/api/user/me, =/api/user/{id}, =/u/{id}/rss.xml",
+  "ADF_DECOY__CLOSED_PAGES": "/api/memo/stats, /api/tag/suggestion, /api/user/setting",
+  "ADF_DECOY__KEY_FIELDS": "openId",
+  "ADF_DECOY__DRAWN_FIELDS": "openId"
+ },
+ "overrides": {},
+ "said": [
+  "People are in the table `user`, 23 ordinary ones.",
+  "Somebody's own data: memo, memo_organizer, memo_resource, resource, shortcut, tag, user, user_setting.",
+  "The same for everybody: migration_history, system_setting.",
+  "45 addresses found in its pages, scripts and descriptions.",
+  "One signs in at /api/auth/signin with `username` and `password`, and gets the cookie `memos_session`.",
+  "Whoever signs in with a wrong password learns whether the name exists. That is so without us, and stays so.",
+  "Merely opening these changes something: /add, /remove, /removeAll.",
+  "Nobody has been let into anything by `memo_organizer` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.",
+  "Meant to be seen: memo[visibility=PUBLIC] (/api/memo/all, /api/memo/{id}, /u/{id}/rss.xml).",
+  "Meant to be seen: memo[visibility=PROTECTED]:members (/api/memo, /api/memo/all, /api/memo/{id}, /u/{id}/rss.xml).",
+  "Other programs come in with the key `open_id`, sent as `openId` in the address.",
+  "One joins at /api/auth/signup.",
+  "Every copy draws its own openId for a new account.",
+  "This took 5 seconds."
+ ],
+ "missing": [],
+ "login": {
+  "path": "/api/auth/signin",
+  "name": "username",
+  "password": "password",
+  "as": "json",
+  "gives": "cookie",
+  "called": "memos_session",
+  "column": "username"
+ },
+ "outside": {},
+ "home": [
+  "/.",
+  "/add",
+  "/api/memo/{id}",
+  "/auth",
+  "/dev/poll",
+  "/explore",
+  "/fulfilled",
+  "/i",
+  "/m/{id}",
+  "/pending",
+  "/rejected",
+  "/rejected/.",
+  "/rejected/周",
+  "/rejected/日",
+  "/u/{id}"
+ ],
+ "questions": [
+  {
+   "rule": "user.email@/api/status, user.email@/api/user/{id}",
+   "ask": "/api/status, /api/user/{id} shows everybody, without signing in the email of every user. Is that meant to be so?",
+   "pages": [
+    "/api/status",
+    "/api/user/{id}"
+   ],
+   "yes": false,
+   "settled": "",
+   "numbers": []
+  },
+  {
+   "rule": "user.nickname",
+   "ask": "/api/memo/all, /api/memo/{id}, /api/status, /api/user/{id} shows everybody, without signing in the nickname of every user. Is that meant to be so?",
+   "pages": [
+    "/api/memo/all",
+    "/api/memo/{id}",
+    "/api/status",
+    "/api/user/{id}"
+   ],
+   "yes": true,
+   "settled": "",
+   "numbers": []
+  },
+  {
+   "rule": "user.username",
+   "ask": "/api/memo/all, /api/memo/{id}, /api/status, /api/user/{id}, /u/{id}/rss.xml shows everybody, without signing in the username of every user. Is that meant to be so?",
+   "pages": [
+    "/api/memo/all",
+    "/api/memo/{id}",
+    "/api/status",
+    "/api/user/{id}",
+    "/u/{id}/rss.xml"
+   ],
+   "yes": true,
+   "settled": "",
+   "numbers": []
+  }
+ ],
+ "settled": [],
+ "trial": {
+  "unanswered": {
+   "passed": true,
+   "asked": 119,
+   "same": 29,
+   "out": 0,
+   "out_without": 9018,
+   "chance": 0,
+   "differs": {},
+   "hidden": 90,
+   "leaks": [],
+   "holes": [
+    "GET /api/memo?creatorId=13&visibility=PRIVATE shows memo.content of 3 rows of other people to anybody, without signing in.",
+    "GET /api/memo?creatorId=13&visibility=PRIVATE shows resource.filename of 1 rows of other people to anybody, without signing in.",
+    "GET /api/memo/all?visibility=PRIVATE shows memo.content of 71 rows of other people to anybody, without signing in.",
+    "GET /api/memo/all?visibility=PRIVATE shows resource.filename of 24 rows of other people to anybody, without signing in.",
+    "GET /api/shortcut?creatorId=13&role=USER shows shortcut.payload of 1 rows of other people to anybody, without signing in.",
+    "GET /api/shortcut?creatorId=13&role=USER shows shortcut.title of 1 rows of other people to anybody, without signing in."
+   ]
+  },
+  "answered": {
+   "passed": true,
+   "asked": 119,
+   "same": 86,
+   "out": 0,
+   "out_without": 1851,
+   "chance": 0,
+   "differs": {},
+   "hidden": 33,
+   "leaks": [],
+   "holes": [
+    "GET /api/memo?creatorId=13&visibility=PRIVATE shows memo.content of 3 rows of other people to anybody, without signing in.",
+    "GET /api/memo?creatorId=13&visibility=PRIVATE shows resource.filename of 1 rows of other people to anybody, without signing in.",
+    "GET /api/memo/all?visibility=PRIVATE shows memo.content of 71 rows of other people to anybody, without signing in.",
+    "GET /api/memo/all?visibility=PRIVATE shows resource.filename of 24 rows of other people to anybody, without signing in.",
+    "GET /api/shortcut?creatorId=13&role=USER shows shortcut.payload of 1 rows of other people to anybody, without signing in.",
+    "GET /api/shortcut?creatorId=13&role=USER shows shortcut.title of 1 rows of other people to anybody, without signing in."
+   ]
+  }
+ }
+}

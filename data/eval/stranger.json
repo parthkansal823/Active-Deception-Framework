@@ -1,0 +1,76 @@
+{
+ "application": "Vikunja 2.9.1",
+ "program": "cfd70c806be545e44e72a5a9604fe7a24ce4aa61f1a2dd3ccc8a7270304c1fed",
+ "seed": 1420000,
+ "seconds_to_learn": 30.4,
+ "said": [
+  "People are in the table `users`, 12 ordinary ones.",
+  "Somebody's own data: api_tokens, buckets, favorites, label_tasks, labels, link_shares, migration_status, notifications, oauth_codes, project_ancestors, project_views, projects, reactions, saved_filters, sessions, subscriptions, task_assignees, task_attachments, task_buckets, task_comments, task_index_aliases, task_positions, task_references, task_relations, task_reminders, task_unread_statuses, tasks, team_members, team_projects, time_entries, totp, user_identities, user_tokens, users, users_projects, webhooks.",
+  "The same for everybody: files, license_status, migration, project_task_counters, teams, unsplash_photos, user_invite_link_teams, user_invite_links.",
+  "627 addresses found in its pages, scripts and descriptions.",
+  "One signs in at /api/v1/login with `username` and `password`, and gets a signed token.",
+  "Each copy draws something of its own on /api/v1/user/timezones, /api/v2/user/timezones.",
+  "Merely opening these changes something: /api/v1/get-password-reset, /api/v1/password-reset, /api/v1/teams/{id}/edit, /api/v2/get-password-reset, /api/v2/password-reset, /api/v2/teams/{id}/edit, /get-password-reset, /password-reset, /teams/{id}/edit.",
+  "Whoever stands in `users_projects` has been let into a row of `projects`, and sees it and what is in it. The site shows them just these.",
+  "Nobody has been let into anything by `task_assignees` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.",
+  "Nobody has been let into anything by `task_unread_statuses` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.",
+  "One joins at /api/v1/register.",
+  "This took 30 seconds."
+ ],
+ "missing": [],
+ "settings": {
+  "ADF_APPLICATION__LOGIN_PATH": "/api/v1/login",
+  "ADF_APPLICATION__USERNAME_FIELD": "username",
+  "ADF_SESSION__APP_COOKIE_NAME": "token",
+  "ADF_DECOY__PAIRED_PAGES": "/api/v1/user/timezones, /api/v2/user/timezones",
+  "ADF_DECOY__CHANGING_GETS": "/api/v1/get-password-reset, /api/v1/password-reset, /api/v2/get-password-reset, /api/v2/password-reset, /get-password-reset, /password-reset",
+  "ADF_APPLICATION__OBJECT_PATH": "^(?:/api/v1/filters|/api/v1/labels|/api/v1/projects|/api/v1/tasks|/api/v2/avatar|/api/v2/projects|/api/v2/tasks)/\\d+",
+  "ADF_DECOY__MEMBER_ROWS": "users_projects.user_id>project_id",
+  "ADF_DECOY__SHARED_ROWS": "",
+  "ADF_DECOY__PUBLIC_PAGES": "=/api/v1/user/sessions, =/api/v2/user/sessions",
+  "ADF_DECOY__CLOSED_PAGES": "/., /about, /admin, /api/v1/filters/new, /api/v1/labels/new, /api/v1/projects/deleted, /api/v1/projects/deleted/count, /api/v1/projects/new, /api/v1/tasks/bulk, /api/v1/tasks/deleted, /api/v1/teams/new, /api/v1/test/all, /api/v1/user/settings/webhooks/events, /api/v2/filters/new, /api/v2/labels/new, /api/v2/projects/deleted, /api/v2/projects/deleted/count, /api/v2/projects/new, /api/v2/tasks/bulk, /api/v2/tasks/deleted, /api/v2/teams/new, /api/v2/user/settings/webhooks/events, /d, /filters, /filters/new, /get-password-reset, /info, /is_favorite, /labels, /labels/new, /lists, /login, /logout, /migrate/csv, /notifications, /password-reset, /projects, /projects/deleted, /projects/deleted/count, /projects/new, /register, /routes, /tasks, /tasks/bulk, /tasks/deleted, /teams, /teams/new, /time-entries, /time-tracking, /tokens, /trash, /user, /user/settings/webhooks/events, /users",
+  "ADF_DECOY__NAME_PAGES": "/user/password/reset, /get-password-reset, /password-reset, /api/v1/user/password/reset, /api/v2/user/password/reset, /api/v1/register"
+ },
+ "overrides": {},
+ "addresses": 86,
+ "questions": [
+  "/api/v1/user/sessions, /api/v2/user/sessions shows everybody who is signed in the ip_address of some sessions. Is that meant to be so?"
+ ],
+ "signs_in": {
+  "path": "/api/v1/login",
+  "name": "username",
+  "password": "password",
+  "as": "json",
+  "gives": "jwt",
+  "called": "",
+  "column": "username"
+ },
+ "trial": {
+  "passed": true,
+  "asked": 283,
+  "same": 279,
+  "out": 0,
+  "out_without": 0,
+  "chance": 0,
+  "differs": {
+   "/api/v2/avatar/{id}": 4
+  },
+  "hidden": 0,
+  "leaks": [],
+  "holes": []
+ },
+ "honest_unchanged": "96/96",
+ "foreign": 0,
+ "leaks": [],
+ "changes_of_6": {
+  "a new task is seen again": 6,
+  "a new task is in the application": 6,
+  "a changed title is seen again": 6,
+  "a changed title is in the application, on the right task": 6,
+  "a new account can sign in and sees itself": 6,
+  "a new account is in the application": 6,
+  "who was let in sees the changed text": 6,
+  "what stood empty is seen again by its owner": 6
+ },
+ "differences": []
+}

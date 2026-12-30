@@ -1,0 +1,59 @@
+{
+  "detector": "second",
+  "seeds": 20,
+  "seed_base": 1310000,
+  "attack_per_seed": 60,
+  "benign_per_seed": 40,
+  "failed_runs": [],
+  "arms": {
+    "forward_first": {
+      "attack_sessions": 1200,
+      "caught": 1179,
+      "benign_sessions": 800,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 36,
+      "leak_rate_after_decision": [
+        0.0305,
+        0.0221,
+        0.042
+      ],
+      "private_facts_after_decision": 396,
+      "password_hashes_after_decision": 396,
+      "private_facts_before_decision": 809,
+      "private_facts_never_caught": 122,
+      "injections_run_on_real_database": 528,
+      "stopped_before_forwarding": 0,
+      "answer_withheld": 0,
+      "median_ms_deciding_request": 8.4,
+      "median_ms_any_request": 8.61
+    },
+    "contain": {
+      "attack_sessions": 1200,
+      "caught": 1179,
+      "benign_sessions": 800,
+      "benign_diverted": 0,
+      "caught_but_leaked_at_or_after_decision": 0,
+      "leak_rate_after_decision": [
+        0.0,
+        0.0,
+        0.0032
+      ],
+      "private_facts_after_decision": 0,
+      "password_hashes_after_decision": 0,
+      "private_facts_before_decision": 809,
+      "private_facts_never_caught": 122,
+      "injections_run_on_real_database": 268,
+      "stopped_before_forwarding": 671,
+      "answer_withheld": 508,
+      "median_ms_deciding_request": 15.32,
+      "median_ms_any_request": 13.08
+    }
+  },
+  "versus_forward_first": {
+    "contain": {
+      "compared": 2000,
+      "caught_changed": 0,
+      "decided_at_changed": 0
+    }
+  }
+}

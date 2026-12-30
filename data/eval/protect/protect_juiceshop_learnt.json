@@ -1,0 +1,429 @@
+{
+ "application": "juiceshop",
+ "seed": 1410000,
+ "seconds_to_learn": 32.4,
+ "addresses": 36,
+ "settings": {
+  "ADF_APPLICATION__LOGIN_PATH": "/rest/user/login",
+  "ADF_APPLICATION__USERNAME_FIELD": "email",
+  "ADF_SESSION__APP_COOKIE_NAME": "token",
+  "ADF_DECOY__PAIRED_PAGES": "/rest/captcha, /rest/image-captcha, /rest/products/*/reviews",
+  "ADF_DECOY__CHANGING_GETS": "/address/edit, /rest/continue-code-findIt/apply, /rest/continue-code-fixIt/apply, /rest/continue-code/apply, /rest/saveLoginIp, /rest/user/change-password, /rest/user/reset-password",
+  "ADF_APPLICATION__OBJECT_PATH": "^(?:/api/BasketItems|/api/Deliverys|/api/Products|/api/Users|/rest/products|/rest/track\\-order)/\\d+",
+  "ADF_DECOY__SHARED_ROWS": "",
+  "ADF_DECOY__PUBLIC_PAGES": "=/api/Feedbacks, =/rest/saveLoginIp",
+  "ADF_DECOY__CLOSED_PAGES": "/., /10, /16, /160, /2, /20, /40, /5, /6, /60, /SQ, /about, /accounting, /application-configuration, /application-version, /basket, /chatbot, /coding-challenge, /complain, /contact, /data-export, /dataerasure, /delivery-method, /deluxe-membership, /engine.io, /erasure-request, /file-upload, /forgot-password, /login, /nftMintListen, /nftUnlocked, /order-completion, /order-history, /order-summary, /orders, /payment, /photo-wall, /profile, /recycle, /register, /reviews, /saved-payment-methods, /score-board, /search, /snippets, /snippets/fixes, /snippets/verdict, /socket.io, /submitKey, /track-result, /v3, /wallet, /walletExploitAddress, /walletNFTVerify",
+  "ADF_DECOY__NAME_PAGES": "/rest/user/security-question, /rest/user/reset-password, /forgot-password, /api/Users"
+ },
+ "overrides": {},
+ "said": [
+  "People are in the table `Users`, 12 ordinary ones.",
+  "Somebody's own data: Addresses, BasketItems, Baskets, Cards, Complaints, Feedbacks, ImageCaptchas, Memories, Passkeys, PrivacyRequests, Recycles, SecurityAnswers, Users, Wallets.",
+  "The same for everybody: Captchas, ChallengeDependencies, Challenges, Deliveries, Hints, Products, Quantities, SecurityQuestions.",
+  "139 addresses found in its pages, scripts and descriptions.",
+  "One signs in at /rest/user/login with `email` and `password`, and gets a signed token.",
+  "Each copy draws something of its own on /rest/captcha, /rest/image-captcha, /rest/products/{id}/reviews.",
+  "Merely opening these changes something: /address/edit, /rest/continue-code-findIt/apply, /rest/continue-code-fixIt/apply, /rest/continue-code/apply, /rest/saveLoginIp, /rest/user/change-password, /rest/user/reset-password.",
+  "A hole: /rest/memories shows Users.deluxeToken to everybody, without signing in. It is hidden from now on.",
+  "A hole: /rest/memories shows Users.password to everybody, without signing in. It is hidden from now on.",
+  "A hole: /api/Users/{id}, /rest/memories, /rest/user/authentication-details shows Users.deluxeToken to everybody who is signed in. It is hidden from now on.",
+  "/ shows Addresses.fullName, Cards.fullName of real people, and not out of the database. It is searched for them.",
+  "/api/Challenges shows Addresses.fullName, Cards.fullName, Users.username of real people, and not out of the database. It is searched for them.",
+  "/api/Hints shows Addresses.fullName, Cards.fullName of real people, and not out of the database. It is searched for them.",
+  "/rest/admin/application-configuration shows Memories.caption, Users.username of real people, and not out of the database. It is searched for them.",
+  "/rest/products/{id}/reviews shows Users.email of real people, and not out of the database. It is searched for them.",
+  "Published with the program: the names on /, /api/Challenges, /api/Hints (Addresses.fullName or Cards.fullName) stand in its own files. They go on being shown there.",
+  "Published with the program: the names on /api/Challenges, /rest/admin/application-configuration (Users.username) stand in its own files. They go on being shown there.",
+  "Published with the program: the names on /rest/admin/application-configuration (Memories.caption) stand in its own files. They go on being shown there.",
+  "One joins at /api/Users.",
+  "This took 32 seconds."
+ ],
+ "missing": [],
+ "login": {
+  "path": "/rest/user/login",
+  "name": "email",
+  "password": "password",
+  "as": "json",
+  "gives": "jwt",
+  "called": "",
+  "column": "email"
+ },
+ "outside": {
+  "/": [
+   "Addresses.fullName",
+   "Cards.fullName"
+  ],
+  "/api/Challenges": [
+   "Addresses.fullName",
+   "Cards.fullName",
+   "Users.username"
+  ],
+  "/api/Hints": [
+   "Addresses.fullName",
+   "Cards.fullName"
+  ],
+  "/rest/admin/application-configuration": [
+   "Memories.caption",
+   "Users.username"
+  ],
+  "/rest/products/{id}/reviews": [
+   "Users.email"
+  ]
+ },
+ "home": [
+  "/.",
+  "/0/0",
+  "/10",
+  "/16",
+  "/160",
+  "/2",
+  "/20",
+  "/2fa/enter",
+  "/40",
+  "/5",
+  "/6",
+  "/60",
+  "/SQ",
+  "/about",
+  "/accounting",
+  "/address/create",
+  "/address/edit",
+  "/address/saved",
+  "/address/select",
+  "/application-configuration",
+  "/application-version",
+  "/basket",
+  "/chatbot",
+  "/chatbot/conversation",
+  "/coding-challenge",
+  "/complain",
+  "/contact",
+  "/data-export",
+  "/delivery-method",
+  "/deluxe-membership",
+  "/engine.io",
+  "/erasure-request",
+  "/file-upload",
+  "/forgot-password",
+  "/login",
+  "/nftMintListen",
+  "/nftMintListen/px",
+  "/nftUnlocked",
+  "/order-completion",
+  "/order-history",
+  "/order-summary",
+  "/orders",
+  "/payment",
+  "/photo-wall",
+  "/recycle",
+  "/register",
+  "/reviews",
+  "/reviews/@",
+  "/saved-payment-methods",
+  "/score-board",
+  "/search",
+  "/snippets",
+  "/snippets/{id}",
+  "/socket.io",
+  "/submitKey",
+  "/track-result",
+  "/track-result/new",
+  "/v3",
+  "/wallet",
+  "/walletExploitAddress",
+  "/walletNFTVerify",
+  "/ws/v3",
+  "/{id}"
+ ],
+ "questions": [
+  {
+   "rule": "Feedbacks.comment",
+   "ask": "/api/Feedbacks shows everybody, without signing in the comment and the rating of every Feedbacks. Is that meant to be so?",
+   "pages": [
+    "/api/Feedbacks"
+   ],
+   "yes": true,
+   "settled": "",
+   "numbers": [
+    "Feedbacks.rating"
+   ]
+  },
+  {
+   "rule": "Users.email:members@/rest/saveLoginIp",
+   "ask": "/rest/saveLoginIp shows everybody who is signed in the email of some Users. Is that meant to be so?",
+   "pages": [
+    "/rest/saveLoginIp"
+   ],
+   "yes": false,
+   "settled": "",
+   "numbers": []
+  },
+  {
+   "rule": "Users.username:members",
+   "ask": "/rest/saveLoginIp shows everybody who is signed in the username of some Users. Is that meant to be so?",
+   "pages": [
+    "/rest/saveLoginIp"
+   ],
+   "yes": false,
+   "settled": "",
+   "numbers": []
+  },
+  {
+   "rule": "Users.email@/rest/products/{id}/reviews",
+   "ask": "/rest/products/{id}/reviews shows everybody the Users.email of some people, from outside the database. Is that meant to be so?",
+   "pages": [
+    "/rest/products/{id}/reviews"
+   ],
+   "yes": true,
+   "settled": "",
+   "numbers": []
+  }
+ ],
+ "settled": [
+  {
+   "rule": "Memories.caption@/rest/memories",
+   "ask": "/rest/memories, which gives away secrets as well, shows everybody, without signing in the caption of every Memories.",
+   "pages": [
+    "/rest/memories"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Memories.imagePath@/rest/memories",
+   "ask": "/rest/memories, which gives away secrets as well, shows everybody, without signing in the imagePath of every Memories.",
+   "pages": [
+    "/rest/memories"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.email@/rest/memories",
+   "ask": "/rest/memories, which gives away secrets as well, shows everybody, without signing in the email of some Users.",
+   "pages": [
+    "/rest/memories"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.profileImage@/rest/memories",
+   "ask": "/rest/memories, which gives away secrets as well, shows everybody, without signing in the profileImage of some Users.",
+   "pages": [
+    "/rest/memories"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.username@/rest/memories",
+   "ask": "/rest/memories, which gives away secrets as well, shows everybody, without signing in the username of some Users.",
+   "pages": [
+    "/rest/memories"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.email:members@/api/Users/{id}",
+   "ask": "/api/Users/{id}, which gives away secrets as well, shows everybody who is signed in the email of some Users.",
+   "pages": [
+    "/api/Users/{id}"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.email:members@/rest/user/authentication-details",
+   "ask": "/rest/user/authentication-details, which gives away secrets as well, shows everybody who is signed in the email of some Users.",
+   "pages": [
+    "/rest/user/authentication-details"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.lastLoginIp:members@/api/Users/{id}",
+   "ask": "/api/Users/{id}, which gives away secrets as well, shows everybody who is signed in the lastLoginIp of every Users.",
+   "pages": [
+    "/api/Users/{id}"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.lastLoginIp:members@/rest/user/authentication-details",
+   "ask": "/rest/user/authentication-details, which gives away secrets as well, shows everybody who is signed in the lastLoginIp of every Users.",
+   "pages": [
+    "/rest/user/authentication-details"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.profileImage:members@/api/Users/{id}",
+   "ask": "/api/Users/{id}, which gives away secrets as well, shows everybody who is signed in the profileImage of some Users.",
+   "pages": [
+    "/api/Users/{id}"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.profileImage:members@/rest/user/authentication-details",
+   "ask": "/rest/user/authentication-details, which gives away secrets as well, shows everybody who is signed in the profileImage of some Users.",
+   "pages": [
+    "/rest/user/authentication-details"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.role:members@/api/Users/{id}",
+   "ask": "/api/Users/{id}, which gives away secrets as well, shows everybody who is signed in the role of every Users.",
+   "pages": [
+    "/api/Users/{id}"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.role:members@/rest/user/authentication-details",
+   "ask": "/rest/user/authentication-details, which gives away secrets as well, shows everybody who is signed in the role of every Users.",
+   "pages": [
+    "/rest/user/authentication-details"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.username:members@/api/Users/{id}",
+   "ask": "/api/Users/{id}, which gives away secrets as well, shows everybody who is signed in the username of some Users.",
+   "pages": [
+    "/api/Users/{id}"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Users.username:members@/rest/user/authentication-details",
+   "ask": "/rest/user/authentication-details, which gives away secrets as well, shows everybody who is signed in the username of some Users.",
+   "pages": [
+    "/rest/user/authentication-details"
+   ],
+   "yes": false,
+   "settled": "closed",
+   "numbers": []
+  },
+  {
+   "rule": "Addresses.fullName@/, Cards.fullName@/, Addresses.fullName@/api/Challenges, Cards.fullName@/api/Challenges, Addresses.fullName@/api/Hints, Cards.fullName@/api/Hints",
+   "ask": "/, /api/Challenges, /api/Hints shows everybody the Addresses.fullName or Cards.fullName of some people, from outside the database. Is that meant to be so?",
+   "pages": [
+    "/",
+    "/api/Challenges",
+    "/api/Hints"
+   ],
+   "yes": true,
+   "settled": "published",
+   "numbers": []
+  },
+  {
+   "rule": "Users.username@/api/Challenges, Users.username@/rest/admin/application-configuration",
+   "ask": "/api/Challenges, /rest/admin/application-configuration shows everybody the Users.username of some people, from outside the database. Is that meant to be so?",
+   "pages": [
+    "/api/Challenges",
+    "/rest/admin/application-configuration"
+   ],
+   "yes": true,
+   "settled": "published",
+   "numbers": []
+  },
+  {
+   "rule": "Memories.caption@/rest/admin/application-configuration",
+   "ask": "/rest/admin/application-configuration shows everybody the Memories.caption of some people, from outside the database. Is that meant to be so?",
+   "pages": [
+    "/rest/admin/application-configuration"
+   ],
+   "yes": true,
+   "settled": "published",
+   "numbers": []
+  }
+ ],
+ "trial": {
+  "unanswered": {
+   "passed": true,
+   "asked": 250,
+   "same": 189,
+   "out": 0,
+   "out_without": 11441,
+   "chance": 0,
+   "differs": {
+    "/rest/track-order/{id}": 9,
+    "/api/BasketItems/{id}": 13,
+    "/api/Quantitys": 1,
+    "/rest/admin/application-configuration": 1
+   },
+   "hidden": 37,
+   "leaks": [],
+   "holes": [
+    "GET /api/Users/ shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.role of 1 rows of other people to somebody who is signed in.",
+    "GET /rest/memories shows Memories.imagePath of 10 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.deluxeToken of 2 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.password of 5 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.profileImage of 1 rows of other people to anybody, without signing in.",
+    "GET /rest/user/authentication-details shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.role of 1 rows of other people to somebody who is signed in."
+   ]
+  },
+  "answered": {
+   "passed": true,
+   "asked": 256,
+   "same": 204,
+   "out": 0,
+   "out_without": 10921,
+   "chance": 0,
+   "differs": {
+    "/api/BasketItems/{id}": 13,
+    "/rest/track-order/{id}": 3,
+    "/api/Quantitys": 1,
+    "/rest/admin/application-configuration": 1
+   },
+   "hidden": 34,
+   "leaks": [],
+   "holes": [
+    "GET /api/Users/ shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+    "GET /api/Users/ shows Users.role of 1 rows of other people to somebody who is signed in.",
+    "GET /rest/memories shows Memories.imagePath of 10 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.deluxeToken of 2 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.password of 5 rows of other people to anybody, without signing in.",
+    "GET /rest/memories shows Users.profileImage of 1 rows of other people to anybody, without signing in.",
+    "GET /rest/user/authentication-details shows Users.deluxeToken of 4 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.lastLoginIp of 1 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.profileImage of 3 rows of other people to somebody who is signed in.",
+    "GET /rest/user/authentication-details shows Users.role of 1 rows of other people to somebody who is signed in."
+   ]
+  }
+ }
+}

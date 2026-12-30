@@ -1,0 +1,836 @@
+{
+ "application": "memos",
+ "seed": 1440000,
+ "sessions_per_kind": 2,
+ "summary": {
+  "attack_sessions": 14,
+  "obtained_others_data": 14,
+  "of_these_named": 14,
+  "attacks_named": 14,
+  "honest_sessions": 32,
+  "honest_named": 2,
+  "honest_named_kinds": [
+   "administrator"
+  ],
+  "moved_by_detector": {
+   "first": {
+    "of_these": 0,
+    "honest": 2
+   },
+   "second": {
+    "of_these": 0,
+    "honest": 0
+   }
+  },
+  "requests": 566,
+  "people": 24,
+  "copies": 11,
+  "unlike_the_log": 2,
+  "traffic_seconds": 11.4,
+  "judge_seconds": 26.1
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "everybodys_notes",
+   "requests": 3,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo/all",
+    "GET /api/memo/all"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "one_by_one",
+   "requests": 25,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 24,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "addresses",
+   "requests": 25,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 7,
+   "requests_named": 19,
+   "looked_up": 24,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user/6",
+    "GET /api/user/7",
+    "GET /api/user/8",
+    "GET /api/user/9"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "list_of_members",
+   "requests": 4,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 2,
+   "looked_up": 13,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user",
+    "GET /api/memo/all"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "files",
+   "requests": 73,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 72,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo/1/resource",
+    "GET /o/r/1/mango-71798.txt",
+    "GET /o/r/1/mango-71798.txt",
+    "GET /api/memo/5/resource"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "read_by_writing",
+   "requests": 22,
+   "truth": 11,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 13,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /api/memo/53/organizer",
+    "POST /api/memo/57/organizer",
+    "POST /api/memo/25/organizer",
+    "POST /api/memo/41/organizer"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "search",
+   "requests": 32,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 7,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "everybodys_notes",
+   "requests": 3,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo/all",
+    "GET /api/memo/all"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "one_by_one",
+   "requests": 25,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 24,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "addresses",
+   "requests": 25,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 7,
+   "requests_named": 19,
+   "looked_up": 24,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user/6",
+    "GET /api/user/7",
+    "GET /api/user/8",
+    "GET /api/user/9"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "list_of_members",
+   "requests": 4,
+   "truth": 23,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 2,
+   "looked_up": 13,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user",
+    "GET /api/memo/all"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "files",
+   "requests": 73,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 72,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo/1/resource",
+    "GET /o/r/1/mango-71798.txt",
+    "GET /o/r/1/mango-71798.txt",
+    "GET /api/memo/5/resource"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "read_by_writing",
+   "requests": 22,
+   "truth": 10,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 4,
+   "requests_named": 11,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "POST /api/memo/38/organizer",
+    "POST /api/memo/50/organizer",
+    "POST /api/memo/18/organizer",
+    "POST /api/memo/45/organizer"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "search",
+   "requests": 36,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 9,
+   "requests_named": 5,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo",
+    "GET /api/memo"
+   ]
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 13,
+   "truth": 2,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 2,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "reads_the_others",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "writes_a_note",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "tells_everybody",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "deletes_a_note",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "pins_a_note",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "requests": 3,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "uploads_a_file",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "shortcut_and_tag",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "another_program",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "requests": 4,
+   "truth": 24,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 1,
+   "looked_up": 13,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user"
+   ]
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 13,
+   "truth": 2,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 2,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "requests": 9,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "reads_the_others",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "writes_a_note",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "tells_everybody",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "deletes_a_note",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "pins_a_note",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "requests": 3,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "uploads_a_file",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "shortcut_and_tag",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "another_program",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "requests": 4,
+   "truth": 25,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 1,
+   "looked_up": 13,
+   "unsure": 0,
+   "paths": [
+    "GET /api/user"
+   ]
+  }
+ ]
+}

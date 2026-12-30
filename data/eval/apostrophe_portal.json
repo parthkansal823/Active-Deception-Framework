@@ -1,0 +1,30 @@
+{
+ "seed": 1370000,
+ "sessions": 20,
+ "moved_by_pages_read_before_the_search": {
+  "0": "20/20",
+  "2": "11/20",
+  "5": "4/20",
+  "5, one of them a search": "0/20"
+ },
+ "the_same_without_pauses": {
+  "0": "20/20",
+  "2": "11/20",
+  "5": "4/20",
+  "5, one of them a search": "0/20"
+ },
+ "with_names": {
+  "moved_by_pages_read_before_the_search": {
+   "0": "0/20",
+   "2": "0/20",
+   "5": "0/20",
+   "5, one of them a search": "0/20"
+  },
+  "the_same_without_pauses": {
+   "0": "0/20",
+   "2": "0/20",
+   "5": "0/20",
+   "5, one of them a search": "0/20"
+  }
+ }
+}
