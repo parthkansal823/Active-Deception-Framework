@@ -1039,6 +1039,22 @@ is. Filler changes nothing about that. The other signs stay as they are, and **n
 Juice Shop, VAmPI and memos; (4) filler and failed logins change nothing, without `within_fitted`; (5) Proposition 1 holds with it: not one decision differs between the original order and containment; (6) the held-out inputs of others: more attacks recognised and fewer harmless texts taken for one than with the first.
 *Not a goal:* somebody who reads one record after the other. Honest software does the same, and no reading of single requests tells them apart. Whatever comes out is reported. If a goal is missed, the first stays the recommended one and the paper says why.
 
+**G. A judge without hurry** *(written on 2026-12-30, before its code; the team asked for something new).* Both detectors above decide at once and from the request alone, so neither can see somebody who reads one record after the other. With own view nothing real leaves whether or not anybody is caught. So the decision may come later, and may cost
+more. This is the point of it: containment that does not wait for a detector allows a detector that takes its time.
+
+*What it does.* It defines the attack by what it obtains, not by how it looks: a session is hostile if what it was answered depends on private data of somebody else, on a page that is not public. It takes the log of the proxy and makes all requests again, all sessions together and in their order, on copies of the application. Some have the same data, to see what differs by itself. In each of
+the others, half of the people have other private values, and no two people are in the same half. For a visitor who has signed in, only the copies count in which their own data is unchanged. For every other person there is one among them in which that person's data is changed. So one pass over the log judges every session, and their own data accuses nobody.
+
+*Whose idea is it?* That a copy with other data shows what an answer depends on is TightLip's (NSDI 2007), inside an operating system and for one program. The trial in [IDEAS_SEM8.md](IDEAS_SEM8.md), 1, was the same at the proxy and wrongly accused honest visitors on public pages and on their own account page. The codes are those of the breach report. New, as far as we have found: judging
+the *visitors* of an unmodified web application this way, many at once, and after the answer, because containment makes that safe.
+
+*Known before the code.* In the breach report's development runs all 27 attack sessions had received data of others, and 5 of 47 honest ones: four on public pages, one an administrator. So the goals below are for new development sessions, and then for fresh seeds.
+
+*Goals, on Juice Shop, VAmPI and memos:* (1) every attack session whose client received a private value of somebody else is named, also in hexadecimal or one yes or no at a time; (2) no honest session is, except administrators, who are counted and reported; the public pages are those that own view already has, and none is added for this; (3) one pass is faster than the traffic was; (4) it
+says at which request it was visible first; (5) beside it, on the same log: the first detector and the second.
+*What it cannot see:* attacks that obtain nothing, such as guessing passwords without success, and those that only write. The detectors remain for these. People who joined after the copies were made are in none of the halves until the copies are made again.
+*A large language model as a second judge* reads the same log, on a graphics card of 16 GB. It is slow there, and that is allowed here. It is a comparison, not a part of the defence, and is run only when the machine is there.
+
 **What came of it, on development seeds** (2026-12-30, commits `37ca90a` and after):
 
 | | Reported run 2 | Now, development | Goal |
