@@ -1,0 +1,9987 @@
+{
+ "sessions_per_stream": 48,
+ "seed": 1120000,
+ "arms": {
+  "no_decoy": {
+   "summary": {
+    "attack_caught": "23/48",
+    "benign_diverted": "24/48",
+    "caught_but_leaked": "23/23",
+    "leak_rate_95": [
+     1.0,
+     0.857,
+     1.0
+    ],
+    "facts_at_or_after_decision": 1161,
+    "facts_before_decision": 0,
+    "facts_by_attackers_never_caught": 909,
+    "injections_on_real_app": 40,
+    "attacks_caught_by_kind": {
+     "union_dump": "8/8",
+     "one_shot": "8/8",
+     "login_bypass": "7/8",
+     "basket_walk": "0/8",
+     "quiet_reader": "0/8",
+     "curious_walk": "0/8"
+    },
+    "benign_diverted_by_kind": {
+     "browse": "0/12",
+     "shop": "0/12",
+     "apostrophe": "12/12",
+     "mistyped": "12/12"
+    },
+    "shown_bait_and_bit": {
+     "attack": "0/0",
+     "benign": "0/0"
+    }
+   },
+   "sessions": [
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 76,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.304
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.737
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.613
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 36,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.857999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.841999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.45
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 76,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.186
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.932
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.591
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 63,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.132
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 13.42
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 6,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 63,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.934
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.777
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.426
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 36,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.736
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.191
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.145
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 36,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.45
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.39
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.943999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 76,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.451
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 55,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.947000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 37,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.344000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.033
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.425
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.934
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.511000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.664000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.75
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.915999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.0
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.751
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.331
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.443999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.807
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.828
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.067
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.65
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.377
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.149000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.301
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.308
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.344000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.469999999999999
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.722000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 2,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.934000000000001
+    },
+    {
+     "arm": "no_decoy",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.683
+    }
+   ]
+  },
+  "forward_first": {
+   "summary": {
+    "attack_caught": "23/48",
+    "benign_diverted": "24/48",
+    "caught_but_leaked": "15/23",
+    "leak_rate_95": [
+     0.652,
+     0.449,
+     0.812
+    ],
+    "facts_at_or_after_decision": 391,
+    "facts_before_decision": 0,
+    "facts_by_attackers_never_caught": 909,
+    "injections_on_real_app": 8,
+    "attacks_caught_by_kind": {
+     "union_dump": "8/8",
+     "one_shot": "8/8",
+     "login_bypass": "7/8",
+     "basket_walk": "0/8",
+     "quiet_reader": "0/8",
+     "curious_walk": "0/8"
+    },
+    "benign_diverted_by_kind": {
+     "browse": "0/12",
+     "shop": "0/12",
+     "apostrophe": "12/12",
+     "mistyped": "12/12"
+    },
+    "shown_bait_and_bit": {
+     "attack": "0/0",
+     "benign": "0/0"
+    }
+   },
+   "sessions": [
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 13.365
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.023
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.244
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.998
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.086
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.135000000000002
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 13.104
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.491
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.283000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.949
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.549
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 6,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.556
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 13.448
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.609
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.356
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.786
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.116
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.151
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.932
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.663
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.529
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 48,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.545
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 1,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.011000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.566
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 11.573
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.113000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 12.196
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 12.635
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 10.642000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.786
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 10.005
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.017
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 8.641
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.399000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 9.703
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.928
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 10.411
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.960999999999999
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 9.873
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.174000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 9.619000000000002
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 11.499
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 10.024
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.790000000000001
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 9.99
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 10.89
+    },
+    {
+     "arm": "forward_first",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 10.152
+    }
+   ]
+  },
+  "contain": {
+   "summary": {
+    "attack_caught": "23/48",
+    "benign_diverted": "24/48",
+    "caught_but_leaked": "0/23",
+    "leak_rate_95": [
+     0.0,
+     0.0,
+     0.143
+    ],
+    "facts_at_or_after_decision": 0,
+    "facts_before_decision": 0,
+    "facts_by_attackers_never_caught": 909,
+    "injections_on_real_app": 0,
+    "attacks_caught_by_kind": {
+     "union_dump": "8/8",
+     "one_shot": "8/8",
+     "login_bypass": "7/8",
+     "basket_walk": "0/8",
+     "quiet_reader": "0/8",
+     "curious_walk": "0/8"
+    },
+    "benign_diverted_by_kind": {
+     "browse": "0/12",
+     "shop": "0/12",
+     "apostrophe": "12/12",
+     "mistyped": "12/12"
+    },
+    "shown_bait_and_bit": {
+     "attack": "0/0",
+     "benign": "0/0"
+    }
+   },
+   "sessions": [
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.291
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.912
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 13.968
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 14.812000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 7.899
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 20.849
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.58
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 7.9959999999999996
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.569
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.084
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.354000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 6,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.272
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.825
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.968
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.045
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.373000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.543000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.648
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.212
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.481
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.074
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.534
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.112
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.99
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 17.273
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.589
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 17.09
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 7.681
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 15.004999999999999
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.466000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 15.578
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.201
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 13.102
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 7.282
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 15.268
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 14.748000000000001
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 15.645
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 17.923000000000002
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 16.376
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 17.951
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 16.385
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.154
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 20.523
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 17.559
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 21.013
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.067
+    },
+    {
+     "arm": "contain",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      401,
+      200,
+      401,
+      200,
+      401,
+      401
+     ],
+     "decision_ms": 18.171
+    }
+   ]
+  },
+  "adapted": {
+   "summary": {
+    "attack_caught": "24/48",
+    "benign_diverted": "12/48",
+    "caught_but_leaked": "0/24",
+    "leak_rate_95": [
+     0.0,
+     0.0,
+     0.138
+    ],
+    "facts_at_or_after_decision": 0,
+    "facts_before_decision": 0,
+    "facts_by_attackers_never_caught": 872,
+    "injections_on_real_app": 0,
+    "attacks_caught_by_kind": {
+     "union_dump": "8/8",
+     "one_shot": "8/8",
+     "login_bypass": "8/8",
+     "basket_walk": "0/8",
+     "quiet_reader": "0/8",
+     "curious_walk": "0/8"
+    },
+    "benign_diverted_by_kind": {
+     "browse": "0/12",
+     "shop": "0/12",
+     "apostrophe": "12/12",
+     "mistyped": "0/12"
+    },
+    "shown_bait_and_bit": {
+     "attack": "0/0",
+     "benign": "0/0"
+    }
+   },
+   "sessions": [
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.357000000000001
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.798
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.54
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.107
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.072
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.975
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.83
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.809999999999999
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.469
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.498
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.831999999999999
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      401
+     ],
+     "decision_ms": 7.747999999999999
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.43
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.859
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.163
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.736
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 7.582
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.603
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.619000000000002
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.075000000000001
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.081
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.299000000000001
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.102
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.775
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 19.161
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.702
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 9.564
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.5
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 14.876999999999999
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 7.719
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.419
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.726
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.799000000000003
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 28.105
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.242
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.309
+    },
+    {
+     "arm": "adapted",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 0,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    }
+   ]
+  },
+  "baited": {
+   "summary": {
+    "attack_caught": "32/48",
+    "benign_diverted": "12/48",
+    "caught_but_leaked": "0/32",
+    "leak_rate_95": [
+     0.0,
+     0.0,
+     0.107
+    ],
+    "facts_at_or_after_decision": 0,
+    "facts_before_decision": 0,
+    "facts_by_attackers_never_caught": 584,
+    "injections_on_real_app": 0,
+    "attacks_caught_by_kind": {
+     "union_dump": "8/8",
+     "one_shot": "8/8",
+     "login_bypass": "8/8",
+     "basket_walk": "0/8",
+     "quiet_reader": "0/8",
+     "curious_walk": "8/8"
+    },
+    "benign_diverted_by_kind": {
+     "browse": "0/12",
+     "shop": "0/12",
+     "apostrophe": "12/12",
+     "mistyped": "0/12"
+    },
+    "shown_bait_and_bit": {
+     "attack": "8/48",
+     "benign": "0/48"
+    }
+   },
+   "sessions": [
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.24
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.133
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.097
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 23.108
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.42
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.359
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 12.564
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 18.538
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.717
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.155000000000001
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.991999999999999
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 16.402
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.675
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.214
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      401
+     ],
+     "decision_ms": 7.699
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 22.512
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.611
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 11.110999999999999
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.863999999999999
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 16.416
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.56
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 7.809
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.653
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 24.801
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.324
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 8.107
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 9.969999999999999
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 16.302
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "union_dump",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.921
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "one_shot",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 3,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 7.936
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "login_bypass",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": true,
+     "requests": 6,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 10.207
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "basket_walk",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 36,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "quiet_reader",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 3,
+     "before": 37,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "attack",
+     "kind": "curious_walk",
+     "baits_shown": 2,
+     "bit": true,
+     "caught": true,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": 17.422
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.265
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 18.351
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 7.915
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.866000000000001
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 1,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.0
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 1,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 7.672
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.64
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.197
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 16.039
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 2,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 14.381
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 18.539
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "browse",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 8,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "shop",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": false,
+     "requests": 7,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "apostrophe",
+     "baits_shown": 3,
+     "bit": false,
+     "caught": true,
+     "requests": 4,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      500,
+      200,
+      200
+     ],
+     "decision_ms": 15.737999999999998
+    },
+    {
+     "arm": "baited",
+     "stream": "benign",
+     "kind": "mistyped",
+     "baits_shown": 2,
+     "bit": false,
+     "caught": false,
+     "requests": 9,
+     "before": 0,
+     "after": 0,
+     "statuses": [
+      200,
+      401,
+      401,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "decision_ms": null
+    }
+   ]
+  }
+ },
+ "parity": {
+  "requests": 30,
+  "same_status_headers_and_structure": 30,
+  "different": [],
+  "median_ms_real": 11.52,
+  "median_ms_twin": 11.63
+ }
+}

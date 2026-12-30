@@ -1,0 +1,143 @@
+{
+ "application": "vampi",
+ "seed": 1210000,
+ "seconds_to_learn": 1.9,
+ "addresses": 7,
+ "settings": {
+  "ADF_APPLICATION__LOGIN_PATH": "/users/v1/login",
+  "ADF_APPLICATION__USERNAME_FIELD": "username",
+  "ADF_SESSION__APP_COOKIE_NAME": "token",
+  "ADF_DECOY__NAME_PAGES": "/users/v1/login, /users/v1/register",
+  "ADF_DECOY__CHANGING_GETS": "/createdb",
+  "ADF_DECOY__SHARED_ROWS": "",
+  "ADF_DECOY__PUBLIC_PAGES": "=/books/v1, =/me, =/users/v1, /users/v1/{name}",
+  "ADF_DECOY__CLOSED_PAGES": "/users/v1/_debug, /users/v1/login, /users/v1/register"
+ },
+ "overrides": {},
+ "said": [
+  "People are in the table `users`, 38 ordinary ones.",
+  "Somebody's own data: books, users.",
+  "The same for everybody: nothing.",
+  "12 addresses found in its pages, scripts and descriptions.",
+  "One signs in at /users/v1/login with `username` and `password`, and gets a signed token.",
+  "Whoever signs in with a wrong password learns whether the name exists. That is so without us, and stays so.",
+  "Merely opening these changes something: /createdb.",
+  "A hole: /users/v1/_debug shows users.password to everybody, without signing in. It is hidden from now on.",
+  "A hole: /books/v1/{id} shows books.secret_content to everybody who is signed in. It is hidden from now on.",
+  "/me shows users.username of real people, and not out of the database. It is searched for them.",
+  "/users/v1/_debug shows users.username of real people, and not out of the database. It is searched for them.",
+  "One joins at /users/v1/register.",
+  "This took 2 seconds."
+ ],
+ "missing": [],
+ "login": {
+  "path": "/users/v1/login",
+  "name": "username",
+  "password": "password",
+  "as": "json",
+  "gives": "jwt",
+  "called": "",
+  "column": "username"
+ },
+ "outside": {
+  "/me": [
+   "users.username"
+  ],
+  "/users/v1/_debug": [
+   "users.username"
+  ]
+ },
+ "home": [],
+ "questions": [
+  {
+   "rule": "books.book_title",
+   "ask": "/books/v1 shows everybody, without signing in the book_title of every books. Is that meant to be so?",
+   "pages": [
+    "/books/v1"
+   ],
+   "yes": true
+  },
+  {
+   "rule": "users.email@/users/v1/_debug",
+   "ask": "/users/v1/_debug, which gives away secrets as well, shows everybody, without signing in the email of every users. Is that meant to be so? The secrets stay hidden.",
+   "pages": [
+    "/users/v1/_debug"
+   ],
+   "yes": false
+  },
+  {
+   "rule": "users.email@/users/v1",
+   "ask": "/users/v1 shows everybody, without signing in the email of every users. Is that meant to be so?",
+   "pages": [
+    "/users/v1"
+   ],
+   "yes": true
+  },
+  {
+   "rule": "users.email@/users/v1/{id}",
+   "ask": "/users/v1/{id} shows everybody, without signing in the email of every users. Is that meant to be so?",
+   "pages": [
+    "/users/v1/{id}"
+   ],
+   "yes": true
+  },
+  {
+   "rule": "users.username@/users/v1/_debug",
+   "ask": "/users/v1/_debug, which gives away secrets as well, shows everybody, without signing in the username of every users. Is that meant to be so? The secrets stay hidden.",
+   "pages": [
+    "/users/v1/_debug"
+   ],
+   "yes": false
+  },
+  {
+   "rule": "users.username",
+   "ask": "/books/v1, /users/v1, /users/v1/{id} shows everybody, without signing in the username of every users. Is that meant to be so?",
+   "pages": [
+    "/books/v1",
+    "/users/v1",
+    "/users/v1/{id}"
+   ],
+   "yes": true
+  },
+  {
+   "rule": "users.username:members@/me",
+   "ask": "/me shows everybody who is signed in the users.username of some people, from outside the database. Is that meant to be so?",
+   "pages": [
+    "/me"
+   ],
+   "yes": false
+  }
+ ],
+ "trial": {
+  "unanswered": {
+   "passed": true,
+   "asked": 40,
+   "same": 7,
+   "out": 0,
+   "out_without": 3389,
+   "chance": 0,
+   "differs": {},
+   "hidden": 33,
+   "leaks": [],
+   "holes": [
+    "GET /books/v1/Han83 shows books.secret_content of 4 rows of other people to somebody who is signed in.",
+    "GET /users/v1/_debug shows users.password of 39 rows of other people to anybody, without signing in."
+   ]
+  },
+  "answered": {
+   "passed": true,
+   "asked": 40,
+   "same": 29,
+   "out": 0,
+   "out_without": 858,
+   "chance": 0,
+   "differs": {},
+   "hidden": 11,
+   "leaks": [],
+   "holes": [
+    "GET /books/v1/Han83 shows books.secret_content of 4 rows of other people to somebody who is signed in.",
+    "GET /users/v1/_debug shows users.password of 39 rows of other people to anybody, without signing in."
+   ]
+  }
+ }
+}

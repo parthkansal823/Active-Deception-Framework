@@ -1,0 +1,16 @@
+{
+ "seed": 1170000,
+ "sessions": 20,
+ "moved_by_pages_read_before_the_search": {
+  "0": "20/20",
+  "2": "12/20",
+  "5": "2/20",
+  "5, one of them a search": "0/20"
+ },
+ "the_same_without_pauses": {
+  "0": "20/20",
+  "2": "12/20",
+  "5": "2/20",
+  "5, one of them a search": "0/20"
+ }
+}

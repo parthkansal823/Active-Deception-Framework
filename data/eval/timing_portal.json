@@ -1,0 +1,228 @@
+{
+  "application": "portal",
+  "pairs": 150,
+  "ratio_margin": [
+    0.8,
+    1.25
+  ],
+  "alpha": 0.05,
+  "bait_margin_ms": 0.5,
+  "bait": {
+    "B-AUTH-1": {
+      "n": 2200,
+      "mean_ms": 0.0016,
+      "interval_90": [
+        0.0016,
+        0.0017
+      ],
+      "p": 0.0,
+      "equivalent": true
+    },
+    "B-AUTH-2": {
+      "n": 400,
+      "mean_ms": 0.0158,
+      "interval_90": [
+        0.0149,
+        0.0167
+      ],
+      "p": 0.0,
+      "equivalent": true
+    },
+    "B-IDOR-1": {
+      "n": 400,
+      "mean_ms": 0.0204,
+      "interval_90": [
+        0.0197,
+        0.0211
+      ],
+      "p": 0.0,
+      "equivalent": true
+    },
+    "B-IDOR-2": {
+      "n": 2200,
+      "mean_ms": 0.0015,
+      "interval_90": [
+        0.0015,
+        0.0015
+      ],
+      "p": 0.0,
+      "equivalent": true
+    },
+    "B-SQL-1": {
+      "n": 2200,
+      "mean_ms": 0.0016,
+      "interval_90": [
+        0.0016,
+        0.0016
+      ],
+      "p": 0.0,
+      "equivalent": true
+    },
+    "B-SQL-2": {
+      "n": 2200,
+      "mean_ms": 0.0017,
+      "interval_90": [
+        0.0016,
+        0.0017
+      ],
+      "p": 0.0,
+      "equivalent": true
+    }
+  },
+  "new": {
+    "equivalent": true,
+    "pages": {
+      "/directory": {
+        "pairs": 150,
+        "ratio": 0.89,
+        "interval_90": [
+          0.869,
+          0.91
+        ],
+        "p": 1.5e-12,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.66,
+          "honest": 5.2
+        },
+        "guessed_from_one_request": 0.848
+      },
+      "/profile/3": {
+        "pairs": 150,
+        "ratio": 0.939,
+        "interval_90": [
+          0.924,
+          0.956
+        ],
+        "p": 2.2e-33,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.58,
+          "honest": 4.94
+        },
+        "guessed_from_one_request": 0.754
+      },
+      "/api/profile/4": {
+        "pairs": 150,
+        "ratio": 0.883,
+        "interval_90": [
+          0.866,
+          0.9
+        ],
+        "p": 5.5e-15,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.48,
+          "honest": 5.08
+        },
+        "guessed_from_one_request": 0.884
+      },
+      "/records/5": {
+        "pairs": 150,
+        "ratio": 0.934,
+        "interval_90": [
+          0.915,
+          0.953
+        ],
+        "p": 3.1e-25,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.58,
+          "honest": 4.9
+        },
+        "guessed_from_one_request": 0.724
+      },
+      "/api/records/6": {
+        "pairs": 150,
+        "ratio": 0.889,
+        "interval_90": [
+          0.869,
+          0.91
+        ],
+        "p": 2.5e-12,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.5,
+          "honest": 5.08
+        },
+        "guessed_from_one_request": 0.856
+      },
+      "/search?q=policy": {
+        "pairs": 150,
+        "ratio": 0.907,
+        "interval_90": [
+          0.888,
+          0.926
+        ],
+        "p": 3.1e-18,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.75,
+          "honest": 5.25
+        },
+        "guessed_from_one_request": 0.818
+      },
+      "/files": {
+        "pairs": 150,
+        "ratio": 0.98,
+        "interval_90": [
+          0.963,
+          0.996
+        ],
+        "p": 9.5e-45,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.71,
+          "honest": 4.79
+        },
+        "guessed_from_one_request": 0.615
+      }
+    }
+  },
+  "read_before": {
+    "equivalent": true,
+    "pages": {
+      "/dashboard": {
+        "pairs": 150,
+        "ratio": 0.891,
+        "interval_90": [
+          0.868,
+          0.914
+        ],
+        "p": 9.2e-11,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.69,
+          "honest": 5.28
+        },
+        "guessed_from_one_request": 0.827
+      },
+      "/profile/1": {
+        "pairs": 150,
+        "ratio": 0.944,
+        "interval_90": [
+          0.925,
+          0.965
+        ],
+        "p": 1.5e-26,
+        "equivalent": true,
+        "median_ms": {
+          "caught": 4.58,
+          "honest": 4.88
+        },
+        "guessed_from_one_request": 0.723
+      }
+    }
+  },
+  "same_status_and_headers": {
+    "/directory": true,
+    "/profile/3": true,
+    "/api/profile/4": true,
+    "/records/5": true,
+    "/api/records/6": true,
+    "/search?q=policy": true,
+    "/files": true,
+    "/dashboard": true,
+    "/profile/1": true
+  }
+}
