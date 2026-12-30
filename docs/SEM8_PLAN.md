@@ -1312,6 +1312,54 @@ Since `teach` is another one now, H is measured again as well: the same goals, `
 2. After *shown* it catches at least as many as the second as delivered. What it loses is reported.
 3. At most 1 in 50 honest sessions is moved in any of them.
 
+**Result on the seeds kept aside** (2026-12-30, tag `sem8-eval-8`; Juice Shop `sem8-eval-9`, see below; one run, `data/eval/poison_*.json`): all three goals are met on all three applications.
+
+| Fresh, two days that teach | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Attack sessions caught: second; taught | 18; 48 of 48 | 0; 42 of 42 | 42; 66 of 66 | |
+| ... after a rehearsal, once and three times | 48; 48 | 42; 42 | 66; 66 | 1 met |
+| ... after one walk and ten | 48; 48 | 42; 42 | 66; 66 | 1 met |
+| ... after *shown*, one and ten | 48; 48 | 42; 42 | 66; 66 | 2 met, nothing is lost |
+| Harmful requests answered: second; taught, the same in all | 168; 36 of 249 | 804; 154 of 804 | 109; 42 of 315 | |
+| Honest sessions moved, in any of them | 0 of 66 | 0 of 102 | 0 of 131 | 3 met |
+
+**H again, with the rule that is yes or no** (same tags, `data/eval/teach_third_*.json`): all four goals of H are met on all three applications.
+
+| Summed over all lessons | VAmPI | memos | Juice Shop | Goal of H |
+|---|---|---|---|---|
+| Attack sessions caught: second; taught | 180; **480** of 480 | 0; **420** of 420 | 420; **660** of 660 | 1 met |
+| Harmful requests answered | 1,664; **360** of 2,456 | 8,004; **1,548** of 8,004 | 1,084; **397** of 3,268 | 2 met |
+| Honest sessions moved | 0; 0 of 660 | 0; 0 of 1,020 | 0; 0 of 1,312 | 3 met |
+| Honest kinds left out, moved | 0; 0 of 165 | 0; 15 of 255, all administrators | 0; 0 of 328 | 3 met |
+| Attack kinds left out, caught | 45; 105 of 120 | 0; 60 of 105 | 105; 150 of 165 | 4 met |
+
+*What went wrong in this run.* On Juice Shop it stopped before anything was measured: on seed 1_590_000 two honest visitors of ours drew the same e-mail address, so the second had no account. The visitor was repaired (`tools/own_view_eval.py`: whoever finds the address taken takes another one) and the two days that were missing were made with
+the same seeds. Nobody had seen a result for Juice Shop, and nothing in `adf/` changed between the two tags. On the other seeds and applications no two visitors drew the same.
+*What it does not say.* The one who poisons knows the attacks of the day and the objects, but not how the rule works. Somebody who does can get the site to *give* them something harmless by the same form of request as the attack, and that form then says nothing. *Shown* is the nearest to it that was tried:
+on VAmPI and Juice Shop the judge called every one of these visitors hostile, on memos 7 of 22. The other 15 were cleared there, and still nothing was lost.
+
+### Fixed in advance: a file was found
+
+Written on 2026-12-30, after development runs and before the kept seed was used.
+
+**The question (K).** The judge says who got what. What is found later is a file: on a forum, or in a mail to people who are told that their data is for sale. Is it from here, is it real, and who had it? *Closest:* Papadimitriou and Garcia-Molina (IEEE TKDE 2011) hand data out to known partners, add invented records, and compute who is
+guilty. They know what each partner was given. A visitor was given nothing, so what they have obtained has to be found out first, and the judge and the breach report do that.
+
+`python -m adf.protect trace --leak <file>` (`adf/protect/trace.py`) says whose data is in it; whether it is real or what own view has invented, which exists nowhere else and so proves that it went through the guard; and which visitors had *all* of it, the one with little else first. If nobody had all of it: the fewest who had it together.
+If there is something in it that nobody had, it says that it came another way, and names those who had some of the rest only as that.
+
+*What development showed.* On Juice Shop the first version missed the thief in 10 of 77 files, for two reasons. The breach report had said of everybody whose data left unreadably that *all* columns had left which any request gave away of anybody: 17 passwords instead of one. It now says it request by request (whose data had left was right, and is what had been measured; which columns was too much). And where a picture lies
+(`uploads/12.png`) had counted as somebody's data. Third, 9 of 803 names on the three applications were visitors who came after somebody had changed the value in the file: a report starts from the database of the morning each time, so it is now compared with the judge, who makes the whole day again in its order. On memos a thief had taken only pictures, so what was found may now be a picture or a folder of them.
+
+`python -m tools.trace_eval <application>`: a day of visitors, files made from what the attackers' own clients received (everything, three people, one person, three people of each of two attackers in one file) and from the database itself (ten people with all their columns). Development seed 997_001, kept aside 1_640_000, two visitors of each kind.
+
+With these repairs, in development (one visitor of each kind): all 182 files made from one attacker name them (VAmPI 56, memos 49, Juice Shop 77), in 104 of them first or alone; none of the 794 names is wrong. A thief who takes the same as another cannot be told apart from them, which is why it is 104.
+
+1. Of the files made from one attacker, at least 95 of 100 name them, on each application.
+2. No honest visitor is named who had received nothing of it. (Some have: administrators by their office, and on Juice Shop a page gives everybody the password hash of whoever has put up a picture.)
+3. At most 1 in 50 names is that of somebody who, by what their client received, had not had all of it.
+4. Where nobody had it, nobody is named.
+
 ### Fixed in advance: PostgreSQL
 
 Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.
@@ -1345,6 +1393,9 @@ database for own view. *Different from PostgreSQL:* a database cannot be copied,
 the first copy was made), and an invented name cut to the length of its column could become somebody else's (that was so with PostgreSQL too, and is repaired for both).
 
 `python -m tools.postgres_eval --server mariadb --sessions 2`: the four goals above, kept aside 1_630_000. In development (one visitor of each kind) both databases gave the same in everything. MySQL itself has not been tried.
+
+**Result for MariaDB on the seed kept aside** (2026-12-30, tag `sem8-eval-8`, one run, `data/eval/mariadb.json`): all four met. 42 visitors, 16 of them attackers: on both databases the judge names the same 16, the reports the same people (349 names, every list complete), `learn` finds the same settings and the detector would learn the same.
+With own view 0 values of others got out on both, 858 without it, and the same 29 of 40 answers were unchanged. It took 122 seconds against 99.
 
 ## 7. Paper outline
 

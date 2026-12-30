@@ -581,16 +581,18 @@ class Investigation:
             seed = max(differs, key=lambda s: sum(map(bool, differs[s])))
             m, by = codes(columns, random.Random(seed))
             worlds = [self._differs(w) for w in self._worlds([({(t, c, r) for t, c, r in cells if g in by[f"{t}.{c}"]}, seed) for g in range(m)])]
-            which, unsure = set(), set()
+            which, unsure = defaultdict(set), set()     # column -> the requests whose answer depended on it
             for i in range(len(self.sent)):
                 one, more = decode([w[i] for w in worlds], by)
-                which |= one
+                for c in one:
+                    which[c].add(i)
                 unsure |= set().union(*more)
-            if 0 < len(unsure - which) <= _ALONE:       # one field made of two columns
-                which |= {u for u, at in self._alone({u: {(t, c, r) for t, c, r in cells if f"{t}.{c}" == u} for u in sorted(unsure - which)}, seed).items() if at}
+            if 0 < len(unsure - which.keys()) <= _ALONE:       # one field made of two columns
+                which |= {u: at for u, at in self._alone({u: {(t, c, r) for t, c, r in cells if f"{t}.{c}" == u} for u in sorted(unsure - which.keys())}, seed).items() if at}
             at = [i for i in range(len(self.sent)) if any(w[i] for w in worlds)]
-            for p in hidden:
-                p.hidden, p.hidden_in = sorted(self.depends[p.key]) or at, [c for c in sorted(which) if any(f"{t}.{x}" == c for t, x, _ in self.units[p.key])]
+            for p in hidden:                            # what one request gave away of one person, another did not of the others
+                p.hidden = sorted(self.depends[p.key]) or at
+                p.hidden_in = [c for c in sorted(which) if which[c] & set(p.hidden) and any(f"{t}.{x}" == c for t, x, _ in self.units[p.key])]
         report.people = list(people.values())
 
 

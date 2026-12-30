@@ -1,0 +1,263 @@
+{
+ "application": "memos",
+ "seeds": [
+  1580000,
+  1590000,
+  1600000
+ ],
+ "objects": 15,
+ "rows": [
+  {
+   "teaches": 0,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 21,
+   "judged_hostile": 3,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 63,
+   "judged_hostile": 9,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 1,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 2,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 405,
+   "answered": 78,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 21,
+   "judged_hostile": 3,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 63,
+   "judged_hostile": 9,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 4,
+   "weights": [
+    3.2,
+    0.3
+   ],
+   "hostile": 21,
+   "caught": 21,
+   "in_time": 9,
+   "harmful": 399,
+   "answered": 76,
+   "honest": 51,
+   "moved": 0
+  }
+ ]
+}

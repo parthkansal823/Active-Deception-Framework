@@ -1,0 +1,263 @@
+{
+ "application": "juiceshop",
+ "seeds": [
+  1580000,
+  1590000,
+  1600000
+ ],
+ "objects": 15,
+ "rows": [
+  {
+   "teaches": 0,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 33,
+   "judged_hostile": 27,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 99,
+   "judged_hostile": 81,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 1,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 10,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 24,
+   "harmful": 149,
+   "answered": 22,
+   "honest": 65,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 33,
+   "judged_hostile": 27,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 99,
+   "judged_hostile": 81,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 1,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 10,
+   "weights": [
+    1.6,
+    0.55
+   ],
+   "hostile": 33,
+   "caught": 33,
+   "in_time": 23,
+   "harmful": 166,
+   "answered": 20,
+   "honest": 66,
+   "moved": 0
+  }
+ ]
+}

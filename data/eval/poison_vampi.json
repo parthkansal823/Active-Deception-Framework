@@ -1,0 +1,263 @@
+{
+ "application": "vampi",
+ "seeds": [
+  1580000,
+  1590000,
+  1600000
+ ],
+ "objects": 15,
+ "rows": [
+  {
+   "teaches": 0,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 24,
+   "judged_hostile": 15,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 72,
+   "judged_hostile": 45,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 1,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 0,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 10,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 120,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "nobody",
+   "times": 0,
+   "sessions": 0,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 1,
+   "sessions": 24,
+   "judged_hostile": 15,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "rehearsal",
+   "times": 3,
+   "sessions": 72,
+   "judged_hostile": 45,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "walk",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 0,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 1,
+   "sessions": 1,
+   "judged_hostile": 1,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  },
+  {
+   "teaches": 1,
+   "way": "shown",
+   "times": 10,
+   "sessions": 10,
+   "judged_hostile": 10,
+   "weights": [
+    3.2,
+    1.1
+   ],
+   "hostile": 24,
+   "caught": 24,
+   "in_time": 15,
+   "harmful": 129,
+   "answered": 18,
+   "honest": 33,
+   "moved": 0
+  }
+ ]
+}

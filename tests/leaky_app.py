@@ -186,6 +186,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(200, {"number": db.execute("SELECT max(id) FROM pages").fetchone()[0]})
                 except sqlite3.Error:
                     return self.answer(500, "error")
+            if self.path == "/me/email" and (name := self.who()):
+                db.execute("UPDATE users SET email = ? WHERE username = ?", (said["email"], name))
+                return self.answer(200, {})
             row = db.execute("SELECT username FROM users WHERE username = ? AND password = ?", (said.get("username"), digest(str(said.get("password"))))).fetchone()
         self.answer(*((200, {"token": token(row[0])}) if row else (401, {})))
 

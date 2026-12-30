@@ -63,6 +63,12 @@ def test_a_dump_in_hexadecimal_names_those_who_were_in_it(site):
     assert all(not p.plain and p.hidden == [1] and set(p.hidden_in) == {"users.email", "users.password"} for p in report.people)
 
 
+def test_what_was_taken_of_one_person_is_not_said_of_the_others(site):
+    """One request gave away a password and another addresses. Until 2026-12-30 the report said of all four that both had left."""
+    report = _of(site, _asks("zz' UNION SELECT id, hex(password) FROM users WHERE id = 2--"), _asks("zz' UNION SELECT id, hex(email) FROM users WHERE id IN (5, 9, 11)--"))
+    assert {p.called.partition(" / ")[0]: p.hidden_in for p in report.people} == {"bilal": ["users.password"], **dict.fromkeys(("esther", "imani", "kavita"), ["users.email"])} and report.complete
+
+
 def test_one_bit_at_a_time_is_enough_to_name_somebody(site):
     asked = [_asks(f"hours%' AND unicode(substr((SELECT password FROM users WHERE id = 7), {k}, 1)) > {n}--") for k in range(1, 5) for n in (52, 56, 98, 100)]
     report = _of(site, *asked)

@@ -272,7 +272,11 @@ class Judge(Investigation):
             answers, left = self._in_step([(set(), self.seed)] * _SAME + [(cells, self.seeds[1]) for cells in worlds])
             first, *rest = zip(*answers, strict=True)
             again, changed = rest[:_SAME - 1], rest[_SAME - 1:]
-            self.first = [_pieces(r) for r in first]
+            self.first, self.pages = [_pieces(r) for r in first], list(first)       # as the day went on: with what had been changed by then
+            who = self.plan.tables[self.plan.identity]
+            #: Whoever signed in has another password in these copies, since theirs is not in the log: (person, column) -> what stood there
+            self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password"
+                              if (v := self._other(self._password_seed(k, set(), self.seed)).get((who.name, c, r))) is not None}
             self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
             differs = [self._differs(w) for w in changed]
         self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]

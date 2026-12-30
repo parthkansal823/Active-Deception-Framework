@@ -197,6 +197,7 @@ of single visitors had not, both repaired: [SEM8_PLAN.md](SEM8_PLAN.md).
 
 - **Who was the leak?** Give every session its own invented people. If such a person turns up anywhere later, for sale or
   in a phishing mail, the name says which session took it. Idea 0 makes this possible for every visitor, not only for caught ones.
+  *Built on 2026-12-30 in another way* (`python -m adf.protect trace`): everybody sees the same invented people, since two visitors who compare would notice, and who had what is found out from the log.
 - **Counting at the victim.** Count how many strangers have seen one person's data, instead of how much one visitor has seen.
   An attacker with a hundred accounts stays small in the second count and not in the first.
 

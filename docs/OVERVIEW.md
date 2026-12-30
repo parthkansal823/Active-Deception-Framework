@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **1193 tests pass** (`pytest`).
+are the authoritative record. All **1206 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -928,7 +928,9 @@ over in the same moment; only the *next* request went to the fake room. Semester
 9. **There is a second guard at the door** (`application.meter: second`). The first counts suspicious words. The second tries whether the words would really work as a command. It disturbs honest visitors less, and it knows fewer of the tricks that others have collected, so the first one stays on duty unless you choose.
 10. **The guard learns from what was stolen yesterday** (`python -m adf.protect teach`). Point 8 finds out at night which requests gave somebody other people's data. The guard keeps in mind what they looked like *on this site*, and that nobody needs to ask for so many different people. No person has to
     mark anything as an attack. What it knew before it does not forget, and nobody can teach it nonsense by trying in vain.
-11. **In the morning there is one page to read** (`python -m adf.protect day`): who took something, whose it was, who has to be told, and what the guard has learnt. All of this works for websites with a PostgreSQL or MariaDB database too, and so does own view.
+11. **A list of people turns up on the internet** (`python -m adf.protect trace`). Is it ours? If the people in it are the ones the guard invented, it is, and nobody was harmed. If they are real, the same machinery as in point 8 says which visitors had had exactly these, and who had little else. If nobody had, it was
+    not taken through the website at all.
+12. **In the morning there is one page to read** (`python -m adf.protect day`): who took something, whose it was, who has to be told, and what the guard has learnt. All of this works for websites with a PostgreSQL or MariaDB database too, and so does own view.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
@@ -992,7 +994,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 1193 tests
+pytest                                          # 1206 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

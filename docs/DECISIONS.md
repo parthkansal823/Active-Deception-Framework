@@ -2346,5 +2346,7 @@ None of this is in the reported run or in the paper, and all of it is off unless
 - **Only what a visitor was given shows what honest visitors do.** Otherwise whoever knows of `teach` rehearses in vain and is taken for an example: one such session had been enough on memos. The judge knows what came out, so it can say so. *Rejected:* counting people instead of sessions, since nobody can count people who are not signed in.
 - **Harm is yes or no.** It had been a log-odds, how often a form of request gave data away against how often cleared visitors made it. That let an attacker make an address look worse that honest people use, and then all of the lesson had to count less to spare them. The plain rule gives the same numbers on every development day and
   cannot be moved by repetition.
+- **`trace` names everybody who had it, and says how well each fits.** *Rejected:* giving every visitor other invented people, so that a file names one session alone: two visitors who compare one page would see at once that somebody makes these people up. *Rejected:* searching the answers for what is in the file; the log does not keep
+  them, and what was read one yes or no at a time stood in none.
 - **MariaDB the same way as PostgreSQL**, with a mirror. The two share the class that puts copies right. *Rejected:* one layer for all databases in front of twin and judge, since these have been measured as they are.
 - *Lesson:* a second database was worth it even without anybody who uses it. It found an order, a counter and a row number that one database had hidden.

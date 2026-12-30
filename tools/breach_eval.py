@@ -88,8 +88,8 @@ def _rows_in(said: object, inv: Investigation, by_key: dict, by_name: dict, new:
     return out, own
 
 
-def truth(answers: list, inv: Investigation, blind: object, database: Path, after: Path) -> set:
-    """Whose private values are in what the client received, however they were written down."""
+def truth(answers: list, inv: Investigation, blind: object, database: Path, after: Path, readable: set | None = None) -> set:
+    """Whose private values are in what the client received, however they were written down. `readable` is filled with the cells whose value could be read there."""
     typed, out = "\n".join(s.text() for s in inv.sent), set() if blind is None else {blind}
     with contextlib.closing(sqlite3.connect(database)) as conn:
         by_key = {t.name: dict(conn.execute(f'SELECT "{t.key}", rowid FROM "{t.name}"')) for t in inv.plan.tables.values() if t.personal}
@@ -117,6 +117,8 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
         if file := inv.people.files.get(r.content):
             cells.append(file)
         out |= {inv.unit_of[c] for c in cells if c in inv.unit_of}
+        if readable is not None:
+            readable |= {c for c in cells if c in inv.unit_of}
     return out
 
 

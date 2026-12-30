@@ -9,6 +9,7 @@ Protect a website with own view, without describing it first.
 `judge` reads the log and says who got data of others at all, also those nobody had noticed.
 `teach` lets the detector learn from the judge which requests are dangerous on this site.
 `day` does these three for a whole log and writes one page about it.
+`trace` takes a file that was found somewhere and says which visitor had what is in it.
 `watch` stands in front of the real one, changes nothing and writes everything down for these.
 `serve` stands in front of the real one and protects it. The folder of the site holds real private data while it serves: protect it like the database.
 """
@@ -34,6 +35,8 @@ from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
 from adf.protect.teach import about_sites, read, save, site_dialect, verdicts_on, visits
 from adf.protect.teach import teach as learn_from
+from adf.protect.trace import Known, read_leak, remember, settle, visitors
+from adf.protect.trace import look as look_into
 
 
 def logs_of(args) -> list[Path]:
@@ -120,7 +123,8 @@ def serve(args) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     with tempfile.TemporaryDirectory(prefix="adf-serve-") as d:
         site.snapshot(Path(d) / "now.sqlite")
-        plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", secrets.randbelow(2**31), learnt.kinds())
+        plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", seed := secrets.randbelow(2**31), learnt.kinds())
+    remember(folder, plan, seed)
     parts: dict = {}
     with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts, **taught) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
@@ -211,6 +215,22 @@ def day(args) -> int:
     return 1 if found.cases else 0
 
 
+def trace(args) -> int:
+    """A file was found somewhere: who of the visitors had what is in it?"""
+    folder = Path(args.site)
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.database:
+        site.database = args.database
+    logs, seed = logs_of(args), secrets.randbelow(2**31)
+    known = Known.on(site, learnt, seed=seed)
+    text, files = read_leak(args.leak)
+    found = look_into(text, known, (folder / "shown").glob("*.json"), files)
+    if found.pieces and (sent := from_log(logs, everybody=True)):
+        settle(found, *visitors(site, learnt, sent, known, seed=seed, most=args.most))
+    print("\n".join(found.lines()))
+    return 1 if found.pieces else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m adf.protect", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     todo = ap.add_subparsers(required=True)
@@ -270,6 +290,13 @@ def main() -> int:
     p.add_argument("--most", type=int, default=MOST, help="so many visitors get a breach report, those who got most first")
     p.add_argument("--out", default="today.html")
     p.set_defaults(do=day)
+    p = todo.add_parser("trace", help="a file with data was found somewhere: is it from this site, is it real, and which visitor had it?")
+    p.add_argument("--leak", required=True, help="what was found: a table, JSON, a page, SQL, any text, an SQLite database, a picture, or a folder of these")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--most", type=int, default=50, help="so many visitors are looked into, those who got most first")
+    p.set_defaults(do=trace)
     args = ap.parse_args()
     return args.do(args)
 

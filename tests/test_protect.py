@@ -117,7 +117,7 @@ def _wait(url: str, seconds: float = 40) -> None:
     raise AssertionError(url)
 
 
-def test_it_stands_in_front_of_the_real_one(learnt):
+def test_it_stands_in_front_of_the_real_one(learnt, tmp_path):
     serve = [sys.executable, "-B", "-m", "adf.protect", "serve", "--site", str(learnt)]
     (learnt / "passed").unlink(missing_ok=True)
     port, at = free_ports(2)
@@ -137,11 +137,17 @@ def test_it_stands_in_front_of_the_real_one(learnt):
             me = c.get("/api/me", headers={"Authorization": f"Bearer {key}"}).json()
             assert (me["handle"], me["mail"]) == (BELA["handle"], BELA["mail"])
             assert CHAND["mail"] not in c.get("/api/accounts/3").text
+            loot = "".join(c.get(f"/api/accounts/{n}", headers={"Authorization": f"Bearer {key}"}).text for n in range(4, 8))
     finally:
         for p in (shield, real):
             if p is not None:
                 p.terminate()
                 p.wait(20)
+    # what they had been shown turns up somewhere: it was invented here, so it can only have come through this site, and the log says by whom
+    (tmp_path / "found.txt").write_text(loot, encoding="utf-8")
+    said = subprocess.run([sys.executable, "-B", "-m", "adf.protect", "trace", "--site", str(learnt), "--leak", str(tmp_path / "found.txt")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert said.returncode == 1, said.stderr[-500:]
+    assert "INVENTED: what it says of 4 people was made up by own view" in said.stdout and "ONE VISITOR HAD all of it" in said.stdout and f"signed in as {BELA['handle']}" in said.stdout
 
 
 def _alive(pid: int) -> bool:

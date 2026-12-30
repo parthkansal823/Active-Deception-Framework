@@ -78,9 +78,10 @@ semester 7 number can still be reproduced.
 | `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Reported run done: of 973 people in 54 attacks 0 missing, 0 named without reason; searching the answers finds 721 |
 | `python -m adf.protect judge`: who got data of others? It makes all requests of a log again on copies in which half of the people have other data, and names whoever's answers depended on somebody else | Reported run done: 52 of 54 attack sessions named that had obtained something, also those that read one record after the other; of 108 honest ones 2 (administrator) |
 | A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Off by default. Reported run done: 1,179 of 1,200 attackers on the portal (the first: 1,147), no honest visitor moved on any of four applications (the first: up to 6 of 26). It decides later, and is **weaker** on injections others collected: 1,034 of 1,670 against 1,459 |
-| `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. One run on fresh seeds: attack sessions caught on three applications 30 of 78 before, 72 of 78 after, no honest visitor moved (0 of 150). One goal of five missed on Juice Shop |
+| `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. Reported run done, all goals met on three applications: attack sessions caught 600 of 1,560 before, 1,560 after; honest ones moved 0 of 2,992. An administrator has to be named once, or is moved. An attacker who tries in vain first teaches it nothing (0 sessions lost in six ways of trying) |
+| `python -m adf.protect trace`: a file with data was found somewhere. Is it from here, is it real, and which visitor had it? | New, tested; its measurement is described in [docs/SEM8_PLAN.md](docs/SEM8_PLAN.md) (K) |
 | `python -m adf.protect watch` and `day`: change nothing, write everything down, and one page a day of who took what | New, tested, no measurement of its own |
-| PostgreSQL for `learn`, `watch`, `day`, `judge`, `breach`, `teach` | One run on a fresh seed: the same 16 attackers and the same people named as on SQLite, on one application |
+| PostgreSQL and MariaDB, for all commands | One run each on a fresh seed: the same 16 attackers and the same people named as on SQLite, and own view let 0 values out (858 without it). On one application |
 | A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
 | Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired, and shown in the third reported run ([SEM8_PLAN.md](docs/SEM8_PLAN.md), section 5c) |
 | An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 240 of 240 pass (it is semester 7's). Repaired without refitting it: 240 of 240 caught in the third reported run |
@@ -157,7 +158,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1193 tests
+pytest                                    # 1206 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -258,6 +259,13 @@ python -m adf.protect teach --site site --database <a backup from the start of t
 
 The page is one file without scripts or anything from outside. It holds private data, like the report. Somebody whose work it is to read other people's data (an administrator) is named once with `--not-hostile`.
 
+```bash
+# trace: a file was found somewhere. Whose data is it, is it real, and which visitor had all of it?
+python -m adf.protect trace --site site --leak found.csv --database <a backup from the start of those days>
+```
+
+It names whoever *had* what is in the file, which is not the same as having published it. Only what own view had invented proves that a file went out through this site: a real address may be in another site's file as well.
+
 **PostgreSQL and MariaDB:** give `--database postgresql://user:password@host/name` or `mysql://user:password@host/name`, and in the start command `{database}` or `{db_host}`, `{db_port}`, `{db_user}`, `{db_password}`, `{db_name}`. `learn`, `watch`, `day`, `judge`, `breach`, `teach`, `check` and `serve` work with it. The real server is only read: by `pg_dump` or `mariadb-dump`, and while `serve` runs by transactions that may not write. All copies are on a server
 of its own that runs as long as the command does, so the programs of PostgreSQL or MariaDB have to be installed here (`ADF_POSTGRES_BIN` or `ADF_MARIADB_BIN` says where, if they are not found). An address in a command can be seen by other users of the same computer, so rather start the site with `env DATABASE_URL={database} ./board --port {port}`. An account that may only read is enough: in PostgreSQL `GRANT pg_read_all_data TO reader`, in MariaDB `GRANT SELECT, SHOW VIEW, TRIGGER, SHOW CREATE ROUTINE ON shop.* TO reader` (without the last one, functions kept in the database are missing in the copies, and nothing says so).
 In PostgreSQL the tables have to be in the schema `public`. MySQL itself has not been tried.
@@ -327,7 +335,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1193 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1206 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md
