@@ -54,6 +54,8 @@ class Question:
     yes: bool = False
     #: Why nobody is asked: "closed" (the page gives away secrets as well) or "published" (it stands in the program itself). `--yes RULE` still opens what is closed.
     settled: str = ""
+    #: Numbers beside it. The copy keeps them if the answer is yes: a number cannot be found in an answer and put right there.
+    numbers: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -71,6 +73,10 @@ class Learnt:
     @property
     def open_questions(self) -> list[Question]:
         return [q for q in self.questions if not q.settled]
+
+    def kinds(self) -> dict[str, str]:
+        """How the copy is to be made, with the answers a person has given."""
+        return self.overrides | {c: "keep" for q in self.questions if q.yes for c in q.numbers}
 
     def finish(self) -> dict[str, str]:
         """The settings, with the answers a person has given."""
@@ -582,7 +588,32 @@ class Learner:
         else:
             rule = f"{place}{suffix}"
             ask = f"{', '.join(pages)} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?"
+        beside = self._beside(place, pages, bool(suffix)) if rule == f"{place}{suffix}" else []
+        if beside:
+            ask = ask.replace(f"the {column} of", f"the {column} and the {' and the '.join(beside)} of", 1)
         self._ask([rule], ask, pages)
+        if beside and self.out.questions[-1].rule == rule:
+            self.out.questions[-1].numbers = [f"{table}.{c}" for c in beside]
+
+    def _beside(self, place: str, pages: list[str], signed_in: bool) -> list[str]:
+        """Numbers of the same row that stand next to it: the stars beside a comment. They name nobody and cannot be searched for, but whoever means one means both."""
+        table, _, column = place.partition(".")
+        numbers = [c for c, k in self.plan.tables[table].kinds.items() if k == "number"]
+        if not numbers:
+            return []
+        with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as conn:
+            stored = {str(v): row for v, *row in conn.execute(f"SELECT {', '.join(map(_q, [column, *numbers]))} FROM {_q(table)}") if v not in (None, "")}
+        browser, there = self.signed_in(self.a, self.one) if signed_in else Browser(self.a.url), []
+        for page in [p for p in pages if "{id}" not in p][:3]:
+            r = browser("GET", page)
+            with contextlib.suppress(ValueError):
+                todo = [r.json()] if r.status_code < 400 else []
+                while todo:
+                    x = todo.pop()
+                    todo += x.values() if isinstance(x, dict) else x if isinstance(x, list) else []
+                    if isinstance(x, dict) and (row := stored.get(str(x.get(column)))):
+                        there.append({c for c, v in zip(numbers, row, strict=True) if v is not None and x.get(c) == v})
+        return sorted(set.intersection(*there)) if there else []
 
     def _ask(self, rules: list[str], ask: str, pages: list[str], settled: str = "") -> None:
         """One question for the same thing, however many pages show it. What everybody may be shown is not asked again for members."""

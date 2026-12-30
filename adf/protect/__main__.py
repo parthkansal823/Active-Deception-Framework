@@ -5,6 +5,7 @@ Protect a website with own view, without describing it first.
     python -m adf.protect serve --site site --application http://127.0.0.1:5230 --port 8080
 
 `learn` starts copies of the application with invented people in them, finds out how it works, asks what it cannot decide, and puts the result on trial.
+`breach` says, when somebody was caught, whose data they had got before that.
 `serve` stands in front of the real one. The folder of the site holds real private data while it serves: protect it like the database.
 """
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import os
 import secrets
 import signal
 import sys
@@ -19,6 +21,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from adf.protect.breach import from_log, investigate
 from adf.protect.check import Trial
 from adf.protect.learn import Learner, Learnt, make_twin
 from adf.protect.serve import protected
@@ -82,7 +85,7 @@ def serve(args) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     with tempfile.TemporaryDirectory(prefix="adf-serve-") as d:
         site.snapshot(Path(d) / "now.sqlite")
-        plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", secrets.randbelow(2**31), learnt.overrides)
+        plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", secrets.randbelow(2**31), learnt.kinds())
     parts: dict = {}
     with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
@@ -92,6 +95,27 @@ def serve(args) -> int:
             print(f"{' and '.join(gone)} has stopped, so nothing is shown any more. Start `serve` again.", file=sys.stderr, flush=True)
             return 1
     return 0
+
+
+def breach(args) -> int:
+    """Whose data had left before the attacker was stopped."""
+    folder = Path(args.site)
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.database:
+        site.database = args.database
+    sent = from_log([Path(f) for f in args.log], args.session)
+    if not sent:
+        print("The application answered nothing to them: no request of a session that was caught, or none of these sessions, is in the log.")
+        return 0
+    if learnt.settings and not args.quiet:
+        print("If the site was served with own view at the time, its answers were invented ones, and this says what would have left without it.\n")
+    found = investigate(site, learnt, sent, seed=secrets.randbelow(2**31), theirs=args.theirs, not_theirs=args.not_theirs)
+    text = "\n".join([*found.lines(), "", "The requests:", *(f"  {n} {s}" for n, s in enumerate(found.said, 1))])
+    print(text)
+    if args.out:                                    # it names people
+        with open(args.out, "w", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:
+            f.write(text + "\n")
+    return 0 if found.complete else 1
 
 
 def main() -> int:
@@ -117,6 +141,16 @@ def main() -> int:
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--host", default="127.0.0.1")
     p.set_defaults(do=serve)
+    p = todo.add_parser("breach", help="whose data had an attacker got before they were stopped? Makes their requests again on copies")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", required=True, help="the proxy's log, proxy.*.jsonl. May be given several times")
+    p.add_argument("--session", action="append", default=[], help="only this session. Default: all that were caught")
+    p.add_argument("--database", default="", help="the data as it was then, from a backup. Default: as it is now")
+    p.add_argument("--theirs", action="append", default=[], metavar="NAME", help="another account that is the attacker's own")
+    p.add_argument("--not-theirs", action="append", default=[], metavar="NAME", help="an account they signed in to and that is somebody else's")
+    p.add_argument("--quiet", action="store_true", help="without the remark about own view")
+    p.add_argument("--out", default="", help="write the report there as well, readable by you only")
+    p.set_defaults(do=breach)
     args = ap.parse_args()
     return args.do(args)
 

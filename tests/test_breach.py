@@ -1,0 +1,152 @@
+"""Whose data has left? The report has to name everybody concerned, also when nothing in the answers can be read."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import itertools
+import json
+import random
+import sys
+import urllib.parse
+from pathlib import Path
+
+import pytest
+
+from adf.logstore import LogStore
+from adf.protect import __main__ as command
+from adf.protect import breach
+from adf.protect.breach import Sent, codes, decode, from_log, investigate
+from adf.protect.learn import Learnt
+from adf.protect.site import Site
+from adf.proxy.proxy import _claims
+from adf.schema import Record
+from tests import leaky_app
+
+LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory) -> Site:
+    app = Path(leaky_app.__file__)
+    return Site(f"{sys.executable} -B {app} {{port}} {{database}}", str(leaky_app.fill(tmp_path_factory.mktemp("clinic") / "clinic.db")))
+
+
+def _asks(q: str) -> Sent:
+    return Sent("s", "GET", "/search", urllib.parse.urlencode({"q": q}), status=200)
+
+
+def _signs_in(name: str) -> Sent:
+    return Sent("s", "POST", "/login", body=json.dumps({"username": name, "password": "[REDACTED]"}), kind="application/json", status=200)
+
+
+ME = Sent("s", "GET", "/me", signed=True, status=200)
+
+
+def _of(site: Site, *sent: Sent, settings: dict | None = None, **more) -> breach.Breach:
+    return investigate(site, Learnt(login=LOGIN, settings=settings or {}), list(sent), seed=3, **more)
+
+
+def _names(report: breach.Breach) -> set[str]:
+    return {p.called.partition(" / ")[0] for p in report.people}
+
+
+def test_a_dump_in_hexadecimal_names_those_who_were_in_it(site):
+    report = _of(site, _asks("hours"), _asks("zz' UNION SELECT id, hex(email) || hex(password) FROM users WHERE id IN (2, 5, 9)--"))
+    assert _names(report) == {"bilal", "esther", "imani"} and report.complete and not report.unlike_the_log
+    assert all(not p.plain and p.hidden == [1] and set(p.hidden_in) == {"users.email", "users.password"} for p in report.people)
+
+
+def test_one_bit_at_a_time_is_enough_to_name_somebody(site):
+    asked = [_asks(f"hours%' AND unicode(substr((SELECT password FROM users WHERE id = 7), {k}, 1)) > {n}--") for k in range(1, 5) for n in (52, 56, 98, 100)]
+    report = _of(site, *asked)
+    assert _names(report) == {"greta"} and report.complete and report.people[0].hidden_in == ["users.password"]
+
+
+def test_what_several_people_share_is_still_theirs(site):
+    """A diagnosis names nobody, so searching for it finds nobody. Next to a number it is somebody's."""
+    report = _of(site, _asks("zz' UNION SELECT user_id, diagnosis FROM visits WHERE user_id < 4--"))
+    assert _names(report) == {"amara", "bilal", "chitra"} and report.complete
+
+
+def test_an_honest_visitor_has_nobodys_data(site):
+    report = _of(site, _asks("team"), _signs_in("farouk"), ME, Sent("s", "GET", "/riddle", status=200), Sent("s", "GET", "/riddle", status=200))
+    assert not report.people and not report.outside and report.complete and report.own == ["farouk / farouk@clinic.example"]
+    assert report.copies == breach._SAME + 4 and report.unsteady, "the riddle differs from copy to copy, and that is nobody's data"
+
+
+def test_a_second_account_or_a_forged_token_counts_as_somebody_elses(site):
+    second = _of(site, _signs_in("farouk"), ME, _signs_in("greta"), ME)
+    assert _names(second) == {"greta"} and set(second.people[0].plain) >= {"users.email", "users.phone"}
+    assert not _of(site, _signs_in("farouk"), ME, _signs_in("greta"), ME, theirs=["greta"]).people
+    forged = _of(site, Sent("s", "GET", "/me", signed=True, claims='{"sub": "hiroshi"}', status=200))
+    assert _names(forged) == {"hiroshi"} and forged.posed_as == ["hiroshi / hiroshi@clinic.example"] and not forged.unlike_the_log
+
+
+def test_what_everybody_may_see_and_what_they_typed_is_no_breach(site):
+    names = _asks("zz' UNION SELECT id, username FROM users--")
+    assert len(_of(site, names).people) == 12
+    assert not _of(site, names, settings={"ADF_DECOY__SHARED_ROWS": "users.username"}).people
+    typed = _of(site, _asks("amara@clinic.example' UNION SELECT 1, 'amara@clinic.example"))
+    assert not typed.people and typed.guessed == ["amara / amara@clinic.example"]
+
+
+def test_an_answer_unlike_the_log_is_not_passed_over(site):
+    report = _of(site, Sent("s", "GET", "/gone", status=200))
+    assert report.unlike_the_log == [0] and any("NOT REPEATED" in x for x in report.lines())
+
+
+def test_the_command_reads_the_log_and_writes_the_report_for_its_owner_only(site, tmp_path, capsys):
+    log = LogStore(tmp_path / "proxy.jsonl")
+    first, stolen = _record("thief", "/search"), _record("thief", "/search", moved=True, action="divert")
+    first.request.query, stolen.request.query = "q=hours", urllib.parse.urlencode({"q": "zz' UNION SELECT id, hex(phone) FROM users WHERE id = 4--"})
+    for r in (first, stolen):
+        log.append(r)
+    site.save(tmp_path / "site.json")
+    Learnt(login=LOGIN).save(tmp_path / "learnt.json")
+    args = argparse.Namespace(site=str(tmp_path), log=[str(tmp_path / "proxy.jsonl")], session=[], database="", theirs=[], not_theirs=[], quiet=False, out=str(tmp_path / "report.txt"))
+    assert command.breach(args) == 0
+    text = (tmp_path / "report.txt").read_text(encoding="utf-8")
+    assert "Data of 1 of 12 people had left" in text and "dmitri / dmitri@clinic.example: users.phone" in text and text.strip() in capsys.readouterr().out
+    assert (tmp_path / "report.txt").stat().st_mode & 0o077 == 0
+    args.session = ["nobody"]
+    assert command.breach(args) == 0 and "answered nothing" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("n", [1, 2, 7, 70, 71, 300])
+def test_the_groups_that_change_an_answer_spell_out_who_it_was(n):
+    m, by = codes(list(range(n)), random.Random(1))
+    assert len({*by.values()}) == n and all(len(c) == m // 2 for c in by.values())
+    for u in random.Random(2).sample(range(n), min(n, 9)):
+        assert decode([{("a", 0)} if g in by[u] else set() for g in range(m)], by) == ({u}, [])
+    for u, v in itertools.islice(itertools.combinations(range(n), 2), 40):       # two rows in two places, and both in one
+        apart = [{p for p, w in ((("a", 0), u), (("b", 0), v)) if g in by[w]} for g in range(m)]
+        assert decode(apart, by)[0] == {u, v}
+        sure, several = decode([{("a", 0)} if g in by[u] | by[v] else set() for g in range(m)], by)
+        assert not sure and {u, v} <= several[0]
+
+
+def _record(session: str, path: str, *, moved: bool = False, note: str = "", mode: str = "b4_full", action: str = "pass") -> Record:
+    r = Record(source="proxy")
+    r.session.session_id, r.session.in_decoy, r.run.notes, r.run.mode, r.decision.action = session, moved, note, mode, action
+    r.request.method, r.request.path, r.response.status = "GET", path, 200
+    return r
+
+
+def test_only_what_the_application_itself_answered_is_made_again(tmp_path):
+    log = LogStore(tmp_path / "proxy.jsonl")
+    for r in [_record("honest", "/a"), _record("thief", "/b"), _record("thief", "/caught", moved=True, action="divert"), _record("thief", "/decoy", moved=True, action="divert"),
+              _record("second", "/c"), _record("second", "/held", moved=True, action="divert", note="contained: diverted before forwarding"), _record("second", "/decoy", moved=True),
+              _record("no decoy", "/d", mode="b2_passive", moved=True, action="divert"), _record("no decoy", "/e", mode="b2_passive", moved=True)]:
+        log.append(r)
+    got = [(s.session, s.path) for s in from_log([tmp_path / "proxy.jsonl"])]
+    assert got == [("thief", "/b"), ("thief", "/caught"), ("second", "/c"), ("no decoy", "/d"), ("no decoy", "/e")], "/caught was still answered, in the original order"
+    assert [s.path for s in from_log([tmp_path / "proxy.jsonl"], ["honest"])] == ["/a"]
+
+
+def test_the_log_keeps_whose_token_it_was_and_not_the_token():
+    said = _claims("Bearer " + leaky_app.token("amara"))
+    assert json.loads(said)["sub"] == "amara" and leaky_app.token("amara").split(".")[2] not in said
+    with_hash = _claims("Bearer x." + base64.urlsafe_b64encode(b'{"data": {"email": "a@b.example", "password": "5f4dcc3b"}}').decode().rstrip("=") + ".y")
+    assert "a@b.example" in with_hash and "5f4dcc3b" not in with_hash
+    assert _claims("") == _claims("Basic YTpi") == _claims("Bearer a.b.c") == ""

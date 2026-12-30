@@ -64,7 +64,7 @@ class Trial(Learner):
     """Signs in and asks as the learner does, with what it has learnt."""
 
     def __init__(self, site: Site, learnt: Learnt, *, seed: int) -> None:
-        super().__init__(site, seed=seed, overrides=learnt.overrides)
+        super().__init__(site, seed=seed, overrides=learnt.kinds())
         self.out, self.pages = learnt, learnt.pages
         self.asks = {form: about.get("asks", ()) for form, about in learnt.pages.items()}
 
@@ -73,10 +73,10 @@ class Trial(Learner):
         with tempfile.TemporaryDirectory(prefix="adf-check-") as d, tempfile.TemporaryDirectory(prefix="adf-check-logs-") as logs:
             folder, copies = Path(d), []
             self.site.snapshot(folder / "now.sqlite")
-            self.plan, _ = make_twin(folder / "now.sqlite", folder / "real", self.seed, self.out.overrides)
+            self.plan, _ = make_twin(folder / "now.sqlite", folder / "real", self.seed, self.out.kinds())
             stand_in = folder / "real" / "twin.sqlite"
             self.people = People(stand_in, self.plan, self.seed)
-            plan, _ = make_twin(stand_in, folder / "twin", self.seed + 1, self.out.overrides)
+            plan, _ = make_twin(stand_in, folder / "twin", self.seed + 1, self.out.kinds())
             self.drawn = set(People(folder / "twin" / "twin.sqlite", plan, self.seed + 1).of_value)
             everybody = self.people.everybody
             self.one, self.two = everybody[-1], everybody[len(everybody) // 2]

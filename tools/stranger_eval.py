@@ -212,7 +212,7 @@ def main() -> None:
                 report = Trial(site, learnt, seed=args.seed + 1).run()
                 out["trial"] = {"passed": report.passed, **vars(report)}
                 print("\n".join(report.lines()))
-                plan, _ = make_twin(database, folder / "twin", args.seed + 2, learnt.overrides)
+                plan, _ = make_twin(database, folder / "twin", args.seed + 2, learnt.kinds())
                 copies = [Copy(site, database, plan, port) for port in free_ports(2)]
                 try:
                     _Noted.made.clear()

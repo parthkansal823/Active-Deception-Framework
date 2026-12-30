@@ -31,6 +31,7 @@ corpus reproducible, which is why the app is meant to run unreplicated.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import re
 import sqlite3
@@ -99,6 +100,16 @@ def _redact_json(value):
         return {k: "[REDACTED]" if k.lower() in _REDACTED_BODY_FIELDS or "password" in k.lower()
                 else _redact_json(v) for k, v in value.items()}
     return [_redact_json(v) for v in value] if isinstance(value, list) else value
+
+
+def _claims(authorization: str) -> str:
+    """What a signed token says, without the signature: whose it was can be read later, and nobody can sign in with it."""
+    parts = authorization.split()[-1].split(".") if authorization else []
+    try:
+        said = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4))) if len(parts) == 3 else None
+    except ValueError:
+        return ""
+    return json.dumps(_redact_json(said), ensure_ascii=False)[:2000] if isinstance(said, dict) else ""
 
 
 def _redact_form_secrets(body: str, content_type: str) -> str:
@@ -1132,6 +1143,8 @@ class Proxy:
         # must see exactly what the client sent.
         if self.cfg.get("logging.redact_credentials", True):
             rec.request.body = _redact_form_secrets(rec.request.body, rec.request.content_type)
+        if said := _claims(request.headers.get("authorization", "")):
+            rec.request.headers["authorization"] = said
 
         # FR-11 / spec §6.11: the extracted features and BOTH score pairs.
         vector = getattr(state, "_last_vector", None)

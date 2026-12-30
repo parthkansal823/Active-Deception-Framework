@@ -25,7 +25,7 @@ def _found() -> Learnt | None:
 
 def overrides(by_hand: dict[str, str]) -> dict[str, str]:
     learnt = _found()
-    return by_hand if learnt is None else learnt.overrides
+    return by_hand if learnt is None else learnt.kinds()
 
 
 def settings(env: dict[str, str], *by_hand: dict[str, str], live: Path | str = "") -> dict[str, str]:

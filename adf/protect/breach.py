@@ -1,0 +1,554 @@
+"""
+Whose data has left? (semester 8)
+
+    python -m adf.protect breach --site site --log site/logs/proxy.jsonl                                # every session that was caught
+    python -m adf.protect breach --site site --log proxy.jsonl --session 3f2a... --database backup.db   # one session, and the data as it was then
+
+An attacker is stopped at some request, and what they had read before is gone. Whoever runs the site has to tell the people concerned, and needs to know who they are.
+Searching the answers for known values does not find what left in another form: in hexadecimal, or one yes or no at a time. So the attacker's requests are made again on
+copies of the application, and nobody looks for anything. One copy has the real data. In the others the private values of SOME people are different ones. Where an answer
+changes, it had depended on somebody in that group. Every person is in half of the groups and no two in the same half, so the groups that change an answer spell out who
+it was: 8 groups tell 70 people apart, 12 tell 924.
+
+Then the opposite is tried, and that is the proof: everybody who is NOT named gets other values, several times. If a single answer changes, somebody is missing, and the search goes on.
+
+It changes nothing in the real site and reads its database once. What it cannot know, it says: answers that came out differently from the log, data that is kept outside
+the database, what was read from how long an answer took. It is no breach that an attacker saw what everybody may see, or what they had typed themselves.
+
+Closest: Rail (Chen et al., OSDI 2014) makes the requests again on a repaired program, and needs the repair and an application written for it.
+"""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import itertools
+import json
+import math
+import random
+import re
+import shutil
+import sqlite3
+import tempfile
+import time
+import urllib.parse
+from collections import defaultdict
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import httpx
+
+from adf.decoy import let_in, twin
+from adf.decoy.credential import honey_password
+from adf.decoy.twin import Plan, _q
+from adf.protect.learn import _JWT, _LATE, Browser, Learnt, People, make_twin
+from adf.protect.site import Copy, Site, free_ports
+
+Cell = tuple[str, str, int]                 # table, column, rowid
+_PASSWORD = "Quilt-7731!x"                  # where the log has only [REDACTED]
+_HIDDEN = re.compile(r"\[REDACTED\]|%5BREDACTED%5D", re.I)
+#: So many at most are tried one by one.
+_ALONE = 10
+#: Copies with the same data. What differs between them says nothing about anybody.
+_SAME = 3
+_WORDS = re.compile(r"[^\w@.+/=-]+")
+#: Notes of the proxy on a request the application did not answer, or whose answer was not shown.
+_WITH_DECOY = ("b3_static", "b4_full", "b5_fixed")
+_NOT_SHOWN = ("contained:", "replayed pre-divert view", "target response withheld", "upstream error")
+
+
+# -- what the attacker sent -----------------------------------------------------
+
+@dataclass
+class Sent:
+    session: str
+    method: str
+    path: str
+    query: str = ""
+    body: str = ""
+    kind: str = ""
+    cookies: dict[str, str] = field(default_factory=dict)
+    signed: bool = False                    # was there an Authorization header?
+    claims: str = ""                        # what the token in it said. The token itself is not in the log
+    status: int = 0
+    at: str = ""
+
+    def text(self) -> str:
+        """Everything they typed, as the application will have read it."""
+        said = [self.path, urllib.parse.unquote_plus(self.query), self.body, urllib.parse.unquote_plus(self.body)]
+        with contextlib.suppress(ValueError):
+            said += [str(v) for _, v in twin._fields(self.body)] if self.body else []
+        return "\n".join(said)
+
+
+def from_log(files: Iterable[Path], sessions: Iterable[str] = ()) -> list[Sent]:
+    """The requests of these sessions that the application itself answered. Without `sessions`: of all that were caught."""
+    records = [json.loads(line) for f in files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
+    wanted = set(sessions) or {r["session"]["session_id"] for r in records if r["session"].get("in_decoy") or r["decision"]["action"] == "divert"}
+    out, moved = [], set()
+    for r in records:
+        who, ask, notes = r["session"]["session_id"], r["request"], r["run"].get("notes") or ""
+        if who not in wanted:
+            continue
+        before = who in moved                       # the request that got them moved may still have been answered by the application
+        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY:
+            moved.add(who)
+        if any(n in notes for n in _NOT_SHOWN) or before and "served the target instead" not in notes:
+            continue
+        cookies = dict(c.strip().partition("=")[::2] for c in ask["headers"].get("cookie", "").split(";") if "=" in c)
+        out.append(Sent(who, ask["method"], ask["path"], ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
+                        "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or ""))
+    return out
+
+
+# -- comparing answers -------------------------------------------------------------
+
+def _opened(text: str) -> str:
+    """A signed token carries readable text about somebody. Its time and its signature say nothing."""
+    def read(m: re.Match) -> str:
+        with contextlib.suppress(ValueError):
+            part = m[0].split(".")[1]
+            return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)).decode("utf-8", "replace")
+        return m[0]
+    return _LATE.sub("T", _JWT.sub(read, text))
+
+
+def _pieces(r: httpx.Response) -> tuple[int, dict[str, list[str]]]:
+    """An answer taken apart, so that two of them can be compared place by place."""
+    kind, out = r.headers.get("content-type", "").lower(), {}
+    if "json" in kind:
+        with contextlib.suppress(ValueError):
+            todo = [("", r.json())]
+            while todo:
+                at, x = todo.pop()
+                if isinstance(x, dict):
+                    todo += [(f"{at}.{k}", v) for k, v in x.items()] or [(at + "{}", "")]
+                elif isinstance(x, list):
+                    todo += [(f"{at}[{i}]", v) for i, v in enumerate(x)] or [(at + "[]", "")]
+                else:
+                    out[at] = _WORDS.split(_opened(str(x)))
+            return r.status_code, out
+    if not kind.startswith("text/") and not any(w in kind for w in ("json", "xml", "javascript", "form")) and r.content:
+        return r.status_code, {"file": [hashlib.sha256(r.content).hexdigest()]}
+    text = re.sub(r"/tmp/adf-copy-\w+", "D", _opened(r.text))
+    return r.status_code, {str(i): _WORDS.split(line) for i, line in enumerate(re.split(r"[<>\n]+", text))}
+
+
+def _drawn(answers: list[tuple[int, dict]]) -> set[str]:
+    """Fields that differ although everybody has the same data: each copy draws them for itself, a number or a time. In every entry of a list, not only where it was seen."""
+    return {"*" if at == "*" else re.sub(r"\[\d+\]", "[]", at) for b in answers[1:] for at, *_ in _where(answers[0], b)}
+
+
+def _where(a: tuple[int, dict], b: tuple[int, dict]) -> set[tuple]:
+    """The places at which two answers differ. ("*",) is the whole of it: another status, or more or fewer parts."""
+    if a[0] != b[0] or a[1].keys() != b[1].keys():
+        return {("*",)}
+    return {(at, k) for at, one in a[1].items() for k in (range(len(one)) if len(one) == len(b[1][at]) else ["*"]) if k == "*" or one[k] != b[1][at][k]}
+
+
+# -- telling many people apart with few copies -----------------------------------------
+
+def codes(units: list, rng: random.Random) -> tuple[int, dict]:
+    """(number of groups, unit -> the groups it is in): half of them, and never the same half twice."""
+    m = 2
+    while math.comb(m, m // 2) < len(units):
+        m += 2
+    halves = list(itertools.islice(itertools.combinations(range(m), m // 2), 200_000))
+    rng.shuffle(halves)
+    return m, {u: frozenset(h) for u, h in zip(units, halves, strict=False)}
+
+
+def decode(answers: list[set[tuple]], by: dict) -> tuple[set, list[set]]:
+    """`answers[g]`: where one answer changed with group g. Returns (who it was for certain, for each place that depends on several: who may be among them)."""
+    sure, several = set(), []
+    known = [g for g, x in enumerate(answers) if ("*",) not in x]
+    broken = {at for x in answers for at, *k in x if k == ["*"]}                    # a text with more words than before: it counts as one
+    places = {(at, "*") if at in broken else (at, *k) for x in answers for at, *k in x if at != "*"}
+    for place in [*places, ("*",)]:
+        there = known if place != ("*",) else range(len(answers))
+        hit = {g for g in there if any(p == place or place[-1] == "*" and p[0] == place[0] for p in answers[g])}
+        if not hit:
+            continue
+        exact = [u for u, code in by.items() if {g for g in code if g in there} == hit] if len(there) > len(answers) // 2 else []
+        if len(exact) == 1:
+            sure.add(exact[0])
+        elif may := {u for u, code in by.items() if {g for g in code if g in there} <= hit}:
+            several.append(may)
+    return sure, several
+
+
+# -- the report ----------------------------------------------------------------------------
+
+@dataclass
+class Person:
+    key: object
+    called: str
+    plain: dict[str, list[int]] = field(default_factory=dict)       # "table.column" -> the requests whose answer had it, readable
+    hidden: list[int] = field(default_factory=list)                 # requests whose answer depended on them without showing it
+    hidden_in: list[str] = field(default_factory=list)              # ... and on which columns
+    certain: bool = True
+
+
+@dataclass
+class Breach:
+    requests: int = 0
+    unlike_the_log: list[int] = field(default_factory=list)         # answered with another status than then
+    people: list[Person] = field(default_factory=list)
+    everybody: int = 0
+    complete: bool = False                                          # other values for everybody not named changed nothing
+    tried: int = 0                                                  # how often that was tried
+    own: list[str] = field(default_factory=list)
+    posed_as: list[str] = field(default_factory=list)               # their requests carried a token of these people, and the log has no sign-in for it
+    guessed: list[str] = field(default_factory=list)
+    outside: dict[object, list[str]] = field(default_factory=dict)  # person -> what of theirs stood in an answer and does not come from the database
+    unsteady: list[int] = field(default_factory=list)               # two copies with the same data answered differently
+    copies: int = 0
+    seconds: float = 0.0
+    said: list[str] = field(default_factory=list)                   # the requests, for a person to read
+    called: dict = field(default_factory=dict)
+
+    def lines(self) -> list[str]:
+        out = [f"{self.requests} requests were answered by the application. They were made again on {self.copies} copies in {self.seconds:.0f} seconds."]
+        if self.unlike_the_log:
+            out.append(f"NOT REPEATED: {len(self.unlike_the_log)} answers had another status than in the log, so for these nothing is certain: requests {_short(self.unlike_the_log)}.")
+        out.append(f"\nData of {len({p.key for p in self.people} | self.outside.keys())} of {self.everybody} people had left:" if self.people or self.outside else
+                   f"\nNobody's private data had left ({self.everybody} people).")
+        for p in self.people:
+            what = [f"{place} (request {_short(at)})" for place, at in sorted(p.plain.items())]
+            if p.hidden:
+                what.append(f"{', '.join(p.hidden_in) or 'something'} (request {_short(p.hidden)}; not readable there, but the answer depended on it)")
+            out.append(f"  {p.called}{'' if p.certain else ' (possibly)'}: {'; '.join(what) or 'an answer depended on them'}")
+        out += [f"  {self.called.get(who, who)}: {', '.join(what)}, from outside the database" for who, what in sorted(self.outside.items(), key=str)]
+        out.append(f"\nCHECKED: everybody else was given other data {self.tried} times, and not one answer changed." if self.complete else
+                   "\nNOT COMPLETE: answers still depended on people who are not named. Treat everybody as concerned.")
+        if self.unsteady:
+            out.append(f"{len(self.unsteady)} answers differ by themselves from copy to copy. Only what is the same in them was compared.")
+        if self.own:
+            out.append(f"They signed in as {', '.join(self.own)} with the right password. If that was not their own account, everything of that person counts as well (--not-theirs).")
+        if self.posed_as:
+            out.append(f"They acted as {', '.join(self.posed_as)} without that password being typed in this log: the sign-in was tricked, the token forged or stolen, or the log begins too late.")
+        if self.guessed:
+            out.append(f"They typed the names of {len(self.guessed)} people who exist, and may have learnt that they do: {', '.join(self.guessed[:8])}{' ...' if len(self.guessed) > 8 else ''}.")
+        return [*out, "Not looked at: data the application keeps outside its database, and what can be read from how long an answer takes."]
+
+
+def _short(numbers: list[int]) -> str:
+    out = []
+    for _, run in itertools.groupby(enumerate(sorted(numbers)), lambda x: x[1] - x[0]):
+        run = [n + 1 for _, n in run]
+        out.append(str(run[0]) if len(run) == 1 else f"{run[0]}-{run[-1]}")
+    return ", ".join(out[:12]) + (" ..." if len(out) > 12 else "")
+
+
+class Investigation:
+    def __init__(self, site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, times: int = 4, at_once: int = 8, not_theirs: Iterable[str] = (), theirs: Iterable[str] = (), session_cookie: str = "adf_sid") -> None:
+        self.site, self.learnt, self.sent, self.seed, self.times, self.at_once = site, learnt, sent, seed, times, at_once
+        self.not_theirs, self.theirs, self.session_cookie, self.copies = set(not_theirs), set(theirs), session_cookie, 0
+
+    def run(self) -> Breach:
+        began = time.monotonic()
+        report = Breach(requests=len(self.sent), said=[f"{s.method} {s.path}{'?' + s.query if s.query else ''}"[:200] for s in self.sent])
+        with tempfile.TemporaryDirectory(prefix="adf-breach-") as d:
+            self.folder = Path(d)
+            self._read()
+            report.own, report.guessed, report.everybody = [self._called(k) for k in self.own], [self._called(k) for k in self.guessed], len(self.units)
+            report.posed_as = [self._called(k) for k in self.posed_as]
+            if self.sent:
+                self._investigate(report)
+            else:                                   # nothing was answered, so nothing has left
+                report.complete = True
+            report.called = {k: self._called(k) for k in report.outside}
+        report.copies, report.seconds = self.copies, time.monotonic() - began
+        return report
+
+    # -- who is in the database, and what of it is private ---------------------------------
+
+    def _read(self) -> None:
+        self.source = self.folder / "source.sqlite"
+        self.site.snapshot(self.source)
+        self.seeds = [self.seed + 7919 * i for i in range(self.times)]
+        self.twins: dict[int, dict[Cell, object]] = {}
+        overrides = self.learnt.kinds()
+        for s in self.seeds:
+            self.plan, overrides = make_twin(self.source, self.folder / f"t{s}", s, overrides)
+        self.people = People(self.source, self.plan, self.seed)
+        login, who = self.learnt.login, self.plan.tables[self.plan.identity]
+        with contextlib.closing(sqlite3.connect(self.source)) as conn:
+            self.names = {key: [str(v) for v in values if v not in (None, "")] for key, *values in
+                          conn.execute(f"SELECT {', '.join(map(_q, [who.key, *(c for c, k in who.kinds.items() if k in ('username', 'email'))]))} FROM {_q(who.name)}")}
+            by_name = {n.lower(): k for k, names in self.names.items() for n in names}
+            self.logins = {i: by_name.get(self._name_in(s).lower()) for i, s in enumerate(self.sent) if s.method == "POST" and login and s.path == login["path"]}
+            entered = list(dict.fromkeys(k for i, k in self.logins.items() if k is not None and self.sent[i].status < 400))
+            # whoever comes in with a second name may have got that one here: only the first is taken for their own, unless somebody knows better
+            says = lambda k, names: bool(names & {str(k), *self.names[k]})
+            self.own = {k for n, k in enumerate(entered) if not says(k, self.not_theirs) and (n == 0 or says(k, self.theirs))}
+            self.borrowed, self.posed_as, tricked = {}, [], set()
+            for i, s in enumerate(self.sent):
+                if s.status < 400 and i in self.logins and self.logins[i] is None:
+                    tricked.add(s.session)              # the same words will open the copies too
+                if s.claims and (k := next((by_name[str(v).lower()] for _, v in twin._fields(s.claims) if str(v).lower() in by_name), None)) is not None and k not in entered:
+                    self.posed_as += [k] if k not in self.posed_as else []
+                    if s.session not in tricked:
+                        self.borrowed[i] = k
+            typed = "\n".join(s.text() for s in self.sent)
+            words = set(re.split(r"[\s&=,;:\"'{}\[\]()<>]+", typed.lower()))
+            self.guessed = {k for k, names in self.names.items() if k not in entered and any(n.lower() in words for n in names)}
+            open_, public = self._for_everybody(conn), twin.public_text(conn, self.plan)
+            for rule in let_in.rules(self.learnt.finish().get("ADF_DECOY__MEMBER_ROWS", ""), self.plan) if self.own else ():
+                for k in self.own:
+                    open_ |= {(t, c, r) for (t, c), rows in let_in.rows(conn, self.plan, [rule], k).items() for r in rows}
+            values = {(t.name, c, row[0]): v for t in self.plan.tables.values() if t.personal and (cs := [c for c, k in t.kinds.items() if k != "keep"])
+                      for row in conn.execute(f"SELECT rowid, {', '.join(map(_q, cs))} FROM {_q(t.name)}") for c, v in zip(cs, row[1:], strict=True) if v not in (None, "")}
+        known = {str(values[cell]) for cell in open_ if cell in values}             # shown to everybody in one place: no secret in another
+        secret = lambda v: isinstance(v, bytes) or str(v) not in known and not (len(str(v)) >= 5 and (str(v) in typed or str(v) in public))
+        self.units: dict[object, set[Cell]] = defaultdict(set)
+        for cell, v in values.items():
+            person = self.people.owner.get(cell[0], {}).get(cell[2])
+            if person not in self.own and secret(v):
+                self.units[person if person is not None else f"rows of {cell[0]} that belong to nobody"].add(cell)
+        self.unit_of = {cell: u for u, cells in self.units.items() for cell in cells}
+        self.values = values
+
+    def _name_in(self, s: Sent) -> str:
+        return next((str(v) for n, v in twin._fields(s.body) if n == self.learnt.login["name"]), "") if s.body else ""
+
+    def _called(self, key) -> str:
+        return " / ".join(self.names.get(key) or [str(key)])
+
+    def _for_everybody(self, conn: sqlite3.Connection) -> set[Cell]:
+        """What the settings declare as shown to everybody, or to everybody with an account."""
+        out: set[Cell] = set()
+        for rule in filter(None, self.learnt.finish()["ADF_DECOY__SHARED_ROWS"].split(", ")):
+            table, flag, value, column = re.match(r"(\w+)(?:\[(\w+)=([^\]]*)\])?(?:\.(\w+))?", rule).groups()
+            if table in self.plan.tables:
+                rows = [r for (r,) in conn.execute(f"SELECT rowid FROM {_q(table)}" + (f" WHERE CAST({_q(flag)} AS TEXT) = ?" if flag else ""), (value,) if flag else ())]
+                out |= {(table, c, r) for c in ([column] if column else self.plan.tables[table].kinds) for r in rows}
+        return out
+
+    # -- copies in which some people have other data ------------------------------------------
+
+    def _other(self, seed: int) -> dict[Cell, object]:
+        if seed not in self.twins:
+            rng, out = random.Random(seed), {}
+            column: dict[tuple, dict[str, object]] = defaultdict(dict)
+            for (t, c, _), v in self.values.items():
+                column[t, c][repr(v)] = v
+            with contextlib.closing(sqlite3.connect(self.folder / f"t{seed}" / "twin.sqlite")) as conn:
+                for t in self.plan.tables.values():
+                    cs = [c for c, k in t.kinds.items() if k != "keep"] if t.personal else []
+                    for r, *row in conn.execute(f"SELECT rowid, {', '.join(map(_q, cs))} FROM {_q(t.name)}") if cs else ():
+                        out |= {(t.name, c, r): v for c, v in zip(cs, row, strict=True)}
+            for cell, v in self.values.items():             # what several people have in common was left as it was: here it is changed too
+                if out.get(cell) == v:
+                    if others := sorted(column[cell[:2]].keys() - {repr(v)}):
+                        out[cell] = column[cell[:2]][rng.choice(others)]
+                    elif isinstance(v, (int, float)):
+                        out[cell] = v + 1
+            self.twins[seed] = out
+        return self.twins[seed]
+
+    def _database(self, cells: Iterable[Cell], seed: int, out: Path) -> None:
+        other, mine = self._other(seed), self._other(self.seed)
+        kinds = self.plan.tables[self.plan.identity].kinds
+        passwords = [(self.plan.identity, c, r) for r, k in self.people.owner[self.plan.identity].items() if k in self._signs_in()
+                     for c, kind in kinds.items() if kind == "password"]
+        shutil.copyfile(self.source, out)
+        with contextlib.closing(sqlite3.connect(out)) as conn:
+            for (t, c, r), v in [*((cell, other[cell]) for cell in cells if cell not in passwords), *((cell, mine[cell]) for cell in passwords)]:
+                with contextlib.suppress(sqlite3.IntegrityError):
+                    conn.execute(f"UPDATE {_q(t)} SET {_q(c)} = ? WHERE rowid = ?", (v, r))
+            conn.commit()
+
+    def _signs_in(self) -> set:
+        """Accounts whose password was typed. It is not in the log, so in the copies they have one that is known."""
+        return {k for i, k in self.logins.items() if k is not None and self.sent[i].status < 400} | set(self.borrowed.values())
+
+    def _worlds(self, wanted: list[tuple[set, int]]) -> list[list[httpx.Response]]:
+        """All requests, made again on one copy for each (cells that are different, seed)."""
+        self.copies += len(wanted)
+        ports = free_ports(len(wanted))
+
+        def one(k: int) -> list[httpx.Response]:
+            cells, seed = wanted[k]
+            with tempfile.TemporaryDirectory(dir=self.folder) as d:
+                self._database(cells, seed, Path(d) / "world.sqlite")
+                copy = Copy(self.site, Path(d) / "world.sqlite", self.plan, ports[k])
+                try:
+                    out = self._again(copy.url)
+                    if k == 0 and not cells:
+                        self.made = self._new_in(copy.database)
+                    return out
+                finally:
+                    copy.stop()
+        for s in {seed for _, seed in wanted} | {self.seed}:
+            self._other(s)
+        with ThreadPoolExecutor(self.at_once) as pool:
+            return list(pool.map(one, range(len(wanted))))
+
+    def _new_in(self, database: Path) -> set[str]:
+        """What the session itself has put there: whoever joins with a common password has the same digest as others, and it is still their own."""
+        out: set[str] = set()
+        with contextlib.closing(sqlite3.connect(self.source)) as before, contextlib.closing(sqlite3.connect(database, timeout=10)) as after:
+            for t in self.plan.tables.values():
+                if t.personal:
+                    there = {r for (r,) in before.execute(f"SELECT rowid FROM {_q(t.name)}")}
+                    out |= {twin._in_json(str(v)) for r, *row in after.execute(f"SELECT rowid, * FROM {_q(t.name)}") if r not in there for v in row if v not in (None, "")}
+        return out
+
+    def _again(self, url: str) -> list[httpx.Response]:
+        browsers: dict[str, Browser] = {}
+        tokens, account, changed, out = {}, {}, {}, []
+        login = self.learnt.login
+        for i, s in enumerate(self.sent):
+            b = browsers.setdefault(s.session, Browser(url))
+            secrets = [_PASSWORD]
+            if i in self.logins and (key := self.logins[i]) is not None:            # somebody may have changed it a moment ago
+                secrets = [changed[key]] if key in changed else [honey_password(self.seed, key), _PASSWORD] if s.status < 400 else ["wrong-7731"]
+            if i in self.borrowed and (s.session, self.borrowed[i]) not in tokens:
+                tokens[s.session, self.borrowed[i]] = self._token_of(url, self.borrowed[i])
+            token, jar = tokens.get((s.session, self.borrowed[i]) if i in self.borrowed else s.session, ""), dict(b.cookies)
+            theirs = {k: token if token and _JWT.fullmatch(v) else v for k, v in s.cookies.items() if k not in jar and k != self.session_cookie}
+            b.cookies, b.token = theirs | jar, token if s.signed else ""
+            path = urllib.parse.quote(s.path, safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>") + ("?" + s.query if s.query else "")
+            for secret in secrets:
+                put = lambda m, secret=secret: urllib.parse.quote(secret) if m[0].startswith("%") else secret
+                try:
+                    r = b(s.method, path, content=_HIDDEN.sub(put, s.body).encode() if s.body else None, headers={"Content-Type": s.kind} if s.kind else {})
+                except httpx.HTTPError as e:
+                    r = httpx.Response(599, text=type(e).__name__)
+                if r.status_code < 400:
+                    break
+            for name in theirs.keys() & b.cookies.keys():
+                if b.cookies[name] == theirs[name]:
+                    del b.cookies[name]
+            if r.status_code < 400 and i in self.logins:
+                account[s.session] = self.logins[i]
+                tokens[s.session] = self._token_in(r) or token
+            elif r.status_code < 400 and s.method != "GET" and _HIDDEN.search(s.body) and account.get(s.session) is not None:
+                changed[account[s.session]] = _PASSWORD
+            out.append(r)
+        for b in browsers.values():
+            b.close()
+        return out
+
+    def _token_in(self, r: httpx.Response) -> str:
+        login = self.learnt.login
+        if login["gives"] == "jwt":
+            return (_JWT.search(r.text) or [""])[0]
+        return next((str(v) for n, v in twin._fields(r.text) if n == login["called"]), "") if login["gives"] == "field" else ""
+
+    def _token_of(self, url: str, key: object) -> str:
+        """A real one, for requests that came with a forged or stolen one."""
+        login, b = self.learnt.login, Browser(url)
+        try:
+            row = next(r for r, k in self.people.owner[self.plan.identity].items() if k == key)
+            name = self.values.get((self.plan.identity, login["column"], row), "")
+            return self._token_in(b("POST", login["path"], **{login["as"]: {login["name"]: name, login["password"]: honey_password(self.seed, key)}}))
+        finally:
+            b.close()
+
+    # -- who it was ---------------------------------------------------------------------------
+
+    def _investigate(self, report: Breach) -> None:
+        everybody = set(self.unit_of)
+        first, *again = (answers := self._worlds([(set(), self.seed)] * _SAME + [(everybody, s) for s in self.seeds]))[:_SAME]
+        changed = answers[_SAME:]
+        report.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
+        self.first = [_pieces(r) for r in first]
+        self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
+        report.unsteady = [i for i, n in enumerate(self.noise) if n]
+        differs = {s: self._differs(w) for s, w in zip(self.seeds, changed, strict=True)}
+        found = self._readable(first, changed, report)
+        sure, possible = set(found), set()
+        self.depends: dict[object, set[int]] = defaultdict(set)         # person -> requests whose answer changed with them
+        for turn in range(6):
+            named = sure | possible
+            rest = {cell for cell in everybody if self.unit_of[cell] not in named}
+            if named:                       # the proof, or what is still to be explained
+                left = {s: self._differs(w) for s, w in zip(self.seeds, self._worlds([(rest, s) for s in self.seeds]), strict=True)} if rest else {}
+            else:
+                left = differs
+            report.tried = len(self.seeds)
+            if not any(any(x) for x in left.values()):
+                report.complete = True
+                break
+            if turn == 5:
+                break
+            seed = max(left, key=lambda s: sum(map(bool, left[s])))
+            units = sorted({self.unit_of[c] for c in rest}, key=str)
+            m, by = codes(units, random.Random(seed + turn))
+            worlds = [self._differs(w) for w in self._worlds([({c for c in rest if g in by[self.unit_of[c]]}, seed) for g in range(m)])]
+            new, several = set(), []
+            for i in range(len(self.sent)):
+                one, more = decode([w[i] for w in worlds], by)
+                new |= one
+                for u in one:
+                    self.depends[u].add(i)
+                several += more
+            if not new and several:         # an answer that says something about several at once: each of those who may be meant is tried alone
+                may = min(several, key=len)
+                new = {u for u, at in self._alone({u: self.units[u] & rest for u in may}, seed).items() if at} if len(may) <= _ALONE else set()
+                possible |= may - new if not new else set()
+            sure |= new
+            if not new and not several:
+                possible |= set(units)
+        self._describe(report, found, sure, possible, differs)
+
+    def _alone(self, cells: dict[object, set[Cell]], seed: int) -> dict[object, set[int]]:
+        """Which answers change if only this one is different."""
+        worlds = self._worlds([(c, seed) for c in cells.values()])
+        return {u: {i for i, x in enumerate(self._differs(w)) if x} for u, w in zip(cells, worlds, strict=True)}
+
+    def _differs(self, answers: list[httpx.Response]) -> list[set[tuple]]:
+        out = []
+        for a, r, noise in zip(self.first, answers, self.noise, strict=True):
+            out.append(set() if "*" in noise else {p for p in _where(a, _pieces(r)) if re.sub(r"\[\d+\]", "[]", p[0]) not in noise})
+        return out
+
+    def _readable(self, first, changed, report: Breach) -> dict[object, dict[str, list[int]]]:
+        """Private values that stand in an answer as they are, and are gone when their owner has another one."""
+        found: dict = defaultdict(lambda: defaultdict(list))
+        typed = "\n".join(s.text() for s in self.sent)
+        for i, r in enumerate(first):
+            said = lambda x: set(self.people.pattern.findall(twin.words_of(x))) if self.people.of_value and x.status_code < 400 else set()
+            gone = said(r) - set.intersection(*(said(w[i]) for w in changed))
+            for v in said(r):
+                for cell in self.people.of_value[v]:
+                    if (unit := self.unit_of.get(cell)) is None:
+                        continue
+                    if v in gone:
+                        found[unit][f"{cell[0]}.{cell[1]}"].append(i)
+                    elif v not in typed and v not in self.made and self.plan.tables[cell[0]].kinds[cell[1]] not in ("text", "path", "number"):
+                        if (place := f"{cell[0]}.{cell[1]}") not in report.outside.setdefault(unit, []):
+                            report.outside[unit].append(place)
+            if (cell := self.people.files.get(r.content)) and cell in self.unit_of and r.status_code < 400:
+                found[self.unit_of[cell]][f"{cell[0]}.{cell[1]}"].append(i)
+        return found
+
+    def _describe(self, report: Breach, found: dict, sure: set, possible: set, differs: dict) -> None:
+        """What had left of whom. For those nobody can read it of, the same again with columns instead of people."""
+        people = {u: Person(u, self._called(u), {p: sorted(set(at)) for p, at in found.get(u, {}).items()}, certain=u in sure) for u in sorted(sure | possible, key=str)}
+        if hidden := [p for p in people.values() if not p.plain]:
+            cells = {c for p in hidden for c in self.units[p.key]}
+            columns = sorted({f"{t}.{c}" for t, c, _ in cells})
+            seed = max(differs, key=lambda s: sum(map(bool, differs[s])))
+            m, by = codes(columns, random.Random(seed))
+            worlds = [self._differs(w) for w in self._worlds([({(t, c, r) for t, c, r in cells if g in by[f"{t}.{c}"]}, seed) for g in range(m)])]
+            which, unsure = set(), set()
+            for i in range(len(self.sent)):
+                one, more = decode([w[i] for w in worlds], by)
+                which |= one
+                unsure |= set().union(*more)
+            if 0 < len(unsure - which) <= _ALONE:       # one field made of two columns
+                which |= {u for u, at in self._alone({u: {(t, c, r) for t, c, r in cells if f"{t}.{c}" == u} for u in sorted(unsure - which)}, seed).items() if at}
+            at = [i for i in range(len(self.sent)) if any(w[i] for w in worlds)]
+            for p in hidden:
+                p.hidden, p.hidden_in = sorted(self.depends[p.key]) or at, [c for c in sorted(which) if any(f"{t}.{x}" == c for t, x, _ in self.units[p.key])]
+        report.people = list(people.values())
+
+
+def investigate(site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, **more) -> Breach:
+    return Investigation(site, learnt, sent, seed=seed, **more).run()
