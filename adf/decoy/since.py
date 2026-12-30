@@ -55,8 +55,10 @@ class Since:
         self._db.execute("DELETE FROM signed_in WHERE at < ?", (time.time() - _KEEP_TOKENS,))
         #: Everybody a change can be about: people of the copied database, who joined, and visitors without an account.
         self._people = {own.ref: own for own in twin.people()}
-        for n, what in self._db.execute("SELECT n, what FROM changes ORDER BY n").fetchall():
+        before = self._db.execute("SELECT n, what FROM changes ORDER BY n").fetchall()
+        for n, what in before:
             self._again(n, json.loads(what))
+        twin.round = str(len(before) or "")
 
     # -- writing --
 
@@ -71,7 +73,8 @@ class Since:
                 "names": new.names, "passwords": {slow.get(h, h): fake for h, fake in new.passwords.items()},
                 "slow": next(iter(slow.values()), ""), "usernames": sorted(new.names.keys() & self._twin.usernames), "by_twin": by_twin}
         what |= ({"keys": list(keys)} if keys else {}) | ({"files": files} if files else {})
-        if not (what["pairs"] or what["names"] or what["passwords"] or files):
+        what |= {"mixes": list(new.mixes)} if new.mixes else {}
+        if not (what["pairs"] or what["names"] or what["passwords"] or files or new.mixes):
             return
         with self._lock:
             n = self._db.execute("INSERT INTO changes (what) VALUES (?)", (json.dumps(what, ensure_ascii=False),)).lastrowid
@@ -112,6 +115,8 @@ class Since:
     def _again(self, n: int, what: dict) -> None:
         by, account = self._who(what["by"]), self._who(what["for"]) if what["for"] else None
         new = self._twin.typed_before(by, what["pairs"], what["names"], what["passwords"], set(what["usernames"]))
+        new.mixes = dict.fromkeys(what.get("mixes", ()), new)
+        by.mixes = by.mixes or dict.fromkeys(new.mixes, by)
         self._twin.accepted(account, new, by_twin=what["by_twin"])
         if self._joins(what):
             new.ref = f"n{n}"

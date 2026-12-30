@@ -26,11 +26,12 @@ import tempfile
 import time
 from pathlib import Path
 
-from adf.protect.breach import from_log, investigate
+from adf.protect.breach import caught, from_log, investigate
 from adf.protect.check import Trial
 from adf.protect.day import MOST, look, page
 from adf.protect.judge import Judge, lines
 from adf.protect.learn import Learner, Learnt, make_twin
+from adf.protect.mix import choose
 from adf.protect.serve import protected, start_proxy, watching
 from adf.protect.site import Site
 from adf.protect.teach import about_sites, read, save, site_dialect, verdicts_on, visits
@@ -73,6 +74,9 @@ def learn(args) -> int:
     answer(learnt, args.yes, sys.stdin.isatty() and not args.no_questions)
     for q in learnt.questions:
         print(f"{'shown ' if q.yes else 'hidden'}  {q.rule}" + {"closed": "   (the page gives away secrets as well)", "published": "   (stands in the program itself)"}.get(q.settled, ""))
+    if args.mix:
+        print("\nValues that several people share, tried on copies:")
+        choose(site, learnt, args.mix, seed=seed)
     folder.mkdir(parents=True, exist_ok=True)
     folder.chmod(0o700)
     site.save(folder / "site.json")
@@ -163,9 +167,11 @@ def judge(args) -> int:
     site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
     if args.database:
         site.database = args.database
-    sent = from_log(logs_of(args), everybody=True)
+    sent, moved = from_log(logs := logs_of(args), everybody=True), caught(logs)
+    for session, n in moved.items():
+        print(f"CAUGHT   {session}: moved to the decoy by the detector. {n} of their requests were answered there, with invented data, and are not judged")
     if not sent:
-        print("The log has no request in it that was answered.")
+        print("The log has no request in it that was answered by the site itself.")
         return 0
     j = Judge(site, learnt, sent, seed=secrets.randbelow(2**31))
     verdicts = j.judge()
@@ -225,7 +231,7 @@ def trace(args) -> int:
     known = Known.on(site, learnt, seed=seed)
     text, files = read_leak(args.leak)
     found = look_into(text, known, (folder / "shown").glob("*.json"), files)
-    if found.pieces and (sent := from_log(logs, everybody=True)):
+    if found.pieces and (sent := from_log(logs, everybody=True, moved_too=bool(found.invented))):       # what is invented may have come out of the decoy
         settle(found, *visitors(site, learnt, sent, known, seed=seed, most=args.most))
     print("\n".join(found.lines()))
     return 1 if found.pieces else 0
@@ -242,6 +248,7 @@ def main() -> int:
     p.add_argument("--access-log", default="", help="a web server's log: addresses its pages do not name")
     p.add_argument("--yes", action="append", default=[], metavar="RULE", help="answer a question beforehand, or `all`")
     p.add_argument("--no-questions", action="store_true", help="every answer that is not given is no")
+    p.add_argument("--mix", nargs="?", const="all", action="append", metavar="TABLE.COLUMN", help="hand round the values that several people share as well (an illness, a town), wherever honest visitors do not notice. Without a name: every column that may")
     p.add_argument("--again", action="store_true", help="replace an earlier result")
     p.add_argument("--out", default="site")
     p.set_defaults(do=learn)

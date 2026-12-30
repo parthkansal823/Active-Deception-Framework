@@ -202,7 +202,7 @@ def test_stopped_while_the_proxy_starts_it_leaves_nothing_behind(monkeypatch):
             super().__init__([sys.executable, "-c", "import time; time.sleep(60)"])
             made.append(self)
     monkeypatch.setattr(serve.subprocess, "Popen", Started)
-    monkeypatch.setattr(serve.httpx, "get", lambda *a, **kw: sys.exit(0))      # the signal comes while it waits
+    monkeypatch.setattr(serve.socket, "create_connection", lambda *a, **kw: sys.exit(0))      # the signal comes while it waits
     with pytest.raises(SystemExit):
         serve.start_proxy({"ADF_NETWORK__PROXY_PORT": str(free_ports(1)[0])})
     assert made[0].poll() is not None

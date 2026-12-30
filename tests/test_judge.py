@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from adf.protect.breach import Sent, codes
-from adf.protect.judge import MANY, Declared, Judge, Verdict, _same_but_for_the_clock
+from adf.protect.judge import MANY, Declared, Judge, Verdict, _as_answered, _same_but_for_the_clock
 from adf.protect.learn import Learnt
 from adf.protect.site import Site, Store
 from tests import leaky_app
@@ -115,6 +115,15 @@ def test_pages_declared_to_show_something_and_how_much_of_it_is_too_much(site):
     many = [Sent("s", "GET", "/me", signed=True, claims=json.dumps({"sub": n}), status=200) for n in leaky_app.PEOPLE[:MANY + 3]]
     out = _judged(site, *many, ADF_DECOY__PUBLIC_PAGES="=/me")["s"]
     assert out.hostile and out.people_looked_up > MANY and out.of_others[0] >= MANY
+
+
+def test_nobody_may_look_others_up_where_the_owner_has_said_no():
+    """`learn` lists a page as one that may show something of others. The owner said no, and still five records of other patients were nobody's concern (2026-12-30)."""
+    said = {"ADF_DECOY__PUBLIC_PAGES": "/, =/api/patients/{id}, =/api/doctors, /people/{name}", "ADF_DECOY__SHARED_ROWS": "", "ADF_DECOY__MEMBER_ROWS": ""}
+    pages = lambda **more: _as_answered(said | {f"ADF_DECOY__{k}": v for k, v in more.items()})["ADF_DECOY__PUBLIC_PAGES"]
+    assert pages() == "/, /people/{name}"
+    assert pages(SHARED_ROWS="patients.username:members@/api/patients/{id}") == "/, =/api/patients/{id}, /people/{name}", "yes to this page, and to no other"
+    assert pages(SHARED_ROWS="post[audience=PUBLIC]") == pages(MEMBER_ROWS="room_person.account_id>room_id") == said["ADF_DECOY__PUBLIC_PAGES"], "open wherever it stands"
 
 
 def test_for_every_two_people_one_copy_tells_them_apart():

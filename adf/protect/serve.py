@@ -11,8 +11,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import httpx
-
 from adf.decoy.twin import Plan
 from adf.protect.site import Copy, Site, free_ports
 from adf.proxy.containment import ALL_ON
@@ -48,9 +46,8 @@ def start_proxy(env: dict[str, str], host: str = "127.0.0.1", seconds: float = 4
     end = time.monotonic() + seconds
     try:
         while time.monotonic() < end and proxy.poll() is None:
-            with contextlib.suppress(httpx.HTTPError):
-                httpx.get(f"http://127.0.0.1:{port}/robots.txt", timeout=5, trust_env=False)
-                return proxy
+            with contextlib.suppress(OSError), socket.create_connection(("127.0.0.1", int(port)), 5):
+                return proxy                    # it listens when it is ready. A request of ours would stand in the log as the first visitor
             time.sleep(0.2)
         raise RuntimeError("the proxy did not start")
     except BaseException:                       # also when we are told to stop meanwhile

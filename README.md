@@ -80,6 +80,8 @@ semester 7 number can still be reproduced.
 | A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Off by default. Reported run done: 1,179 of 1,200 attackers on the portal (the first: 1,147), no honest visitor moved on any of four applications (the first: up to 6 of 26). It decides later, and is **weaker** on injections others collected: 1,034 of 1,670 against 1,459 |
 | `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. Reported run done, all goals met on three applications: attack sessions caught 600 of 1,560 before, 1,560 after; honest ones moved 0 of 2,992. An administrator has to be named once, or is moved. An attacker who tries in vain first teaches it nothing (0 sessions lost in six ways of trying) |
 | `python -m adf.protect trace`: a file with data was found somewhere. Is it from here, is it real, and which visitor had it? | Reported run done on three applications, goals met: 364 of 364 files name the visitor they were made from, and 16 of 2,842 names had not had all of it. Usually several had, so it narrows down and seldom convicts |
+| `learn --mix`: values that several people share (an illness, a town) are handed round among the rows of the copy | Off by default. Until 2026-12-30 such a value stayed true beside an invented name, and no evaluation counted it ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)) |
+| `python -m demo`: the whole story in a browser, on a clinic with two holes | New, for showing. Every answer on the page is a live one |
 | `python -m adf.protect watch` and `day`: change nothing, write everything down, and one page a day of who took what | New, tested, no measurement of its own |
 | PostgreSQL and MariaDB, for all commands | One run each on a fresh seed: the same 16 attackers and the same people named as on SQLite, and own view let 0 values out (858 without it). On one application |
 | A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
@@ -158,7 +160,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1206 tests
+pytest                                    # 1226 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -217,6 +219,20 @@ computed by `target_app/otp.py` — deliberately predictable, which is the
 OTP-bypass surface. The benign traffic generator computes them the same way,
 because a legitimate user would have received the code by another channel.
 
+### See it in a browser (semester 8)
+
+```bash
+python -m demo                      # then open http://127.0.0.1:8500. It is ready after about half a minute
+```
+
+A clinic's website with two real holes, once bare and once behind the guard. Each button sends the same request to both and shows both answers: an honest patient, one who counts through the records,
+an SQL injection, the same encoded, and an address of your own. Then the judge, and a list that was "found on the internet". It needs no internet, no GPU and no data. On Windows run it in Docker:
+
+```bash
+docker build -f demo/Dockerfile -t adf-demo .
+docker run --rm -p 8500:8500 adf-demo
+```
+
 ### Protect your own website (semester 8)
 
 Put the software in front of a website it has never seen. It needs the command that starts the site and its database, so it works for **your own** site only, and nothing has
@@ -231,7 +247,7 @@ python -m adf.protect serve --site site --application http://127.0.0.1:5230 --po
 ```
 
 `learn` finds the addresses, the login, the API keys, what is meant to be public and who has let whom into what. What it cannot decide it **asks, and hides until you say yes**. Then it
-attacks its own result and names the holes it found in your site. `serve` refuses to start if that trial was not passed. Every visitor then sees their own data as it is and invented people
+attacks its own result, names the holes it found in your site, and says which values that several people share still stand true beside an invented name. `--mix` hands those round, wherever honest visitors do not notice. `serve` refuses to start if that trial was not passed. Every visitor then sees their own data as it is and invented people
 everywhere else ([docs/IDEAS_SEM8.md](docs/IDEAS_SEM8.md), section 0).
 
 ```bash
@@ -274,7 +290,7 @@ In PostgreSQL the tables have to be in the schema `public`. MySQL itself has not
 
 Tried on four applications (Juice Shop, VAmPI, memos, Vikunja). First contact **failed** on the last two, which were new to it: 4,711 private values got out on memos, and on Vikunja it stopped with
 an error. What it lacked was added, and in the development runs since then no private value of another person got out on any of the four ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)). **Limits:** SQLite, or PostgreSQL or MariaDB (tried on two small applications only); no WebSocket; changes still reach the real site, so an attack that destroys something is
-not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name); it needs two extra copies of the site, and if one of them stops, the site is closed until `serve` is started again; Linux or macOS (on Windows inside WSL or Docker); the folder `site` holds real private data and must be guarded like the database.
+not stopped by this; what belongs to whom stays true (the products in a stranger's basket, under an invented name), and without `--mix` so does whatever several people share; it needs two extra copies of the site, and if one of them stops, the site is closed until `serve` is started again; Linux or macOS (on Windows inside WSL or Docker); the folder `site` holds real private data and must be guarded like the database.
 
 ## What is where
 
@@ -300,6 +316,7 @@ adf/                the deception framework
   decoy/            Fact Notebook, planted credential, world gen    ✅
   dashboard/        read-only monitoring dashboard over the proxy log
   freeze.py         model freeze: hash manifest checked at start-up
+demo/               the demonstration: a clinic with two holes, bare and guarded, side by side in a browser
 target_app/         the deliberately weak application — knows nothing of adf
 decoy_app/          the fake site (full target parity)                 ✅
 tools/
@@ -335,7 +352,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1206 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1226 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

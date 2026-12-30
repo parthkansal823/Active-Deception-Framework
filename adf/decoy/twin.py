@@ -23,7 +23,8 @@ id still works. Every other value is replaced by one of the same shape:
     the proxy can recognise if it is ever used (adf/decoy/credential.py);
   * the same real value always becomes the same fake value;
   * a value is kept only if several rows share it (a role, a zero balance), since such a
-    value identifies nobody.
+    value identifies nobody. It stays in its row, though, where it may still tell something:
+    a column declared `mixed` hands these values round as well (adf/decoy/mixed.py).
 
 It is a proposal, not a guarantee. `describe` prints every decision for a person to read,
 and `overrides` corrects it. `surviving_values` then checks the result independently.
@@ -55,6 +56,8 @@ from pathlib import Path
 
 from adf import nested
 from adf.decoy import since, stored_password, xml_body
+from adf.decoy.mixed import Mixed
+from adf.decoy.mixed import plain as _plain
 from adf.decoy.credential import honey_password
 from adf.decoy.world import _FIRST, _LAST
 
@@ -518,6 +521,8 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
     try:
         plan = read_plan(conn, identity=identity, overrides=overrides)
         faker, once = _Faker(seed, _common_domain(conn, plan)), _unique_columns(source, plan)
+        belongs = _owners(conn, plan) if any(k == "mixed" for t in plan.tables.values() for k in t.kinds.values()) else {}
+        mixed = Mixed(conn, plan, belongs, seed)
         for t in plan.tables.values():
             columns = [c for c, k in t.kinds.items() if k not in ("keep", "json")] if t.personal else []
             if not columns:
@@ -542,6 +547,11 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                 new, called = [], {}            # two names of one person need two invented ones, or neither can be turned back
                 for c, real in zip(columns, row[2:], strict=True):
                     kind = t.kinds[c]
+                    if kind == "mixed":
+                        if real in shared[c] and mixed.has(c, real):
+                            new.append(mixed.stand_in(c, real, mixed.ref(belongs.get(t.name, {}).get(row[0]))))
+                            continue
+                        kind = "text"
                     keepable = kind in ("number", "text", "path") and real in shared[c] and not isinstance(real, bytes)
                     also = {fake for fake, of in called.items() if of != real} if kind in ("name", "username") else set()
                     if c in together or c in held:      # only the pair must be unique: two different ones may not become the same
@@ -617,7 +627,7 @@ def private_values(conn: sqlite3.Connection, plan: Plan) -> dict[str, str]:
             values = Counter(str(v) for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}")
                              if v not in (None, "") and not isinstance(v, bytes))
             for v, n in values.items():
-                if len(v) >= 5 and (n == 1 or kind not in ("number", "text", "path")):
+                if len(v) >= 5 and (n == 1 or kind not in ("number", "text", "path", "mixed")):
                     out.setdefault(v, f"{t.name}.{c}")
     return out
 
@@ -711,9 +721,11 @@ class Own:
         self.fresh: dict[str, str] = {}             # salted ones just typed, until adf/decoy/since.py has kept them
         self.ref = ""                               # whose this is, for that file
         self.numbers: dict[tuple[str, str], str] = {}       # (column, invented number) -> the real one: never of anybody but them
+        self.mixes: dict[str, Own] = {}             # whose tables of shared words are theirs (adf/decoy/mixed.py) -> that person
 
     def take(self, other: Own) -> None:
         self.values |= other.values
+        self.mixes |= other.mixes
         self.numbers |= other.numbers
         self.passwords |= other.passwords
 
@@ -752,6 +764,7 @@ class Overlay:
             self._secret: set[str] = set()
             #: What each account may see of itself.
             belongs = _owners(real, plan)
+            self.mixed, self.round = Mixed(real, plan, belongs, seed), ""
             people: dict[object, Own] = {}
 
             def of(person: object) -> Own:
@@ -802,6 +815,8 @@ class Overlay:
                         if isinstance(a, bytes) and isinstance(b, bytes):
                             self.files[_sha(b)] = of(person).key, _sha(a)
                             continue
+                        if t.kinds[c] == "mixed" and self.mixed.has(c, a):
+                            continue                    # everybody has a table for these
                         if t.kinds[c] == "token" and t.name == plan.identity and a:
                             self._entries[str(a)] = of(person)
                         if t.kinds[c] == "number" and person is not None and a not in (None, "") and str(a) != str(b):
@@ -863,6 +878,7 @@ class Overlay:
         self._in_decoy: dict[str, list[Own]] = {}
         for person, own in people.items():
             own.ref = f"p{person}"
+            own.mixes = {Mixed.ref(person): own}
             for name in own.names:
                 self._accounts.setdefault(name, []).append(own)
         #: Does the twin answer everybody (own view), or only those who were caught?
@@ -871,7 +887,7 @@ class Overlay:
         self.typed: dict[tuple[int, str], str] = {}
         self._typed_fakes: set[str] = set()
         self._typed_kinds = self._in_json_kinds | self._not_used_yet(source, plan) | {
-            c.lower(): k for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k not in ("keep", "number", "path", "json")}
+            c.lower(): "text" if k == "mixed" else k for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k not in ("keep", "number", "path", "json")}
 
     def notice(self, seen: set[str], *texts: str) -> None:
         """Add the real values in `texts`, which this visitor sent to or got from the
@@ -1045,6 +1061,11 @@ class Overlay:
         times = Counter(str(v) for kind, _, v in fields if kind is None)
         for kind, name, value in fields:
             v = str(value)
+            if self.mixed.has(name, v):
+                if not own.mixes:               # somebody new. `round`: after a restart the keys begin again
+                    own.mixes[f"v{self.round}.{own.key}"] = own
+                new.mixes = dict(own.mixes)
+                continue
             if kind is None and times[v] == 2 and len(v) >= 5:
                 kind = "password"               # asked for twice, to be sure: `new` and `repeat`
             if (name, v) in given or kind is None or not v.strip() or v in self._kept or {v, _in_json(v)} & own.values:
@@ -1213,6 +1234,8 @@ class Overlay:
             return password
         if value in known.names:
             return known.names[value]
+        if known.mixes and self.mixed.has(field, value):
+            return self.mixed.table(field, list(known.mixes)[-1])[value]        # the account they signed in to last
         return _swap(value, [(real, invented) for real, invented in self._pairs(known) if real in value and real not in leave])
 
     def fields_into_twin(self, known: Own, fields: str) -> str:
@@ -1262,6 +1285,8 @@ class Overlay:
         `kind`: the content type. The twin holds "Ines Duarte" where somebody typed `<img onerror=...>`, so the
         application had nothing to escape: written into a web page as it is, it would run (2026-12-29)."""
         write = _writer(kind)
+        if known.mixes and self.mixed.words and "json" in kind:
+            text = self.mixed.put_back(text, {ref: self._stands_for(own) for ref, own in reversed(known.mixes.items())}, self._strange)
         pairs = [*known.said.items(), *self._pairs(known)]      # an error page repeats the address, password and all
         back = [(write(invented), write(real)) for real, invented in pairs
                 if self.real_of.get(_in_json(invented)) != _in_json(real) or _in_json(real) not in known.values]
@@ -1283,6 +1308,13 @@ class Overlay:
         if known.numbers and "json" in kind:        # a number is told by the name of its field: alone it could stand for anything
             text = _NUMBER_IN_JSON.sub(lambda m: f'"{m[1]}"{m[2]}{known.numbers.get((_plain(m[1]), m[3]), m[3])}', text)
         return text
+
+    def _stands_for(self, own: Own) -> set[str]:
+        """Every text that stands for something of this person in the twin."""
+        return {invented for _, invented in self._pairs(own)} | set(own.names.values())
+
+    def _strange(self, texts: set[str]) -> bool:
+        return not (texts.isdisjoint(self.real_of) and texts.isdisjoint(self._typed_fakes) and texts.isdisjoint(self.fake_of))
 
     @staticmethod
     def _holds_a_digest(text: str) -> bool:
@@ -1451,11 +1483,6 @@ def _same_mask(hidden: str, invented: str, real: str) -> str | None:
     if len(real) != len(hidden):
         return None
     return "".join("*" if h == "*" else r for h, r in zip(hidden, real, strict=True))
-
-
-def _plain(name: str) -> str:
-    """`created_ts` in the database is `createdTs` in the answer."""
-    return name.replace("_", "").lower()
 
 
 _NUMBER_IN_JSON = re.compile(r'"(\w+)"(\s*:\s*)(-?\d+(?:\.\d+)?)(?=\s*[,}\]])')

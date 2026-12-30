@@ -1377,6 +1377,28 @@ All 16 wrong names are the same visitor: they took all passwords in hexadecimal,
 On VAmPI several attackers had taken the whole database, so every file made from it fits them, and they are named. That is what the tool says, and no proof that the file is theirs.
 *What it does not say.* Two attackers of each kind came on one day and many took the same, so usually several are named: the median was 5 to 7 on VAmPI, 6 on memos and 4 to 8 on Juice Shop. Only 147 of 364 files name the one who was meant first or alone. It narrows down, and seldom convicts.
 
+### Fixed in advance: values that several people share
+
+**How it was found** (2026-12-30). The demonstration (`python -m demo`) shows the answer of the bare website and that of the guarded one side by side. The names, addresses and numbers of the patients were
+invented, and the illness beside them was the real one: "patient 3 has anxiety" stayed true. The twin had always been made that way, on purpose: "a value several rows share identifies nobody" (`adf/decoy/twin.py`).
+That is right about the value and wrong about the row, whose number stays the same. And no evaluation could see it: all of them count values that only one row holds. So the zeros reported in this plan
+are zeros of *such* values, and [LIMITATIONS.md](LIMITATIONS.md) says so now.
+
+**The answer:** a column may be declared `mixed` (`adf/decoy/mixed.py`). Everybody gets a table of their own that turns each of the shared words into one of the same words, no two into one. What others see in a
+row is drawn without looking at what is there; its owner's table is read backwards for them. `learn --mix` looks for such columns, leaves out those called like a state or a role, and puts the others on trial.
+Close to it, and older: exchanging values between the rows of a table before it is published (Dalenius and Reiss, 1982), and the remark that a group whose members are all alike gives them away without naming one
+(l-diversity, Machanavajjhala et al., 2006). New here is only that the table is read backwards for its owner, in a running application.
+
+**It is off unless asked for**, so every copy measured so far is made as before. Two repairs change what was there: the judge no longer forgives looking up to five people on a page where the owner has said no to
+everything (`_as_answered`; the evaluations of G, H and J state their own settings and are not touched, that of K answers the questions), and `trace` reads what a caught visitor was shown in the decoy as well.
+
+`python -m tools.mix_eval <application>`, development seeds 998_001 and following, kept aside 1_650_000 and following. The clinic is made anew for every seed (15 to 30 patients, 3 to 10 illnesses, unevenly spread). Goals, written before the first run:
+
+1. Without `--mix` the shared illness beside an invented name is the real one in every row (this is the fault, and it must show). With it, no more often than guessing would be right, within two standard deviations.
+2. Honest visitors get at least as many answers unchanged as without it, and none more is changed without need.
+3. No private value of others gets out, with it or without.
+4. On VAmPI, memos and Juice Shop: goals 2 and 3 for whatever `--mix` chooses by itself. Which columns that are is reported as it comes out; there may be none.
+
 ### Fixed in advance: PostgreSQL
 
 Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.

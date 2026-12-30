@@ -118,6 +118,14 @@ def _same_but_for_the_clock(a: object, b: object) -> bool:
     return all(abs(_moment(x[0]) - _moment(y[0])) <= 60 for x, y in zip(_LATE.finditer(a), _LATE.finditer(b), strict=True))
 
 
+def _as_answered(settings: dict[str, str]) -> dict[str, str]:
+    """`learn` lists every page (`=/page`) that may show something of others. If the owner has said no to all of it, or nobody was asked, nothing of others is to be seen there, and the
+    first person read there is one too many: a patient who opened five records of others was in order (2026-12-30)."""
+    rules = [r.strip() for name in ("ADF_DECOY__SHARED_ROWS", "ADF_DECOY__MEMBER_ROWS") for r in settings.get(name, "").split(",") if r.strip()]
+    pages = [p for p in map(str.strip, settings.get("ADF_DECOY__PUBLIC_PAGES", "").split(",")) if p]
+    return settings | {"ADF_DECOY__PUBLIC_PAGES": ", ".join(p for p in pages if not p.startswith("=") or any("@" not in r or r.partition("@")[2] == p[1:] for r in rules))}
+
+
 class Declared:
     """The pages that show something to everybody."""
 
@@ -140,7 +148,7 @@ class Declared:
 class Judge(Investigation):
     def __init__(self, site, learnt, sent: list[Sent], *, seed: int, settings: dict[str, str] | None = None, **more) -> None:
         super().__init__(site, learnt, sent, seed=seed, times=2, **more)
-        said = settings if settings is not None else learnt.finish()
+        said = settings if settings is not None else _as_answered(learnt.finish())
         self.declared = Declared(said.get("ADF_DECOY__PUBLIC_PAGES", ""), said.get("ADF_DECOY__CLOSED_PAGES", ""))
         self.keys = {k.strip().lower() for k in said.get("ADF_DECOY__KEY_FIELDS", "").split(",") if k.strip()}
 

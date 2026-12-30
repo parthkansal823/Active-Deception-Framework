@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from adf.protect.breach import Breach, Sent, from_log, investigate
+from adf.protect.breach import Breach, Sent, caught, from_log, investigate
 from adf.protect.judge import Judge, Verdict
 from adf.protect.learn import Learnt
 from adf.protect.site import Site
@@ -44,6 +44,7 @@ class Day:
     unlike: int = 0
     seconds: float = 0.0
     own_view: bool = False
+    caught: dict[str, int] = field(default_factory=dict)    # session -> its requests that only the decoy has answered
 
     @property
     def concerned(self) -> dict[str, dict[str, set[str]]]:
@@ -72,7 +73,7 @@ def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: 
     logs = list(logs)
     sent = from_log(logs, everybody=True)
     if not sent:
-        return Day(0, 0, "", "", own_view=bool(learnt.settings))
+        return Day(0, 0, "", "", own_view=bool(learnt.settings), caught=caught(logs))
     judge = Judge(site, learnt, sent, seed=seed)
     verdicts = judge.judge()
     for v in verdicts:
@@ -87,7 +88,7 @@ def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: 
     with ThreadPoolExecutor(2) as pool:                 # each of them has copies of its own
         found = list(pool.map(lambda x: investigate(site, learnt, by[x[1].session], seed=seed + 1 + x[0]), enumerate(hostile[:most])))
     cases = [Case(v, by[v.session], found[n] if n < len(found) else None, _seen_by_detector(of.get(v.session))) for n, v in enumerate(hostile)]
-    return Day(len(sent), len(verdicts), sent[0].at, max(s.at for s in sent), cases, teach(seen, known), len(judge.unlike_the_log), judge.seconds + sum(b.seconds for b in found), bool(learnt.settings))
+    return Day(len(sent), len(verdicts), sent[0].at, max(s.at for s in sent), cases, teach(seen, known), len(judge.unlike_the_log), judge.seconds + sum(b.seconds for b in found), bool(learnt.settings), caught(logs))
 
 
 # -- the page ---------------------------------------------------------------------------------
@@ -157,6 +158,8 @@ def page(day: Day) -> str:
                       "Then nobody has to be told anything.</p>")
     parts = [f"<h1>{head}</h1>", f'<p class="soft">{day.requests} requests of {day.visitors} visitors, {_e(day.began[:16].replace("T", " "))} to {_e(day.ended[:16].replace("T", " "))}. '
              f"All of them were made again on copies of the site in {day.seconds:.0f} seconds. The site itself was not touched.</p>", first]
+    if day.caught:
+        parts.append(f"<p>The detector moved {len(day.caught)} visitor{'s' if len(day.caught) > 1 else ''} to the decoy. What only the decoy answered ({sum(day.caught.values())} requests) held invented data and is not judged here.</p>")
     if people:
         number = {c.verdict.session: k for k, c in enumerate(day.cases, 1)}
         by_whom = lambda what: ", ".join(map(str, sorted(number[s] for s in set().union(*what.values()))))

@@ -33,7 +33,7 @@ import sqlite3
 import tempfile
 import time
 import urllib.parse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -89,9 +89,31 @@ class Sent:
         return "\n".join(said)
 
 
-def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: bool = False) -> list[Sent]:
-    """The requests of these sessions that the application itself answered. Without `sessions`: of all that were caught, or of `everybody`."""
-    records = [json.loads(line) for f in files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
+def _records(files: Iterable[Path]) -> list[dict]:
+    return [json.loads(line) for f in files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _only_there(r: dict, before: bool) -> bool:
+    """Was this answered by the decoy alone? `before`: had they been moved already when they asked?"""
+    notes = r["run"].get("notes") or ""
+    return any(n in notes for n in _NOT_SHOWN) or before and "served the target instead" not in notes
+
+
+def caught(files: Iterable[Path]) -> dict[str, int]:
+    """Session -> how many of its requests only the decoy has answered."""
+    out, moved = Counter(), set()
+    for r in _records(files):
+        who = r["session"]["session_id"]
+        out[who] += _only_there(r, who in moved) and r["run"].get("mode") in _WITH_DECOY
+        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY:
+            moved.add(who)
+    return dict(+out)
+
+
+def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: bool = False, moved_too: bool = False) -> list[Sent]:
+    """The requests of these sessions that the application itself answered. Without `sessions`: of all that were caught, or of `everybody`.
+    `moved_too`: and what they read in the decoy. It showed them the same rows, with invented data in them."""
+    records = _records(files)
     wanted = set(sessions) or {r["session"]["session_id"] for r in records if everybody or r["session"].get("in_decoy") or r["decision"]["action"] == "divert"}
     out, moved = [], set()
     for r in records:
@@ -101,7 +123,7 @@ def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: boo
         before = who in moved                       # the request that got them moved may still have been answered by the application
         if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY:
             moved.add(who)
-        if any(n in notes for n in _NOT_SHOWN) or before and "served the target instead" not in notes:
+        if _only_there(r, before) and not (moved_too and "upstream error" not in notes and (ask["method"] in ("GET", "HEAD") or "signed in" in notes)):
             continue
         cookies = dict(c.strip().partition("=")[::2] for c in ask["headers"].get("cookie", "").split(";") if "=" in c)
         out.append(Sent(who, ask["method"], ask["path"], ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
@@ -560,7 +582,7 @@ class Investigation:
                         self.shared[unit][f"{cell[0]}.{cell[1]}"].append(i)
                     elif v in gone:
                         found[unit][f"{cell[0]}.{cell[1]}"].append(i)
-                    elif v not in typed and v not in self.made and self.plan.tables[cell[0]].kinds[cell[1]] not in ("text", "path", "number"):
+                    elif v not in typed and v not in self.made and self.plan.tables[cell[0]].kinds[cell[1]] not in ("text", "path", "number", "mixed"):
                         if (place := f"{cell[0]}.{cell[1]}") not in report.outside.setdefault(unit, []):
                             report.outside[unit].append(place)
             if (cell := self.people.files.get(r.content)) and cell in self.unit_of and r.status_code < 400:

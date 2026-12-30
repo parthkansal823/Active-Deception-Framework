@@ -195,6 +195,15 @@ three kinds that had not come on the day it learnt from. The second version leav
 them, except administrators, whom somebody has to name. That was found with visitors we wrote ourselves; people may do things
 we did not think of. Somebody who owns far more than nine of ten people do, and opens all of it at once, can be moved.
 
+**The zeros count values that one row holds alone.** The twin leaves alone what several rows share, since such a value names nobody. But the number of the row stays as well, so "patient 3 has anxiety" is still true
+under an invented name, and whoever knows from elsewhere who patient 3 is has learnt it. No evaluation counted that before 2026-12-30, when the demonstration showed both answers side by side. On the three applications such
+columns hold mostly the program's own words (a role, the type of a file, the picture everybody gets), but also the tags of notes, the month a card expires and what is in a wallet. `learn` now says how many of them stay true.
+`learn --mix` hands the words round, so that they are right as often as a guess. It is off by default, because all reported numbers were made without it. Also with it everybody can see which words there are, about how often,
+and whether two rows of one person hold the same. It leaves alone numbers, columns called like a state or a role, a column in which only one value is shared, and any column shown to its owner in a finished web page instead of JSON.
+
+**Looking up a few people is forgiven where a page shows something to everybody.** The judge names a visitor on such a page only from the sixth person on. Where the owner has said no to everything it no longer
+does (2026-12-30): a patient could read five records of others and was in order.
+
 **Whoever had it is not whoever published it.** `python -m adf.protect trace` names all visitors who had got what a file contains, and usually there are several (in the reported run
 the one who was meant came first or alone in 147 of 364 files). What somebody changed during the day is noticed where the old value would
 have been readable in an answer. What was read one yes or no at a time, or encoded, is taken as it was in the morning. New values of that day are not looked for. It knows text and files that are

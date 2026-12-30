@@ -2349,4 +2349,10 @@ None of this is in the reported run or in the paper, and all of it is off unless
 - **`trace` names everybody who had it, and says how well each fits.** *Rejected:* giving every visitor other invented people, so that a file names one session alone: two visitors who compare one page would see at once that somebody makes these people up. *Rejected:* searching the answers for what is in the file; the log does not keep
   them, and what was read one yes or no at a time stood in none.
 - **MariaDB the same way as PostgreSQL**, with a mirror. The two share the class that puts copies right. *Rejected:* one layer for all databases in front of twin and judge, since these have been measured as they are.
+- **Values that several people share are handed round, and only if asked for.** Everybody has a secret table that turns each of the words into one of the same words. *Rejected:* inventing new words, since an application may
+  know only a few and the page would show nonsense; exchanging the values between rows once, since then the owner of a row could not be shown their own again after a change; doing it always, since all numbers were made without it,
+  and an application may go by such a word. *Rejected as well:* a table for each session, since two visitors who compare one page would see the difference.
+- **`trace` reads what a caught visitor saw in the decoy.** It had left it out like the judge does, for whom it is no harm. But whoever sits in the decoy is the first to carry invented people away.
+- *Lesson:* a demonstration is a test. Four faults came out in one afternoon that 1,206 tests and ten reported runs had not shown, because somebody looked at two answers side by side: a true illness, a judge who forgave too much,
+  a trace without the visitor who had been caught, and a trial whose two sets of invented names were now and then the same (`adf/protect/check.py`).
 - *Lesson:* a second database was worth it even without anybody who uses it. It found an order, a counter and a row number that one database had hidden.

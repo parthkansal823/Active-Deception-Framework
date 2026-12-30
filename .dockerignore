@@ -13,7 +13,9 @@ env/
 .env
 .env.*
 
-data/
+data/*
+# for demo/Dockerfile
+!data/models/
 writing/
 docs/
 human-study/

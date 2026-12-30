@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does the thief get?</title>
+<style>
+:root{--ground:#f3f5f1;--sheet:#fdfefc;--ink:#17211d;--soft:#55635c;--line:#d3dad3;--real:#a8201a;--real-ground:#fbe5e1;--made:#0b6354;--made-ground:#dcefe9;--focus:#1d4f91}
+@media (prefers-color-scheme:dark){:root{--ground:#121816;--sheet:#1a2220;--ink:#e6ece7;--soft:#9dada5;--line:#32403a;--real:#ff9d90;--real-ground:#43201c;--made:#7fd6c1;--made-ground:#16372f;--focus:#8db8f2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main,.tally>div{max-width:82rem;margin:0 auto;padding-inline:clamp(1rem,3vw,2.5rem)}
+header{padding:2.5rem 0 1.5rem;max-width:46rem}
+h1{font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.08;letter-spacing:-.02em;font-weight:700;margin:0 0 .75rem;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.25;font-weight:650;margin:0 0 .35rem;text-wrap:balance}
+p{margin:0 0 .75rem;max-width:62ch}.soft{color:var(--soft)}
+.tally{position:sticky;top:0;z-index:2;background:var(--sheet);border-block:1px solid var(--line)}
+.tally>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,2.5rem);padding-block:.7rem}
+.count{display:flex;align-items:center;gap:.9rem;min-width:0}
+.count b{font-size:clamp(2rem,5vw,3.1rem);line-height:1;font-variant-numeric:tabular-nums;font-weight:700}
+.count span{font-size:.92rem;line-height:1.3}.bare b{color:var(--real)}.guard b{color:var(--made)}
+section{padding:2.25rem 0;border-bottom:1px solid var(--line)}
+.do{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin:.5rem 0 0}
+button{font:inherit;font-weight:600;padding:.55rem 1.05rem;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--ground);cursor:pointer}
+button.other{background:transparent;color:var(--ink)}button:hover:not(:disabled){filter:brightness(1.18)}button.other:hover:not(:disabled){background:var(--sheet)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:grid;gap:.25rem;font-size:.88rem;color:var(--soft)}label.wide{flex:1 1 26rem}
+input,select{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--soft);border-radius:6px;padding:.5rem .7rem;min-width:0;width:100%}
+input,code,pre,.asked{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.88rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,2.5rem);margin-top:1.1rem}
+.pair>div{min-width:0}.pair h3{font-size:.95rem;margin:0 0 .4rem;font-weight:650}
+.asked{overflow-wrap:anywhere;margin:1.1rem 0 0;padding:.5rem .75rem;background:var(--sheet);border:1px solid var(--line);border-radius:6px;max-height:7rem;overflow:auto}
+.scroll{overflow:auto;max-height:24rem;background:var(--sheet);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:.4rem .65rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;min-width:7rem}
+th:first-child:not(.long),td:first-child:not(.long){min-width:2.5rem}
+th{white-space:nowrap}
+th{position:sticky;top:0;background:var(--sheet);color:var(--soft);font-weight:600}
+td.real{background:var(--real-ground);color:var(--real);font-weight:600}td.made{background:var(--made-ground);color:var(--made)}
+.key{display:inline-block;padding:0 .45rem;border-radius:4px;font-weight:600}.key.real{background:var(--real-ground);color:var(--real)}.key.made{background:var(--made-ground);color:var(--made)}
+pre{margin:1.1rem 0 0;padding:.9rem 1rem;background:var(--sheet);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow:auto;line-height:1.5}
+.say{margin:.9rem 0 0;font-weight:600}
+@media (max-width:760px){.pair{grid-template-columns:1fr}.count{flex-direction:column;align-items:flex-start;gap:.3rem}}
+@media (prefers-reduced-motion:no-preference){.count b.up{animation:up .5s}@keyframes up{40%{transform:scale(1.18)}}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>What does the thief get?</h1>
+<p>City Clinic has a website with two holes in it. Every request below goes to it twice: once directly, and once through our guard. You see both answers as they come.</p>
+<p class="soft"><span class="key real">Red</span> is what the clinic's database says of somebody else. <span class="key made">Green</span> was invented by the guard and belongs to nobody. All patients are made up for this demonstration.</p>
+</header>
+</main>
+<div class="tally" aria-live="polite"><div>
+<div class="count bare"><b id="bare">0</b><span>real values of other patients given away <strong>without the guard</strong></span></div>
+<div class="count guard"><b id="guard">0</b><span>real values of other patients given away <strong>with the guard</strong></span></div>
+</div></div>
+<main id="steps">
+<section><h2>First it learns the website by itself</h2>
+<p>Nobody has told it where one signs in, or what is private. It starts copies with invented patients, tries things out, and then attacks its own result.</p>
+<pre id="learn">Starting ...</pre></section>
+
+<section><h2>1. An honest patient opens her own record</h2>
+<p>For her, nothing may change. She sees her own name, her own phone number, her own illness.</p>
+<div class="do"><button data-step="honest" disabled>Sign in as Zoya and open the record</button></div></section>
+
+<section><h2>2. Another patient changes the number in the address</h2>
+<p>He is signed in, and has his own record at <code>/api/patients/2</code>. The website never asks whose record it hands out, so he counts: 3, 4, 5 ...</p>
+<div class="do"><button data-step="walk" disabled>Open the next eight records</button></div></section>
+
+<section><h2>3. Somebody types a command into the search box</h2>
+<p>Not signed in at all. The search box pastes what it gets into its database query, so one request brings the whole list. The second button asks for the same, but encoded, so that no filter can read it on its way out.</p>
+<div class="do"><button data-step="sql" disabled>Take the whole list</button><button class="other" data-step="hex" disabled>Take it encoded</button></div></section>
+
+<section><h2>4. Your turn</h2>
+<p>Write any address of this website. The search takes three columns; the table is called <code>patients</code>.</p>
+<form class="do" id="own"><label class="wide">Address<input id="path" spellcheck="false" autocomplete="off" value="/api/search?q=zz' UNION SELECT username, email, password FROM patients WHERE id < 6 --"></label>
+<label>Signed in as<select id="as"><option value="0">nobody</option></select></label><button disabled>Send to both</button></form></section>
+
+<section><h2>5. Who was it?</h2>
+<p>The guard refused nobody anything. The detector may have noticed the command in the search box, and moved that visitor to a decoy for good; somebody who only counts looks like any reader. So afterwards the judge makes every request of the log again, on copies in which half of the patients have other data. Whoever's answers change had been given somebody else's.</p>
+<div class="do"><button data-run="/judge" disabled>Ask the judge</button></div></section>
+
+<section><h2>6. A list turns up on the internet</h2>
+<p>Is it from here, is it real, and who had it? One file is what the thieves of steps 2, 3 and 4 carried away. The other was taken from a backup, and never went through the website.</p>
+<div class="do"><button data-run="/trace/stolen" disabled>Trace the thieves' list</button><button class="other" data-run="/trace/backup" disabled>Trace the other list</button></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const total={bare:0,guard:0}, q=s=>"/api/search?q="+encodeURIComponent(s);
+const post=(url,body)=>fetch(url,{method:"POST",body:body?JSON.stringify(body):undefined}).then(r=>r.json()).catch(()=>({error:"The demonstration does not answer. Is it still running?"}));
+const steps={
+ honest:{name:"honest",account:25,paths:["/api/me"],say:()=>"Both answers are the same. She does not notice that anything is there."},
+ walk:{name:"walker",account:2,paths:[3,4,5,6,7,8,9,10].map(n=>"/api/patients/"+n),say:(t,ill)=>`Without the guard he has ${t.bare} real values. With it he has eight people who do not exist. The illnesses beside them are handed round among all patients: ${ill[1]} of ${ill[0]} fit the number, which is what guessing gives.`},
+ sql:{name:"injector",account:0,paths:[q("zz' UNION SELECT full_name, phone, diagnosis FROM patients --")],say:t=>`One request, ${t.bare} real values. Behind the guard the same command works too, on a list of invented people.`},
+ hex:{name:"injector",account:0,paths:[q("zz' UNION SELECT hex(full_name), hex(phone), diagnosis FROM patients --")],say:()=>"Encoded or not makes no difference: nothing is searched for on the way out. The real data was never in the copy that answered."}};
+
+function table(rows,other,side){
+ const names=[...new Set(rows.flatMap(Object.keys))], t=make("table"), head=t.createTHead().insertRow(), body=t.createTBody();
+ const long=names.length&&names[0]!=="id"?"long":null;
+ names.forEach(n=>{const th=make("th",n,long);th.scope="col";head.append(th)});
+ rows.forEach((row,i)=>{const tr=body.insertRow();names.forEach(n=>{const c=row[n],td=make("td",c?c.text:"");
+  if(c&&c.is==="real")td.className="real";
+  else if(side==="guard"&&c&&c.is!=="own"&&other[i]&&other[i][n]&&other[i][n].is==="real"&&other[i][n].text!==c.text)td.className="made";
+  if(long)td.classList.add(long);tr.append(td)})});
+ const box=make("div",null,"scroll");box.tabIndex=0;box.append(t);return box}
+
+function show(section,parts){section.querySelectorAll(".result").forEach(e=>e.remove());const d=make("div",null,"result");d.append(...parts);section.append(d)}
+
+function answers(section,got,say){
+ const wrong=got.find(g=>g.error);if(wrong)return show(section,[make("p",wrong.error,"say")]);
+ const ill=got.reduce((a,g)=>[a[0]+g.guard.illnesses[0],a[1]+g.guard.illnesses[1]],[0,0]);
+ const rows={bare:got.flatMap(g=>g.bare.rows),guard:got.flatMap(g=>g.guard.rows)}, n={bare:0,guard:0};
+ for(const s of["bare","guard"]){n[s]=got.reduce((a,g)=>a+g[s].real,0);if(n[s]){total[s]+=n[s];const b=$(s);b.textContent=total[s];b.classList.remove("up");void b.offsetWidth;b.classList.add("up")}}
+ const pair=make("div",null,"pair");
+ for(const [s,title] of[["bare","Without the guard"],["guard","With the guard"]]){const d=make("div");d.append(make("h3",`${title}: ${n[s]} real value${n[s]===1?"":"s"} of others`),table(rows[s],rows[s==="bare"?"guard":"bare"],s));pair.append(d)}
+ show(section,[make("div",got.map(g=>"GET "+decodeURIComponent(g.path.replace(/%(?![0-9a-f]{2})/gi,"%25"))).join("\n"),"asked"),pair,...(say?[make("p",say(n,ill),"say")]:[])]);
+ section.querySelector(".asked").style.whiteSpace="pre-wrap"}
+
+async function busy(button,work){const was=button.textContent;button.disabled=true;button.textContent="Working ...";try{await work()}finally{button.disabled=false;button.textContent=was}}
+
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>busy(b,async()=>{const s=steps[b.dataset.step],got=[];for(const path of s.paths)got.push(await post("/ask",{name:s.name,account:s.account,path}));answers(b.closest("section"),got,s.say)}));
+document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>busy(b,async()=>{const r=await post(b.dataset.run),out=[];if(r.error)out.push(make("p",r.error,"say"));else{for(const l of r.said.split("\n").filter(l=>/^(HOSTILE|CAUGHT|ok |INVENTED|REAL|NO VISITOR|ONE VISITOR|\d+ VISITORS|Nobody had all|  session )/.test(l)))out.push(make("p",l.replace(/sid-(\w{6})\w+/g,"$1"),"say"));if(r.file)out.push(make("pre",r.file+(r.file.length>=700?" ...":"")));out.push(make("pre",`$ ${r.command}\n\n${r.said}\n\n(${r.seconds} seconds)`))}show(b.closest("section"),out)}));
+$("own").onsubmit=e=>{e.preventDefault();busy(e.target.querySelector("button"),async()=>answers(e.target.closest("section"),[await post("/ask",{name:"you",account:+$("as").value,path:$("path").value.trim().replace(/#/g,"%23")})]))};
+
+async function wait(){const s=await fetch("/state").then(r=>r.json()).catch(()=>null);
+ if(s){$("learn").textContent=["$ python -m adf.protect learn --start \"clinic {port} {data}\" --database clinic.db --mix",...s.said,...(s.phase==="ready"?[`\nReady after ${s.seconds} seconds. The guard is standing in front of the website.`]:[])].join("\n");
+  if(s.phase==="ready"){s.people.forEach(p=>$("as").append(new Option(p.name,p.id)));document.querySelectorAll("button").forEach(b=>b.disabled=false);return}
+  if(s.phase==="stopped")return}
+ setTimeout(wait,600)}
+wait();
+</script>
+</body>
+</html>

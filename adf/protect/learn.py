@@ -130,7 +130,7 @@ def make_twin(source: Path, folder: Path, seed: int, overrides: dict[str, str]) 
             m = re.search(r"CHECK constraint failed: (\w+)", str(e))            # a rule of the table about one of its columns
             with contextlib.closing(sqlite3.connect(source)) as conn:
                 plan = twin.read_plan(conn, overrides=overrides)
-            hit = [f"{t.name}.{c}" for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k in ("text", "number") and m and c in str(e)]
+            hit = [f"{t.name}.{c}" for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k in ("text", "number", "mixed") and m and c in str(e)]
             if not hit:
                 raise
             overrides |= dict.fromkeys(hit, "keep")
@@ -193,7 +193,7 @@ class People:
                 self.files[v] = t.name, c, r
             often = Counter(v for _, v in found)
             for r, v in found:
-                if len(v) >= 5 and (often[v] == 1 or kind not in ("text", "path")):
+                if len(v) >= 5 and (often[v] == 1 or kind not in ("text", "path", "mixed")):
                     self.of_value.setdefault(_in_json(v), []).append((t.name, c, r))
                     self.rows.setdefault(f"{t.name}.{c}", set()).add(r)
 
@@ -248,7 +248,7 @@ class Learner:
             self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
             self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
             self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value and v not in _THIS_COMPUTER
-                         and any(self.people.kind(f"{t}.{c}") not in ("text", "path") or len(v) >= 12 for t, c, _ in places)}
+                         and any(self.people.kind(f"{t}.{c}") not in ("text", "path", "mixed") or len(v) >= 12 for t, c, _ in places)}
             self.real_pattern = _any_of(self.real)
             if len(self.people.everybody) < 2:
                 raise RuntimeError("the database has fewer than two ordinary accounts: nothing can be learnt about who sees whose data")

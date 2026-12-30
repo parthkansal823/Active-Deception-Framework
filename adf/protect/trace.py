@@ -116,7 +116,10 @@ def _when(at: str) -> str:
 def remember(folder: Path, plan: Plan, seed: int) -> Path:
     """What `serve` is about to show instead of the real values, and of whom. The next `serve` invents other ones, so every one of them is kept."""
     people = People(folder / "twin" / "twin.sqlite", plan, seed)
-    of = {v: sorted({(who, f"{t}.{c}") for t, c, r in cells if (who := people.owner.get(t, {}).get(r)) is not None and plan.tables[t].kinds[c] != "path"}, key=str) for v, cells in people.of_value.items()}
+    with contextlib.closing(sqlite3.connect(f"file:{folder / 'twin' / 'source.sqlite'}?mode=ro", uri=True)) as conn:     # a word that was handed round is nobody's, also where it has come to stand once only
+        words = {(t.name, c): {twin._in_json(v) for (v,) in conn.execute(f"SELECT DISTINCT {twin._q(c)} FROM {twin._q(t.name)}")} for t in plan.tables.values() for c, kind in t.kinds.items() if kind == "mixed"}
+    of = {v: sorted({(who, f"{t}.{c}") for t, c, r in cells if (who := people.owner.get(t, {}).get(r)) is not None and plan.tables[t].kinds[c] != "path" and v not in words.get((t, c), ())}, key=str)
+          for v, cells in people.of_value.items()}
     (folder / _SHOWN).mkdir(mode=0o700, exist_ok=True)
     pictures = {_sha(content): [(people.owner.get(t, {}).get(r), f"{t}.{c}")] for content, (t, c, r) in people.files.items() if people.owner.get(t, {}).get(r) is not None}
     out = folder / _SHOWN / f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H-%M-%S.%f')}.json"

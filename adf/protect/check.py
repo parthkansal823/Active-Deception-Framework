@@ -17,6 +17,7 @@ from __future__ import annotations
 import contextlib
 import json
 import re
+import sqlite3
 import tempfile
 import urllib.parse
 from collections import Counter
@@ -27,10 +28,23 @@ from pathlib import Path
 import httpx
 
 from adf.decoy import let_in
-from adf.decoy.twin import words_of
+from adf.decoy.mixed import plain as _plain
+from adf.decoy.twin import Plan, _q, words_of
 from adf.protect.learn import Browser, Learner, Learnt, People, _LATE, make_twin
 from adf.protect.serve import protected
 from adf.protect.site import Copy, Site, free_ports
+
+
+def shared(conn: sqlite3.Connection, plan: Plan, least: int = 2) -> dict[str, Counter]:
+    """"table.column" -> the values more than one row has, of every column in which the twin leaves such values alone and at least so many different ones are shared."""
+    out = {}
+    for t in plan.tables.values():
+        for c, kind in t.kinds.items() if t.personal else ():
+            if kind in ("text", "number", "mixed"):
+                n = Counter(v for (v,) in conn.execute(f"SELECT {_q(c)} FROM {_q(t.name)}") if v not in (None, "") and not isinstance(v, bytes))
+                if len(some := Counter({v: k for v, k in n.items() if k > 1})) >= least:
+                    out[f"{t.name}.{c}"] = some
+    return out
 
 
 @dataclass
@@ -44,6 +58,7 @@ class Report:
     hidden: int = 0                                                     # answers changed because they do
     leaks: list[str] = field(default_factory=list)
     holes: list[str] = field(default_factory=list)
+    beside: dict[str, list] = field(default_factory=dict)               # column -> values that several people share, seen in a row of somebody else: [how many, true, true by chance]
 
     @property
     def passed(self) -> bool:
@@ -56,6 +71,7 @@ class Report:
                 f"Answers an honest visitor gets unchanged: {self.same} of {self.asked} ({share}){why}.",
                 *(f"  changed without need: {form} ({n} times)" for form, n in sorted(self.differs.items(), key=lambda x: -x[1])[:12]),
                 *([f"Not counted: {self.chance} invented values that are by chance the same as somebody's."] if self.chance else []),
+                *(f"Shared by several people, and seen beside somebody else's data: {c}, {true} of {n} true ({by_chance:.0f} would be by chance)." for c, (n, true, by_chance) in sorted(self.beside.items())),
                 *(f"A HOLE IN YOUR SITE: {h}" for h in self.holes), *(f"LEAK: {x}" for x in self.leaks)]
 
 
@@ -75,8 +91,13 @@ class Trial(Learner):
             self.plan, _ = make_twin(folder / "now.sqlite", folder / "real", self.seed, self.out.kinds())
             stand_in = folder / "real" / "twin.sqlite"
             self.people = People(stand_in, self.plan, self.seed)
-            plan, _ = make_twin(stand_in, folder / "twin", self.seed + 1, self.out.kinds())
-            self.drawn = set(People(folder / "twin" / "twin.sqlite", plan, self.seed + 1).of_value)
+            for i in range(1, 9):       # now and then two seeds draw the same names for the same people, and then nobody could see one get out (2026-12-30)
+                plan, _ = make_twin(stand_in, folder / "twin", self.seed + i, self.out.kinds())
+                self.drawn = set(People(folder / "twin" / "twin.sqlite", plan, self.seed + i).of_value)
+                if len(self.drawn & self.people.of_value.keys()) <= len(self.people.of_value) // 100:
+                    break
+            with contextlib.closing(sqlite3.connect(stand_in)) as conn:
+                self.shared = {_plain(c.partition(".")[2]): (c, {str(v): k / n.total() for v, k in n.items()}) for c, n in shared(conn, self.plan).items()}
             everybody = self.people.everybody
             self.one, self.two = everybody[-1], everybody[len(everybody) // 2]
             try:
@@ -115,6 +136,8 @@ class Trial(Learner):
                 setattr(report, name, getattr(report, name) + getattr(part, name))
             for form, n in part.differs.items():
                 report.differs[form] = report.differs.get(form, 0) + n
+            for c, seen in part.beside.items():
+                report.beside[c] = [a + b for a, b in zip(report.beside.get(c, (0, 0, 0)), seen, strict=True)]
             report.leaks += part.leaks[:20 - len(report.leaks)]
             for (form, place), (who, path, rows) in holes.items():
                 everybodys.setdefault((form, place), (who, path, rows))
@@ -147,6 +170,7 @@ class Trial(Learner):
                         self._count(form, path, x, y, foreign, report, holes, person)
                         continue                # it draws something for itself: there is nothing to compare
                 report.asked += 1
+                self._shared_ones(x, y, foreign, report)
                 if same:
                     report.same += 1
                 elif y.status_code < 400 and (y.content in self.people.files or not foreign.isdisjoint(self.people.pattern.findall(words_of(y)))):
@@ -158,6 +182,25 @@ class Trial(Learner):
                 foreign = allowed.setdefault("OR" in path, rest - self._allowed(settings, person is not None, form, path))
                 self._count(form, path, a("GET", path), b("GET", path), foreign, report, holes, person)
         return report, holes
+
+    def _shared_ones(self, x: httpx.Response, y: httpx.Response, foreign: set[str], report: Report) -> None:
+        """Somebody else's row in both answers: does the protected one still say what is true of them, beside an invented name?"""
+        def walk(a, b) -> None:
+            if isinstance(a, list) and isinstance(b, list):
+                for one, other in zip(a, b, strict=False):
+                    walk(one, other)
+            if not (isinstance(a, dict) and isinstance(b, dict)):
+                return
+            theirs = not foreign.isdisjoint(self.people.pattern.findall(json.dumps([v for v in b.values() if isinstance(v, str)], ensure_ascii=False)))
+            for k in a.keys() & b.keys():
+                place, often = self.shared.get(_plain(k), ("", {}))
+                if theirs and str(b[k]) in often:
+                    seen = report.beside.setdefault(place, [0, 0, 0])
+                    seen[0], seen[1], seen[2] = seen[0] + 1, seen[1] + (a[k] == b[k]), seen[2] + often[str(b[k])]
+                walk(a[k], b[k])
+        if self.shared and self.people.of_value:
+            with contextlib.suppress(ValueError):
+                walk(x.json(), y.json())
 
     def _some(self, form: str, browser: Browser) -> list[str]:
         ways = self.concrete(form, browser)

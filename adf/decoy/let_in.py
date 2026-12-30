@@ -18,7 +18,7 @@ import sqlite3
 
 from adf.decoy.twin import Plan, _q
 
-OPENED = ("text", "number", "path", "name", "username", "json")
+OPENED = ("text", "number", "path", "mixed", "name", "username", "json")
 _RULE = re.compile(r"(\w+)\.(\w+)>(\w+)")
 
 

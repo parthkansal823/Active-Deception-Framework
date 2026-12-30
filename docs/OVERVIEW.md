@@ -886,7 +886,7 @@ the invisibility gate, attack round 2, or the comparison against B2.
 
 A snapshot of the current working tree — the phase table in
 [../README.md](../README.md) and the running log in [DECISIONS.md](DECISIONS.md)
-are the authoritative record. All **1206 tests pass** (`pytest`).
+are the authoritative record. All **1226 tests pass** (`pytest`).
 
 | Phase | Name | State |
 |---|---|---|
@@ -931,6 +931,8 @@ over in the same moment; only the *next* request went to the fake room. Semester
 11. **A list of people turns up on the internet** (`python -m adf.protect trace`). Is it ours? If the people in it are the ones the guard invented, it is, and nobody was harmed. If they are real, the same machinery as in point 8 says which visitors had had exactly these, and who had little else. If nobody had, it was
     not taken through the website at all.
 12. **In the morning there is one page to read** (`python -m adf.protect day`): who took something, whose it was, who has to be told, and what the guard has learnt. All of this works for websites with a PostgreSQL or MariaDB database too, and so does own view.
+13. **It can be seen** (`python -m demo`): a clinic with two holes, every request once without the guard and once with it, side by side in a browser. Looking at it showed what no measurement had: the illness beside an
+    invented name was the real one, since the copy leaves alone what several people have in common. With `learn --mix` such words are handed round too.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
@@ -994,7 +996,7 @@ python -m adf.config                            # cost table + freeze status
 python -m adf.policy                            # derived bands, EVSI curve, bait LRs
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl   # verify the hash chain
 
-pytest                                          # 1206 tests
+pytest                                          # 1226 tests
 
 # --- containers (spec NFR-12) --------------------------------------------
 docker compose up target db                     # Postgres backend, realistic SQL errors

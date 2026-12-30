@@ -20,7 +20,7 @@ import pytest
 from adf.logstore import LogStore
 from adf.protect import __main__ as command
 from adf.protect import breach
-from adf.protect.breach import Sent, codes, decode, from_log, investigate
+from adf.protect.breach import Sent, caught, codes, decode, from_log, investigate
 from adf.protect.learn import Learnt
 from adf.protect.site import Site
 from adf.proxy.proxy import _claims
@@ -205,6 +205,9 @@ def test_only_what_the_application_itself_answered_is_made_again(tmp_path):
     got = [(s.session, s.path) for s in from_log([tmp_path / "proxy.jsonl"])]
     assert got == [("thief", "/b"), ("thief", "/caught"), ("second", "/c"), ("no decoy", "/d"), ("no decoy", "/e")], "/caught was still answered, in the original order"
     assert [s.path for s in from_log([tmp_path / "proxy.jsonl"], ["honest"])] == ["/a"]
+    assert caught([tmp_path / "proxy.jsonl"]) == {"thief": 1, "second": 2}, "what only the decoy has answered. Without a decoy nobody was moved anywhere"
+    with_decoy = [(s.session, s.path) for s in from_log([tmp_path / "proxy.jsonl"], moved_too=True)]
+    assert with_decoy == [("thief", "/b"), ("thief", "/caught"), ("thief", "/decoy"), ("second", "/c"), ("second", "/held"), ("second", "/decoy"), ("no decoy", "/d"), ("no decoy", "/e")]
 
 
 def test_the_log_keeps_whose_token_it_was_and_not_the_token():
