@@ -3,7 +3,7 @@ An honest visitor of the portal looks for a colleague called O'Connell. When are
 
 The search really does answer with a database error, and the meter weighs one error against what a visitor has done before. An earlier
 search with another word speaks for them strongly, pages alone do not (docs/SEM8_PLAN.md, section 8). Semester 7's honest visitors search
-often and are never moved. The scripted run has no other kind, so this asks for it: sign in, read so many pages, search, read on. They pause between
+often and are never moved. Since 2026-12-30 the proxy can score such a name without its apostrophe (adf/proxy/names.py), and both are measured. The scripted run has no other kind, so this asks for it: sign in, read so many pages, search, read on. They pause between
 two pages as the honest visitors of semester 7 do, because the meter looks at speed too; the same without pauses is reported beside it.
 
     python -m tools.apostrophe_portal                  # about a minute, development seeds
@@ -54,9 +54,9 @@ def visit(port: int, pause: bool, kind: int, i: int, seed: int) -> None:
         c.get("/dashboard")
 
 
-def run(sessions: int, seed: int, port: int, pause: bool) -> dict:
+def run(sessions: int, seed: int, port: int, pause: bool, names: bool) -> dict:
     with tempfile.TemporaryDirectory(prefix="adf-apostrophe-") as d:
-        with Portal.running(Path(d), port):
+        with Portal.running(Path(d), port, ADF_APPLICATION__NAMES_WITH_APOSTROPHE=str(names).lower()):
             with ThreadPoolExecutor(12 if pause else 1) as pool:        # they mostly wait
                 list(pool.map(lambda x: visit(port, pause, *x, seed), [(k, i) for i in range(sessions) for k in range(len(BEFORE))]))
             time.sleep(0.3)
@@ -77,8 +77,11 @@ def main() -> None:
     if args.fresh_seeds and os.path.exists(args.out):
         raise SystemExit(f"{args.out} exists: the reported run is made once.")
     seed = FRESH_SEED if args.fresh_seeds else DEV_SEED
-    result = {"seed": seed, "sessions": args.sessions, "moved_by_pages_read_before_the_search": run(args.sessions, seed, args.port, True),
-              "the_same_without_pauses": run(args.sessions, seed, args.port, False)}
+    with ThreadPoolExecutor(4) as pool:
+        jobs = {(names, pause): pool.submit(run, args.sessions, seed, args.port + 10 * (2 * names + pause), pause, names) for names in (False, True) for pause in (True, False)}
+    got = {k: j.result() for k, j in jobs.items()}
+    result = {"seed": seed, "sessions": args.sessions, "moved_by_pages_read_before_the_search": got[False, True], "the_same_without_pauses": got[False, False],
+              "with_names": {"moved_by_pages_read_before_the_search": got[True, True], "the_same_without_pauses": got[True, False]}}
     Path(args.out).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=1))
 

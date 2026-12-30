@@ -36,7 +36,7 @@ from tools.twin_stack import wait
 DATABASE = "database/database.db"
 #: All that is said about VAmPI, from its README and its API description (docs/SEM8_PLAN.md, "a third application").
 #: Added after the first run: the pages with {name} and the login as a name page.
-DIALECT = {"ADF_APPLICATION__LOGIN_PATH": "/users/v1/login", "ADF_APPLICATION__USERNAME_FIELD": "username",
+DIALECT = {"ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__LOGIN_PATH": "/users/v1/login", "ADF_APPLICATION__USERNAME_FIELD": "username",
            "ADF_APPLICATION__OBJECT_PATH": r"^/books/v1/[^/]+"}
 OWN_VIEW = {
     # "an unregistered user can see minimal information"

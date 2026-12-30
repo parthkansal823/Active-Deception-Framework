@@ -75,9 +75,9 @@ class Portal:
 
     @staticmethod
     @contextlib.contextmanager
-    def running(work: Path, port: int):
+    def running(work: Path, port: int, **extra: str):
         from adf.proxy.containment import ALL_ON
-        procs, _ = start_stack(work, port, dict(ALL_ON))
+        procs, _ = start_stack(work, port, ALL_ON | extra)
         try:
             yield
         finally:

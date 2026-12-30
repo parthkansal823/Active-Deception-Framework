@@ -54,6 +54,7 @@ from adf.decoy.credential import is_honey_login, planted_credential
 from adf.decoy.twin import Own, words_of
 from adf.proxy import etag, multipart
 from adf.proxy.alerts import Alerter, message
+from adf.proxy.clock import Clock
 from adf.proxy.containment import divert_is_certain
 from adf.proxy.dialect import Dialect
 from adf.proxy.ownview import OwnView
@@ -278,7 +279,8 @@ class Proxy:
             self.live_decoy = self._replay_enabled = False
         self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
                                str(self.cfg.get("application.username_field", "username")),
-                               str(self.cfg.get("application.object_path", "") or ""))
+                               str(self.cfg.get("application.object_path", "") or ""),
+                               bool(self.cfg.get("application.names_with_apostrophe", False)))
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -290,6 +292,8 @@ class Proxy:
             self.twin = load_overlay(Path(twin_dir), seed=self.cfg.seed)
         #: Somebody who belongs in the decoy is never shown the real application, also not while the decoy does not answer (adf/proxy/containment.py).
         self.closed = self._containment("closed_without_decoy")
+        #: An answer leaves when the page is due, whoever gave it (adf/proxy/clock.py).
+        self.clock = Clock(share=float(self.cfg.get("containment.clock_share", 0.9)), most_ms=float(self.cfg.get("containment.clock_most_ms", 40))) if self._containment("one_clock") else None
         self.own_view = None
         #: With own view nobody has to be moved to keep the data safe, and somebody moved by mistake
         #: loses what they write. False: the meter's verdict is only logged. A secret from the decoy still moves.
@@ -410,6 +414,13 @@ class Proxy:
     # -- the request path (spec §5.2) -------------------------------------
 
     async def handle(self, request: Request) -> Response:
+        began = time.perf_counter()
+        response = await self._answer(request)
+        if self.clock is not None:
+            await self.clock.hold(self.clock.kind(request.method, request.url.path), began)
+        return response
+
+    async def _answer(self, request: Request) -> Response:
         started = time.perf_counter()
         body = await request.body()
         session_id, fingerprint, _is_new = self.sessions.resolve(request)

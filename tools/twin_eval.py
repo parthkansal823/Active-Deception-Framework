@@ -8,7 +8,7 @@ counted at the attacker's end, and injections in the real application's own acce
     no_decoy        the semester 7 setup for this application: scored, never diverted
     forward_first   + the generated twin, moved to on the request AFTER the decision
     contain         + the deciding request itself is contained
-    adapted         + the login is described to the meter (adf/proxy/dialect.py)
+    adapted         + the login is described to the meter, and names with an apostrophe (adf/proxy/dialect.py)
     baited          + the one bait that fits, certified for this application by
                       tools/certify_twin.py; its bite rates are still the portal's
 
@@ -38,7 +38,7 @@ from adf.decoy.twin import private_values, public_text
 from tools.stats_report import wilson
 from tools.twin_stack import proxy_env, start_proxy, two_copies
 
-_AS_FROZEN = {"ADF_APPLICATION__LOGIN_PATH": ""}
+_AS_FROZEN = {"ADF_APPLICATION__LOGIN_PATH": "", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "false"}
 _NO_BAIT = {"ADF_BAIT__ENABLED": "false"}
 ARMS = {
     "no_decoy": {"ADF_MODE": "b2_passive", **_AS_FROZEN, **_NO_BAIT},

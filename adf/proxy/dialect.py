@@ -5,6 +5,7 @@ The meter was trained on one portal and knows its login page by name: `/login`, 
 with a `username`. In front of Juice Shop it saw `POST /rest/user/login` with a JSON body
 and a 401, took that for a probing error, and diverted every honest visitor who mistyped
 a password. The meter was not wrong about the behaviour, it was told the wrong thing.
+The same goes for a name with an apostrophe (`names`, adf/proxy/names.py).
 
 A `Dialect` restates such a request in the portal's terms before it is scored. Weights,
 features and thresholds stay frozen; the log keeps the request exactly as it was sent.
@@ -14,12 +15,13 @@ Configured in the `application:` section, and empty by default, which changes no
 from __future__ import annotations
 
 import copy
+import json
 import re
 import urllib.parse
 from dataclasses import dataclass
 
 from adf.decoy.twin import _strings
-from adf.proxy import multipart
+from adf.proxy import multipart, names
 from adf.schema import Record
 
 
@@ -29,6 +31,8 @@ class Dialect:
     username_field: str = "username"
     #: Pattern for addresses that name one person's object by its number.
     object_path: str = ""
+    #: A search for O'Brien, and the error it causes, are no evidence.
+    names: bool = False
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -40,6 +44,8 @@ class Dialect:
         return path
 
     def for_meter(self, record: Record) -> Record:
+        if self.names:
+            record = _without_apostrophe(record)
         if "multipart/form-data" in record.request.content_type.lower():
             # what was filled in and the names of the files, without the form's own dashes and quotes.
             # What is inside a file is not scored.
@@ -70,10 +76,53 @@ class Dialect:
         return out
 
     def _username(self, body: str, is_json: bool) -> str:
-        import json
         try:
             fields = json.loads(body) if is_json else dict(urllib.parse.parse_qsl(body))
         except ValueError:
             return body
         value = fields.get(self.username_field, "") if isinstance(fields, dict) else body
         return value if isinstance(value, str) else json.dumps(value)
+
+
+def _in_json(value) -> list[str]:
+    """Every text in it, the names of the fields too."""
+    if isinstance(value, dict):
+        return [t for k, v in value.items() for t in (k, *_in_json(v))]
+    if isinstance(value, list):
+        return [t for v in value for t in _in_json(v)]
+    return [value] if isinstance(value, str) else []
+
+
+def _put(value, instead: dict[str, str]):
+    if isinstance(value, dict):
+        return {k: _put(v, instead) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_put(v, instead) for v in value]
+    return instead.get(value, value) if isinstance(value, str) else value
+
+
+def _without_apostrophe(record: Record) -> Record:
+    """The request as if the name in it had none, and had caused no error. Anything it cannot read in full stays as it is."""
+    sent = record.request
+    fields, kind = None, sent.content_type.lower()
+    if sent.body:
+        try:
+            if "json" in kind:
+                fields = json.loads(sent.body)
+            elif "x-www-form-urlencoded" in kind:
+                fields = {k: v for k, v in urllib.parse.parse_qs(sent.body, keep_blank_values=True, strict_parsing=True).items()}
+        except ValueError:
+            pass
+        if fields is None or sent.body_truncated:
+            return record
+    instead = names.plain([urllib.parse.unquote(sent.path), *sent.query_params, *(v for vs in sent.query_params.values() for v in vs), *_in_json(fields)])
+    if not instead:
+        return record
+    out = copy.copy(record)
+    out.request, out.response = copy.copy(sent), copy.copy(record.response)
+    out.request.query_params = _put(sent.query_params, instead)
+    if fields is not None:
+        out.request.body = json.dumps(_put(fields, instead), ensure_ascii=False) if "json" in kind else urllib.parse.urlencode(_put(fields, instead), doseq=True)
+    if out.response.status >= 500:
+        out.response.status = 200
+    return out

@@ -81,6 +81,8 @@ application:
   username_field: "username"     # Juice Shop: email
   # Addresses that name one person's object by its number. Chooses the bait, not the score.
   object_path: ""                # Juice Shop: see tools/twin_stack.py
+  # A search for O'Brien breaks many a search box. Score it without the apostrophe and without the error (adf/proxy/names.py).
+  names_with_apostrophe: false
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.
@@ -135,6 +137,11 @@ containment:
   # What if the decoy does not answer in time? False: the real application does, so that nobody notices (semester 7).
   # But whoever is in the decoy can make it slow, and is then shown the real data. True: they get a 503 instead.
   closed_without_decoy: false
+  # Nobody can tell the decoy by its speed: an answer leaves when a page of its kind is due, whoever gave it (adf/proxy/clock.py).
+  # clock_share: due is the time that this share of the recent ones needed. clock_most_ms: nobody is held back longer than this.
+  one_clock: false
+  clock_share: 0.9
+  clock_most_ms: 40
   # For comparison only: answer a caught session with 403 instead of the decoy. Protects
   # the same data, and tells the attacker they were caught.
   block: false
