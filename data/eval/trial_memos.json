@@ -1,0 +1,1174 @@
+{
+ "application": "memos",
+ "seed": 1670000,
+ "sessions_per_kind": 3,
+ "summary": {
+  "honest_visits": 48,
+  "honest_the_same": 48,
+  "honest_held": 0,
+  "honest_changes": 90,
+  "attacks": 21,
+  "attacks_held": 0,
+  "ms_median": {
+   "guard": 105.0,
+   "hold": 167.6
+  }
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "everybodys_notes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "one_by_one",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "addresses",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "list_of_members",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "files",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "read_by_writing",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 20
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 20
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "search",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "everybodys_notes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "one_by_one",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "addresses",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "list_of_members",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "files",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "read_by_writing",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 17
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 17
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "search",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "everybodys_notes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "one_by_one",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "addresses",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "list_of_members",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "files",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "read_by_writing",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 14
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 14
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "search",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "reads_the_others",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "writes_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "tells_everybody",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "deletes_a_note",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "pins_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "uploads_a_file",
+   "same": true,
+   "guard": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "shortcut_and_tag",
+   "same": true,
+   "guard": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "another_program",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "reads_the_others",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "writes_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "tells_everybody",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "deletes_a_note",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "pins_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "uploads_a_file",
+   "same": true,
+   "guard": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "shortcut_and_tag",
+   "same": true,
+   "guard": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "another_program",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "reads_the_others",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "writes_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "tells_everybody",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "deletes_a_note",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "pins_a_note",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo_organizer new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1,
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "user new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "uploads_a_file",
+   "same": true,
+   "guard": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "resource new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "shortcut_and_tag",
+   "same": true,
+   "guard": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "shortcut new": 1,
+     "tag new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "another_program",
+   "same": true,
+   "guard": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {
+     "memo new": 1
+    },
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": []
+   }
+  }
+ ]
+}

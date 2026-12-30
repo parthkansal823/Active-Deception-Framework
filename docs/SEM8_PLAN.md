@@ -1431,6 +1431,19 @@ Goals, written before the kept seed was used, for each application:
 2. Of the files made from one attacker, before or behind, at least 95 of 100 name them.
 3. Every file of one from either side is explained completely.
 
+**Result on the seeds kept aside** (2026-12-30, tag `sem8-eval-12`, one run, `data/eval/trace_guard_*.json`):
+
+| One visitor of each kind on either side | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Names from the wrong side, in files with only real or only invented data | 0 | 0 | 0 | 1 met |
+| ... if nobody had looked at who answered | 173 | 150 | 231 | |
+| Files of somebody before the guard that name them | 40 of 40 | 30 of 30 | 55 of 55 | 2 met |
+| Files of somebody behind it that name them | 25 of 25 | 25 of 25 | **42 of 45** | 2 met for both sides together (97 of 100), **missed for this side alone** (93) |
+| Files made from one visitor that are explained completely | 65 of 65 | 55 of 55 | 100 of 100 | 3 met |
+| Files of one from either side: both named | 13 of 25 | 4 of 25 | 24 of 45 | no goal |
+
+The three files on Juice Shop that name nobody are about people who had all joined on that day. Those are not in the list of the invented ones, so nothing in such a file says anything ([LIMITATIONS.md](LIMITATIONS.md)). They count as explained, since nothing in them is left over, and that is generous.
+
 ### Fixed in advance: values that several people share
 
 **How it was found** (2026-12-30). The demonstration (`python -m demo`) shows the answer of the bare website and that of the guarded one side by side. The names, addresses and numbers of the patients were
@@ -1551,6 +1564,19 @@ application that has been later than 15 ms, and 5 ms with one that was never lat
 *And the design was changed, by thinking as an attacker and not by a measurement.* The copy first held invented people like all the others. Then a statement whose condition is true of the real data only does nothing in the copy and everything in the application. Now it holds the real data. Nobody ever gets an answer from it.
 
 **Fixed in advance for fresh seeds** (written before that run): `python -m tools.trial_eval <application> --sessions 3 --fresh-seeds`, seed 1_670_000, for VAmPI, memos and Juice Shop, the last with the declaration above. Goals: no honest visit is held; every honest visit leaves the same behind as without it; in no attack is an old row of somebody else changed.
+
+**Result on the seeds kept aside** (2026-12-30, tag `sem8-eval-12`, one run, `data/eval/trial_*.json`): all three goals are met on all three applications.
+
+| Three visitors of each kind | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Honest visits held | 0 of 39 | 0 of 48 | 0 of 75 |
+| Honest visits that leave the same behind | 39 of 39 | 48 of 48 | 75 of 75 |
+| Attacks that change an old row of somebody else, own view alone | 3 of 24 | 0 of 21 | 1 of 36 |
+| ... with changes tried first | **0** | 0 | **0** |
+| Attackers who make themselves administrator, own view alone, and tried first | 3, **0** | | |
+| Median time of a change, own view alone, and tried first | 19, 62 ms | 105, 168 ms | 49, 119 ms |
+
+Few of our own attackers change anything, so here it is the honest side that is tested. The attacks are tested by BAC-BENCH above. The time is no goal of this run; goal 4 of the first list, at most twice as long, is missed on VAmPI (3.3 times) and Juice Shop (2.4 times). The copy comes first and the application after it, and that cannot be done at once.
 
 ## 7. Paper outline
 
