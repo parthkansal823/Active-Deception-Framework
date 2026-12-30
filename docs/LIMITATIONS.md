@@ -172,8 +172,8 @@ no attacker did this. The proxy can tell the meter no more of either than it was
 (`application.within_fitted`, off by default); then all 48 are caught.
 
 **The second detector** (`application.meter: second`, semester 8) moves fewer honest visitors on every application we
-have, but it knows only SQL that SQLite can be made to read. Of 1,270 injections others collected it recognises 705, the
-frozen one 1,037. Two different record numbers that are refused are enough to be moved, so somebody with two old links
+have, but it knows only SQL that SQLite can be made to read. Of 1,670 injections others collected it recognises 1,034, the
+frozen one 1,459, and it decides later: more has left by then. Two different record numbers that are refused are enough to be moved, so somebody with two old links
 may be. Neither detector sees somebody who reads one existing record after the other.
 
 **The judge** (`python -m adf.protect judge`) comes after the fact. It names administrators, who read other people's data

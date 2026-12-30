@@ -2314,3 +2314,12 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported ru
 - *Lesson:* perfect numbers on the application a detector was fitted on are no news. The second application was worth more than twenty more seeds.
 - *Lesson:* a linear score has no idea where its data ended. For every feature with a good sign, ask what happens if somebody sends a thousand times as much of it.
 - *Lesson:* when the report named people whom the "truth" did not have, the truth was wrong and not the report. A measure that is written by the same hand as the method shares its blind spots; reading single cases found it, the totals did not.
+
+## 2026-12-30: the last steps of the reported run
+
+- **A value that several people share names nobody.** The breach report had named 16 people whose only connection with the attack was an address of the network that everybody has. The row in which such a value stands says whose it is. *Rejected:* leaving out every shared value, because
+  then nobody would be told about a shared password that did leave.
+- **The truth of an evaluation can be wrong as well, and was, twice.** First it did not count shared values at all, then it counted them for the wrong people. Both times single cases showed it and the totals did not. Now it goes by the key of the row, and the cases that went wrong are a test.
+- **A run that measures with a wrong measure is stopped, not explained.** Two steps of `sem8-eval-4` had finished when it was seen. Nothing had been read of the others, so they got a new tag and the seeds nobody had used.
+- **bcrypt is a requirement and no option.** Without it nobody could sign in on the copies of memos, and the report named the wrong people without saying so. Now it refuses.
+- *Lesson:* after a change to the evaluation, all applications have to be tried again and not only the one it was made for. That cost a tag.

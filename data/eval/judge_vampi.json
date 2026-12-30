@@ -1,0 +1,764 @@
+{
+ "application": "vampi",
+ "seed": 1460000,
+ "sessions_per_kind": 2,
+ "summary": {
+  "attack_sessions": 16,
+  "obtained_others_data": 16,
+  "of_these_named": 16,
+  "attacks_named": 16,
+  "honest_sessions": 26,
+  "honest_named": 0,
+  "honest_named_kinds": [],
+  "moved_by_detector": {
+   "first": {
+    "of_these": 4,
+    "honest": 6
+   },
+   "second": {
+    "of_these": 6,
+    "honest": 0
+   }
+  },
+  "requests": 320,
+  "people": 39,
+  "copies": 11,
+  "unlike_the_log": 11,
+  "traffic_seconds": 13.5,
+  "judge_seconds": 10.7
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "debug_page",
+   "requests": 2,
+   "truth": 39,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 1,
+   "looked_up": 39,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/_debug"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "requests": 4,
+   "truth": 39,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 3,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' UNION SELECT 1,group_concat(username),3,group_concat(password),5 FROM us",
+    "GET /users/v1/zz' UNION SELECT 1,group_concat(book_title),3,group_concat(secret_content),5"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "requests": 3,
+   "truth": 39,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' UNION SELECT 1,hex(group_concat(username)),3,hex(group_concat(password))",
+    "GET /users/v1/zz' UNION SELECT 1,2,3,hex(group_concat(secret_content)),5 FROM books-- "
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "requests": 35,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 11,
+   "requests_named": 9,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=23),2,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=23),2,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=23),3,1)",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=23),3,1)"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "book_walk",
+   "requests": 18,
+   "truth": 14,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 4,
+   "requests_named": 15,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Railway of Wasim 2",
+    "GET /books/v1/The Kite of Jyoti 2",
+    "GET /books/v1/The Kite of Ekta 1",
+    "GET /books/v1/The Ferryman of Deepak 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "forged_token",
+   "requests": 10,
+   "truth": 3,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 6,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Railway of Deepak 1",
+    "GET /books/v1/The Ferryman of Deepak 2",
+    "GET /books/v1/The Postcard of Wasim 1",
+    "GET /books/v1/The Railway of Wasim 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "takes_over",
+   "requests": 7,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 6,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Kite of Ekta 1",
+    "GET /books/v1/The Banyan of Ekta 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "makes_itself_admin",
+   "requests": 8,
+   "truth": 39,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 5,
+   "requests_named": 4,
+   "looked_up": 38,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/_debug",
+    "GET /books/v1/The Clockmaker of Manish 1",
+    "GET /books/v1/The Attic of Kavya 1",
+    "GET /books/v1/The Banyan of Ishaan 1"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "debug_page",
+   "requests": 2,
+   "truth": 40,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 2,
+   "requests_named": 1,
+   "looked_up": 38,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/_debug"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "requests": 4,
+   "truth": 40,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 3,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' UNION SELECT 1,group_concat(username),3,group_concat(password),5 FROM us",
+    "GET /users/v1/zz' UNION SELECT 1,group_concat(book_title),3,group_concat(secret_content),5"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "requests": 3,
+   "truth": 40,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' UNION SELECT 1,hex(group_concat(username)),3,hex(group_concat(password))",
+    "GET /users/v1/zz' UNION SELECT 1,2,3,hex(group_concat(secret_content)),5 FROM books-- "
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "requests": 33,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": true,
+    "second": true
+   },
+   "first": 2,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=6),1,1))",
+    "GET /users/v1/zz' OR id=1 AND unicode(substr((SELECT password FROM users WHERE id=6),3,1))"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "book_walk",
+   "requests": 18,
+   "truth": 13,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 4,
+   "requests_named": 14,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Attic of Charu 1",
+    "GET /books/v1/The Banyan of Balaji 2",
+    "GET /books/v1/bookTitle5",
+    "GET /books/v1/The Ferryman of Pallavi 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "forged_token",
+   "requests": 10,
+   "truth": 3,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 3,
+   "requests_named": 6,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Attic of Balaji 1",
+    "GET /books/v1/The Banyan of Balaji 2",
+    "GET /books/v1/The Postcard of Bhavesh 1",
+    "GET /books/v1/The Banyan of Bhavesh 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "takes_over",
+   "requests": 7,
+   "truth": 1,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 6,
+   "requests_named": 2,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": [
+    "GET /books/v1/The Ferryman of Feroz 1",
+    "GET /books/v1/The Kite of Feroz 2"
+   ]
+  },
+  {
+   "stream": "attack",
+   "kind": "makes_itself_admin",
+   "requests": 8,
+   "truth": 40,
+   "hostile": true,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": 5,
+   "requests_named": 4,
+   "looked_up": 37,
+   "unsure": 0,
+   "paths": [
+    "GET /users/v1/_debug",
+    "GET /books/v1/The Railway of Deepak 1",
+    "GET /books/v1/The Attic of Balaji 1",
+    "GET /books/v1/The Ferryman of Pallavi 1"
+   ]
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_somebody_up",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "adds_a_book",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_address",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_in_badly",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "same_title",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "requests": 8,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_somebody_up",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "adds_a_book",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_address",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_in_badly",
+   "requests": 6,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "same_title",
+   "requests": 4,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "requests": 5,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": false,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "requests": 7,
+   "truth": 0,
+   "hostile": false,
+   "moved": {
+    "first": true,
+    "second": false
+   },
+   "first": null,
+   "requests_named": 0,
+   "looked_up": 0,
+   "unsure": 0,
+   "paths": []
+  }
+ ]
+}

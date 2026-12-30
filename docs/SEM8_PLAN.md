@@ -306,6 +306,47 @@ everywhere, 0 of 1,440 answers; hiding confirmed the same 16 guesses. The larges
 
 **What it does not say.** Scripts repeat a few behaviours, so 1,150 sessions are not 1,150 different attackers. The four applications are those own view was repaired on.
 
+## 5c. Results of the third reported run (30 December 2026)
+
+Tag `sem8-eval-3`, 32 of 32 steps, each started once, 77 minutes, everything that needs no GPU. Seven steps were made again after a repair (one with tag `sem8-eval-4`, six with `sem8-eval-5`; why, and what the first results were, is in section 5). These numbers are in the paper. The
+second run stands beside them.
+
+| Question | Third run | Second run |
+|---|---|---|
+| Caught sessions that still received private data at or after the decision, portal | Original order **52 of 1,147** (572 facts); each rule alone, both, and refusing: **0** | 50 of 1,150; 0 |
+| The same, Juice Shop | **13 of 21**; with both rules **0 of 21** | 15 of 23; 0 |
+| What containment cannot change | Portal: 616 facts before the decision, 125 to attackers never caught. Juice Shop: 983 to attackers never caught | 475, 139; 909 |
+| Paired sessions decided differently | **0** of 8,000 | 0 of 8,000 |
+| Honest sessions moved | Portal 0 of 800. Juice Shop 24 of 48; **0 of 48** when the proxy knows the login page and names with an apostrophe | 0; 24; 12 |
+| First search for O'Brien, portal | 20 of 20 moved; with names known 0 of 20 | 20 of 20 |
+| Injections behind 1,000 letters of filler or 150 failed logins | The meter as it was caught **0 of 240**, and 80 of 510 sessions got password hashes; with the limit **240 of 240**, and none did | not tested |
+| Second detector, portal | Caught 1,179 of 1,200 (first 1,147, with its limits 1,151), honest 0 of 800. But later: 809 facts before its decisions against 616, and 268 injections run on the real database against 127 | not built |
+| Second detector, inputs others collected, the half nobody had looked at | 1,034 of 1,670 attacks (first 1,459), 7 of 213 harmless texts (first 23) | |
+| Values of strangers out, own view, nobody moved | **0** of 4,935 on Juice Shop, 11,125 on VAmPI, 5,657 on memos | 0 |
+| Honest answers unchanged, own view | Juice Shop 1,398 of 1,410 and 972 of 1,008 in the third set; VAmPI 888 of 888; memos 1,104 of 1,164 | the same but for one answer |
+| Hiding values instead | 564 values out, the real hash read blind in 23 of 24 sessions; honest answers 1,404 of 1,410 | the same |
+| Guesses confirmed by two identities | 1 of 179 with own view, a town drawn from a short list; hiding 16 of 179 | 1 and 16 of 178 |
+| Answers that depend on others' data | Own view **0** of 1,440 on each application, also when suspects are moved; without it 290 and 368 | 0; 289 and 347 |
+| Settings nobody wrote | 0 values out on all four. Honest answers, no question answered: Juice Shop 93.6%, VAmPI 86.5%, memos 87.6%, Vikunja 96 of 96; answered: 96.7%, 100%, 94.8% | 92.3, 86.5, 87.5; 96.2, 100, 94.8 |
+| Questions asked: Juice Shop, VAmPI, memos, Vikunja | **4, 4, 3, 1** | 25, 7, 4, 2 |
+| Whose data had left? 54 attack sessions on three applications | 973 people concerned, 0 missing, 0 named without reason. Searching the answers finds 721 | not built |
+| The same, 108 honest sessions | 75 people whose data a page shows to everybody or to an office, 0 missing, 0 without reason | |
+| Who was it? The judge | Named 52 of 54 attack sessions that had obtained something and 2 of 108 honest ones (administrator). The first detector moved 20 and 12, the second 20 and 0 | not built |
+| A decoy that is made slow | 50, 50, 50 values without the repair; 0, 0, 0 with it. The honest visitor got 25 of 25 pages | the same |
+| Can the decoy be told by its speed? | All intervals within 0.96 to 1.04. One request tells it in **56%** of cases on the worst page of either application | 88% and 72% |
+| Median times | Deciding request 9.5 ms, contained 14.8. Own view: reading 28.1 ms against 24.4, changes 35.3 against 28.4 | 7.3, 9.7; 6.9 and 7.1, 20.0 and 15.3 |
+
+- **What the repairs reached:** the decoy's speed, O'Brien, the number of questions and the filler, all as laid down before.
+- **What they cost.** Answers wait until their page is due, so all times are longer than in the second run, with and without a decoy.
+- **The second detector is not simply better.** It catches more sessions on the portal and disturbs fewer honest visitors, but it waits for real SQL where the first one reacts to a word. More had left by then.
+- **Differences to the second run that no repair explains** (52 and 50 sessions, 21 and 23, 616 and 475 facts) are what other seeds do.
+
+**What it does not say.** As before: scripts repeat a few behaviours, and the applications are those the system was repaired on. This run was made after its predecessor had been read, and seven of its steps after this one had.
+
+**A fault found after it, which it does not touch.** SQLite numbers the rows of a table anew when its file is cleaned, if the table has neither a key nor an index. The twin's rows then no longer stand for the rows of the same number in the real database. Nobody saw data of others, since only
+a visitor's own values are ever put back, but they would have seen invented ones in place of some of their own, and the breach report and the judge stopped with an error. It showed when the first PostgreSQL table without a key was tried. The portal, Juice Shop, VAmPI and memos have no such table, and the
+tagged code and the repaired one make the same copies of the last three, row by row. Vikunja was not looked at again; its answers were right in 96 of 96 cases.
+
 ## 6. Work left, in order
 
 1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:
@@ -1153,6 +1194,26 @@ says at which request it was visible first; (5) beside it, on the same log: the 
 
 *What D cannot see:* data kept outside the database (it only finds values there that it knows), what is read from how long an answer takes, answers that come out differently from the log (it lists them), and columns the copy keeps, such as dates and states. An answer of one bit
 could by chance stay the same under all four other values of its owner: 1 in 16 for a single request, and much less for a reading of many.
+
+### Fixed in advance: the judge teaches the detector
+
+Written on 2026-12-30, after the code and its unit tests and before it had seen a request of any application. It is no part of the reported run and of nothing the present paper claims.
+
+**The gap.** F found that a detector fitted on one site learns what is unusual on that site. Most attackers on VAmPI, memos and Juice Shop send no payload, and both detectors miss most of them. The judge names them, but a day late.
+**The idea (H).** The judge's verdicts are labels, made by nobody. They say *which request* obtained private data of somebody else, on *this* site. From one day the second detector learns two numbers more: how much more often requests of this form gave data of others away than were made by
+anybody else, and how many different objects a session has asked for where data of others has been seen (`adf/features/taught.py`, `adf/protect/teach.py`). Both weights are at least 0 and are added to the detector as delivered, so it cannot become blinder, whatever stands in the log.
+
+*Closest:* Shadow honeypots (2005) say that what the shadow finds can be used to update the detector, and do not build it. Their shadow finds memory errors, one request at a time; here the label is whose data an answer depended on.
+
+`python -m tools.teach_eval <application> --sessions 3`: two days of the visitors of G with different seeds, development 991_001 and 992_001, kept aside 1_490_000 and 1_500_000. The judge reads the first day, the detectors are compared on the second.
+
+1. *More attackers.* On each application the taught detector catches more of the attack sessions that obtain something than the second as delivered.
+2. *Sooner.* Of the requests that obtain data of others, at most half as many are answered as with the second.
+3. *Nobody honest.* At most 1 in 50 honest sessions of the second day is moved that the second as delivered would not have moved.
+4. *Not only what it was shown.* Each kind of attack is left out of the first day in turn. In total it catches more of the kinds it has not seen than the second as delivered.
+5. *It is the judge that teaches.* The same learning from the second detector's own decisions in place of the verdicts is reported beside it.
+
+The administrator of memos reads other people's data by their office. Whoever runs the site says so once (`--not-hostile`), and so does the evaluation, for this one kind of visitor and no other.
 
 ## 7. Paper outline
 

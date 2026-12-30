@@ -930,9 +930,9 @@ The fake room must also not be recognised by how fast its door opens. Measuring 
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.
 
 Who gets caught does not change, only what they receive. In the final run with scripts nothing private left at
-or after the decision, on both applications. Before, it did in 50 of 1,150 caught sessions on the portal and in 15 of 23 on Juice Shop. What an attacker takes *before* being caught is unchanged, and
+or after the decision, on both applications. Before, it did in 52 of 1,147 caught sessions on the portal and in 13 of 21 on Juice Shop. What an attacker takes *before* being caught is unchanged, and
 one who only walks through other people's numbers can still go unnoticed, unless own view is on. The final run with AI agents is not done:
-[SEM8_PLAN.md](SEM8_PLAN.md), section 5b.
+[SEM8_PLAN.md](SEM8_PLAN.md), section 5c.
 
 ### What "B2 validated" means
 

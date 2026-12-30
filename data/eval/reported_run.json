@@ -312,5 +312,59 @@
   "rehearsal": false,
   "began": "2026-12-30T07:52:17+00:00",
   "exit": null
+ },
+ {
+  "step": "Whose data had left, VAmPI",
+  "command": "tools.breach_eval vampi --sessions 2 --fresh-seeds --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:10:36+00:00",
+  "exit": 0,
+  "seconds": 58
+ },
+ {
+  "step": "Whose data had left, memos",
+  "command": "tools.breach_eval memos --sessions 2 --fresh-seeds --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:11:34+00:00",
+  "exit": 0,
+  "seconds": 143
+ },
+ {
+  "step": "Whose data had left, Juice Shop",
+  "command": "tools.breach_eval juiceshop --sessions 2 --fresh-seeds --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:13:57+00:00",
+  "exit": 0,
+  "seconds": 681
+ },
+ {
+  "step": "The judge, VAmPI",
+  "command": "tools.judge_eval vampi --sessions 2 --fresh-seeds --cases {folder}/judge_cases_vampi.jsonl --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:25:17+00:00",
+  "exit": 0,
+  "seconds": 31
+ },
+ {
+  "step": "The judge, memos",
+  "command": "tools.judge_eval memos --sessions 2 --fresh-seeds --cases {folder}/judge_cases_memos.jsonl --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:25:48+00:00",
+  "exit": 0,
+  "seconds": 105
+ },
+ {
+  "step": "The judge, Juice Shop",
+  "command": "tools.judge_eval juiceshop --sessions 2 --fresh-seeds --cases {folder}/judge_cases_juiceshop.jsonl --out {out}",
+  "commit": "e8d670bc9e45ea73989e182e7062c7c450135e85",
+  "rehearsal": false,
+  "began": "2026-12-30T08:27:33+00:00",
+  "exit": 0,
+  "seconds": 115
  }
 ]

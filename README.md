@@ -66,24 +66,24 @@ semester 7 number can still be reproduced.
 | Part | State (2026-12-30) |
 |---|---|
 | Containment, session linking, live fake database | Built and tested |
-| Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Reported run done: 15 of 23 caught attackers still got private data before, 0 of 23 now |
+| Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Reported run done: 13 of 21 caught attackers still got private data before, 0 of 21 now |
 | `block` arm: a plain refusal on the same decisions | Reported run done with scripts; with AI agents still to come |
 | AI agents as attackers, on both applications | Development runs done |
 | AI agents against own view, live | Development run done: 0 of 60 got a private value of somebody else, 60 of 60 without a defence. What is in a stranger's basket stays true |
 | Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
-| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Off by default. Reported run done: 0 of 4,806 values of others out on Juice Shop, 98% of honest answers unchanged |
-| An attacker with two identities, against own view | It confirmed guesses; repaired. Reported run: 1 of 178, by chance |
-| Own view's proposition as a test: two databases that differ only in others' data | Reported run done: 0 of 1,440 answers differ on each of two applications (289 and 347 without a defence) |
+| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Off by default. Reported run done: 0 of 4,935 values of others out on Juice Shop, 98% of honest answers unchanged |
+| An attacker with two identities, against own view | It confirmed guesses; repaired. Reported run: 1 of 179, by chance |
+| Own view's proposition as a test: two databases that differ only in others' data | Reported run done: 0 of 1,440 answers differ on each of two applications (290 and 368 without a defence) |
 | `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. SQLite only |
-| `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Built. Development runs: all 489 people in 27 attacks named, nobody without reason; searching the answers finds 363. In the third reported run |
-| `python -m adf.protect judge`: who got data of others? It makes all requests of a log again on copies in which half of the people have other data, and names whoever's answers depended on somebody else | Built. Development runs: 52 of 54 attack sessions named that had obtained something, also those that read one record after the other; honest sessions: administrators only, after one fault was repaired. In the third reported run |
-| A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Built, off by default. Development runs: 174 of 180 attackers on the portal (the first: 167), no honest visitor moved on any of four applications (the first: up to 6 of 26). **Weaker** on injections others collected: 705 of 1,270 against 1,037 |
+| `python -m adf.protect breach`: whose data had an attacker got before they were stopped? | Reported run done: of 973 people in 54 attacks 0 missing, 0 named without reason; searching the answers finds 721 |
+| `python -m adf.protect judge`: who got data of others? It makes all requests of a log again on copies in which half of the people have other data, and names whoever's answers depended on somebody else | Reported run done: 52 of 54 attack sessions named that had obtained something, also those that read one record after the other; of 108 honest ones 2 (administrator) |
+| A second detector beside the frozen one (`application.meter: second`). It asks an SQL parser instead of counting words | Off by default. Reported run done: 1,179 of 1,200 attackers on the portal (the first: 1,147), no honest visitor moved on any of four applications (the first: up to 6 of 26). It decides later, and is **weaker** on injections others collected: 1,034 of 1,670 against 1,459 |
 | A large language model as a second judge, on a friend's PC | Tool and guide are ready ([docs/HEAVY_MODEL_ON_A_PC.md](docs/HEAVY_MODEL_ON_A_PC.md)), not run yet |
-| Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired or answered on development seeds ([SEM8_PLAN.md](docs/SEM8_PLAN.md)). In the third reported run |
-| An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 96 of 96 pass (it is semester 7's). Repaired without refitting it: 96 of 96 caught on development seeds. In the third reported run |
+| Four faults the second reported run had shown: speed, O'Brien, too many questions, data already gone | Repaired, and shown in the third reported run ([SEM8_PLAN.md](docs/SEM8_PLAN.md), section 5c) |
+| An attacker who hides an injection behind 1,000 letters of filler or 150 failed logins | Found by us: the frozen meter let 240 of 240 pass (it is semester 7's). Repaired without refitting it: 240 of 240 caught in the third reported run |
 | An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
-| Reported run on fresh seeds | **Done without the AI agents** (30 December 2026, tag `sem8-eval-2`): [all results](docs/SEM8_PLAN.md). The agents need a GPU and are still to come |
+| Reported run on fresh seeds | **Done without the AI agents** (30 December 2026, tag `sem8-eval-3`; after a repair one step again with `sem8-eval-4` and six with `sem8-eval-5`): [all results](docs/SEM8_PLAN.md). The agents need a GPU and are still to come |
 
 ```bash
 python -m tools.run_stack --contain

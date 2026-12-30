@@ -117,7 +117,7 @@ somebody new.
 \subsection{Setting}
 For request $t$ of a session, the detector turns the session's history, the request and the
 application's answer into a probability of attack. A fixed cost table then chooses \act{pass},
-\act{bait} or \act{divert}~\cite{kansal2026pricing}. We change nothing in this detector. Its
+\act{bait} or \act{divert}~\cite{kansal2026pricing}. Its
 weights, costs and thresholds stay as published.
 
 \subsection{Two Rules}
@@ -180,8 +180,7 @@ that decision is to divert.
 \end{proof}
 
 The premise holds in our system, where timing features carry no weight, and must be checked for
-another detector. The proposition is no statement about the detector's own errors. An honest visitor
-whom it diverts is still diverted.
+another detector. It says nothing about the detector's own errors.
 
 One mechanism lies outside the proposition. A session is also followed by the application's own
 login token, so that deleting the proxy's cookie does not free a caught attacker. This can divert a
@@ -221,8 +220,7 @@ mitigation of timing channels~\cite{zhang2011predictive}. One request is now rig
 \subsection{Design}
 \textbf{Applications.} The staff portal of~\cite{kansal2026pricing}, for which the detector was
 built, and OWASP Juice Shop~\cite{juiceshop}, for which it was not. One published bait fits Juice
-Shop's JSON answers, and is invisible there too: in a browser, 16 pages gave the same text,
-document and pixels with it and without it.
+Shop's JSON answers, and changed neither text nor pixels of 16 pages in a browser.
 
 \textbf{Arms.} Table~\ref{tab:arms} lists them. All see the same seeded traffic. A refusal protects the
 same data as the decoy, so what a decoy adds can show only in what the attacker does next.
@@ -246,8 +244,8 @@ Arm & Rule 1 & Rule 2 & Reply once diverted \\
 
 \textbf{Traffic.} Scripted attackers inject, bypass the login or walk through other people's records.
 Honest visitors sign in, search, mistype, and run integrations that request many records in order.
-The code was tagged before the reported run, whose seeds no development run had used. It is the third. The first stopped at a fault in a test script, before we read any result. The second finished and showed
-faults of ours: the decoy's speed, diverted searches for O'Brien, and too many questions (Section~\ref{sec:ownview}). We wrote down what a repair had to reach, repaired them, and ran everything again on unused seeds.
+The code was tagged before the reported run, whose seeds no development run had used. It is the third. The first stopped at a fault in a test script. The second showed
+faults of ours: the decoy's speed, diverted searches for O'Brien, and too many questions (Section~\ref{sec:ownview}). We fixed what a repair had to reach, repaired them, and ran everything again on unused seeds, and seven steps once more after faults in the breach report and in two tests.
 Where a repair changed a number, both are given.
 
 \textbf{Autonomous attackers.} Three open models attack without a script, with at most 25
@@ -391,7 +389,7 @@ a guess, or with a second account that reads what the first has typed, a right g
 \textbf{The proposition as a test.} Counting the values that come out finds only what somebody thought of counting. So we also ran both applications twice,
 with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, among them right and wrong
 guesses, and the answers were compared byte for byte (Table~\ref{tab:ownview}). With own view none of 1440 differed on either application, and none of 192 and 144 after a change.
-A right guess took 0.93 to 1.08 times as long as a wrong one (90\% intervals), and up to 13.8 times without it. One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
+A right guess took 0.93 to 1.11 times as long as a wrong one (90\% intervals), and up to 15.2 times without it. One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
 On development runs this found the filter, with 126 and 89 of 1440 answers, and then a stand-in that depended on
 a count over the values of others (72 of 192 answers after a change). Both are repaired.
 
@@ -451,12 +449,12 @@ misses what left encoded or bit by bit. We ask instead on \emph{whom} the answer
 half of the people have other private values, no two people in the same copies. Whoever's data an answer shows, it changes in exactly their copies, so 12 copies tell 924 people apart. Then the opposite is tried,
 four times: \emph{everybody who is not named} gets other values. Only if no answer changes does the report call itself complete.
 
-In \R{n} attack sessions on three applications, private data of \R{} people had reached the attacker, counted per session at their end. The report named all but \R{}, and \R{} without reason;
-searching found \R{}. (Whole rows count. On development runs we had first counted recognisable values only, and the report rightly named more people.) It took \R{} to \R{} copies and \R{} to \R{}~s (medians per application). It is blind to data outside the database and to what times reveal, and it lists the answers that came out differently this time.
+In 54 attack sessions on three applications, private data of 973 people had reached the attacker, counted per session at their end. The report named all of them and nobody without reason;
+searching found 721. In 108 honest sessions it named nobody without reason. It took 7 to 25 copies and 4 to 48~s (medians per application). It is blind to data outside the database and to what times reveal, and it lists the answers that came out differently this time.
 
 \textbf{Who was it?} The same copies can find the attacker. With own view nothing real leaves, so a verdict may come late. All sessions of a log are repeated together, and one is hostile if its answers, on pages that are not
-public, depend on private data of others. For a visitor who signed in, only copies count in which their own data is unchanged. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of \R{} attack sessions that had obtained something the judge named \R{}, and
-of \R{} honest ones \R{}, \R{all administrators, who read others' data by their office}. On the same logs the two detectors moved \R{} and \R{} of the attackers and \R{} and \R{} of the honest. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, inside the
+public, depend on private data of others. For a visitor who signed in, only copies count in which their own data is unchanged. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of 54 attack sessions that had obtained something the judge named 52, and
+of 108 honest ones 2, both the administrator, who reads others' data by their office. The two attackers it missed had opened only a public page. On the same logs the two detectors moved 20 and 20 of the attackers and 12 and 0 of the honest. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, inside the
 operating system, to stop one program's leak; we judge an application's visitors, many at once and afterwards.
 
 Rail~\cite{chen2014rail} repeats requests on the repaired program and PolicyReplay~\cite{fabbri2010policyreplay} repeats queries under the right policy, so both need to know the fault. XRay~\cite{lecuyer2014xray} finds what an advertisement depends on
@@ -469,7 +467,7 @@ patch decides exactly, for one known bug. Our detector is statistical, and the d
 SunDEW~\cite{sahin2020sundew} and PARALLAX bring the idea to web applications. SunDEW redirects the requests that follow a sprung trap and
 was tried in a contest, without measuring honest visitors or a refusal. PARALLAX moves an IP
 address after one failed login, which the original still answers, and treats whoever signs in correctly as
-benign. Over two months in the wild, moved visitors sent 186 requests on average and others 28. No
+benign. In the wild moved visitors stayed longer, but no
 group was refused, so this does not show what the clone adds. Gingerbread House
 plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
 three gaps, which we address on easier attacks: telling clients apart, honest traffic, and a
