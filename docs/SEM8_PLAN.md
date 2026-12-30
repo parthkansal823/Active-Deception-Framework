@@ -1021,9 +1021,23 @@ program and needs the repair, its own framework and marks set by the developer; 
 2. **JSON nested deeper than Python can follow.** The detector stumbles, and semester 7 decided that a detector that stumbles lets the request through ("fails open"). So a request with some thousand brackets beside the injection was answered and not judged. *Repair:* JSON deeper than
    100 levels is refused at the door, and with containment on an answer that could not be judged is not shown, whatever the reason. *Goal:* no request is answered by the real application unjudged; no honest request of any evaluation is refused.
 
-With this the search for ways past the detector ends. It is frozen, others will be found, and they will be written down and not repaired. What is claimed is what happens after its decision, and own view, which needs none.
+With this the search for ways past *this* detector ends. It is frozen, others will be found, and they will be written down and not repaired (but see F). What is claimed is what happens after its decision, and own view, which needs none.
 
 Own view does not depend on the detector, so neither gets anything out there. Both are measured in the third run (`tools/padded_portal.py`), with the meter as it was beside it.
+
+**F. A second detector** *(written on 2026-12-30, before its code; asked for by the team).* The first one stays: `data/models/meter.json` is not touched, it is the default, and every number of semester 7 and of the paper so far is its own. The second can be chosen instead (`application.meter: second`).
+There are two reasons for it. It should make fewer mistakes. And Proposition 1 says that containment changes no decision of *any* detector whose use of the answer is finite, which so far was tried with one.
+
+*What is wrong with the first.* It counts words that look like SQL, so "select one of the dates from the list" is an attack. It counts characters, so filler dilutes one. It takes some signs of an attack for good ones. And a first injection often does not suffice: on the portal the attack is noticed one or more injections late.
+
+*What the second does instead.* **It asks a parser, not a list of words.** An input is dangerous if it leaves the quotes it is pasted into and what comes out is still SQL. So the proxy pastes it into a few typical places (`= '...'`, `LIKE '%...%'`, inside brackets, as a number) and lets SQLite read the statement without running it. O'Brien leaves the quotes and is not SQL. `x' OR '1'='1`
+is. Filler changes nothing about that. The other signs stay as they are, and **no sign of an attack may ever speak for the visitor**: every weight is at least 0. This is old in principle: Su and Wassermann (POPL 2006) compare the parsed statement inside the application, libinjection looks at token patterns. Ours needs neither the application nor a list of patterns.
+
+*Fitted on:* the portal's traffic of semester 7's generators, on seeds from 700_000 that nothing else uses. *Never fitted on or looked at before the final run:* half of the public collection of libinjection (inputs that others wrote: attacks and harmless texts that look like attacks), chosen by file, and half of its harmless texts.
+
+*Goals, against the first with its limits on (`within_fitted`, names), on the same traffic:* (1) portal: no fewer sessions caught of any kind, and every session that injects is caught; (2) it is caught at the first injection that is valid SQL; (3) no honest session moved on the portal, none of the 80 with long texts, and no more than with the first on
+Juice Shop, VAmPI and memos; (4) filler and failed logins change nothing, without `within_fitted`; (5) Proposition 1 holds with it: not one decision differs between the original order and containment; (6) the held-out inputs of others: more attacks recognised and fewer harmless texts taken for one than with the first.
+*Not a goal:* somebody who reads one record after the other. Honest software does the same, and no reading of single requests tells them apart. Whatever comes out is reported. If a goal is missed, the first stays the recommended one and the paper says why.
 
 **What came of it, on development seeds** (2026-12-30, commits `37ca90a` and after):
 
