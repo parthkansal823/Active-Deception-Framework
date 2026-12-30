@@ -195,8 +195,9 @@ three kinds that had not come on the day it learnt from. The second version leav
 them, except administrators, whom somebody has to name. That was found with visitors we wrote ourselves; people may do things
 we did not think of. Somebody who owns far more than nine of ten people do, and opens all of it at once, can be moved.
 
-**Whoever had it is not whoever published it.** `python -m adf.protect trace` names all visitors who had got what a file contains, and often there are several. What somebody changed during the day is noticed where the old value would
-have been readable in an answer. What was read one yes or no at a time is taken as it was in the morning. New values of that day are not looked for. It knows text and files that are
+**Whoever had it is not whoever published it.** `python -m adf.protect trace` names all visitors who had got what a file contains, and usually there are several (in the reported run
+the one who was meant came first or alone in 147 of 364 files). What somebody changed during the day is noticed where the old value would
+have been readable in an answer. What was read one yes or no at a time, or encoded, is taken as it was in the morning. New values of that day are not looked for. It knows text and files that are
 unchanged, not a screenshot. People who joined while `serve` ran are not in its list of invented ones. A real address can be in the file of another site.
 
 **PostgreSQL** works with all commands. Judge, report and teaching were compared on one application, VAmPI, which has two tables

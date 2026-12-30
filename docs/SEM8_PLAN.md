@@ -1360,6 +1360,23 @@ With these repairs, in development (one visitor of each kind): all 182 files mad
 3. At most 1 in 50 names is that of somebody who, by what their client received, had not had all of it.
 4. Where nobody had it, nobody is named.
 
+**Result on the seed kept aside** (2026-12-30, tag `sem8-eval-10`, one run, `data/eval/trace_*.json`): goals 1 to 3 are met on all three applications, goal 4 on the two where it could be tried.
+
+| Fresh, two visitors of each kind | VAmPI | memos | Juice Shop | Goal |
+|---|---|---|---|---|
+| Visitors; attackers who had obtained something | 42; 16 | 46; 14 | 74; 22 | |
+| Files made from one attacker that name them | **112 of 112** | **98 of 98** | **154 of 154** | 1 met |
+| ... and name them first or alone | 62 | 43 | 42 | reported |
+| Files of two attackers that are explained completely | 48 of 48 | 42 of 42 | 66 of 66 | reported |
+| Honest visitors named who had received nothing of it | 0 | 0 | 0 | 2 met |
+| Names of visitors who had not had all of it | 16 of 1,029 | 0 of 654 | 0 of 1,159 | 3 met |
+| Files from the database: named although nobody had it all | somebody always had | 0 of 30 | 0 of 30 | 4 met on two, says nothing on VAmPI |
+| Judge and all reports | 52 s | 112 s | 532 s | |
+
+All 16 wrong names are the same visitor: they took all passwords in hexadecimal, and one of these had been changed earlier on that day. The value cannot be read in the answer, so it was taken as it had been in the morning ([LIMITATIONS.md](LIMITATIONS.md)). It was left as it is, since a repair would need new seeds.
+On VAmPI several attackers had taken the whole database, so every file made from it fits them, and they are named. That is what the tool says, and no proof that the file is theirs.
+*What it does not say.* Two attackers of each kind came on one day and many took the same, so usually several are named: the median was 5 to 7 on VAmPI, 6 on memos and 4 to 8 on Juice Shop. Only 147 of 364 files name the one who was meant first or alone. It narrows down, and seldom convicts.
+
 ### Fixed in advance: PostgreSQL
 
 Written on 2026-12-30, after a first development run (one visitor of each kind) in which both databases had given the same results in everything below.
