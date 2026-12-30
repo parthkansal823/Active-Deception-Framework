@@ -2299,4 +2299,10 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "four faults of the reported ru
   if nothing changes, the list is complete, and the report says so only then.
 - **The code changed, so there is a third reported run** (rule 4). The second had finished and could have stayed in the paper as it is. But the paper would then describe a program that no longer exists. Both are kept and the paper names both.
   *What is weaker about it:* this run is made after its predecessor was read. The seeds are new, the four applications are not.
+- **The frozen meter can be talked round with filler, and we had not known it.** Length has a negative weight, fitted on inputs of at most 83 characters, and it went on counting without end. A thousand letters in a comment hid a `UNION SELECT` that returned
+  every password hash on the portal. It was open in semester 7 and in both reported runs. The meter keeps its weights. The proxy tells it no longer length than any it was fitted on (`application.longest_input`, 83, off by default). *Rejected:* refitting without the feature, which would make
+  another detector of it and cut the tie to semester 7's numbers; and scoring only the first 83 characters, which hides whatever stands behind them.
+- **A detector that stumbles does not let through any more, with containment on.** NFR-04 of semester 7 says that a bug in the detection must not cost a visitor their answer. That is right for a bug and wrong for a stumble that the visitor causes. JSON nested some thousand levels deep did. Such a
+  body is refused, and an answer that could not be judged is not shown.
+- *Lesson:* a linear score has no idea where its data ended. For every feature with a good sign, ask what happens if somebody sends a thousand times as much of it.
 - *Lesson:* when the report named people whom the "truth" did not have, the truth was wrong and not the report. A measure that is written by the same hand as the method shares its blind spots; reading single cases found it, the totals did not.

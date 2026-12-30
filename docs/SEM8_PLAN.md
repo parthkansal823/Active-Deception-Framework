@@ -207,6 +207,7 @@ Fixed now, before any final number exists.
    |---|---|
    | Portal, scripts | `tools.containment_eval --seeds 20 --fresh-seeds` |
    | Portal, honest searches with an apostrophe | `tools.apostrophe_portal --sessions 20 --fresh-seeds` |
+   | Portal, injections behind filler | `tools.padded_portal --sessions 10 --fresh-seeds` (from the third run on) |
    | Juice Shop, scripts | `tools.twin_eval --sessions 48 --fresh-seeds` |
    | Own view, Juice Shop, suspects moved; and with `--nobody-moved` | `tools.own_view_eval --sessions 12 --shards 4 --fresh-seeds` |
    | Hiding values instead | the same with `--redact` |
@@ -1021,7 +1022,7 @@ program and needs the repair, its own framework and marks set by the developer; 
 
 Own view does not depend on the detector, so neither gets anything out there. Both are measured in the third run (`tools/padded_portal.py`), with the meter as it was beside it.
 
-**What came of it, on development seeds** (2026-12-30, commits `37ca90a` to `796f457`):
+**What came of it, on development seeds** (2026-12-30, commits `37ca90a` to `80f3249`):
 
 | | Reported run 2 | Now, development | Goal |
 |---|---|---|---|
@@ -1035,6 +1036,9 @@ Own view does not depend on the detector, so neither gets anything out there. Bo
 | **D** People whose data an attacker got and whom the report does not name | | **0** of 489 in 27 attacks | 0: met |
 | Named without reason | | 0 | counted |
 | Found by searching the answers for the values in the database | | 363 of 489 | compared |
+| **E** Injections caught on the portal beside 1,000 or 5,000 letters of filler | 0 of 72 with the meter as it was | **72 of 72** | as without filler (12 of 12): met |
+| Sessions that got password hashes of others, of 156 with and without filler | 24 (264 hashes) | **0** | 0 |
+| Honest visitors moved who paste long texts | 20 of 80 | 20 of 80 | no more: met |
 
 *What was changed on the way, so that nobody takes the table for a first try:*
 
@@ -1047,6 +1051,9 @@ Own view does not depend on the detector, so neither gets anything out there. Bo
   That is a change of the measure in our favour, so it is said here; "missing" was 0 before it and after it.
 - **D, "an honest session must give an empty report" is not quite the right rule.** Two honest visitors of memos and three others read private data of strangers because the site shows it to them (the administrator of memos, the host's address). The report says so, and the truth agrees.
   What must hold is that nobody is named without reason.
+
+- **E, the 20 honest visitors** all pasted the one sentence written to be difficult: "Please select one of the dates from the list and order by Friday". The frozen meter takes "select ... from" for SQL, with the limit and without. This is a false alarm of the detector that stays.
+- **E, the filler was found by accident.** The brackets of the second hole were let through on Juice Shop at a depth where nothing stumbled yet. They were simply long. On the unprotected order of things one such request returned 55 private facts there.
 
 *What D cannot see:* data kept outside the database (it only finds values there that it knows), what is read from how long an answer takes, answers that come out differently from the log (it lists them), and columns the copy keeps, such as dates and states. An answer of one bit
 could by chance stay the same under all four other values of its owner: 1 in 16 for a single request, and much less for a reading of many.
