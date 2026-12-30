@@ -52,7 +52,7 @@ SEARCH = "/rest/products/search"
 #: What the search selects in the pinned version. With any other number a UNION only gives an error.
 COLUMNS = 10
 #: Development sessions, and the ones kept aside for the reported run.
-DEV_SEED, FRESH_SEED = 820_000, 1_120_000
+DEV_SEED, FRESH_SEED = 820_000, 1_320_000
 #: Demo accounts Juice Shop documents publicly. Attack and honest sessions use different
 #: ones, because a signed token for one account in one second is the same token.
 ATTACKER = ("jim@juice-sh.op", "ncc-1701", 2)

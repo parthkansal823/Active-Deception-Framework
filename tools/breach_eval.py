@@ -35,7 +35,7 @@ from adf.protect.serve import start_proxy
 from adf.protect.site import Copy, Site, free_ports
 from tools import protect_eval
 
-DEV_SEED, FRESH_SEED = 960_001, 1_330_000
+DEV_SEED, FRESH_SEED = 970_001, 1_330_000
 _HEX = re.compile(r"\b(?:[0-9A-Fa-f]{2}){5,}\b")
 
 
@@ -164,7 +164,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("application", choices=VISITORS)
     ap.add_argument("--sessions", type=int, default=1, help="per kind of visitor")
-    ap.add_argument("--only", default="", help="kinds of visitors, with commas")
+    ap.add_argument("--kinds", default="", help="only these kinds of visitors, with commas")
     ap.add_argument("--at-once", type=int, default=3, help="reports made side by side, five copies each")
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run; use them once")
     ap.add_argument("--learnt", default="", help="a folder to keep the site and what was learnt in, for the next run")
@@ -191,7 +191,7 @@ def main() -> None:
         site.snapshot(source)
         with contextlib.closing(sqlite3.connect(source)) as conn:
             plan = twin.read_plan(conn, overrides=learnt.overrides)
-        met = sessions(args.application, site, plan, source, work, seed, args.sessions, args.only)
+        met = sessions(args.application, site, plan, source, work, seed, args.sessions, args.kinds)
         print(f"{len(met)} sessions ({time.monotonic() - began:.0f}s)", flush=True)
         logs = sorted(work.glob("proxy*.jsonl"))
         with ThreadPoolExecutor(args.at_once) as pool:

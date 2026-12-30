@@ -49,7 +49,7 @@ from tools.timing_equivalence import tost
 from tools.twin_stack import OVERRIDES, OWN_VIEW, proxy_env, start_copy, start_proxy, wait
 from tools.two_identities import KINDS, another
 
-DEV_SEED, FRESH_SEED = 880_000, 1_180_000
+DEV_SEED, FRESH_SEED = 880_000, 1_380_000
 LONGEST = 200
 WORLDS = ("a", "again", "b")
 ARMS = ("none", "hiding", "own_view", "own_view_moves")

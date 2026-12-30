@@ -49,7 +49,7 @@ ARMS = {
               "ADF_CONTAINMENT__LINK_SESSIONS": "true", "ADF_CONTAINMENT__BLOCK": "true"},
 }
 #: Development seeds and the ones kept aside for the reported run.
-DEV_BASE, FRESH_BASE = 810_000, 1_110_000
+DEV_BASE, FRESH_BASE = 810_000, 1_310_000
 HOST = "127.0.0.1"
 
 

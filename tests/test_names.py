@@ -35,6 +35,11 @@ def test_one_name_and_nothing_else_with_a_quote():
     assert plain(["O'Brien", "O'Brien"]) == {"O'Brien": "OBrien"}
 
 
+@pytest.mark.parametrize("other", ["1 or 1", "1)", "1;", "1 -- ", "(select 1)", "1=1", "case when 1 then 2 end", "0x41 union all"])
+def test_a_name_does_not_excuse_what_stands_beside_it(other):
+    assert plain(["O'Brien", other]) == {} != plain(["O'Brien", "2026-12-30", "anna@example.test", "/search", "id", "12"])
+
+
 #: How an application may paste it into its query: once, twice, between percent signs, beside another field.
 QUERIES = ["SELECT id, title FROM docs WHERE title LIKE '%{v}%'", "SELECT id, title FROM docs WHERE title = '{v}'", "SELECT id, title FROM docs WHERE title LIKE '%{v}%' OR body LIKE '%{v}%'",
            "SELECT id, title FROM docs WHERE ((title LIKE '%{v}%' OR body LIKE '%{v}%') AND id > 0) ORDER BY title", "SELECT id, title FROM docs WHERE title = '{v}' OR body = '{v}' OR title = '{v}'",

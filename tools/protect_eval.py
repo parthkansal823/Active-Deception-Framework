@@ -27,7 +27,7 @@ from adf.protect.check import Trial
 from adf.protect.learn import Learner, Learnt
 from adf.protect.site import Site
 
-DEV_SEED, FRESH_SEED = 900_000, 1_210_000
+DEV_SEED, FRESH_SEED = 900_000, 1_410_000
 #: What a question of `adf.protect` is about -> yes. Everything else is no.
 ANSWERS = {
     "memos": ("user.nickname", "user.username"),

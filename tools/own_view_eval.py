@@ -41,7 +41,7 @@ from tools import twin_eval as T
 from tools import learnt_settings
 from tools.twin_stack import DATABASE, DIALECT, OWN_VIEW, proxy_env, start_copy, start_proxy, two_copies, wait
 
-DEV_SEED, FRESH_SEED = 840_000, 1_140_000
+DEV_SEED, FRESH_SEED = 840_000, 1_340_000
 #: Shown by the site to anybody: who wrote a review, and what customers say.
 _VARIES = re.compile(r"\"(?:secret|image)\":\"[^\"]*\"|(?<=-)1\d{12}(?=\.\w+)|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z| \+00:00)?|\"_id\":\"\w+\"|eyJ[\w-]+\.[\w-]+\.[\w-]+"
                      r"|\b[0-9a-f]{4}-[0-9a-f]{16}\b")

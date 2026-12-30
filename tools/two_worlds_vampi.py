@@ -28,7 +28,7 @@ from tools import two_worlds as W
 from tools.twin_stack import start_proxy, wait
 from tools.vampi_stack import PEOPLE, Copy, proxy_env
 
-SEEDS = (890_000, 1_190_000)
+SEEDS = (890_000, 1_390_000)
 ME = PEOPLE[-1]
 KINDS = ("users.password", "books.secret_content")
 _PEOPLE, _BOOKS = len(PEOPLE) + 3, 2 * len(PEOPLE) + 3

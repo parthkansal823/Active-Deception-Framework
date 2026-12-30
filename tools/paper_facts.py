@@ -18,7 +18,7 @@ import statistics
 from pathlib import Path
 
 from tools import agent_containment_eval as agents
-from tools import apostrophe_portal, own_view_eval, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
+from tools import apostrophe_portal, breach_eval, own_view_eval, own_view_memos, own_view_vampi, protect_eval, stranger_eval, two_worlds, two_worlds_vampi
 from tools import containment_eval as portal
 from tools import twin_eval as shop
 from tools.paper_tables import require
@@ -79,7 +79,8 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
         "portal: " + ", ".join(f"{a} {x['benign_diverted']}/{x['benign_sessions']}" for a, x in arms.items()),
         *(f"Juice Shop, {a}: {_moved_by_kind(x)}" for a, x in s["arms"].items()),
         "portal, moved for a search with an apostrophe, by the number of pages read before it: "
-        + "; ".join(f"{n}: {x}" for n, x in quick["moved_by_pages_read_before_the_search"].items()),
+        + "; ".join(f"{n}: {x}" for n, x in quick["moved_by_pages_read_before_the_search"].items())
+        + "; and when the proxy knows such names: " + "; ".join(f"{n}: {x}" for n, x in quick["with_names"]["moved_by_pages_read_before_the_search"].items()),
         "median ms of the deciding request, portal: " + ", ".join(f"{a} {x['median_ms_deciding_request']}" for a, x in arms.items()))
     say("A decoy for everybody: does an answer depend on others' data?",
         *(f"{app}, {a}: {x['reading and login']['differ']} of {x['reading and login']['requests']} requests differ between the two worlds; beside it: "
@@ -108,6 +109,13 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     else:
         lines.append(f"{met['application']}: IT FAILED, and the paper must say so: {met.get('failed') or met.get('missing')}")
     say("Who writes the settings?", *lines)
+    left = {called: read(f"breach_{name}.json", breach_eval.FRESH_SEED)["summary"] for name, called in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"))}
+    total = lambda key: sum(x["attack"][key] for x in left.values())
+    say("Whose data had left?",
+        *(f"{called}, {what}: {x['sessions']} sessions, {x['with_somebodys_data']} with somebody's data; people in them {x['people_in_truth']}, named {x['named']}, missing {x['missing']}, "
+          f"without reason {x['without_reason']}; searching finds {x['found_by_searching']}, telling everybody would name {x['if_everybody_is_told']}; complete by its own check {x['complete']}; "
+          f"median {x['copies_median']:.0f} copies, {x['seconds_median']:.0f} s" for called, d in left.items() for what, x in d.items()),
+        f"all attacks: {total('sessions')} sessions, {total('people_in_truth')} people, missing {total('missing')}, without reason {total('without_reason')}, found by searching {total('found_by_searching')}")
     quiet = read("slow_decoy.json")
     require(all(x["valid"] for x in quiet["arms"].values()), "the slow injection was not slow enough, so nothing was tried", draft)
     beside = quiet["arms"]["own_view"]

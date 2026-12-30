@@ -31,7 +31,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-TAG = "sem8-eval-2"
+TAG = "sem8-eval-3"
 #: What must not change between the tag and the run.
 CODE = ("adf", "target_app", "decoy_app", "config", "tools", "data/models")
 
@@ -76,6 +76,9 @@ STEPS = [
     Step("Settings nobody wrote, memos", "protect/protect_memos_answered.json", _BY_ITSELF.format("memos", 3), _BY_ITSELF_SMALL.format("memos"), "memos"),
     Step("Settings nobody wrote, VAmPI", "protect/protect_vampi_answered.json", _BY_ITSELF.format("vampi", 2), _BY_ITSELF_SMALL.format("vampi"), "vampi"),
     Step("Settings nobody wrote, Juice Shop", "protect/protect_juiceshop_answered.json", _BY_ITSELF.format("juiceshop", 4), _BY_ITSELF_SMALL.format("juiceshop"), "juiceshop"),
+    *(Step(f"Whose data had left, {called}", f"breach_{name}.json", f"tools.breach_eval {name} --sessions 2 --fresh-seeds --out {{out}}",
+           f"tools.breach_eval {name} --kinds {kinds} --out {{out}}", name)
+      for name, called, kinds in (("vampi", "VAmPI", "encoded_dump,blind,signs_in"), ("memos", "memos", "read_by_writing,files,signs_in"), ("juiceshop", "Juice Shop", "encoded_dump,blind,shop"))),
     # one size only: twelve people who join. That it fails is a result too, and is written into the file
     Step("An application it was not made with, Vikunja", "stranger.json", "tools.stranger_eval --fresh-seeds --out {out}", "tools.stranger_eval --out {out}", "vikunja"),
     # full size in the rehearsal too: it has no seeds. The arms `..._as_before` show that the attack works if nothing is done about it
