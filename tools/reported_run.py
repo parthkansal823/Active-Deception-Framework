@@ -2,11 +2,12 @@
 The reported run of the second paper, all of it that needs no GPU, in one command (docs/SEM8_PLAN.md, section 5).
 
 The kept-aside seeds can be used once. The first run, tagged `sem8-eval`, used up 910_000 to 1_020_000 and stopped in three steps, so this one
-has others (docs/SEM8_PLAN.md, section 5). The whole chain is rehearsed first, on development seeds and small:
+has others (docs/SEM8_PLAN.md, section 5). If a later repair touches some of the steps, their results are put aside, their seeds changed, and only
+they are open again. The whole chain is rehearsed first, on development seeds and small:
 
     python -m tools.reported_run --rehearse       # a quarter of an hour on an otherwise idle machine; ends with the paper's tables and
                                                   # sentences, marked as drafts
-    git tag sem8-eval-2
+    git tag sem8-eval-4
     python -m tools.reported_run --check          # says what is missing, runs nothing
     python -m tools.reported_run
 
@@ -32,7 +33,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-TAG = "sem8-eval-3"
+TAG = "sem8-eval-4"
 #: What must not change between the tag and the run.
 CODE = ("adf", "target_app", "decoy_app", "config", "tools", "data/models")
 
@@ -183,7 +184,7 @@ def main() -> None:
     ap.add_argument("--into", type=Path, help="folder of results; default data/eval, for a rehearsal a new temporary one")
     args = ap.parse_args()
     into = args.into or Path(tempfile.mkdtemp(prefix="adf-rehearsal-") if args.rehearse else "data/eval")
-    wrong = missing(STEPS)
+    wrong = missing([s for s in STEPS if not is_done(s, into)])
     if not args.rehearse and (fault := code_is_tagged()):
         wrong.append(fault)
     if args.check:

@@ -35,7 +35,7 @@ from adf.protect.serve import start_proxy
 from adf.protect.site import Copy, Site, free_ports
 from tools import protect_eval
 
-DEV_SEED, FRESH_SEED = 970_001, 1_330_000
+DEV_SEED, FRESH_SEED = 970_001, 1_450_000
 _HEX = re.compile(r"\b(?:[0-9A-Fa-f]{2}){5,}\b")
 
 
@@ -91,7 +91,9 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
             out |= _rows_in(r.json(), inv, by_key)
         text = twin.words_of(r)
         text = "\n".join([text, _opened(text), *(bytes.fromhex(h).decode("utf-8", "replace") for h in _HEX.findall(text))])
-        cells = [c for v in set(inv.people.pattern.findall(text)) if v not in typed and v not in mine for c in inv.people.of_value[v]]
+        # a value that several people have, such as an address of the network, names none of them: the row it is in does (_rows_in)
+        one = lambda v: len({inv.people.owner.get(t, {}).get(row) for t, _, row in inv.people.of_value[v]}) == 1
+        cells = [c for v in set(inv.people.pattern.findall(text)) if v not in typed and v not in mine and one(v) for c in inv.people.of_value[v]]
         if file := inv.people.files.get(r.content):
             cells.append(file)
         out |= {inv.unit_of[c] for c in cells if c in inv.unit_of}

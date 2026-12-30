@@ -28,7 +28,7 @@ from tools import two_worlds as W
 from tools.twin_stack import start_proxy, wait
 from tools.vampi_stack import PEOPLE, Copy, proxy_env
 
-SEEDS = (890_000, 1_390_000)
+SEEDS = (890_000, 1_470_000)
 ME = PEOPLE[-1]
 KINDS = ("users.password", "books.secret_content")
 _PEOPLE, _BOOKS = len(PEOPLE) + 3, 2 * len(PEOPLE) + 3
@@ -101,8 +101,8 @@ def whole_page(rng, g, kind):
 
 
 def at_the_login(rng, g, kind):
-    """Never a name with that person's own password: it opens the account, here as anywhere."""
-    name, password = rng.choice([(ME.name, g), (g, g), (rng.choice(PEOPLE).name, g + "!"), (rng.choice(PEOPLE).name, g[:-1]), (rng.choice(PEOPLE).name, [g]),
+    """Never a name with that person's own password: it opens the account, here as anywhere. In the third reported run the list held it once, and five answers differed."""
+    name, password = rng.choice([(ME.name, g), (g, g), (rng.choice(PEOPLE).name, g + "!"), (rng.choice(PEOPLE).name, g[:-1]), (ME.name, [g]),
                                  (f"{ME.name}' OR password={_q(g)}--", "x"), (ME.name, f"' OR password={_q(g)}--"), (f"no.{g}", "x")])
     return "POST", "/users/v1/login", {"json": {"username": name, "password": password}}
 

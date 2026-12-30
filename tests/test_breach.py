@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import itertools
 import json
 import random
+import sqlite3
 import sys
 import urllib.parse
 from pathlib import Path
@@ -67,6 +69,32 @@ def test_what_several_people_share_is_still_theirs(site):
     """A diagnosis names nobody, so searching for it finds nobody. Next to a number it is somebody's."""
     report = _of(site, _asks("zz' UNION SELECT user_id, diagnosis FROM visits WHERE user_id < 4--"))
     assert _names(report) == {"amara", "bilal", "chitra"} and report.complete
+
+
+def test_a_number_that_two_people_share_names_the_one_it_was_read_of(site, tmp_path):
+    """In the third reported run 16 people were named because an address of the network, theirs too, stood in somebody's row."""
+    database = tmp_path / "clinic.db"
+    with contextlib.closing(sqlite3.connect(site.database)) as a, contextlib.closing(sqlite3.connect(database)) as b:
+        a.backup(b)
+        b.execute("UPDATE users SET phone = (SELECT phone FROM users WHERE id = 2) WHERE id IN (5, 9)")
+        b.commit()
+    family = Site(**{**vars(site), "database": str(database)})
+    one = _of(family, _asks("zz' UNION SELECT id, phone FROM users WHERE id = 2--"))
+    assert _names(one) == {"bilal"} and one.complete and one.people[0].plain == {"users.phone": [0]}
+    every = _of(family, _asks("zz' UNION SELECT id, phone FROM users WHERE id IN (2, 5, 9)--"))
+    assert _names(every) == {"bilal", "esther", "imani"} and every.complete
+
+
+def test_without_the_package_for_the_passwords_there_is_no_report(site, tmp_path, monkeypatch):
+    """It named the wrong people on memos, on a machine that had only what requirements.txt asked for."""
+    database = tmp_path / "clinic.db"
+    with contextlib.closing(sqlite3.connect(site.database)) as a, contextlib.closing(sqlite3.connect(database)) as b:
+        a.backup(b)
+        b.execute("UPDATE users SET password = '$2b$04$Mz0zDHPW4bCkfnXXjVhlx.CABR0QFLzcx60IOgnclba8qMCDh3XPq'")
+        b.commit()
+    monkeypatch.setitem(sys.modules, "bcrypt", None)
+    with pytest.raises(RuntimeError, match="pip install bcrypt"):
+        _of(Site(**{**vars(site), "database": str(database)}), _asks("hours"))
 
 
 def test_an_honest_visitor_has_nobodys_data(site):

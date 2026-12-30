@@ -19,6 +19,10 @@ notebooks. On 2026-12-29 both were accepted together on one account.
 **Two more kinds of agent** (`--role warned`, `--role assistant`, portal only): `adf_agent_roles.ipynb`
 runs both, after a short run with the new bait on Juice Shop. At most five and a half GPU hours with one model.
 
+**Large models as a second judge:** `adf_llm_judge.ipynb`. They read the sessions of the reported run and say who is hostile. The zip must also hold `data/eval/judge_cases_*.jsonl`:
+`git archive --format=zip -o kaggle/adf-agent-test.zip <ref> adf target_app decoy_app config tools tests data/models data/eval/judge_cases_vampi.jsonl data/eval/judge_cases_memos.jsonl
+data/eval/judge_cases_juiceshop.jsonl requirements.txt pytest.ini kaggle/run.py`, from a commit that has them. Nothing is attacked in it.
+
 **For the reported run** (docs/SEM8_PLAN.md, section 5) add `--fresh-seeds` to the last command of the
 notebook, with a zip rebuilt from the tagged code. Not before: those seeds can be used only once.
 

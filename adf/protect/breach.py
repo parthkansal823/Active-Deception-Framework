@@ -41,7 +41,7 @@ from pathlib import Path
 
 import httpx
 
-from adf.decoy import let_in, twin
+from adf.decoy import let_in, stored_password, twin
 from adf.decoy.credential import honey_password
 from adf.decoy.twin import Plan, _q
 from adf.protect.learn import _JWT, _LATE, Browser, Learnt, People, make_twin
@@ -296,6 +296,9 @@ class Investigation:
                     open_ |= {(t, c, r) for (t, c), rows in let_in.rows(conn, self.plan, [rule], k).items() for r in rows}
             values = {(t.name, c, row[0]): v for t in self.plan.tables.values() if t.personal and (cs := [c for c, k in t.kinds.items() if k != "keep"])
                       for row in conn.execute(f"SELECT rowid, {', '.join(map(_q, cs))} FROM {_q(t.name)}") for c, v in zip(cs, row[1:], strict=True) if v not in (None, "")}
+        one = {str(v)[:4]: str(v) for (t, c, _), v in values.items() if self.plan.tables[t].kinds[c] == "password"}
+        if package := next(filter(None, map(stored_password.needs_a_package, one.values())), ""):
+            raise RuntimeError(f"the passwords of this site are stored with {package}: pip install {package}. Without it nobody could sign in on the copies, and the names would be wrong")
         known = {str(values[cell]) for cell in open_ if cell in values}             # shown to everybody in one place: no secret in another
         secret = lambda v: isinstance(v, bytes) or str(v) not in known and not (len(str(v)) >= 5 and (str(v) in typed or str(v) in public))
         self.units: dict[object, set[Cell]] = defaultdict(set)
@@ -539,17 +542,22 @@ class Investigation:
         return out
 
     def _readable(self, first, changed, report: Breach) -> dict[object, dict[str, list[int]]]:
-        """Private values that stand in an answer as they are, and are gone when their owner has another one."""
+        """Private values that stand in an answer as they are, and are gone when their owner has another one. A value that several people have
+        (an address of the network, a family's phone) does not say whose it was: who that is comes out when each of them is changed."""
         found: dict = defaultdict(lambda: defaultdict(list))
+        self.shared: dict = defaultdict(lambda: defaultdict(list))
         typed = "\n".join(s.text() for s in self.sent)
         for i, r in enumerate(first):
             said = lambda x: set(self.people.pattern.findall(twin.words_of(x))) if self.people.of_value and x.status_code < 400 else set()
             gone = said(r) - set.intersection(*(said(w[i]) for w in changed))
             for v in said(r):
+                several = len({self.people.owner.get(t, {}).get(row) for t, _, row in self.people.of_value[v]}) > 1
                 for cell in self.people.of_value[v]:
                     if (unit := self.unit_of.get(cell)) is None:
                         continue
-                    if v in gone:
+                    if several:
+                        self.shared[unit][f"{cell[0]}.{cell[1]}"].append(i)
+                    elif v in gone:
                         found[unit][f"{cell[0]}.{cell[1]}"].append(i)
                     elif v not in typed and v not in self.made and self.plan.tables[cell[0]].kinds[cell[1]] not in ("text", "path", "number"):
                         if (place := f"{cell[0]}.{cell[1]}") not in report.outside.setdefault(unit, []):
@@ -560,6 +568,11 @@ class Investigation:
 
     def _describe(self, report: Breach, found: dict, sure: set, possible: set, differs: dict) -> None:
         """What had left of whom. For those nobody can read it of, the same again with columns instead of people."""
+        for u in sure:                  # beside what is only theirs, or in an answer that changes with them
+            theirs = self.depends[u] | {i for at in found.get(u, {}).values() for i in at}
+            for place, at in self.shared.get(u, {}).items():
+                if seen := theirs & set(at):
+                    found[u][place] += seen
         people = {u: Person(u, self._called(u), {p: sorted(set(at)) for p, at in found.get(u, {}).items()}, certain=u in sure) for u in sorted(sure | possible, key=str)}
         if hidden := [p for p in people.values() if not p.plain]:
             cells = {c for p in hidden for c in self.units[p.key]}

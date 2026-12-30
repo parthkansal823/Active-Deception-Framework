@@ -54,6 +54,11 @@ def is_known(stored: str) -> bool:
         _BCRYPT.fullmatch(stored) is not None and _stored("", stored) is not None)
 
 
+def needs_a_package(stored: str) -> str:
+    """The name of the package without which this one cannot be checked, or nothing."""
+    return "bcrypt" if _BCRYPT.fullmatch(stored) is not None and not is_known(stored) else ""
+
+
 def salt_of(stored: str) -> str:
     return next((m[m.lastindex] for x in (_PBKDF2_HEX, _PBKDF2_B64, _SCRYPT, _BCRYPT) if (m := x.fullmatch(stored))), "")
 

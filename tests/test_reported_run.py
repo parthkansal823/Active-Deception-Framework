@@ -45,12 +45,13 @@ def test_seeds_do_not_meet():
 
 
 def test_the_seeds_of_earlier_reported_runs_are_not_used_again():
-    """The first stopped in three steps on 2026-12-30. The second finished; then four faults it had shown were repaired. Only the AI agents (930_000) had not run on theirs."""
-    spent = {910_000, 920_000, *range(940_000, 1_030_000, 10_000), 1_110_000, 1_120_000, *range(1_140_000, 1_230_000, 10_000)}
+    """The first stopped in three steps on 2026-12-30. The second finished; then four faults it had shown were repaired. After the third, two were, and the seven steps
+    they concern have new seeds. Only the AI agents (930_000) had not run on theirs."""
+    spent = {910_000, 920_000, *range(940_000, 1_030_000, 10_000), 1_110_000, 1_120_000, *range(1_140_000, 1_230_000, 10_000), 1_330_000, 1_390_000, 1_440_000}
     now = {portal.FRESH_BASE, two_worlds_vampi.SEEDS[1], *(m.FRESH_SEED for m in (shop, own_view_eval, own_view_vampi, two_identities, apostrophe_portal, two_worlds, own_view_memos,
                                                                                 protect_eval, stranger_eval, breach_eval, padded_portal, judge_eval, agents))}
     assert len(now) == 15 and all(abs(a - b) >= 10_000 for a in now for b in spent | now if a != b) and not now & spent
-    assert R.TAG not in ("sem8-eval", "sem8-eval-2"), "those stay where they are"
+    assert R.TAG not in ("sem8-eval", "sem8-eval-2", "sem8-eval-3"), "those stay where they are"
 
 
 def test_a_newcomer_fills_every_field_with_what_belongs_in_it():

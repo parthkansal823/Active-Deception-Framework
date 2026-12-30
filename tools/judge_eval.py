@@ -29,7 +29,7 @@ from adf.proxy.proxy import METERS
 from adf.schema import Record
 from tools import breach_eval, memos_stack, protect_eval, twin_stack, vampi_stack
 
-DEV_SEED, FRESH_SEED = 990_001, 1_440_000
+DEV_SEED, FRESH_SEED = 990_001, 1_460_000
 #: Own view's list for each application, as it stood before the judge was written.
 PAGES = {"vampi": vampi_stack, "memos": memos_stack, "juiceshop": twin_stack}
 

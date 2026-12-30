@@ -199,7 +199,7 @@ uses are still the portal's.
 Fixed now, before any final number exists.
 
 1. **Rehearse, then tag.** `python -m tools.reported_run --rehearse` runs everything below that needs no GPU, small and on development seeds, up to the paper's
-   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-3` (`sem8-eval` and `sem8-eval-2` are the earlier runs, see below).
+   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-4` (`sem8-eval`, `sem8-eval-2` and `sem8-eval-3` are the earlier runs, see below).
 2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used. **`python -m tools.reported_run` does the whole first table.** It refuses
    to start on code that differs from the tag, does not repeat a finished step, and writes down every attempt, also a failed one (`data/eval/reported_run.json`).
 
@@ -249,6 +249,20 @@ Fixed now, before any final number exists.
 
    **The third (tag `sem8-eval-3`).** The second had finished, and its results showed four faults that could be repaired (section "four faults of the reported run, and a breach report"). The code changed, so rule 4 applies: all steps again, on seeds that are 200_000 higher, and
    the breach report on 1_330_000 and the judge on 1_440_000. This is a run made *after* reading results, unlike the second. What was to be reached was written down before the code, both runs are kept, and the paper gives the old number beside the new one wherever a repair changed it.
+
+   **Seven steps of the third again (tag `sem8-eval-4`).** All 32 steps of the third finished (`12fb235` holds them as they came out), and two results were not what they should be:
+
+   - *The breach report named 16 people without reason*, in one honest session on Juice Shop. All of them had been online from the same address of the network, and the visitor had read that address in the row of a seventeenth. The report took a value that several
+     people have for the data of each of them. **Repaired in `adf/protect/breach.py`:** such a value names nobody by itself; who it was read of comes out when each person's data is changed, as with everything that cannot be read. The evaluation had the same
+     mistake in what it calls the truth: where one such row was read, it counted everybody with that address. Repaired in `tools/breach_eval.py`; the judge's evaluation uses the same truth.
+   - *Five answers of 1,440 differed between the two worlds on VAmPI* when suspects are moved. No fault of the framework: the test is never to send somebody's name with that person's own password, because that opens the account anywhere, and once it did, by chance, with the
+     password in a list. From then on that visitor read, rightly, the data of the account they had opened. The five answers are the ones after it, in the same session, and come out again each time. Repaired in `tools/two_worlds_vampi.py`: the password in a list goes with the visitor's own name.
+
+   *Found on the way:* the repair was tried on a machine that had only what `requirements.txt` asks for, and there the report on memos named the wrong people. memos stores passwords with bcrypt, the package for it was a remark in a comment, and without it nobody can sign in on
+   the copies. It is in `requirements.txt` now, and the report and the judge stop with a sentence instead of going on without it. The reported runs had the package.
+
+   Written down before the seven steps ran again: nobody missing and nobody without reason in any session of the three applications, and 0 of 1,440 on VAmPI in both arms with own view. Whatever comes out is reported. The steps are the three breach reports (seed 1_450_000), the three of the
+   judge (1_460_000) and two worlds on VAmPI (1_470_000); the other 25 do not run a line that changed. Their first results are kept in `data/eval/reported_run_third/`, and the paper says that there was a repair.
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
