@@ -2280,4 +2280,6 @@ The numbers are in [SEM8_PLAN.md](SEM8_PLAN.md), "a decoy that is made slow".
   number (`tools/own_view_eval.py`, `newcomer`; it picked from a set, so it went well in one process and not in another). *Rejected:* starting the three steps again until the order happens to be right, which needs no change
   of the code but hides a fault; and repairing it while keeping the other 18, which would mix two versions of the code in one table. Rule 4 had been written for this. Nobody had read a result when it was decided.
   *Lesson:* a rehearsal with 2 visitors of a kind tries the chain, not the visitors. One in twenty-five of these numbers has a 98 in it. A run in full size on development seeds would have found it.
+- **The second reported run finished**, 21 of 21, and says what the first had said ([SEM8_PLAN.md](SEM8_PLAN.md), section 5b). In the paper, beside the good numbers: the decoy's speed is within the limits fixed for it, and still one request
+  tells it in 88% of cases on the worst page. A limit that is passed is no proof that nobody notices.
 - **A copy that does not answer still closes the site.** It was asked once more whether it should, since that costs availability. It stays: an error for some seconds can be explained to people, their data in a stranger's hands cannot.

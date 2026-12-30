@@ -5,7 +5,8 @@
 > AI-assisted text before submitting.
 >
 > The six-page IEEE version is `latex/main.tex`. Change the wording there; this file keeps the
-> longer explanations.
+> longer explanations. **Since 30 December 2026 the reported numbers are in `main.tex`** and in `docs/SEM8_PLAN.md`,
+> section 5b, except those of the AI agents. The `[R: ...]` marks below were left where they stood.
 >
 > `[R: ...]` marks a number that must come from the reported run on fresh seeds. No
 > development number may be put in its place. `[CHECK]` marks a claim about another paper

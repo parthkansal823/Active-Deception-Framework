@@ -252,6 +252,32 @@ Fixed now, before any final number exists.
 4. If the code changes after that run, say so and use new seeds again.
 5. Do not change the cost table, meter or bait rates. They are still the semester 7 freeze.
 
+## 5b. Results of the reported run (30 December 2026)
+
+Tag `sem8-eval-2`, 21 of 21 steps, each started once (`data/eval/reported_run.json`), 34 minutes. Everything that needs no GPU; the AI agents are still to come. These numbers are in the paper.
+
+| Question | Result |
+|---|---|
+| Caught sessions that still received private data at or after the decision, portal | Original order **50 of 1,150** (550 facts); each rule alone, both, and refusing: **0 of 1,150** |
+| The same, Juice Shop | **15 of 23**; with both rules **0 of 23** |
+| What containment cannot change | Portal: 475 facts before the decision, 139 to attackers never caught. Juice Shop: 909 to attackers never caught (25 of 48 sessions) |
+| Paired sessions decided differently | **0** of 8,000 pairs (2,000 sessions in four arms) |
+| Honest sessions moved | Portal 0 of 800. Juice Shop 24 of 48; 12 of 48 when the proxy knows the login page, all of them a first search with an apostrophe |
+| Values of strangers out, own view, nobody moved | Juice Shop **0** of 4,806, VAmPI **0** of 11,117, memos **0** of 5,658 (there with suspects moved) |
+| Honest answers unchanged, own view | Juice Shop 1,398 of 1,410 (99.1%; the gate was 99) and 972 of 1,008 in the third set; VAmPI 888 of 888; memos 1,103 of 1,164 |
+| Hiding values instead | 564 values out (all from the encoded dump), the real hash read blind in 23 of 24 sessions; honest answers 1,404 of 1,410 and 972 of 1,008 |
+| Guesses confirmed by two identities | 1 of 178 with own view, a town drawn from a short list, as frequent for wrong guesses; hiding 16 of 178 |
+| Answers that depend on others' data | Own view **0** of 1,440 on each application; without it 289 and 347. The page that says whether an account exists: 82 of 180 with it and without |
+| Settings nobody wrote | 0 values out on all four. Honest answers, no question answered: Juice Shop 92.3%, VAmPI 86.5%, memos 87.5%, Vikunja 96 of 96; answered: 96.2%, 100%, 94.8% |
+| A decoy that is made slow | 50, 50, 50 values without the repair; 0, 0, 0 with it. The honest visitor got 25 of 25 pages here (24 in two rehearsals) |
+| Can the decoy be told by its speed? | All intervals within the limits (0.87 to 1.10). But one request told it on the portal's worst page in 88% of cases, on Juice Shop's in 72% |
+| Median times | Deciding request 7.3 ms, contained 9.7. Own view: reading 6.9 ms against 7.1, changes 20.0 against 15.3 |
+
+**Beside the first run**, whose 18 finished steps were read only after this one: every conclusion is the same. Portal 46 of 1,155 leaked in the original order and 0 contained, Juice Shop 13 of 21 and 0 of 21; own view 0 values out
+everywhere, 0 of 1,440 answers; hiding confirmed the same 16 guesses. The largest difference is in small groups: honest visitors moved for an apostrophe after five pages, 6 of 20 then and 2 of 20 now.
+
+**What it does not say.** Scripts repeat a few behaviours, so 1,150 sessions are not 1,150 different attackers. The four applications are those own view was repaired on.
+
 ## 6. Work left, in order
 
 1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:

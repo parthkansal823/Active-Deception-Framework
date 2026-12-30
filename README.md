@@ -66,18 +66,18 @@ semester 7 number can still be reproduced.
 | Part | State (2026-12-30) |
 |---|---|
 | Containment, session linking, live fake database | Built and tested |
-| Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Built, development runs done |
-| `block` arm: a plain refusal on the same decisions | Built, development runs done |
+| Second application, OWASP Juice Shop, with a generated decoy and its own certified bait | Reported run done: 15 of 23 caught attackers still got private data before, 0 of 23 now |
+| `block` arm: a plain refusal on the same decisions | Reported run done with scripts; with AI agents still to come |
 | AI agents as attackers, on both applications | Development runs done |
 | AI agents against own view, live | Development run done: 0 of 60 got a private value of somebody else, 60 of 60 without a defence. What is in a stranger's basket stays true |
 | Warned attackers and honest AI assistants | Development run done: 2 of 20 honest assistants were diverted |
-| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Built, off by default, development runs on four applications done |
-| An attacker with two identities, against own view | Development run done. It confirmed guesses; repaired |
-| Own view's proposition as a test: two databases that differ only in others' data | Development runs done: 0 of 1,440 answers differ on each of two applications (302 and 326 without a defence) |
-| `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Built. Development runs on four applications: 0 values of others got out. SQLite only |
+| Own view, a decoy for everybody: each visitor sees their own data as it is and invented data for everybody else | Off by default. Reported run done: 0 of 4,806 values of others out on Juice Shop, 98% of honest answers unchanged |
+| An attacker with two identities, against own view | It confirmed guesses; repaired. Reported run: 1 of 178, by chance |
+| Own view's proposition as a test: two databases that differ only in others' data | Reported run done: 0 of 1,440 answers differ on each of two applications (289 and 347 without a defence) |
+| `python -m adf.protect`: own view for a website nobody has described. It learns the settings on copies and tries them | Reported run done on four applications: 0 values of others got out. SQLite only |
 | An attacker who makes the decoy slow | Found by us: the real site answered then, 50 private values. Repaired: 0, and a 503 while the decoy does not answer |
 | Test that the decoy cannot be told by its speed | Passed after three repairs |
-| Reported run on fresh seeds | **Not done.** No semester 8 number is final yet. `python -m tools.reported_run` does the part without a GPU; its rehearsal passes |
+| Reported run on fresh seeds | **Done without the AI agents** (30 December 2026, tag `sem8-eval-2`): [all results](docs/SEM8_PLAN.md). The agents need a GPU and are still to come |
 
 ```bash
 python -m tools.run_stack --contain

@@ -923,10 +923,10 @@ over in the same moment; only the *next* request went to the fake room. Semester
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired.
 
-Who gets caught does not change, only what they receive. In development runs with scripts nothing private left at
-or after the decision, on both applications. What an attacker takes *before* being caught is unchanged, and
-one who only walks through other people's numbers can still go unnoticed. The final run is not done:
-[SEM8_PLAN.md](SEM8_PLAN.md).
+Who gets caught does not change, only what they receive. In the final run with scripts nothing private left at
+or after the decision, on both applications. Before, it did in 50 of 1,150 caught sessions on the portal and in 15 of 23 on Juice Shop. What an attacker takes *before* being caught is unchanged, and
+one who only walks through other people's numbers can still go unnoticed, unless own view is on. The final run with AI agents is not done:
+[SEM8_PLAN.md](SEM8_PLAN.md), section 5b.
 
 ### What "B2 validated" means
 
