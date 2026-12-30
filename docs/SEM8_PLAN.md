@@ -1011,6 +1011,16 @@ also as one bit of a blind reading. Each person belongs to half of the groups, n
 an honest session must give an empty one. People named too many are counted. It is compared with searching the answers for known values, and with naming everybody. *Closest:* Rail (OSDI 2014) makes the requests again on a repaired
 program and needs the repair, its own framework and marks set by the developer; XRay (USENIX Security 2014) uses overlapping groups to find what an advertisement depends on.
 
+**E. Two ways past the detector** *(written on 2026-12-30 after A to D, when the code was read once more before the third run; a few single tries had been made, no measurement).*
+
+1. **Padding.** The frozen meter takes long input for a sign of an honest visitor: the length of the input has a negative weight, and it was fitted on inputs of at most 83 characters. Beyond that the weight goes on counting. A `UNION SELECT` with 1,000 letters in a comment was
+   let through on the portal and returned all 12 password hashes. In semester 7 and in both reported runs this was open and nobody had tried it. The meter stays frozen. *Repair:* the proxy tells it no longer length than any it was fitted on (`application.longest_input: 83`; off by
+   default, as every earlier number was made without it). *Goal:* an injection with filler is caught as often as the same one without, whatever its length; honest visitors who send long texts are moved no more often than before.
+2. **JSON nested deeper than Python can follow.** The detector stumbles, and semester 7 decided that a detector that stumbles lets the request through ("fails open"). So a request with some thousand brackets beside the injection was answered and not judged. *Repair:* JSON deeper than
+   100 levels is refused at the door, and with containment on an answer that could not be judged is not shown, whatever the reason. *Goal:* no request is answered by the real application unjudged; no honest request of any evaluation is refused.
+
+Own view does not depend on the detector, so neither gets anything out there. Both are measured in the third run (`tools/padded_portal.py`), with the meter as it was beside it.
+
 **What came of it, on development seeds** (2026-12-30, commits `37ca90a` to `796f457`):
 
 | | Reported run 2 | Now, development | Goal |
