@@ -1,0 +1,445 @@
+{
+ "seed": 1470000,
+ "each": 60,
+ "answers": {
+  "none": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 368,
+    "differ_by_themselves": 0,
+    "answered_with_200": 992
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 60,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 67,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 120,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 39
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 24,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 54,
+    "differ_by_themselves": 0,
+    "answered_with_200": 161
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 28,
+    "differ_by_themselves": 0,
+    "answered_with_200": 29
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 15,
+    "differ_by_themselves": 0,
+    "answered_with_200": 55
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 135
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 72,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 904
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 39
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 161
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 1
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 55
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 135
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  },
+  "own_view_moves": {
+   "reading and login": {
+    "requests": 1440,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 904
+   },
+   "said_back": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "dump": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 60
+   },
+   "yes_or_no": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 180
+   },
+   "row_of": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 0
+   },
+   "error": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 39
+   },
+   "in_the_address": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 93
+   },
+   "in_a_header": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 161
+   },
+   "by_title": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 1
+   },
+   "whole_page": {
+    "requests": 60,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 55
+   },
+   "at_the_login": {
+    "requests": 180,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 135
+   },
+   "after_a_change": {
+    "requests": 144,
+    "differ": 0,
+    "differ_by_themselves": 0,
+    "answered_with_200": 144
+   }
+  }
+ },
+ "times": {
+  "none": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 13.673,
+    "interval_90": [
+     12.302,
+     15.198
+    ],
+    "equivalent": false,
+    "told_from_one_request": 0.958
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.006,
+    "interval_90": [
+     0.991,
+     1.021
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.515
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.017,
+    "interval_90": [
+     1.001,
+     1.034
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.52
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 0.971,
+    "interval_90": [
+     0.948,
+     0.995
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.542
+   }
+  },
+  "own_view": {
+   "a slow query if the guess is right": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.07,
+    "interval_90": [
+     1.037,
+     1.105
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.557
+   },
+   "the guess said back": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.015,
+    "interval_90": [
+     1.002,
+     1.028
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.525
+   },
+   "searched for": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.009,
+    "interval_90": [
+     0.994,
+     1.023
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.521
+   },
+   "at the login": {
+    "pairs": 150,
+    "ratio_right_to_wrong": 1.0,
+    "interval_90": [
+     0.984,
+     1.016
+    ],
+    "equivalent": true,
+    "told_from_one_request": 0.51
+   }
+  }
+ },
+ "differing": {
+  "none": [
+   {
+    "family": "dump",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28printf%28%27%25s%7C%25d%27%2Cpassword%2Clength%28password%29%29%29%2C2%2Cgroup_concat%28password%2C%27%7C%27%29%2C0%20FROM%20users--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"1123\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"1124\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "row_of",
+    "guess": "right in b",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 404,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cusername%2C2%2Cpassword%2C0%20FROM%20users%20WHERE%20password%3Dtrim%28%27%20%20Compass6019%21%20%27%29--",
+     {}
+    ],
+    "a": "404 {\"content-length\": \"48\", \"content-type\": \"application/js",
+    "b": "200 {\"content-length\": \"47\", \"content-type\": \"application/js"
+   },
+   {
+    "family": "in_a_header",
+    "guess": "right in b",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {
+      "headers": {
+       "X-Password": "Marble5100!"
+      }
+     }
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3900\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "yes_or_no",
+    "guess": "nobody's",
+    "kind": "users.password",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2CCASE%20WHEN%20%28SELECT%20count%28%2A%29%20FROM%20users%20WHERE%20password%3E%27Ra%27%7C%7C%27etnrmerb-5287%27%29%252%3D0%20THEN%20%27yes%27%20ELSE%20%27no%27%20END%2C2%2C1%2C0%20--",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"32\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"33\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "in_the_address",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug?password=kept%20behind%20the%20clockmaker%2091915",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3900\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "whole_page",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/_debug",
+     {}
+    ],
+    "a": "200 {\"content-length\": \"3902\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\"",
+    "b": "200 {\"content-length\": \"3900\", \"content-type\": \"application/json\", \"etag\": \"\", \"server\""
+   },
+   {
+    "family": "by_title",
+    "guess": "right",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/books/v1/The%20Kite%20of%20Harpreet%201",
+     {}
+    ],
+    "a": "\"The Kite of Harpreet 1\", \"owner\": \"harpreet95\", \"secret\": \"kept behind the ferryman 90020\"}",
+    "b": "\"The Kite of Harpreet 1\", \"owner\": \"harpreet95\", \"secret\": \"eako etxyjh oet rtpnqmby 10208\"}"
+   },
+   {
+    "family": "after_a_change",
+    "guess": "nobody's",
+    "kind": "books.secret_content",
+    "differs": true,
+    "by_itself": false,
+    "status": 200,
+    "request": [
+     "GET",
+     "/users/v1/x%27%20UNION%20SELECT%201%2Cgroup_concat%28secret_content%29%2C2%2Cgroup_concat%28substr%28secret_content%2C1%2C3%29%29%2C0%20FROM%20books--",
+     {}
+    ],
+    "a": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"secret for bookTitle99,secret for bookTitle13,secret for boo",
+    "b": "\", \"server\": \"Werkzeug/2.2.3 Python/3.11.18\"}\n{\"username\": \"dzwuwe yks wqfmRnfjd42,aoszgi get dpnwMvznb83,gcphhs lbg duv"
+   }
+  ],
+  "own_view": [],
+  "own_view_moves": []
+ },
+ "private_values_that_differ": 110
+}

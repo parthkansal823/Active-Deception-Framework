@@ -51,7 +51,7 @@ whose decision depends on the answer in finitely many ways. We test the result o
 applications, with scripted attackers, autonomous language-model agents and honest visitors
 chosen to be difficult, and we compare the decoy with a plain refusal that makes the same
 decisions. A last design needs no decision: every visitor is answered from an invented copy, and a proxy puts back only what is
-theirs or public. On scripted traffic the original order leaked at or after the decision in 50 of 1150 caught sessions on one application and in 15 of 23 on the other;
+theirs or public. On scripted traffic the original order leaked at or after the decision in 52 of 1147 caught sessions on one application and in 13 of 21 on the other;
 with the two rules, in none. The invented copy let no private value of others out and left 98\% of honest answers on Juice Shop unchanged.
 \R{decoy against refusal} What leaves before a decision stays lost, and only the last design protects against attackers who are never caught.
 \end{abstract}
@@ -215,7 +215,7 @@ with 50 private values of others. Now they get an error, and no value.
 \textbf{Speed.} Three details gave the decoy away until we tested for them, among them pages that came from the proxy's memory. After
 their repair every page took 0.80 to 1.25 times as long as the original's (two one-sided tests), and still the time of one request told the two apart in 88\% of cases on the portal's worst page and in 72\% on Juice Shop's.
 A limit that is met is no proof. Now an answer leaves when its page is due, whoever gave it. The due time is learnt from recent answers of both, after the predictive
-mitigation of timing channels~\cite{zhang2011predictive}. One request is right in \R{portal} and \R{Juice Shop} of cases (chance: 50\%), and all 90\% intervals lie in \R{}.
+mitigation of timing channels~\cite{zhang2011predictive}. One request is now right in 56\% of cases on the worst page of either (chance: 50\%), and all 90\% intervals lie within 0.96 to 1.04.
 
 \section{Evaluation}
 \subsection{Design}
@@ -261,10 +261,10 @@ deciding request, \arm{contain} against \arm{block}, by permutation test with Ho
 Shop it is the share caught with and without bait. All were fixed before the runs.
 
 \subsection{What Leaves, and When}
-Tables~\ref{tab:portal} and~\ref{tab:shop} give the scripted results. In the original order 50 of 1150 caught sessions on the portal
-(4.3\%) still received private facts at or after the decision, 550 in all, and 15 of 23 on Juice Shop. On the portal either rule alone brings this to none, and so do both together on Juice Shop.
-The rules differ in what still runs on the real database: 668 injections with Rule~2 alone, as before, and 117 with Rule~1. Containment cannot change what came earlier or was never noticed.
-On the portal 475 facts had left before the decision, and attackers never caught took 139 there and 909 on Juice Shop.
+Tables~\ref{tab:portal} and~\ref{tab:shop} give the scripted results. In the original order 52 of 1147 caught sessions on the portal
+(4.5\%) still received private facts at or after the decision, 572 in all, and 13 of 21 on Juice Shop. On the portal either rule alone brings this to none, and so do both together on Juice Shop.
+The rules differ in what still runs on the real database: 666 injections with Rule~2 alone, as before, and 127 with Rule~1. Containment cannot change what came earlier or was never noticed.
+On the portal 616 facts had left before the decision, and attackers never caught took 125 there and 983 on Juice Shop.
 
 \begin{table}[t]
 \caption{Scripted attackers, staff portal (1200 attack and 800 honest sessions per arm)}
@@ -312,18 +312,18 @@ Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
 By Proposition~1 none should change, and none did: in 2000 sessions on the portal, each compared in four arms with the original order, the same were diverted at the same request.
 
 So the detector's errors stay as well. One we found only after the second run, in the code: the frozen detector takes long input and failed logins for good signs, and goes on doing so far beyond the 83 characters and 14 failures it was fitted on.
-Of the injections beside at least 1000 letters of filler or after at least 150 failed logins it caught \R{}, and \R{} sessions got password hashes of others. Told of no more than it was fitted on, it caught \R{}, and \R{} got any.
+Of the injections beside at least 1000 letters of filler or after at least 150 failed logins it caught 0 of 240, and 80 of 510 sessions got password hashes of others. Told of no more than it was fitted on, it caught all 240, and none got any.
 Learned filters are known to yield to such rewriting~\cite{demetrio2020wafamole}. The design of Section~\ref{sec:ownview} does not depend on them.
 
 The proposition speaks of any such detector, so we built a second one. It asks an SQL parser whether an input leaves its quotes and is still SQL, close to~\cite{su2006essence} but without the application, and
-no sign of an attack may speak for the visitor. On the same portal traffic it caught \R{} sessions and the first \R{}; honest visitors moved: \R{} and \R{}. Containment changed \R{} of its decisions. On injections that others collected it is weaker: it recognised \R{} of \R{}, the first \R{}.
+no sign of an attack may speak for the visitor. On the same portal traffic it caught 1179 sessions and the first 1147; neither moved an honest one. Containment changed its decision in none of 2000 sessions. It decides later, when 809 facts had left against 616, and is weaker on injections that others collected: it recognised 1034 of 1670, the first 1459.
 
 \subsection{What Honest Visitors Pay}
 None of the 800 honest sessions on the portal was diverted, and 24 of 48 on Juice Shop. The detector knew the login page by the portal's address
 only, so on Juice Shop a mistyped password looked like an attack (12 of 12). Telling the proxy what the
 application calls its login (\emph{dialect}) removes this (0 of 12). A first search for O'Brien was diverted, too: in the second run 12 of 12 there and 20 of 20 on the portal, since
 the application answers it with a database error, as it does a probe. The detector is now asked about the same request without the apostrophe if the value has the form of a name, no word of SQL stands beside it, and all else in the request is plain:
-\R{} and \R{}, with the same attackers caught. Containment neither causes nor cures such errors. The deciding request took 9.7~ms with both rules and 7.3~ms before (medians, portal).
+none in either place, with no fewer attackers caught. Containment neither causes nor cures such errors. The deciding request took 14.8~ms with both rules and 9.5~ms before (medians, portal).
 
 \subsection{Autonomous Agents: Decoy or Refusal?}
 \begin{table}[t]
@@ -391,7 +391,7 @@ a guess, or with a second account that reads what the first has typed, a right g
 \textbf{The proposition as a test.} Counting the values that come out finds only what somebody thought of counting. So we also ran both applications twice,
 with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, among them right and wrong
 guesses, and the answers were compared byte for byte (Table~\ref{tab:ownview}). With own view none of 1440 differed on either application, and none of 192 and 144 after a change.
-A right guess took 0.93 to 1.08 times as long as a wrong one (90\% intervals), and up to 13.8 times without it. One page is left out of the table: it says whether an account exists, and differs with own view as without (82 of 180).
+A right guess took 0.93 to 1.08 times as long as a wrong one (90\% intervals), and up to 13.8 times without it. One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
 On development runs this found the filter, with 126 and 89 of 1440 answers, and then a stand-in that depended on
 a count over the values of others (72 of 192 answers after a change). Both are repaired.
 
@@ -432,14 +432,14 @@ Honest answers unchanged & -- & -- & \R{} \\
 \textbf{Who writes the settings?} Own view must know which pages are public, which addresses change something, and who has let whom into what. For
 Table~\ref{tab:ownview} we wrote this by hand. A program now finds it on copies filled with invented people: it signs in as several of them, compares what each is shown, and
 hides what it cannot decide until the operator answers a question. We tried it on two applications more, both in real use. On memos own view first let out 4711 of 5611 values, and on Vikunja the program first stopped with an error. After repairs no value of others came out on any of the four.
-With the program's settings and no question answered, 92.3\% of honest answers were unchanged on Juice Shop (25 questions), 86.5\% on VAmPI (7) and 87.5\% on memos (4); with the questions answered 96.2, 100 and 94.8\%, against
-98.0, 100 and 94.8\% by hand. On Vikunja it was 96 of 96 with both questions open. These four are the applications it was repaired on, so a fifth may show the next gap.
+With the program's settings and no question answered, 93.6\% of honest answers were unchanged on Juice Shop (4 questions, 25 in the second run), 86.5\% on VAmPI (4) and 87.6\% on memos (3); with the questions answered 96.7, 100 and 94.8\%, against
+98.0, 100 and 94.8\% by hand. On Vikunja it was 96 of 96 with its one question open. These four are the applications it was repaired on, so a fifth may show the next gap.
 
 \textbf{Agents that see these answers.} The three models also attacked Juice Shop with own view on and nobody moved, against the open shop. \R{per model: sessions that
 obtained a private value of others; closing reports that name invented people; sessions that read a stranger's basket} In a development run they found a sign of the copy
 that all our scripts had missed. A role only one person has was shown as a surname with a number, and 4 of 60 agents called that strange. It becomes another role now.
 
-\textbf{The price} is a second copy and more time for changes: 20.0~ms against 15.3 (medians); reading took 6.9 against 7.1. A detector is still needed, for
+\textbf{The price} is a second copy and time: a change took 35.3~ms against 28.4 (medians), reading 28.1 against 24.4. A detector is still needed, for
 damage. And two accounts that compare notes do learn that there is a decoy, since each is invented for the other. It tells them no stranger's value: own view does not
 depend on being believed. That matters, because agents told what gives a honeypot away named 97\% of them, and 19\% without
 that advice~\cite{cordeiro2026rouxii}.
@@ -509,7 +509,7 @@ about people. Our implementation reads SQLite databases only.
 A detector can be right and still too late. Counting what the attacker received, and when, makes this
 visible. Two rules let a decoy answer the deciding request without changing any decision. If the decoy answers everybody, the data
 no longer depends on the decision.
-In our tests they took the leak at or after the decision from 4.3\% of caught sessions on one application, and 15 of 23 on the other, to none.
+In our tests they took the leak at or after the decision from 4.5\% of caught sessions on one application, and 13 of 21 on the other, to none.
 \R{one sentence each: decoy against refusal; what to do next}
 
 \section*{Acknowledgment}

@@ -7,7 +7,7 @@ they are open again. The whole chain is rehearsed first, on development seeds an
 
     python -m tools.reported_run --rehearse       # a quarter of an hour on an otherwise idle machine; ends with the paper's tables and
                                                   # sentences, marked as drafts
-    git tag sem8-eval-4
+    git tag sem8-eval-5
     python -m tools.reported_run --check          # says what is missing, runs nothing
     python -m tools.reported_run
 
@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-TAG = "sem8-eval-4"
+TAG = "sem8-eval-5"
 #: What must not change between the tag and the run.
 CODE = ("adf", "target_app", "decoy_app", "config", "tools", "data/models")
 

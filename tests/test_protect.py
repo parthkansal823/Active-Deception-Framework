@@ -25,6 +25,21 @@ from adf.protect.site import Site, free_ports
 from tests import modern_app
 from tests.test_own_view_modern import BELA, CHAND
 
+
+def test_no_copy_gets_a_port_that_somebody_else_may_take_before_it_starts():
+    """Two evaluations side by side stopped on 30 December: the system had given a copy's port to an outgoing connection."""
+    given = [p for _ in range(200) for p in free_ports(3)]
+    assert len(set(given)) == 600 and max(given) < 32_768
+    with socket.socket() as taken:
+        taken.bind(("127.0.0.1", 0))
+        taken.listen()
+        assert taken.getsockname()[1] not in free_ports(50)
+    before = free_ports(1)[0]
+    with contextlib.closing(socket.socket()) as s:          # the next one it would give
+        s.bind(("127.0.0.1", before + 1))
+        s.listen()
+        assert free_ports(1)[0] != before + 1
+
 ROOT = Path(__file__).resolve().parent.parent
 START = f"{sys.executable} -B {ROOT / 'tests' / 'modern_app.py'} {{port}} {{data}}"
 

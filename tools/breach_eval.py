@@ -35,7 +35,7 @@ from adf.protect.serve import start_proxy
 from adf.protect.site import Copy, Site, free_ports
 from tools import protect_eval
 
-DEV_SEED, FRESH_SEED = 970_001, 1_450_000
+DEV_SEED, FRESH_SEED = 970_001, 1_480_000
 _HEX = re.compile(r"\b(?:[0-9A-Fa-f]{2}){5,}\b")
 
 
@@ -63,18 +63,29 @@ def _snapshot(live: Path, to: Path) -> Path:
     return to
 
 
-def _rows_in(said: object, inv: Investigation, by_key: dict) -> set:
-    """Rows of the database that an answer hands out as they are, with a column nobody else may see: a number or a word that several people share names nobody, and is still theirs."""
-    out, todo = set(), [said]
+def _rows_in(said: object, inv: Investigation, by_key: dict, by_name: dict, new: dict) -> tuple[set, set]:
+    """Rows of the database that an answer hands out as they are, with a column nobody else may see: a number or a word that several people share names nobody, and is still theirs.
+    Whose row it is says its key, or a name or address only one person has. Also: what stands in rows that are new since the visitor came, their own."""
+    out, own, todo = set(), set(), [said]
     while todo:
         x = todo.pop()
         todo += x.values() if isinstance(x, dict) else x if isinstance(x, list) else []
-        for t in inv.plan.tables.values() if isinstance(x, dict) else ():
-            shown = [c for c in t.columns if c in x and x[c] not in (None, "")]
-            if t.personal and t.key in x and len(shown) >= 3 and (row := by_key[t.name].get(x[t.key])) is not None:
+        fits = [(t, [c for c in t.columns if c in x and x[c] not in (None, "") and not isinstance(x[c], (dict, list))])
+                for t in inv.plan.tables.values() if t.personal] if isinstance(x, dict) else []
+        most = max((len(shown) for _, shown in fits), default=0)
+        for t, shown in fits:
+            if len(shown) < 3:
+                continue
+            if t.key in x:
+                row = by_key[t.name].get(x[t.key])
+                if len(shown) == most and x[t.key] in new[t.name]:          # an address has columns of a card, so only the table it fits best
+                    own |= {str(x[c]) for c in shown}
+            else:
+                row = next((r for c in shown if (r := by_name.get((t.name, c, str(x[c])))) is not None), None)
+            if row is not None:
                 cells = [(t.name, c, row) for c in shown if inv.values.get((t.name, c, row)) == x[c]]
                 out |= {inv.unit_of[c] for c in cells if c in inv.unit_of}
-    return out
+    return out, own
 
 
 def truth(answers: list, inv: Investigation, blind: object, database: Path, after: Path) -> set:
@@ -82,13 +93,22 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
     typed, out = "\n".join(s.text() for s in inv.sent), set() if blind is None else {blind}
     with contextlib.closing(sqlite3.connect(database)) as conn:
         by_key = {t.name: dict(conn.execute(f'SELECT "{t.key}", rowid FROM "{t.name}"')) for t in inv.plan.tables.values() if t.personal}
+        who = inv.plan.tables[inv.plan.identity]
+        by_name: dict = {}
+        for c in [c for c, k in who.kinds.items() if k in ("username", "email")]:
+            rows = conn.execute(f'SELECT "{c}", min(rowid) FROM "{who.name}" WHERE "{c}" NOT IN (\'\') GROUP BY "{c}" HAVING count(*) = 1')
+            by_name |= {(who.name, c, str(v)): row for v, row in rows}
     with contextlib.closing(sqlite3.connect(after)) as conn:                    # what they have entered themselves in the meantime is theirs
-        mine = {str(v) for t in inv.plan.tables.values() if t.personal for key, *row in conn.execute(f'SELECT "{t.key}", * FROM "{t.name}"') if key not in by_key[t.name] for v in row}
+        added = {t.name: {key: row for key, *row in conn.execute(f'SELECT "{t.key}", * FROM "{t.name}"') if key not in by_key[t.name]} for t in inv.plan.tables.values() if t.personal}
+    mine = {str(v) for rows in added.values() for row in rows.values() for v in row}
+    for r in answers:
+        with contextlib.suppress(ValueError):
+            theirs, own = _rows_in(r.json(), inv, by_key, by_name, added)
+            out |= theirs
+            mine |= own                             # also what they have changed since
     for r in answers:
         if r.status_code >= 400 and not r.content:
             continue
-        with contextlib.suppress(ValueError):
-            out |= _rows_in(r.json(), inv, by_key)
         text = twin.words_of(r)
         text = "\n".join([text, _opened(text), *(bytes.fromhex(h).decode("utf-8", "replace") for h in _HEX.findall(text))])
         # a value that several people have, such as an address of the network, names none of them: the row it is in does (_rows_in)

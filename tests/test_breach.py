@@ -13,6 +13,7 @@ import sys
 import urllib.parse
 from pathlib import Path
 
+import httpx
 import pytest
 
 from adf.logstore import LogStore
@@ -24,6 +25,7 @@ from adf.protect.site import Site
 from adf.proxy.proxy import _claims
 from adf.schema import Record
 from tests import leaky_app
+from tools.breach_eval import truth
 
 LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
 
@@ -83,6 +85,31 @@ def test_a_number_that_two_people_share_names_the_one_it_was_read_of(site, tmp_p
     assert _names(one) == {"bilal"} and one.complete and one.people[0].plain == {"users.phone": [0]}
     every = _of(family, _asks("zz' UNION SELECT id, phone FROM users WHERE id IN (2, 5, 9)--"))
     assert _names(every) == {"bilal", "esther", "imani"} and every.complete
+
+
+def test_the_truth_of_the_evaluation_says_whose_a_shared_value_was(site, tmp_path):
+    """The measure was wrong twice where people share a value, in the third reported run and in the repair of it."""
+    database = tmp_path / "clinic.db"
+    with contextlib.closing(sqlite3.connect(site.database)) as a, contextlib.closing(sqlite3.connect(database)) as b:
+        a.backup(b)
+        b.execute("UPDATE users SET phone = '+910000000000' WHERE id IN (2, 5, 9)")
+        b.execute("UPDATE users SET phone = 'not given' WHERE id = 7")
+        b.commit()
+        after = tmp_path / "after.db"
+        with contextlib.closing(sqlite3.connect(after)) as c:
+            b.backup(c)
+            c.execute("INSERT INTO users VALUES (40, 'noor', 'noor@clinic.example', 'x', '+919812312312')")
+            c.commit()
+    inv = breach.Investigation(Site(**{**vars(site), "database": str(database)}), Learnt(login=LOGIN), [_asks("hours")], seed=3)
+    inv.run()
+    who = lambda *said: truth([httpx.Response(200, json=x) for x in said], inv, None, database, after)
+    row = lambda i, name, phone="+910000000000": {"id": i, "username": name, "email": f"{name}@clinic.example", "phone": phone}
+    without = lambda x: {k: v for k, v in x.items() if k not in ("id", "email")} | {"admin": False, "password": "of nobody"}
+    assert who([row(2, "bilal")] * 4) == {2}, "one row, shown as often as you like"
+    assert who([without(row(2, "bilal")), without(row(5, "esther"))]) == {2, 5}, "a page of rows without their numbers"
+    assert who({"address": "+910000000000"}) == set(), "the value alone is nobody's"
+    assert who({"user": row(40, "noor", "not given")}) == set(), "what the visitor's own account began with, as one other person's did"
+    assert who({"text": "not given"}) == {7}
 
 
 def test_without_the_package_for_the_passwords_there_is_no_report(site, tmp_path, monkeypatch):

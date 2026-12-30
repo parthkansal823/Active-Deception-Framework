@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import contextlib
+import itertools
 import json
 import os
+import random
 import shlex
 import shutil
 import signal
@@ -54,15 +56,23 @@ class Site:
             a.backup(b)
 
 
+#: Below the ports a system gives to outgoing connections (Linux from 32768 on), or one of these could take a copy's port before the copy has started.
+_PORTS = range(12_000, 26_000)
+_next = itertools.count(random.SystemRandom().randrange(len(_PORTS)))
+
+
 def free_ports(n: int) -> list[int]:
-    held = [socket.socket() for _ in range(n)]
-    try:
-        for s in held:
-            s.bind(("127.0.0.1", 0))
-        return [s.getsockname()[1] for s in held]
-    finally:
-        for s in held:
-            s.close()
+    """No port is given twice before all have been, and another process begins somewhere else."""
+    out: list[int] = []
+    for k in itertools.islice(_next, len(_PORTS)):
+        if len(out) == n:
+            break
+        with contextlib.suppress(OSError), socket.socket() as s:
+            s.bind(("", port := _PORTS[k % len(_PORTS)]))
+            out.append(port)
+    if len(out) < n:
+        raise RuntimeError(f"no {n} free ports between {_PORTS[0]} and {_PORTS[-1]}")
+    return out
 
 
 def rows(database: Path, plan: Plan) -> dict[str, list]:

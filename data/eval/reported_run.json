@@ -286,5 +286,31 @@
   "began": "2026-12-30T07:15:27+00:00",
   "exit": 0,
   "seconds": 43
+ },
+ {
+  "step": "Two worlds, VAmPI",
+  "command": "tools.two_worlds_vampi --each 60 --pairs 150 --fresh-seeds --out {out}",
+  "commit": "537465b5227b2247e2c4414bb8813f038623e2b8",
+  "rehearsal": false,
+  "began": "2026-12-30T07:49:47+00:00",
+  "exit": 0,
+  "seconds": 92
+ },
+ {
+  "step": "Whose data had left, VAmPI",
+  "command": "tools.breach_eval vampi --sessions 2 --fresh-seeds --out {out}",
+  "commit": "537465b5227b2247e2c4414bb8813f038623e2b8",
+  "rehearsal": false,
+  "began": "2026-12-30T07:51:20+00:00",
+  "exit": 0,
+  "seconds": 58
+ },
+ {
+  "step": "Whose data had left, memos",
+  "command": "tools.breach_eval memos --sessions 2 --fresh-seeds --out {out}",
+  "commit": "537465b5227b2247e2c4414bb8813f038623e2b8",
+  "rehearsal": false,
+  "began": "2026-12-30T07:52:17+00:00",
+  "exit": null
  }
 ]

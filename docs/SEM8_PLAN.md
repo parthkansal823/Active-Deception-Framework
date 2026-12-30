@@ -199,7 +199,7 @@ uses are still the portal's.
 Fixed now, before any final number exists.
 
 1. **Rehearse, then tag.** `python -m tools.reported_run --rehearse` runs everything below that needs no GPU, small and on development seeds, up to the paper's
-   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-4` (`sem8-eval`, `sem8-eval-2` and `sem8-eval-3` are the earlier runs, see below).
+   tables and the numbers for its sentences. When it passes: commit, `git tag sem8-eval-5` (`sem8-eval` to `sem8-eval-4` are the earlier ones, see below).
 2. Run each of these once. `--fresh-seeds` picks seeds that no development run has used. **`python -m tools.reported_run` does the whole first table.** It refuses
    to start on code that differs from the tag, does not repeat a finished step, and writes down every attempt, also a failed one (`data/eval/reported_run.json`).
 
@@ -263,6 +263,12 @@ Fixed now, before any final number exists.
 
    Written down before the seven steps ran again: nobody missing and nobody without reason in any session of the three applications, and 0 of 1,440 on VAmPI in both arms with own view. Whatever comes out is reported. The steps are the three breach reports (seed 1_450_000), the three of the
    judge (1_460_000) and two worlds on VAmPI (1_470_000); the other 25 do not run a line that changed. Their first results are kept in `data/eval/reported_run_third/`, and the paper says that there was a repair.
+
+   *The first try of these seven was stopped after two* (tag `sem8-eval-4`). Two worlds on VAmPI came out as hoped, 0 of 1,440 in both arms, and stands. The breach report on VAmPI named 10 people "without reason", and this time the report was right: a page that shows everybody's
+   password, two people with the same one, and an evaluation that after its repair counted neither of them. It had been tried on Juice Shop and memos and not on VAmPI. The remaining steps use the same evaluation, so they were stopped, before any of them had a result. Now it says whose row
+   was read by the row's key or by a name only one person has, never by the shared value. The cases that went wrong, in both directions, are a test, and **all kinds of visitors of all three applications** ran on development seeds before the tag `sem8-eval-5`. The three breach reports have seed 1_480_000;
+   the judge had not started and keeps 1_460_000. The report itself (`adf/protect/breach.py`) did not change between the two tags. One thing did: two of these checks ran side by side, and one stopped because the system had given a copy's port to an outgoing connection. Copies now get ports the system does not hand out (`free_ports` in `adf/protect/site.py`), and the sessions that had not run were run.
+
    The scripted runs refuse to overwrite a reported run. The agent runs refuse to continue a
    folder made on development seeds. *Added on 2026-12-29: until then only the first command
    could leave the development seeds.*
