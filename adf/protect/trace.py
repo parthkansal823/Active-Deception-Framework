@@ -261,6 +261,10 @@ class _Report(Investigation):
     real: Callable[[str, Piece], bool] | None = None
     private: Collection[str] = ()
 
+    def _public_text(self, conn) -> str:
+        """Behind own view such a name is invented wherever it is a person's, so it is a trace there. Two people of the shop, whose names stand in a description, were not looked for (2026-12-30)."""
+        return super()._public_text(conn) if self.real is None else ""
+
     def no_news(self, i: int, whose: object, column: str, value: str) -> bool:
         return self.real is not None and value not in self.private and self.real(self.sent[i].path, (whose, column))
 

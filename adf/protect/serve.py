@@ -7,19 +7,20 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from adf.decoy.twin import Plan
 from adf.protect.site import Copy, Site, free_ports
-from adf.proxy.containment import ALL_ON
+from adf.proxy.containment import HARDENED
 
 
 def environment(settings: dict[str, str], folder: Path, *, real: str, decoy: str, view: str, port: int, live: str, logs: Path, **extra: str) -> dict[str, str]:
     """Nothing of an earlier configuration is left in it."""
     clean = {k: v for k, v in os.environ.items() if not k.startswith("ADF_")}
-    return clean | ALL_ON | {
+    return clean | HARDENED | {
         "ADF_MODE": "b4_full", "ADF_DECOY__LIVE_SQL": "false", "ADF_BAIT__ENABLED": "false", "ADF_CONTAINMENT__OWN_VIEW": "true", "ADF_APPLICATION__NAMES_WITH_APOSTROPHE": "true", "ADF_APPLICATION__WITHIN_FITTED": "true", "ADF_SESSION__FINGERPRINT_FALLBACK": "false",
         "ADF_DECOY__TWIN_DIR": str(folder), "ADF_REPRODUCIBILITY__SEED": (folder / "seed.txt").read_text(encoding="utf-8").strip(), "ADF_DECOY__LIVE_DATABASE": live, "ADF_NETWORK__PROXY_PORT": str(port), "ADF_NETWORK__TARGET_UPSTREAM": real,
         "ADF_NETWORK__DECOY_UPSTREAM": decoy, "ADF_DECOY__VIEW_UPSTREAM": view, "ADF_LOGGING__LOG_DIR": str(logs), "ADF_LOGGING__LABEL_DIR": str(logs),
@@ -58,20 +59,29 @@ def start_proxy(env: dict[str, str], host: str = "127.0.0.1", seconds: float = 4
 
 @contextlib.contextmanager
 def protected(site: Site, settings: dict[str, str], folder: Path, plan: Plan, *, real: str, live: str, logs: Path, port: int = 0, host: str = "127.0.0.1",
-              parts: dict[str, subprocess.Popen] | None = None, **extra: str):
-    """`folder` holds the twin (adf/decoy/twin.py, prepare). Yields the address of the proxy. `parts` is filled with what must go on running."""
+              parts: dict[str, subprocess.Popen] | None = None, try_changes: str = "", **extra: str):
+    """`folder` holds the twin (adf/decoy/twin.py, prepare). Yields the address of the proxy. `parts` is filled with what must go on running.
+    `try_changes`: "hold" or "watch", with a third copy on which every change is tried first (adf/proxy/trial.py). It holds the data of `live` as they are now."""
+    if try_changes and site.server:
+        raise ValueError("changes can be tried first with SQLite only")
     started: list[Copy] = []
     proxy = None
-    ports = free_ports(3)
+    ports = free_ports(4)
     try:
-        with ThreadPoolExecutor(2) as pool:
-            for job in [pool.submit(Copy, site, folder / "twin.sqlite", plan, p) for p in ports[:2]]:
+        with ThreadPoolExecutor(3) as pool, tempfile.TemporaryDirectory(prefix="adf-now-") as d:
+            of = [folder / "twin.sqlite"] * 2
+            if try_changes:
+                of.append(Path(d) / "now.sqlite")
+                Site(**{**vars(site), "database": live}).snapshot(of[2])
+            for job in [pool.submit(Copy, site, database, plan, p) for database, p in zip(of, ports, strict=False)]:
                 started.append(job.result())
-        decoy, view = started
-        port = port or ports[2]
+        decoy, view, *tried = started
+        if tried:
+            extra = {"ADF_DECOY__TRIAL_UPSTREAM": tried[0].url, "ADF_DECOY__TRIAL_DATABASE": str(tried[0].database), "ADF_DECOY__TRY_CHANGES": try_changes} | extra
+        port = port or ports[3]
         proxy = start_proxy(environment(settings, folder, real=real, decoy=decoy.url, view=view.url, port=port, live=live, logs=logs, **extra), host)
         if parts is not None:
-            parts |= {"the proxy": proxy, "a copy of the site": decoy.process, "the copy that answers": view.process}
+            parts |= {"the proxy": proxy, "a copy of the site": decoy.process, "the copy that answers": view.process} | ({"the copy on which changes are tried": tried[0].process} if tried else {})
         yield f"http://127.0.0.1:{port}"
     finally:
         if proxy is not None:

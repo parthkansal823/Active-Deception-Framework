@@ -127,7 +127,7 @@ class Copy:
                 ask("POST", "/api/memo", json={"content": content, "visibility": visibility, "resourceIdList": [] if k else [file]})
             ask("POST", "/api/shortcut", json={"title": p.shortcut[0], "payload": p.shortcut[1]})
             for tag in ("money", "health"):
-                ask("POST", "/api/tag", json={"name": tag})
+                b("POST", "/api/tag", json={"name": tag}).raise_for_status()         # not in 0.8.3, which answers with its page
             b.close()
 
     def spread(self) -> None:

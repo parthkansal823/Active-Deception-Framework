@@ -132,7 +132,7 @@ def main() -> None:
                 t = look(text, known, shown=[shown])
                 settle(t, [v for v in who if v.guarded is None or (t.invented if v.guarded else t.real)])
                 named = [label[s.session] for s in (*t.suspects, *t.together)]
-                row[how] = {"named": list(dict.fromkeys(named)), "real": len(t.real), "invented": len(t.invented), "nobody": len(t.nobody)}
+                row[how] = {"named": list(dict.fromkeys(named)), "real": len(t.real), "invented": len(t.invented), "nobody": len(t.nobody), "joined": len(t.joined), "nobody_had": sorted({c for _, c in t.nobody})}
             rows.append(row)
 
         for s, x in bare.items():

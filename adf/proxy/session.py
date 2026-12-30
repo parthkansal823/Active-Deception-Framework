@@ -112,6 +112,23 @@ class SessionRegistry:
 
         return self._mint(), fingerprint, True
 
+    def is_guest(self, request: Request) -> bool:
+        """Did this request bring nothing that says who it is? If `resolve` knew it all the same, it was by its fingerprint."""
+        cookie = request.cookies.get(self.cookie_name)
+        return not (cookie and (not self.app_cookie or cookie in self._issued)) and not any(t in self._by_app for t in self.carried(request))
+
+    def another(self) -> str:
+        """For a visitor who is only known by their browser: if they keep it, they are themselves from the next request on."""
+        return self._mint()
+
+    def renew(self, session_id: str, request: Request) -> str:
+        """A new number for a visitor who was away for long. What they are signed in with goes with them."""
+        sid = self._mint()
+        for token in self.carried(request):
+            if self._by_app.get(token) == session_id:
+                self._by_app[token] = sid
+        return sid
+
     def _mint(self) -> str:
         sid = "sid-" + secrets.token_hex(12)
         if self.app_cookie:

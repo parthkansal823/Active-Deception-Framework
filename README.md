@@ -81,6 +81,8 @@ semester 7 number can still be reproduced.
 | `python -m adf.protect teach`: the judge's verdicts teach the second detector what is dangerous on this site (`application.meter: taught`) | Off by default. Reported run done, all goals met on three applications: attack sessions caught 600 of 1,560 before, 1,560 after; honest ones moved 0 of 2,992. An administrator has to be named once, or is moved. An attacker who tries in vain first teaches it nothing (0 sessions lost in six ways of trying) |
 | `python -m adf.protect trace`: a file with data was found somewhere. Is it from here, is it real, and which visitor had it? | Reported run done on three applications, goals met: 364 of 364 files name the visitor they were made from, and 16 of 2,842 names had not had all of it. Usually several had, so it narrows down and seldom convicts |
 | `learn --mix`: values that several people share (an illness, a town) are handed round among the rows of the copy | Off by default. Reported run done on twenty clinics: the illness beside an invented name is the real one in 442 of 442 rows without it, and in 133 of 442 with it, where guessing gives 126. Nothing changes for honest visitors. It found nothing to mix on VAmPI, memos and Juice Shop ([docs/SEM8_PLAN.md](docs/SEM8_PLAN.md)) |
+| `serve --try-changes hold`: every change is made on a copy first, and reaches the site only if it touches nothing of others ([how](adf/proxy/trial.py)) | Off by default. Development run with 20 published attacks that are not ours (BAC-BENCH): 19 of them change other people's data on the bare site, 13 with own view alone, **0** with this, and all 337 checks of honest use still pass |
+| Seven weaknesses that a review found | Tried, repaired and tried again: [docs/PENTEST_REPORT.md](docs/PENTEST_REPORT.md). The repairs are on in `serve` and `run_stack --contain` |
 | `python -m demo`: the whole story in a browser, on a clinic with two holes | New, for showing. Every answer on the page is a live one |
 | `python -m adf.protect watch` and `day`: change nothing, write everything down, and one page a day of who took what | New, tested, no measurement of its own |
 | PostgreSQL and MariaDB, for all commands | One run each on a fresh seed: the same 16 attackers and the same people named as on SQLite, and own view let 0 values out (858 without it). On one application |
@@ -160,7 +162,7 @@ python -m adf.policy
 # verify a log's hash chain has not been tampered with
 python -m adf.logstore data/logs/target-access.<stamp>.jsonl
 
-pytest                                    # 1237 tests
+pytest                                    # 1291 tests
 ```
 
 > Add `--no-dwell` for a fast smoke run, but **never for a corpus you intend to
@@ -269,6 +271,7 @@ python -m adf.protect watch --site site --application http://127.0.0.1:5230 --po
 # day: one page for one day. Who got data of others, whose, who has to be told, and what the detector would learn from it
 python -m adf.protect day --site site --database <a backup from the start of that day> --out day.html
 
+# serve --try-changes watch: writes down which changes touched somebody else's data. After some days: --try-changes hold
 # teach: the detector learns from what the judge found on this site. Then: serve --taught
 python -m adf.protect teach --site site --database <a backup from the start of that day>
 ```
@@ -352,7 +355,7 @@ data/
   eval/             evaluation dumps and summaries — data/eval/README.md says which is canonical
                     (raw request logs, SQLite stores and run logs are generated, not committed)
 docs/               overview, spec, method, results, limitations, decision log
-tests/              1237 pytest tests, incl. the frozen-artefact and invisibility checks
+tests/              1291 pytest tests, incl. the frozen-artefact and invisibility checks
 human-study/        anonymised responses from the human deception study (docs/HUMAN_STUDY.md)
 manual-testing/     logs and notes from human-driven pentests of the frozen system
 writing/            report, paper, figures and diagram sources — writing/README.md

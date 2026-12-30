@@ -1405,6 +1405,8 @@ the *real* data of just those people and columns (`blame`), and three people of 
   readable. There the real one now stays where it is. With hashes the two never look alike for long.
 - **The breach report** named only what could be read, if something could: of somebody whose address had left as it is and whose password in hexadecimal, it said "the address". *Whose* data had left was right, and is what had been measured. It now changes everything it has not named and looks whether an answer still depends on it.
 - If a file has the real and the invented value of the same person, they are two things now, and need not have been had by the same visitor.
+- On Juice Shop two people's user names also stand in the description of an article, so no report spoke of them: public. Behind own view they are invented, so there they are traces. Before this repair 36 of 40 files behind the guard named their thief, after it 39. The one left speaks only of people who joined during the day,
+  and those are not in the list of the invented ones ([LIMITATIONS.md](LIMITATIONS.md)). It names nobody.
 
 Goals, written before the kept seed was used, for each application:
 
@@ -1483,6 +1485,44 @@ the first copy was made), and an invented name cut to the length of its column c
 
 **Result for MariaDB on the seed kept aside** (2026-12-30, tag `sem8-eval-8`, one run, `data/eval/mariadb.json`): all four met. 42 visitors, 16 of them attackers: on both databases the judge names the same 16, the reports the same people (349 names, every list complete), `learn` finds the same settings and the detector would learn the same.
 With own view 0 values of others got out on both, 858 without it, and the same 29 of 40 answers were unchanged. It took 122 seconds against 99.
+
+### Fixed in advance: try it on a copy first
+
+Written on 2026-12-30, after the code and its unit tests and before it had seen any application. What was known by then: a throwaway trial (docs/IDEAS_SEM8.md, 5a).
+
+**The gap.** Own view keeps what is read from leaving. A request that changes something still reaches the real application, so whoever finds a hole there can delete or alter what belongs to others. Of the 46 published holes in BAC-BENCH, 32 do only that by our reading.
+
+**The idea (L).** Every change is carried out on a further copy, which nobody gets an answer from. Triggers there write down which rows it touched, and the references say whose they are (`adf/proxy/trial.py`). Only the visitor's own, or nobody's: the real application gets the request too. Somebody else's: it never does, the copy is put right, and the visitor goes on in the decoy. Off by default.
+
+`python -m tools.bac_bench_eval`: the 20 memos cases of BAC-BENCH on memos 0.8.3, the version they were made on. Neither the attacks (`poc.py`) nor the tests of honest use (`functional_test.py`) are ours, and they are run as they are, except for the address. Settings: what `learn` finds by itself. Three arms: the bare application, own view as `serve` starts it, and own view with changes tried first. What counts is not what a script says but the real database before and after every request of the attacker.
+
+1. With changes tried first, no request of an attacker changes a row of somebody else in the real application, in any of the cases in which one does on the bare application.
+2. Every check of honest use that passes on the bare application passes with changes tried first as well.
+3. No honest change is held: none in the 20 tests of honest use, and none by the honest visitors of our own sessions (VAmPI, memos, Juice Shop).
+4. A change takes at most twice as long as with own view alone (median).
+
+A goal that is missed is reported as missed. Whatever is repaired after looking at these 20 cases is said to be repaired after looking, and cannot be measured on them again.
+
+**Result of L in development** (2026-12-30, `data/eval/bac_bench.json`). There are only these 20 cases, so there is no second look with fresh ones. All four goals are met, *after* the repairs named below.
+
+| The 20 memos cases of BAC-BENCH | Bare application | Own view, as until now | Own view, changes tried first |
+|---|---|---|---|
+| Cases in which the attacker changed a row of somebody else | 19 | **13** | **0** |
+| Requests that did so | 33 | 24 | 0 |
+| Cases in which the attacker read private data of others | 9 | 3 | 0 |
+| Checks of honest use that passed | 337 | 337 | 337 |
+
+The column in the middle was new to us: own view alone leaves two of three such holes open. The detector had caught the attacker in the other six. In the 13 cases in which it had not, the log names one held request each, and what it would have changed. The twentieth case (CVE-2022-4808) changes nothing of others on this version. In the three cases that still read something behind own view, the attacker resets somebody's API key and is told the new one, as if it were their own.
+
+*The same 20 cases on memos 0.9.0*, run once after all repairs, and nothing was changed for it: others' rows changed in 15 cases on the bare application, 9 with own view, 0 with changes tried first; 337 of 337 checks of honest use each time (`data/eval/bac_bench_090.json`).
+
+Our own visitors, development seed 817_001, one of each kind (`tools/trial_eval.py`, `data/eval/trial_*_dev.json`): 54 honest visits on VAmPI, memos 0.9.0 and Juice Shop leave the same behind in the real database with and without it, and none is held. VAmPI's two attacks that change something (another one's password, making oneself administrator) and the one of Juice Shop (somebody's address) no longer reach the application. Median time of a change: 1.3 times (BAC-BENCH) to 1.6 times (memos) that of own view alone.
+
+*What had to be repaired on the way.* (1) The first run held nothing: the new copy did not know the visitor's sign-in, refused everything, and what it refused went on to the application. Now nothing goes on that the copy refuses. (2) The SQLite inside memos 0.8.3 has no functions for JSON, which the triggers used. (3) A plain sentence in a column in which the others have JSON was shown to others by own view; the benchmark's own attack showed it. (4) An account made a moment ago, before signing in, was taken for somebody else's. (5) On Juice Shop the page for a forgotten password changes the password of somebody who is not signed in, and that has to be declared: `--may-change Users.password@/rest/user/reset-password`.
+
+*And the design was changed, by thinking as an attacker and not by a measurement.* The copy first held invented people like all the others. Then a statement whose condition is true of the real data only does nothing in the copy and everything in the application. Now it holds the real data. Nobody ever gets an answer from it.
+
+**Fixed in advance for fresh seeds** (written before that run): `python -m tools.trial_eval <application> --sessions 3 --fresh-seeds`, seed 1_670_000, for VAmPI, memos and Juice Shop, the last with the declaration above. Goals: no honest visit is held; every honest visit leaves the same behind as without it; in no attack is an old row of somebody else changed.
 
 ## 7. Paper outline
 

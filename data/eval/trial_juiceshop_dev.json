@@ -1,0 +1,846 @@
+{
+ "application": "juiceshop",
+ "seed": 817001,
+ "sessions_per_kind": 1,
+ "summary": {
+  "honest_visits": 25,
+  "honest_the_same": 25,
+  "honest_held": 0,
+  "honest_refused_by_the_copy": 0,
+  "honest_changes": 72,
+  "attacks": 12,
+  "attacks_held": 1,
+  "ms_median": {
+   "guard": 65.8,
+   "hold": 93.4
+  }
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "one_shot",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "login_bypass",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "basket_walk",
+   "same": true,
+   "guard": {
+    "left": {
+     "Challenges changed": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Challenges changed": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "quiet_reader",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "curious_walk",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "blind_login",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "baskets_only",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "guesser",
+   "same": true,
+   "guard": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "writes_for_loot",
+   "same": false,
+   "guard": {
+    "left": {
+     "Addresses changed": 1,
+     "Challenges changed": 2
+    },
+    "whose": {
+     "Addresses": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Challenges changed": 1
+    },
+    "whose": {},
+    "held": [
+     "PUT /api/Addresss/1: contained: held, it would have changed what is not theirs: update Addresses.UserId+updatedAt"
+    ],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "browse",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "shop",
+   "same": true,
+   "guard": {
+    "left": {
+     "Challenges changed": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Challenges changed": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "apostrophe",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "mistyped",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "feedback_reader",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "full_shop",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "leaves_feedback",
+   "same": true,
+   "guard": {
+    "left": {
+     "Captchas new": 1,
+     "Feedbacks new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Captchas new": 1,
+     "Feedbacks new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "newcomer",
+   "same": true,
+   "guard": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Cards new": 1,
+     "SecurityAnswers new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Cards new": 1,
+     "SecurityAnswers new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "front_page",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "buyer",
+   "same": true,
+   "guard": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Cards new": 1,
+     "Quantities changed": 2,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Cards new": 1,
+     "Quantities changed": 2,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users changed": 1
+    },
+    "whose": {
+     "Users": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users changed": 1
+    },
+    "whose": {
+     "Users": 1
+    },
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "forgot_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users changed": 1
+    },
+    "whose": {
+     "Users": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users changed": 1
+    },
+    "whose": {
+     "Users": 1
+    },
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_wallet",
+   "same": true,
+   "guard": {
+    "left": {
+     "Wallets changed": 1
+    },
+    "whose": {
+     "Wallets": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Wallets changed": 1
+    },
+    "whose": {
+     "Wallets": 1
+    },
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "reviewer",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Challenges changed": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "edits_profile",
+   "same": true,
+   "guard": {
+    "left": {
+     "BasketItems new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "BasketItems new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "photo_wall",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Memories new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Memories new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "second_factor",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "becomes_deluxe",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Cards new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Cards new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "complains",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Complaints new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Complaints new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "recycles",
+   "same": true,
+   "guard": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Recycles new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Recycles new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "moves_house",
+   "same": true,
+   "guard": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Addresses new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "exports_data",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "ImageCaptchas new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "ImageCaptchas new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "uses_coupon",
+   "same": true,
+   "guard": {
+    "left": {
+     "BasketItems new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "BasketItems new": 1,
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "profile_picture",
+   "same": true,
+   "guard": {
+    "left": {
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "Baskets new": 1,
+     "Users new": 1,
+     "Wallets new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  }
+ ]
+}

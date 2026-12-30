@@ -888,6 +888,7 @@ class Overlay:
         self._typed_fakes: set[str] = set()
         self._typed_kinds = self._in_json_kinds | self._not_used_yet(source, plan) | {
             c.lower(): "text" if k == "mixed" else k for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k not in ("keep", "number", "path", "json")}
+        self._json_columns = {c.lower() for t in plan.tables.values() if t.personal for c, k in t.kinds.items() if k == "json"}
 
     def notice(self, seen: set[str], *texts: str) -> None:
         """Add the real values in `texts`, which this visitor sent to or got from the
@@ -1043,6 +1044,8 @@ class Overlay:
         """What a visitor types into a field of this name. A form need not call it what the
         database does: `password` may be stored in a column `pwd`."""
         kind = self._typed_kinds.get(name.lower()) or next((k for k, p in _FIELDS if p.search(name)), None)
+        if kind is None and name.lower() in self._json_columns and isinstance(value, str) and _json_in(value) is None:
+            kind = "text"               # nothing stops anybody from writing a plain sentence where the others have JSON (BAC-BENCH, 2026-12-30)
         # A code from an authenticator app is over in a minute, and a signed token was made by the
         # application itself: changed, neither would be accepted by the twin.
         return None if kind == "token" and _PASSING.fullmatch(str(value)) else kind

@@ -212,6 +212,14 @@ unchanged, not a screenshot. People who joined while `serve` ran are not in its 
 Who saw what by whom they were answered, own view or the bare application, it takes from the seed in the log. Logs of a `serve` older than 2026-12-30 lack its counterpart, so there it goes by the time only, and may
 hold a real file against somebody who had seen invented people. Of what one page shows to everybody it can only say who had the *invented* version, and not if that was read encoded on that same page.
 
+**A change is where own view alone stops short.** It keeps what is read from leaving, but a change goes to the real application, and in 13 of 20 published holes of memos the attacker's change to somebody else's data was made. In three of them they reset another person's API key and were given the new one,
+since a value the application has just drawn is taken for the visitor's own (`decoy.drawn_fields`). Trying changes on a copy first closes both.
+
+**Trying changes on a copy first** (`serve --try-changes hold`, `adf/proxy/trial.py`, 2026-12-30). It sees whose rows a change touches, and nothing else: not a price or a page that belongs to nobody, and not a mail that is sent. It knows whose a row is from the references between
+the tables. What one person may rightly change of another (a message, something shared, a password forgotten) must be declared with `--may-change`, or whoever does it is taken for an attacker and goes on in the decoy. So begin with `--try-changes watch`, which holds nothing and
+writes down what it would have held. People of another rank than most may change everything of others, so a stolen administrator's account is not stopped by it. Changes are made one after the other, which a busy site would feel. The copy holds the real data, on the same machine.
+Whoever can put a statement of their own into a change, and knows of this, can let it ask whether it runs in a copy. SQLite only. The 20 published holes it was measured on are all in one application, and it was repaired while looking at them.
+
 **What had left of whom.** Where the values of many people are mixed in one encoded word, the breach report says which column that was, and not of whom; all of them count as concerned. The reported runs counted
 *whose* data had left, and not *which* of it, until 2026-12-30, when a test showed that it left out what could not be read if something else of the same person could.
 

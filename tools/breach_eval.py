@@ -151,7 +151,7 @@ def sessions(name: str, site: Site, plan, source: Path, work: Path, seed: int, m
                     hears = getattr(getattr(v, client), "http", getattr(v, client)).event_hooks["response"]
                     hears.append(lambda r, got=got: (r.read(), got.append(r)))
                     sids: list = []                         # who throws the cookies away is somebody new to the proxy
-                    hears.append(lambda r, sids=sids: sids.extend(re.findall(r"adf_sid=([^;]+)", r.headers.get("set-cookie", ""))))
+                    hears.append(lambda r, sids=sids: sids.extend(re.findall(r"(?:adf_sid|visit)=([^;]+)", r.headers.get("set-cookie", ""))))
                     v(*first)
                     act(v, random.Random(f"{seed}:{kind}:{i}"))
                     rows.append({"stream": stream, "kind": kind, "database": before, "answers": got, "learned": getattr(v, "learned", None), "sids": sids,

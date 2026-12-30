@@ -71,6 +71,8 @@ session:
   # Fields of a JSON answer that hold the application's token, where it is neither a cookie nor a signed token (eyJ...).
   app_token_fields: ""
   idle_timeout_seconds: 1800
+  # Until 2026-12-30 nothing read that number. Off by default, since all results were made without it. Whoever is suspected or caught stays so.
+  enforce_idle: false
 
 # -----------------------------------------------------------------------------
 # What the protected application calls its login, when it is not this project's own
@@ -149,6 +151,10 @@ containment:
   one_clock: false
   clock_share: 0.9
   clock_most_ms: 40
+  # Found by a review (docs/PENTEST_REPORT.md). A visitor whom another site has sent to a prepared address is not moved for it, and the
+  # application's own cookie stays what it was when somebody is moved.
+  forgive_links: false
+  keep_app_cookie: false
   # For comparison only: answer a caught session with 403 instead of the decoy. Protects
   # the same data, and tells the attacker they were caught.
   block: false
@@ -161,6 +167,8 @@ bait:
   enabled: true
   randomise_per_session: true
   max_baits_per_session: 3
+  # The same: 14 baits were shown in an honest visit of 16 pages (docs/PENTEST_REPORT.md). Off by default.
+  enforce_limit: false
   # A bait may only enter the library with a passing invisibility test on
   # record (spec §6.7, NFR-01). Refusing to serve unverified bait enforces
   # that rule at runtime instead of trusting the build process.
@@ -201,6 +209,12 @@ decoy:
   # The twin everybody reads from. Empty = the decoy itself; a third copy keeps honest visitors
   # apart from what caught ones change.
   view_upstream: ""
+  # A further copy, with the REAL data, and its SQLite file: what changes something is tried there first. Nobody ever gets an answer from it. It goes to the
+  # application only if it touches nothing of anybody else (adf/proxy/trial.py). Needs live_database. Empty: every change goes to the application, as in all reported runs.
+  trial_upstream: ""
+  trial_database: ""
+  try_changes: "hold"             # or "watch", to begin with: nothing is held, and the log says what would have been
+  may_change: ""                  # what everybody may change of others: message, user.password@/reset
   public_pages: ""
   public_seconds: 300            # how often they are read again
   live_database: ""              # the file the application writes, read for shared_rows and member_rows only

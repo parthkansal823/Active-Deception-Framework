@@ -130,7 +130,8 @@ def serve(args) -> int:
         plan, _ = make_twin(Path(d) / "now.sqlite", folder / "twin", seed := secrets.randbelow(2**31), learnt.kinds())
     remember(folder, plan, seed)
     parts: dict = {}
-    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts, **taught) as address:
+    with protected(site, learnt.finish(), folder / "twin", plan, real=args.application, live=site.database, logs=folder / "logs", port=args.port, host=args.host, parts=parts,
+                   try_changes=args.try_changes, **taught, **({"ADF_DECOY__MAY_CHANGE": args.may_change} if args.may_change else {})) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
         with contextlib.suppress(KeyboardInterrupt):
             while not (gone := [name for name, p in parts.items() if p.poll() is not None]):
@@ -261,6 +262,9 @@ def main() -> int:
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--taught", action="store_true", help="with what `teach` has learnt from the judge")
+    p.add_argument("--try-changes", choices=["hold", "watch"], default="", help="carry out every change on a further copy first. `hold`: the application only hears of it if it touches nothing of others. "
+                   "`watch`: it always does, and the log says what would have been held. SQLite only")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
     p.set_defaults(do=serve)
     p = todo.add_parser("watch", help="stand in front of the real application, change nothing and write everything down. The harmless way to begin")
     p.add_argument("--site", default="site")

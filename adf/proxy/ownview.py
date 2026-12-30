@@ -22,6 +22,9 @@ twin only, and an honest visitor's "delete row 4" then means another row on the 
 caught, or signs in with a password that proves nothing, lives in the decoy, a copy of its own.
 That one is told of every change too, so nothing disappears for a visitor who is moved there.
 
+A FOURTH ONE, when `decoy.trial_upstream` is set, has the real data, and no visitor ever gets an answer from it. What changes
+something is carried out there first, and goes to the real application only if it touched nothing of anybody else (adf/proxy/trial.py).
+
 WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.yaml:
   public_pages     pages whose personal values the site shows to anybody; `/path:field` if only that
                    field of the answer is meant to be public. `/people/{name}` is a page about the person
@@ -41,13 +44,14 @@ WHAT A PERSON HAS TO DECLARE for an application, in `decoy:` of config/system.ya
                    is, so there, and only there, real values are looked for in the answer and replaced
   key_fields       names under which an API key is sent, in the address or a header, instead of signing in
   reading_posts    addresses where a POST asks a question, such as /graphql (adf/proxy/graphql.py)
+  may_change       with a trial copy: what everybody may change of others, `message` or `user.password@/reset`
   private_fields   fields of a form that hold something private under a name nobody could guess, with its kind:
                    `new:password, word:text`. Known without: names like `password` or `email`, those of the
                    database's own private columns, and anything typed twice in one form
 
 WHAT IT DOES NOT COVER.
-  * A request that changes something has to reach the real application, and whether that accepted
-    it is one bit. If the two copies disagree, the visitor gets the real status without its text.
+  * A request that changes something has to reach the real application (without a trial copy, also one that changes
+    what is somebody else's), and whether that accepted it is one bit. If the two copies disagree, the visitor gets the real status without its text.
     A drawn field is the real one, and only if it has the same form as the twin's.
   * Private data the application keeps outside its database is in the twin as it is, and shown, unless its
     pages are declared (`outside_pages`). On those a guess can be confirmed: the answer depends on it.
@@ -66,9 +70,11 @@ WHAT IT DOES NOT COVER.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import re
 import time
+from collections import Counter
 from fnmatch import fnmatchcase
 
 import httpx
@@ -79,6 +85,7 @@ from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
 from adf.proxy import graphql, multipart
 from adf.proxy.shared import Members, Shared
+from adf.proxy.trial import Trial
 
 _READS = {"GET", "HEAD", "OPTIONS"}
 _MOST_PAIRS = 2000
@@ -139,6 +146,11 @@ class OwnView:
         proxy.twin.for_everybody = True
         self.upstream = str(get("view_upstream", "") or "") or proxy.decoy_upstream
         self._copies = {"view": self.upstream, "decoy": proxy.decoy_upstream}       # as adf/decoy/since.py calls them
+        #: A copy with the real data, which nobody gets an answer from. What changes something is tried there first (adf/proxy/trial.py).
+        self.trial, self.tried_on, self.holds = None, None, str(get("try_changes", "hold") or "hold") == "hold"
+        if tried := str(get("trial_upstream", "") or ""):
+            self._copies["trial"] = self.tried_on = tried
+            self.trial = Trial(str(get("trial_database", "") or ""), proxy.twin.plan, str(get("live_database", "") or ""), may=str(get("may_change", "") or ""), members=str(get("member_rows", "") or ""))
         self.seconds = float(get("public_seconds", 300))
         self._shows: dict[str, set[str]] = {}               # page -> the fields that are public, none named: all
         for page in expand(str(get("public_pages", "") or "")):
@@ -283,7 +295,8 @@ class OwnView:
         changes = (request.method not in _READS and not self._asks(request, text)) or path in self.changing
         if not changes:
             if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired):
-                return await self._paired(request, body, state)
+                async with self._alone():
+                    return await self._paired(request, body, state)
             return await p._forward(request, body, self.upstream, state), ""
         if p.closed and time.monotonic() < p._decoy_down_until:     # reading goes on asking the twin, and opens this again
             raise httpx.ConnectError("the twin did not answer a moment ago and would miss this change, so nobody makes it")
@@ -292,8 +305,42 @@ class OwnView:
             if own is None:            # no real password: nothing here for the real application
                 self._opens_in_decoy(request, state, None, text)
                 return await p._forward(request, body, p.decoy_upstream, state), ""
-            return await self._sign_in(request, body, state, own)
-        return await self._change(request, body, state, text or request.url.query)
+            async with self._alone():
+                return await self._sign_in(request, body, state, own)
+        async with self._alone():
+            return await self._change(request, body, state, text or request.url.query)
+
+    def _alone(self) -> contextlib.AbstractAsyncContextManager:
+        """With a trial copy one change is made after the other, or what one visitor touched would be held against another."""
+        return self.trial.lock if self.trial is not None else contextlib.nullcontext()
+
+    async def _try(self, request: Request, body: bytes, state, accounts: list[Own]) -> tuple[httpx.Response, str]:
+        """The change is made on the copy that nobody gets an answer from: (what it says, whose things it touched)."""
+        p, trial, path = self.proxy, self.trial, request.url.path
+
+        async def ask() -> httpx.Response:
+            await asyncio.to_thread(trial.begin)
+            try:
+                return await p._forward(request, body, self.tried_on, state)
+            except httpx.HTTPError:
+                trial.late = True                   # it may still be made. Whatever is, is taken back before the next one
+                raise
+        answer = await ask()
+        wrong = trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path)
+        if wrong and self.holds:
+            await asyncio.to_thread(trial.take_back)
+            if trial.let_in(wrong, accounts):
+                wrong, answer = [], await ask()
+        return answer, ", ".join(f"{t}{f' ({n} rows)' if n > 1 else ''}" for t, n in Counter(map(str, wrong)).most_common(5))
+
+    async def _held(self, request: Request, body: bytes, state, what: str) -> tuple[httpx.Response, str]:
+        """The application never hears of it. Whoever did it goes on in the decoy, where it has worked, unless another site has sent them."""
+        if self.proxy.moves_suspects and request.headers.get("sec-fetch-site", "") != "cross-site":
+            state.diverted = True
+            answer = await self.answer_moved(request, body, state)
+        else:
+            answer = await self.proxy._forward(request, body, self.proxy.decoy_upstream, state)
+        return answer, f"contained: held, it would have changed what is not theirs: {what}"
 
     def _asks(self, request: Request, text: str) -> bool:
         return request.method == "POST" and any(fnmatchcase(request.url.path, x) for x in self.asked) and graphql.only_reads(text)
@@ -360,10 +407,18 @@ class OwnView:
         p, at = self.proxy, request.url.path.rstrip("/")
         account = state.accounts[-1] if state.accounts else None
         first, (taken, refused) = None, p.twin.taken([state.own, *state.accounts], text)
+        tried, what = None, ""
+        if self.trial is not None:
+            tried, what = await self._try(request, body, state, [*state.accounts, *state.made])
+            if self.holds and what:
+                return await self._held(request, body, state, what)
+            if self.holds and tried.status_code >= 400:
+                first = tried           # it has the same data, so the application would say the same. It is not asked: what cannot be seen here must not be done there
         if refused:         # as we suppose. The application says whether it is so
             try:
-                first = await p._forward(request, body, p.target_upstream, state)
+                first = first if first is not None else await p._forward(request, body, p.target_upstream, state)
             except httpx.HTTPError as e:
+                await self._settle(e)
                 return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {e}"
             if first.status_code >= 400:
                 request.state.adf_taken = taken
@@ -371,7 +426,8 @@ class OwnView:
                 refused = set()
         given = refused | {(name, v) for v, (_, name) in state.paired_on.items()}
         new, answers = p.twin.learn(account or state.own, text, given), []
-        real, twin = await self._everywhere(request, body, state, answers, first)
+        real, twin = await self._everywhere(request, body, state, answers, first, tried)
+        await self._settle(real)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
         by_twin, agreed, keys = isinstance(twin, httpx.Response) and twin.status_code < 400, {}, []
@@ -382,6 +438,8 @@ class OwnView:
             self.members.soon()
             named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
             joins = account is None and named is None and bool(new.names) and bool(new.passwords)
+            if joins and self.trial is not None:
+                state.made.append(new)
             p.twin.accepted(account or named, new, by_twin=by_twin)
             for name, invented, true in _differing(_json(twin), _json(real)) if by_twin else ():
                 if (isinstance(true, str) and _same_form(invented, true)
@@ -407,7 +465,7 @@ class OwnView:
                 return httpx.Response(real.status_code, json={}), "decoy unreachable: closed. The change is made, its answer is not shown"
             return real, "decoy unreachable: the application's own answer"
         if real.status_code < 400 and by_twin:
-            remark = ""
+            remark = f"it changed what is not theirs: {what}" if what else ""
             for upstream, other in answers:
                 paths = state.paired_paths.setdefault(upstream, {})
                 for name, invented, true in _differing(_json(twin), _json(other)):
@@ -415,13 +473,18 @@ class OwnView:
                         paths[f"{at}/{invented}"] = f"{at}/{true}"
                         if name == "id" and upstream == p.target_upstream:
                             remark = "the copies number a new row differently"
-            return self._final(request, state, real, twin, agreed), remark
+            return self._final(request, state, answers, real, twin, agreed), remark
         if real.status_code >= 400 and not by_twin:
             return twin, ""
         return (httpx.Response(real.status_code, json={}),
                 f"the copies disagree: {real.status_code} real, {twin.status_code} twin")
 
-    def _final(self, request, state, real: httpx.Response, twin: httpx.Response, agreed: dict) -> httpx.Response:
+    async def _settle(self, real) -> None:
+        """What the application has not made is not made in the trial copy either."""
+        if self.trial is not None:
+            await asyncio.to_thread(self.trial.take_back if isinstance(real, httpx.HTTPError) or real.status_code >= 400 else self.trial.keep)
+
+    def _final(self, request, state, answers: list, real: httpx.Response, twin: httpx.Response, agreed: dict) -> httpx.Response:
         """The twin's answer to a change both accepted, already in this visitor's terms. What has just
         been agreed on (an order number) is put in, and a renewed session token is the
         application's own, if it speaks of nobody else."""
@@ -429,8 +492,14 @@ class OwnView:
         ours, theirs = (p.sessions.issued(r.headers.get_list("set-cookie"), r.content) for r in (twin, real))
         swap = {a: b for a, b in zip(ours, theirs, strict=False) if state.accounts and p.twin.speaks_only_of(known, b)}
         if swap:
-            state.twin_tokens.setdefault(self.upstream, {}).update(renewed := {b: a for a, b in swap.items()})
-            self.since.note_tokens(state.accounts[-1], {"": dict.fromkeys(renewed, ""), next(c for c, u in self._copies.items() if u == self.upstream): renewed})
+            renewed = {"": dict.fromkeys(swap.values(), "")}
+            for copy, upstream in self._copies.items():
+                other = next((r for u, r in answers if u == upstream), None)
+                if isinstance(other, httpx.Response) and other.status_code < 400:
+                    given = p.sessions.issued(other.headers.get_list("set-cookie"), other.content)
+                    renewed[copy] = {b: c for b, c in zip(theirs, given, strict=False) if b in swap.values()}
+                    state.twin_tokens.setdefault(upstream, {}).update(renewed[copy])
+            self.since.note_tokens(state.accounts[-1], renewed)
 
         def put(text: str) -> str:
             for a, b in swap.items():
@@ -459,7 +528,8 @@ class OwnView:
 
     def for_copy(self, state, upstream: str, path: str, body: bytes) -> tuple[str, bytes]:
         """A request in the terms of the copy this visitor reads from, as another copy must read it."""
-        for invented, true in state.paired_paths.get(upstream, {}).items():
+        # the trial copy has the rows of the real application, with their numbers
+        for invented, true in state.paired_paths.get(self.proxy.target_upstream if upstream == self.tried_on else upstream, {}).items():
             if path == invented or path.startswith(invented + "/"):
                 path = true + path[len(invented):]
                 break
@@ -484,7 +554,13 @@ class OwnView:
         """The visitor gets the application's own token; the twin's stays here."""
         p, upstreams = self.proxy, []
         request.state.adf_named = own           # the twin must be sent the invented name and password
-        real, twin = await self._everywhere(request, body, state, upstreams)
+        tried = None
+        if self.trial is not None:
+            tried, what = await self._try(request, body, state, [*state.accounts, own])
+            if self.holds and what:
+                return await self._held(request, body, state, what)
+        real, twin = await self._everywhere(request, body, state, upstreams, tried=tried)
+        await self._settle(real)
         if isinstance(real, httpx.HTTPError):
             return httpx.Response(502, content=b"upstream unavailable"), f"upstream error: {real}"
         if not self._signed_in(real):
@@ -508,17 +584,17 @@ class OwnView:
             state.accounts.append(own)
             self._let_in(state, own, true, answers[1:])
 
-    async def _everywhere(self, request, body, state, answers: list | None = None, first: httpx.Response | None = None):
+    async def _everywhere(self, request, body, state, answers: list | None = None, first: httpx.Response | None = None, tried: httpx.Response | None = None):
         """The same request to the application, the twin, and the decoy if that is a third copy.
         Returns the first two answers; `answers` gets (copy, answer) for all. `first`: what the
-        application has already said."""
+        application has already said. `tried`: and the copy on which changes are tried."""
         p = self.proxy
 
-        async def said() -> httpx.Response:
-            return first
-        copies = [self.upstream, *([p.decoy_upstream] if p.decoy_upstream != self.upstream else [])]
-        real, *twins = await asyncio.gather(said() if first is not None else p._forward(request, body, p.target_upstream, state),
-                                            *(p._forward(request, body, u, state) for u in copies), return_exceptions=True)
+        async def said(answer: httpx.Response) -> httpx.Response:
+            return answer
+        copies = [self.upstream, *([p.decoy_upstream] if p.decoy_upstream != self.upstream else []), *([self.tried_on] if self.trial is not None else [])]
+        real, *twins = await asyncio.gather(said(first) if first is not None else p._forward(request, body, p.target_upstream, state),
+                                            *(said(tried) if tried is not None and u == self.tried_on else p._forward(request, body, u, state) for u in copies), return_exceptions=True)
         for x in (real, *twins):
             if isinstance(x, BaseException) and not isinstance(x, httpx.HTTPError):
                 raise x

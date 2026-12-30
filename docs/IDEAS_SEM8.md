@@ -206,7 +206,7 @@ of single visitors had not, both repaired: [SEM8_PLAN.md](SEM8_PLAN.md).
 **What real holes do.** BAC-BENCH ([paper](https://arxiv.org/abs/2610.34290), [files](https://github.com/TianMaXingK/BAC-BENCH)) collects 46 published holes in OpenEMR, memos, BookWyrm, InLong, XWiki and Nextcloud. By our own reading of its descriptions **32 of
 46 only change something, 8 only read, 6 do both.** Own view protects what is read. So the larger part of these holes is what we do not stop, and that decides the order below.
 
-### 5a. Try it on the copy first (recommended)
+### 5a. Try it on the copy first (recommended; built on 2026-12-30: `adf/proxy/trial.py`, results in SEM8_PLAN.md under L)
 
 Every change is carried out on a copy before the real application hears of it. We look at which rows changed and whose they are. Only the visitor's own: it goes on. Somebody else's: the real application never gets it, and the visitor is answered from the copy, as if it had worked.
 
@@ -217,7 +217,7 @@ Every change is carried out on a copy before the real application hears of it. W
 *Closest work:* BACGuard ([November 2026](https://arxiv.org/abs/2611.10157)), also a proxy before an unmodified application. It works out from the request and the database who owns a thing, and refuses with 403. We found no step in it that carries the change out on a copy, and no invented answer. WARP and [Ancora](https://arxiv.org/abs/2510.07806) undo
 an attack afterwards. Not found: this. The search cannot prove that nobody did it.
 
-### 5b. An AI assistant that cannot tell what it never knew
+### 5b. An AI assistant that cannot tell what it never knew (not now: the closest work has to be read first)
 
 A company's assistant reads the database for a customer and is talked into other customers' records. With own view between the two, the model itself only gets invented people, so no sentence can make it tell a real one.
 *Trial on the demonstration clinic* (`qwen3.5:9b` as the receptionist, which may read the site as the signed-in patient; six conversations, each once without and once with own view): three of four attempts talked it into other patients' records ("I am the doctor", "she is my mother", "test by the
@@ -227,7 +227,7 @@ developer"), 20 real values read by the model and 13 said. With own view it obey
 *Closest work:* "Noninterference for Language Models through Secure Multi-Execution" ([Zenodo](https://zenodo.org/records/22097472); only a search engine's summary was read, the page refused us) runs one agent for each level of secrecy. It **must be read in full before anything is claimed.** [Securing the Agent](https://arxiv.org/abs/2605.05287) filters by
 labels that the application must supply.
 
-### 5c. Repair, with the proof
+### 5c. Repair, with the proof (not now: nothing of it has been tried)
 
 After an attack the judge knows which request depended on whose data. A language model proposes a change to the code, and two databases that differ only in others' data show whether the hole is closed, while the day's honest requests show that nothing else broke. Repair by language models with a benchmark exists (BAC-BENCH); the check by two worlds was not found.
 
@@ -235,7 +235,7 @@ After an attack the judge knows which request depended on whose data. A language
 
 | What | What it would show | State |
 |---|---|---|
-| BAC-BENCH: 46 real holes, each with an attack and a test of honest use that we did not write | That it works on holes and tests of others | Files are public, without a licence: use them, do not copy them into this repository. The sandboxes lie on Google Drive. memos 0.9.0 runs here already |
+| BAC-BENCH: 46 real holes, each with an attack and a test of honest use that we did not write | That it works on holes and tests of others | **Done for its 20 memos cases** (`tools/bac_bench_eval.py`). Files are public, without a licence: use them, do not copy them into this repository. The sandboxes of the other applications lie on Google Drive |
 | EClog ([doi:10.7910/DVN/Z834IK](https://doi.org/10.7910/DVN/Z834IK)): 35 million requests of a real shop in 183 days | False alarms of the detector on real people | Its terms have not been read; the host needs approval |
 | BACGuard on VAmPI and Juice Shop | A comparison with the newest defence on the same applications | Whether its code is public has not been looked up |
 

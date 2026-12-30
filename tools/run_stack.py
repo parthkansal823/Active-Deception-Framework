@@ -71,8 +71,8 @@ def main() -> None:
     import os
     env = dict(os.environ, ADF_MODE=args.mode)
     if args.contain:
-        from adf.proxy.containment import ALL_ON
-        env.update(ALL_ON, ADF_APPLICATION__NAMES_WITH_APOSTROPHE="true", ADF_APPLICATION__WITHIN_FITTED="true")
+        from adf.proxy.containment import HARDENED
+        env.update(HARDENED, ADF_APPLICATION__NAMES_WITH_APOSTROPHE="true", ADF_APPLICATION__WITHIN_FITTED="true")
     if args.remember:
         env["ADF_CONTAINMENT__REMEMBER_FILE"] = args.remember
     if args.alert:

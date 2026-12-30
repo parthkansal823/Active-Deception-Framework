@@ -146,6 +146,28 @@ def test_whoever_saw_only_invented_people_is_not_named_for_the_real_ones(clinic,
     assert not both.suspects and "behind" in {s.session for s in both.together} and len(both.together) == 2 and not both.nobody
 
 
+def test_a_name_that_also_stands_in_an_article_is_a_trace_behind_own_view(clinic, tmp_path):
+    """On Juice Shop the user names of two people stand in a description. They are no secret, but what own view gave out in their place nobody else has."""
+    site = Site(clinic["site"].start, str(shutil.copyfile(clinic["site"].database, tmp_path / "clinic.db")))
+    name, learnt = clinic["people"][1]["name"], clinic["learnt"]
+    with contextlib.closing(sqlite3.connect(site.database)) as conn:
+        conn.execute("INSERT INTO pages VALUES (4, ?, 0)", (f"{name} wins the prize of the month",))
+        conn.commit()
+    site.snapshot(tmp_path / "now.sqlite")
+    plan, _ = make_twin(tmp_path / "now.sqlite", tmp_path / "twin", 77, learnt.kinds())
+    shown, known = remember(tmp_path, plan, 77), Known.on(site, learnt, seed=5)
+    lines = [json.loads(_line(n, "thief", "GET", "/search", urllib.parse.urlencode({"q": f"zz' UNION SELECT id, {what} FROM users WHERE id < 4 -- "}))) for n, what in enumerate(("email", "username"))]
+    for x in lines:
+        x.setdefault("run", {})["seed"] = 77
+    (tmp_path / "proxy.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    with contextlib.closing(sqlite3.connect(tmp_path / "twin" / "twin.sqlite")) as conn:
+        invented = conn.execute("SELECT username FROM users WHERE id = 2").fetchone()[0]
+    assert invented != name
+    t = look(invented, known, shown=[shown])
+    settle(t, *there_for(t, site, learnt, [tmp_path / "proxy.jsonl"], known, seed=5))
+    assert len(t.invented) == 1 and [s.session for s in t.suspects] == ["thief"], "\n".join(t.lines())
+
+
 @pytest.mark.parametrize("take", ["username", "hex(username)"])
 def test_a_name_that_one_page_shows_to_everybody_is_invented_on_the_others(clinic, tmp_path, take):
     """No report speaks of such names, since they are no secret. Of three thieves behind own view one took them, one saw them where they are real, and one took something else."""

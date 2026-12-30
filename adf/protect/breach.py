@@ -57,6 +57,7 @@ _SAME = 3
 _WORDS = re.compile(r"[^\w@.+/=-]+")
 #: Notes of the proxy on a request the application did not answer, or whose answer was not shown.
 _WITH_DECOY = ("b3_static", "b4_full", "b5_fixed")
+BY_LINK = "a link from another site"             # adf/proxy/proxy.py
 _NOT_SHOWN = ("contained:", "replayed pre-divert view", "target response withheld", "upstream error")
 
 
@@ -106,7 +107,7 @@ def caught(files: Iterable[Path]) -> dict[str, int]:
     for r in _records(files):
         who = r["session"]["session_id"]
         out[who] += _only_there(r, who in moved) and r["run"].get("mode") in _WITH_DECOY
-        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY:
+        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY and BY_LINK not in (r["run"].get("notes") or ""):
             moved.add(who)
     return dict(+out)
 
@@ -122,7 +123,7 @@ def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: boo
         if who not in wanted:
             continue
         before = who in moved                       # the request that got them moved may still have been answered by the application
-        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY:
+        if r["session"].get("in_decoy") and r["run"].get("mode") in _WITH_DECOY and BY_LINK not in notes:     # that one answer came from the decoy, and they were not moved
             moved.add(who)
         if _only_there(r, before) and not (moved_too and "upstream error" not in notes and (ask["method"] in ("GET", "HEAD") or "signed in" in notes)):
             continue
@@ -324,7 +325,7 @@ class Investigation:
             typed = self._typed()
             words = set(re.split(r"[\s&=,;:\"'{}\[\]()<>]+", typed.lower()))
             self.guessed = {k for k, names in self.names.items() if k not in entered and any(n.lower() in words for n in names)}
-            open_, public = self._for_everybody(conn), twin.public_text(conn, self.plan)
+            open_, public = self._for_everybody(conn), self._public_text(conn)
             for rule in let_in.rules(self.learnt.finish().get("ADF_DECOY__MEMBER_ROWS", ""), self.plan) if self.own else ():
                 for k in self.own:
                     open_ |= {(t, c, r) for (t, c), rows in let_in.rows(conn, self.plan, [rule], k).items() for r in rows}
@@ -371,6 +372,10 @@ class Investigation:
 
     def _called(self, key) -> str:
         return " / ".join(self.names.get(key) or [str(key)])
+
+    def _public_text(self, conn: sqlite3.Connection) -> str:
+        """What stands in the tables of nobody: a name in the description of an article is no secret."""
+        return twin.public_text(conn, self.plan)
 
     def _for_everybody(self, conn: sqlite3.Connection) -> set[Cell]:
         """What the settings declare as shown to everybody, or to everybody with an account."""

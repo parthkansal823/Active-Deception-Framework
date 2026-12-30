@@ -45,6 +45,7 @@ ARMS = {
     "withhold": {"ADF_CONTAINMENT__WITHHOLD_RESPONSE": "true"},
     "score_first": {"ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "true"},
     "contain": None,                      # adf.proxy.containment.ALL_ON
+    "hardened": None,                     # adf.proxy.containment.HARDENED, only if it is asked for: no reported run has it
     "block": {"ADF_CONTAINMENT__SCORE_BEFORE_FORWARD": "true", "ADF_CONTAINMENT__WITHHOLD_RESPONSE": "true",
               "ADF_CONTAINMENT__LINK_SESSIONS": "true", "ADF_CONTAINMENT__BLOCK": "true"},
 }
@@ -157,11 +158,11 @@ def stop_stack(procs: list) -> None:
 
 def run_one(arm: str, seed: int, port: int, attack: int, benign: int) -> list[dict]:
     """Runs in its own process: the traffic generators read process-wide config."""
-    from adf.proxy.containment import ALL_ON
+    from adf.proxy.containment import ALL_ON, HARDENED
     work = Path(tempfile.mkdtemp(prefix=f"adf-{arm}-{seed}-"))
     procs: list = []
     try:
-        procs, env = start_stack(work, port, ALL_ON if ARMS[arm] is None else ARMS[arm])
+        procs, env = start_stack(work, port, {"contain": ALL_ON, "hardened": HARDENED}.get(arm) or ARMS[arm])
         os.environ.update({k: v for k, v in env.items() if k.startswith("ADF_") or k.lower() == "no_proxy"})
         # The parent has already read the config, and a forked child inherits that copy:
         # without this every run would write its labels to the one shared folder.
@@ -284,7 +285,7 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--attack", type=int, default=60)
     ap.add_argument("--benign", type=int, default=40)
-    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--arms", default=",".join(a for a in ARMS if a != "hardened"))
     ap.add_argument("--jobs", type=int, default=min(6, (os.cpu_count() or 4) // 3),
                     help="stacks at once; each is three servers and a client")
     ap.add_argument("--detector", choices=DETECTORS, default="frozen")

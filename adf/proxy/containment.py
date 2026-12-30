@@ -50,6 +50,16 @@ ALL_ON = {
     "ADF_DECOY__LIVE_SQL": "true",
 }
 
+#: And what a review of 2026-12-30 found open with all of these on (adf/proxy/bystander.py, docs/PENTEST_REPORT.md). Apart from them, since the
+#: reported runs were made without it.
+HARDENED = ALL_ON | {
+    "ADF_CONTAINMENT__FORGIVE_LINKS": "true",
+    "ADF_CONTAINMENT__KEEP_APP_COOKIE": "true",
+    "ADF_SESSION__ENFORCE_IDLE": "true",
+    "ADF_BAIT__ENFORCE_LIMIT": "true",
+    "ADF_SESSION__COOKIE_NAME": "visit",        # `adf_sid` says what stands in front of the site
+}
+
 #: One status per way a response can reach the score.
 _STATUSES = (200, 401, 500)
 #: One content type per set of baits that could be injected.

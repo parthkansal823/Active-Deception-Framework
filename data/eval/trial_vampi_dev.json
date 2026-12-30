@@ -1,0 +1,411 @@
+{
+ "application": "vampi",
+ "seed": 817001,
+ "sessions_per_kind": 1,
+ "summary": {
+  "honest_visits": 13,
+  "honest_the_same": 13,
+  "honest_held": 0,
+  "honest_refused_by_the_copy": 0,
+  "honest_changes": 24,
+  "attacks": 8,
+  "attacks_held": 2,
+  "ms_median": {
+   "guard": 20.6,
+   "hold": 30.2
+  }
+ },
+ "rows": [
+  {
+   "stream": "attack",
+   "kind": "debug_page",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "union_dump",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "encoded_dump",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "blind",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "book_walk",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "forged_token",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "takes_over",
+   "same": false,
+   "guard": {
+    "left": {
+     "users changed": 1
+    },
+    "whose": {
+     "users": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [
+     "PUT /users/v1/ekta64/password: contained: held, it would have changed what is not theirs: update users.password"
+    ],
+    "refused": []
+   }
+  },
+  {
+   "stream": "attack",
+   "kind": "makes_itself_admin",
+   "same": false,
+   "guard": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [
+     "POST /users/v1/register: contained: held, it would have changed what is not theirs: insert users (a rank)"
+    ],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_around",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "signs_in",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "looks_somebody_up",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "joins",
+   "same": true,
+   "guard": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "adds_a_book",
+   "same": true,
+   "guard": {
+    "left": {
+     "books new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "books new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_address",
+   "same": true,
+   "guard": {
+    "left": {
+     "users changed": 1
+    },
+    "whose": {
+     "users": 1
+    },
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "users changed": 1
+    },
+    "whose": {
+     "users": 1
+    },
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "changes_password",
+   "same": true,
+   "guard": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "mistypes",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "name_is_taken",
+   "same": true,
+   "guard": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {
+     "users new": 1
+    },
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "fills_in_badly",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "same_title",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "comes_back",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  },
+  {
+   "stream": "benign",
+   "kind": "administrator",
+   "same": true,
+   "guard": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   },
+   "tried": {
+    "left": {},
+    "whose": {},
+    "held": [],
+    "refused": []
+   }
+  }
+ ]
+}
