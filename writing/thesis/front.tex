@@ -1,0 +1,111 @@
+% Frame of THESIS.pdf. tools/build_thesis.py fills the places between two pairs of at signs. Needs only what a small TeX Live has.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp,mathptmx}
+\usepackage[scaled=0.86]{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=32mm,right=24mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{setspace,graphicx,xcolor,booktabs,longtable,array,calc,caption,float,fancyhdr,etoolbox,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\definecolor{ink}{HTML}{1F3A5F}
+\definecolor{pale}{HTML}{EEF3F9}
+\graphicspath{{./}}
+\setstretch{1.22}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.55em plus 0.15em minus 0.1em}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=9000 \clubpenalty=9000
+\counterwithout{figure}{chapter}\counterwithout{table}{chapter}
+\captionsetup{font=small,labelfont={bf,color=ink},skip=6pt,justification=raggedright,singlelinecheck=false}
+\renewcommand{\arraystretch}{1.18}
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1.0}}
+\AtBeginDocument{\setlength{\LTcapwidth}{\textwidth}}
+\setcounter{secnumdepth}{2}\setcounter{tocdepth}{2}
+\providecommand{\tightlist}{\setlength{\itemsep}{0.25em}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\newcommand{\pandocbounded}[1]{#1}
+\newcounter{none}
+% ---- chapter and section heads, without titlesec
+\makeatletter
+\def\@makechapterhead#1{\vspace*{14pt}{\parindent0pt\raggedright\normalfont
+  \ifnum\c@secnumdepth>\m@ne{\sffamily\bfseries\large\color{ink}\MakeUppercase{\@chapapp}\ \thechapter\par\vskip6pt}\fi
+  \interlinepenalty\@M{\Huge\bfseries\color{ink}#1\par}\vskip4pt{\color{ink}\hrule height 1.1pt}\nobreak\vskip18pt}}
+\def\@makeschapterhead#1{\vspace*{14pt}{\parindent0pt\raggedright\normalfont\interlinepenalty\@M{\Huge\bfseries\color{ink}#1\par}\vskip4pt{\color{ink}\hrule height 1.1pt}\nobreak\vskip18pt}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.2ex\@plus-1ex\@minus-.2ex}{1.2ex\@plus.2ex}{\normalfont\Large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.6ex\@plus-1ex\@minus-.2ex}{0.9ex\@plus.2ex}{\normalfont\large\bfseries\color{ink}}}
+% room for "Table 41" in the lists
+\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2.6em}}
+\let\l@table\l@figure
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.6em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.1em}{3.3em}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\itshape\nouppercase{\leftmark}}\fancyhead[R]{\small Caught but Not Contained}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+% ---- the box with what a chapter is about
+\newsavebox{\overviewbox}
+\newenvironment{overview}{\par\begin{lrbox}{\overviewbox}\begin{minipage}{\dimexpr\linewidth-20pt}\small\setstretch{1.12}\setlength{\parskip}{0.3em}}{\end{minipage}\end{lrbox}%
+  \noindent{\setlength{\fboxsep}{9pt}\setlength{\fboxrule}{0pt}\colorbox{pale}{\usebox{\overviewbox}}}\par\vspace{0.6em}}
+\newenvironment{references}{\small\setstretch{1.05}\raggedright\setlength{\parskip}{0.45em}\hangafter=1}{}
+\let\oldverbatim\verbatim\let\endoldverbatim\endverbatim
+\renewenvironment{verbatim}{\par\fontsize{8.2}{10.6}\selectfont\oldverbatim}{\endoldverbatim}
+% a new page if fewer than so many lines are left on this one
+\makeatletter
+\newcommand{\needlines}[1]{\par\begingroup\dimen@=#1\baselineskip\ifdim\pagetotal>0pt\advance\dimen@\pagetotal\ifdim\dimen@>\pagegoal\ifdim\pagegoal<\maxdimen\newpage\fi\fi\fi\endgroup}
+\makeatother
+\newcommand{\frontchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+\hypersetup{pdftitle={Caught but Not Contained},pdfauthor={Parth Kansal, Amrit Singh Nijjar, Niyati, Siddhant Mehta}}
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}\centering\setstretch{1.15}
+\vspace*{-6mm}
+{\LARGE\bfseries\color{ink} Caught but Not Contained:\\[4pt] Answering Attackers, and Everybody Else,\\ from an Invented Copy of a Web Application\par}
+\vspace{8mm}{\large\bfseries A PROJECT THESIS (SEMESTER 8)\par}
+\vspace{5mm}{\large\itshape Submitted by\par}\vspace{3mm}
+{\large 23BIS70035\quad Parth Kansal\\ 23BIS70062\quad Amrit Singh Nijjar\\ 23BIS70154\quad Niyati\\ 23BIS70162\quad Siddhant Mehta\par}
+\vspace{5mm}{\large\itshape in partial fulfilment for the award of the degree of\par}
+\vspace{4mm}{\Large\bfseries BACHELOR OF ENGINEERING\par}\vspace{2mm}{\large\bfseries IN\par}\vspace{2mm}{\large COMPUTER SCIENCE WITH SPECIALIZATION\\ IN INFORMATION SECURITY\par}
+\vspace{5mm}{\large\itshape Under the Supervision of\par}\vspace{3mm}
+{\large\rule{70mm}{0.4pt}\\[-2pt]\small (supervisor of semester 8: to be confirmed)\par}
+\vfill\IfFileExists{cu-logo.jpg}{\includegraphics[height=26mm]{cu-logo.jpg}\par}{}
+\vspace{5mm}{\large\bfseries Chandigarh University, Gharuan, Mohali -- 140413, Punjab\par}\vspace{2mm}{Draft of 30 December 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+\frontchapter{Bonafide Certificate}
+{\itshape To be signed. The names of the supervisor and of the head of the department are left open until they are confirmed for semester 8.}
+
+Certified that this project thesis ``\textbf{Caught but Not Contained: Answering Attackers, and Everybody Else, from an Invented Copy of a Web Application}'' is the bonafide work of ``\textbf{Parth Kansal (23BIS70035), Amrit Singh Nijjar (23BIS70062), Niyati (23BIS70154) and Siddhant Mehta (23BIS70162)}'' who carried out the project work under my/our supervision.
+
+\vspace{28mm}
+\noindent\begin{minipage}[t]{0.47\linewidth}\rule{58mm}{0.4pt}\\ \textbf{SIGNATURE}\\ \textbf{HEAD OF THE DEPARTMENT}\end{minipage}\hfill\begin{minipage}[t]{0.42\linewidth}\rule{58mm}{0.4pt}\\ \textbf{SIGNATURE}\\ \textbf{SUPERVISOR}\end{minipage}
+
+\vspace{16mm}Submitted for the project viva-voce examination held on \rule{45mm}{0.4pt}
+
+\vspace{26mm}
+\noindent\begin{minipage}[t]{0.47\linewidth}\rule{58mm}{0.4pt}\\ \textbf{INTERNAL EXAMINER}\end{minipage}\hfill\begin{minipage}[t]{0.42\linewidth}\rule{58mm}{0.4pt}\\ \textbf{EXTERNAL EXAMINER}\end{minipage}
+\frontchapter{Declaration}
+@@DECLARATION@@
+
+\vspace{12mm}
+\noindent\begin{minipage}[t]{0.47\linewidth}\rule{58mm}{0.4pt}\\ Parth Kansal\\[14mm]\rule{58mm}{0.4pt}\\ Niyati\end{minipage}\hfill\begin{minipage}[t]{0.42\linewidth}\rule{58mm}{0.4pt}\\ Amrit Singh Nijjar\\[14mm]\rule{58mm}{0.4pt}\\ Siddhant Mehta\end{minipage}
+\frontchapter{Acknowledgement}
+{\itshape To be written by the authors.}
+\frontchapter{Abstract}
+{\setstretch{1.12}
+@@ABSTRACT@@
+}
+\frontchapter{Contributions of this Thesis}
+@@CONTRIBUTIONS@@
+{\setlength{\parskip}{0.1em}\setstretch{1.05}\tableofcontents\listoffigures\addcontentsline{toc}{chapter}{List of Figures}\listoftables\addcontentsline{toc}{chapter}{List of Tables}}
+\frontchapter{Abbreviations}
+@@ABBREVIATIONS@@
+\frontchapter{Symbols}
+@@SYMBOLS@@
+\frontchapter{Graphical Abstract}
+@@GRAPHICAL@@
+\clearpage\pagenumbering{arabic}
+@@BODY@@
+\end{document}

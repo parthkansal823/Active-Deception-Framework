@@ -1,0 +1,122 @@
+# Discussion {#sec:discussion}
+
+> **Chapter Overview**
+> What the results mean together, what they do not show, what went wrong on the way, what the approach costs, whether it is right to answer people with invented data, and for whom all this could be of use.
+
+## The answers, side by side
+
+**Table: Six questions, six answers** {tab:answers}
+
+| | Answer | Weakest point of the evidence |
+|---|---|---|
+| RQ1 | Of the caught sessions {{pct(P.forward_first.caught_but_leaked_at_or_after_decision, P.forward_first.caught)}} (portal) and {{say(S.forward_first.caught_but_leaked)}} (Juice Shop) still received private data. With containment none did | What left before the decision is untouched |
+| RQ2 | Yes, no pair of sessions was decided differently | Holds while time does not enter the decision |
+| RQ3 | Yes: 0 values of others out, 0 of 1,440 answers depend on others | Who owns which row stays true, 2% to 5% of honest answers change |
+| RQ4 | 973 of 973 people named, 52 of 54 attackers | Needs log, backup and hours; names administrators too |
+| RQ5 | 0 of 20 published attacks still change others' data, 0 of 162 honest visits held | Development run on one application; up to four times the time |
+| RQ6 | Three to four questions at most, three databases | Two of four sites stopped it at first contact |
+
+**The common thread.** Each step moves the protection away from the decision of a detector. Containment still needs one and makes it effective at once. Own view needs none for reading. The trial copy needs none for changing. The judge needs none and gives its verdict to the detector. At the end the detector is no longer the wall. It says who should be looked at, and may be wrong.
+
+In @fig:dia-overview, ask of each column whether it still works if the detector sees nothing. All but the second do.
+
+## What the results do not show {#sec:limits}
+
+**Table: Threats to validity** {tab:validity}
+
+| Kind | Threat | How large we think it is |
+|---|---|---|
+| Of the measure | Own view's zeros count values that one row holds alone. Shared words, dates and who owns which row stay true | **Large** where few people share a site and know each other; named, partly repaired by mixing |
+| Of the measure | A sum of facts does not say how bad each one is | Medium |
+| Internal | Visitors, attacks and the defence were written by the same people | **Large.** BAC-BENCH, libinjection and the models reduce it for a part |
+| Internal | The applications are those on which the system was repaired | **Large.** First-contact numbers are given beside the last |
+| External | Scripts repeat a few behaviours, so 1,147 caught sessions are not 1,147 different attackers | Large for shares, small for "never" |
+| External | No real traffic, no person as visitor or attacker | Large; nothing is claimed about people |
+| External | Small databases, one computer, one place | Medium: `learn` copies the whole database |
+| Of the conclusion | Many comparisons, and results read before the third run | Goals were written first, and every run is kept |
+
+**What the design does not protect against**, even if every number is right:
+
+- somebody who signs in with a stolen password sees what the owner sees;
+- the page that says whether an account exists goes on saying so;
+- a stolen administrator's account may do what administrators do;
+- an attack on the proxy itself, or one that only wants to stop the site;
+- data in files outside the database, except pages that were declared;
+- WebSocket connections, which are not looked at.
+
+**Where others are better.** A shadow honeypot [@anagnostakis2005shadow] answers a wrongly suspected visitor correctly, and containment does not. FlowWatcher [@muthukumaran2015flowwatcher] needs one application and we need two to four. A repaired application needs none of this: *own view is for the time until a hole is found and closed, and for holes nobody will find.*
+
+## What went wrong {#sec:wrong}
+
+Most of what is good in the design came from something that failed. The table lists the faults that changed the design or a number, not all we made.
+
+**Table: A register of faults** {tab:wrong}
+
+| What happened | How it was noticed | What it changed |
+|---|---|---|
+| The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
+| Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
+| VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
+| memos, first contact: 4,711 of 5,611 values out | First run, reported | References that no table declares; shared rows |
+| Vikunja, first contact: stopped with an error | First run, reported | Several tables with a password; who was let in |
+| **The filter behind own view confirmed guesses**, 24 of 179; 126 of 1,440 answers depended on others | Two identities, two worlds | The filter was removed: less code, more safety |
+| The stand-in for a typed value depended on a count over others' data: 72 of 192 | Two worlds, after a change | Stand-ins are drawn without looking at data |
+| A slow decoy opened the original: 50 values | Reading the code | Closed, not open |
+| Pages from memory came three times as fast; one request told the decoy in 88% of cases | A test of speed; a second look at a passed test | One clock |
+| 1,000 letters of filler hide an injection from the frozen meter | By accident, while testing something else | A limit on good signs, a second detector |
+| The first reported run stopped: a test looked for "98" in a telephone number | The run itself | All seeds discarded, everything made again |
+| The breach report named 16 people without reason, and the evaluation's truth had the same fault | Reported run | Both repaired, seven steps made again |
+| The taught detector moved honest kinds that had not come on the first day | Leaving out honest kinds as well | A new rule for what may count |
+| One session of nonsense blinded the lesson: 105 to 75 of 105 | Thinking as an attacker | Only what was *given* is an example |
+| "Patient 3 has anxiety" was true under an invented name | Looking at the demonstration | Mixing, and an honest sentence about every zero |
+| Real data was held against somebody who had seen invented people: every such file | Looking at the demonstration | `trace` asks who had answered |
+| The role `Owens49` gave the decoy away | Four of 60 AI agents | Roles are replaced by roles |
+| The trial copy with invented data could be led astray | Thinking as an attacker | It holds the real data and answers nobody |
+| Applications write after they have answered: 9 of 86 changes | Counting on Juice Shop | Waiting, and looking twice |
+| The only accountant could not open their own page | A trial with an assistant | `learn` signs in as such a person |
+| Whoever had a rare role counted as staff | The repair of the line above | Only named roles |
+| Any visitor could use the header of the assistant | Reading the code as an attacker | Only accounts named beforehand |
+
+![How the faults of the register were noticed](faults)
+**Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
+
+Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, twice. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
+
+## What it costs
+
+**Table: The price of each part** {tab:cost}
+
+| Part | Copies running | Time | Work for a person |
+|---|---|---|---|
+| Containment | 1 | the deciding request {{P.contain.median_ms_deciding_request|.0f}} ms instead of {{P.forward_first.median_ms_deciding_request|.0f}} | settings of the login page |
+| Own view | 2 | a page 28 ms instead of 24 | `learn`: about two minutes and up to four questions |
+| Trial copy | 1 more | a change 50 to 153 ms instead of 13 to 96 | say what people may change of each other |
+| Breach report | 7 to 25 for a while | 4 to 48 s for each session (median) | a backup from that day |
+| Judge, teaching | about 12 for a while | about as long as the traffic took without pauses | name administrators once |
+
+One computer was enough for everything here. A site with a database of many gigabytes would need the copies to be made in another way, for instance on a file system that shares unchanged blocks.
+
+## Is it right to answer people with invented data? {#sec:ethics}
+
+- **Towards attackers** we see no wrong in it. They get what is nobody's. The invented people have addresses and numbers that belong to nobody, so that no real person is called.
+- **Towards honest visitors** it needs care. Somebody who sees an invented person where they had a right to the real one is deceived, and may act on it. An honest assistant in our tests reported that a person did not exist, since it had been moved to the decoy by mistake. In a hospital, where people speak for each other, a refusal is better than an invention.
+- **Towards those whose data is stored** it is the reason for all of it. The breach report exists so that they can be told.
+- **Logs and copies** are themselves private data. The log holds what people typed, without passwords. Copies with real data exist while a report is made and are deleted afterwards. An operator has to say so in their privacy notice, and the law of their country decides about more than we can say here.
+- **Our experiments** attacked only applications on our own computers. All people in them are invented. No attack was sent to anybody else's site.
+
+## Who could use this {#sec:use}
+
+**Table: Real-life use** {tab:use}
+
+| Who | Which part | What they gain |
+|---|---|---|
+| A small clinic, school or shop with an old application that nobody repairs any more | Own view, trial copy | Holes stay, but give away invented people |
+| Whoever has to report a breach within days | `breach`, `day` | Names of the people concerned instead of "all customers" |
+| A security team | `judge`, `teach`, `trace` | A list of sessions that *obtained* something, not of alarms |
+| A company with a chat assistant for customers | `--for-whom` | It cannot tell what it was never given |
+| Whoever tests an application | `learn` | Names pages that give away others' data, without an attack |
+| Teaching | `python -m demo` | The same attack, bare and guarded, side by side |
+
+A careful beginning costs nothing: `watch` changes no answer at all and writes a log, and `day` says next morning what would have been worth stopping.
+
+**What this chapter has shown.** The answers are clear where the design makes them so and weaker where only our own visitors speak. The register of faults is the best evidence we can give for how the numbers were found.

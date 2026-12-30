@@ -1,0 +1,37 @@
+# Appendix: Seeds, Tags and Reproduction {#sec:reproduce}
+
+**Table: Which run made which number** {tab:seeds}
+
+{{table:seeds}}
+
+Seeds of development are below 900,000 or between 990,000 and 1,000,000 and are named in the plan (`docs/SEM8_PLAN.md`). Seeds from 930,000 are kept for the AI agents and have not been used.
+
+**To repeat the reported run** (about 80 minutes, no GPU):
+
+```
+git checkout sem8-eval-3
+pip install -r requirements.txt
+python -m tools.reported_run --rehearse     # small, on development seeds
+python -m tools.reported_run                # refuses other code and finished steps
+```
+
+Juice Shop, VAmPI, memos and Vikunja are fetched as their makers publish them. Each evaluation says in its first lines where it looks for them. The tables and numbers of this thesis are read from the result files each time it is built:
+
+```
+python -m tools.thesis_figures              # the graphs, from data/eval/
+python -m tools.thesis_diagrams             # the diagrams, also as draw.io files
+python -m tools.build_thesis                # this document: Markdown, PDF and Word
+```
+
+**What was reported, and what was seen first**
+
+**Table: Runs and what became of them** {tab:runs}
+
+| Run | Tag | What happened | Kept in |
+|---|---|---|---|
+| First | `sem8-eval` | 3 of 21 steps stopped by a fault in a test script; nothing read before the seeds were discarded | `reported_run_first/` |
+| Second | `sem8-eval-2` | 21 of 21 steps; read; showed four faults that could be repaired | `reported_run_second/` |
+| Third | `sem8-eval-3` | 32 of 32 steps; two results were wrong | `reported_run_third/` |
+| Third, seven steps again | `sem8-eval-4`, `-5` | one try stopped after two steps; then all finished | `data/eval/` |
+| Single parts | `sem8-eval-6` to `-13` | teaching, PostgreSQL, MariaDB, tracing, mixing, changes | `data/eval/` |
+| Assistant, one trial | `sem8-eval-14` | no goals fixed beforehand | `assistant.json` |

@@ -489,8 +489,24 @@ def questions() -> None:
     save(fig, "questions")
 
 
+def faults() -> None:
+    """How the faults of the thesis's own register were noticed: counted from its table, so the graph cannot say anything else."""
+    text = (Path("writing/thesis/chapters") / "14-discussion.md").read_text(encoding="utf-8")
+    rows = [r.split("|")[2].strip().lower() for r in text.split("{tab:wrong}", 1)[1].strip().split("\n\n", 1)[0].split("\n")[2:]]
+    groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("two identities", "two worlds", "a test of speed", "counting"),
+              "Looking at the output": ("looking",), "The fixed protocol": ("the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
+    count = {g: sum(r.startswith(w) for r in rows) for g, w in groups.items()}
+    if sum(count.values()) != len(rows):
+        raise SystemExit(f"a fault without a group: {[r for r in rows if not any(r.startswith(w) for w in groups.values())]}")
+    names = sorted(count, key=lambda g: -count[g])
+    fig, ax = plt.subplots(figsize=(6.8, 2.7))
+    lying(ax, names, [("faults", OURS, [count[g] for g in names])], legend=False)
+    ax.set_xlabel(f"of {len(rows)} faults that changed the design or a number")
+    save(fig, "faults")
+
+
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, published_attacks, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions)}
+                                                    taught, published_attacks, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:
