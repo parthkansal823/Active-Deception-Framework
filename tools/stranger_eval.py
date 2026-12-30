@@ -206,7 +206,7 @@ def main() -> None:
         try:
             learnt = Learner(site, seed=args.seed).learn()
             out |= {"seconds_to_learn": round(time.monotonic() - started, 1), "said": learnt.said, "missing": learnt.missing, "settings": learnt.settings, "overrides": learnt.overrides,
-                    "addresses": len(learnt.pages), "questions": [q.ask for q in learnt.questions], "signs_in": learnt.login}
+                    "addresses": len(learnt.pages), "questions": [q.ask for q in learnt.open_questions], "signs_in": learnt.login}
             print("\n".join(learnt.said), learnt.missing, sep="\n")
             if learnt.login:
                 report = Trial(site, learnt, seed=args.seed + 1).run()

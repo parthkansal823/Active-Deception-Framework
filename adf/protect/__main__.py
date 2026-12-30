@@ -27,9 +27,11 @@ from adf.protect.site import Site
 
 def answer(learnt: Learnt, yes: list[str], ask: bool) -> None:
     for q in learnt.questions:
-        if q.rule in yes or "all" in yes:
+        if q.rule in yes or "all" in yes and not q.settled:
             q.yes = True
-        elif ask:
+        elif some := [r for r in q.rule.split(", ") if r in yes]:       # on this page, and not on the others
+            q.rule, q.yes = ", ".join(some), True
+        elif ask and not q.settled:
             q.yes = input(f"\n{q.ask}\n  (yes: visitors go on seeing it. no: they see an invented one) [y/N] ").strip().lower() in ("y", "yes", "haan", "ha")
 
 
@@ -49,7 +51,7 @@ def learn(args) -> int:
         return 2
     answer(learnt, args.yes, sys.stdin.isatty() and not args.no_questions)
     for q in learnt.questions:
-        print(f"{'shown ' if q.yes else 'hidden'}  {q.rule}")
+        print(f"{'shown ' if q.yes else 'hidden'}  {q.rule}" + {"closed": "   (the page gives away secrets as well)", "published": "   (stands in the program itself)"}.get(q.settled, ""))
     folder.mkdir(parents=True, exist_ok=True)
     folder.chmod(0o700)
     site.save(folder / "site.json")

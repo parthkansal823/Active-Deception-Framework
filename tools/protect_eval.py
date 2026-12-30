@@ -66,7 +66,7 @@ SITES = {"memos": (_memos, "tools.own_view_memos"), "vampi": (_vampi, "tools.own
 
 
 def answered_yes(name: str, rule: str) -> bool:
-    return any(r == a or a.startswith("@") and r.endswith(a) for r in rule.split(", ") for a in ANSWERS[name])
+    return all(any(r == a or a.startswith("@") and r.endswith(a) for a in ANSWERS[name]) for r in rule.split(", "))
 
 
 def main() -> None:
@@ -96,7 +96,7 @@ def main() -> None:
             for how in ("unanswered", "answered"):
                 folder = Path(d) / how
                 folder.mkdir()
-                for q in learnt.questions:
+                for q in learnt.open_questions:
                     q.yes = how == "answered" and answered_yes(args.application, q.rule)
                 learnt.save(folder / "learnt.json")
                 jobs[how] = pool.submit(Trial(site, Learnt.load(folder / "learnt.json"), seed=seed + 2).run)
@@ -106,11 +106,11 @@ def main() -> None:
             print(how, *report.lines()[:16], sep="\n  ", flush=True)
         saved = {k: v for k, v in vars(learnt).items() if k not in ("questions", "pages")}
         result = {"application": args.application, "seed": seed, "seconds_to_learn": round(took, 1), "addresses": len(learnt.pages), **saved,
-                  "questions": [vars(q) | {"yes": answered_yes(args.application, q.rule)} for q in learnt.questions], "trial": tried}
+                  "questions": [vars(q) | {"yes": answered_yes(args.application, q.rule)} for q in learnt.open_questions], "settled": [vars(q) for q in learnt.questions if q.settled], "trial": tried}
         ready = Path(d) / "ready"               # all of it or nothing: a run that was interrupted can be made again
         ready.mkdir()
         (ready / f"protect_{args.application}_learnt.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"learnt in {took:.0f}s, {len(learnt.questions)} questions, {sum(q['yes'] for q in result['questions'])} answered with yes ({time.monotonic() - started:.0f}s)", flush=True)
+        print(f"learnt in {took:.0f}s, {len(learnt.open_questions)} questions, {sum(q['yes'] for q in result['questions'])} answered with yes ({time.monotonic() - started:.0f}s)", flush=True)
         for how in () if args.learn_only else ("unanswered", "answered"):
             to = ready / f"protect_{args.application}_{how}.json"
             subprocess.run([sys.executable, "-m", evaluation, "--sessions", str(args.sessions), "--shards", str(args.shards), "--learnt", str(Path(d) / how), "--out", str(to),

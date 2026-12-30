@@ -119,7 +119,7 @@ class Trial(Learner):
             report.leaks += part.leaks[:20 - len(report.leaks)]
             for (form, place), (who, path, rows) in holes.items():
                 everybodys.setdefault((form, place), (who, path, rows))
-        asked = {r for q in self.out.questions for r in re.sub(r":members|@\S+(?=,|$)|@\S+$", "", q.rule).split(", ")}
+        asked = {r for q in self.out.questions for r in re.sub(r":members|@\S+(?=,|$)|@\S+$", "", q.rule).split(", ") if q.settled != "closed"}
         for (_, place), (who, path, rows) in sorted(everybodys.items()):
             if place in asked:                  # that is a question, and may be as it should be
                 continue

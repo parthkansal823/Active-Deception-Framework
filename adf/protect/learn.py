@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import sqlite3
 import tempfile
@@ -39,6 +40,9 @@ _NEVER = ("password", "token", "card")
 _THIS_COMPUTER = {"127.0.0.1", "::1", "localhost", "0.0.0.0"}           # as the address of a visitor: nobody's
 _ASK = ("email", "phone", "ip", "street")
 _JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
+#: What a program is made of. Not .json, .csv, .txt, .sql or .log: those may be what it has been told.
+_PROGRAM = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".py", ".rb", ".php", ".go", ".java", ".cs", ".html", ".htm", ".ejs", ".hbs", ".pug", ".erb", ".yml", ".yaml", ".toml", ".ini"}
+_NOT_ITS_OWN = {"node_modules", "site-packages", "venv", ".venv", "vendor", "__pycache__", "uploads", "upload", "logs", "log", "tmp", "backup", "backups"}
 _LATE = re.compile(r"\b1[789]\d{8}(\d{3})?\b|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\dZ+:]*|\w{3}, \d\d \w{3} \d{4} [\d:]+ [+\w]+")
 
 
@@ -48,6 +52,8 @@ class Question:
     ask: str
     pages: list[str]
     yes: bool = False
+    #: Why nobody is asked: "closed" (the page gives away secrets as well) or "published" (it stands in the program itself). `--yes RULE` still opens what is closed.
+    settled: str = ""
 
 
 @dataclass
@@ -61,6 +67,10 @@ class Learnt:
     login: dict = field(default_factory=dict)
     outside: dict[str, list[str]] = field(default_factory=dict)     # page -> what it shows that is not in the database
     home: list[str] = field(default_factory=list)                   # addresses that answer with one and the same page, as any unknown one does
+
+    @property
+    def open_questions(self) -> list[Question]:
+        return [q for q in self.questions if not q.settled]
 
     def finish(self) -> dict[str, str]:
         """The settings, with the answers a person has given."""
@@ -222,6 +232,7 @@ def _listed(r: httpx.Response, most: int = 40) -> list[str]:
 class Learner:
     def __init__(self, site: Site, *, seed: int, overrides: dict[str, str] | None = None, access_log: str = "", say=print) -> None:
         self.site, self.seed, self.log, self.say, self.out = site, seed, access_log, say, Learnt(overrides=dict(overrides or {}))
+        self._program: str | None = None
 
     def learn(self) -> Learnt:
         started = time.monotonic()
@@ -364,6 +375,7 @@ class Learner:
         other, other_one = Browser(self.b.url), self.signed_in(self.b, self.one)
         self.shown: dict[str, dict[str, dict[str, set]]] = {}           # form -> who asks -> place -> rows
         self.members_only, self.by_name, self.by_number, self.elsewhere, drawn, changing = [], [], [], {}, set(), []
+        self.outside_values: dict[tuple[str, str], set[str]] = {}
         own_words, unknown = sorted(self.pages.words), nobody("GET", "/no-such-page-7731")
         with contextlib.closing(sqlite3.connect(self.a.database, timeout=10)) as watch, contextlib.closing(sqlite3.connect(self.b.database, timeout=10)) as watch_b:
             def state(conn=watch):
@@ -403,6 +415,7 @@ class Learner:
                             for v in set(self.real_pattern.findall(twin.words_of(r))) if self.real and r.status_code < 400 else ():
                                 for t, c, _ in self.real[v]:
                                     self.elsewhere.setdefault(form, {}).setdefault(f"{t}.{c}", set()).add(who)
+                                    self.outside_values.setdefault((form, f"{t}.{c}"), set()).add(v)
                     if good and "{id}" in form:
                         said = urllib.parse.unquote(path[len(form.partition("{id}")[0]):].partition("/")[0])
                         (self.by_name if said in names else self.by_number if said.isdigit() else []).append(form)
@@ -499,7 +512,7 @@ class Learner:
         for table, _, what in self.untried:
             self.out.said.append(f"Nobody has been let into anything by `{table}` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.")
         for names, thing, forms in self.unclear:
-            self._ask(names, f"People who stand in {names.split('.')[0]} see rows of `{thing}`, but they see others as well. Do they see the first because they have been let in there?", forms)
+            self._ask([names], f"People who stand in {names.split('.')[0]} see rows of `{thing}`, but they see others as well. Do they see the first because they have been let in there?", forms)
 
     def _what_is_public(self) -> None:
         rules: dict[str, list[str]] = {}
@@ -546,11 +559,10 @@ class Learner:
         if kind in _NEVER:
             self.out.said.append(f"A hole: {', '.join(pages)} shows {place} to {who}. It is hidden from now on.")
             return
-        # beside somebody's password or key even a public name is not shown for nothing: it would tell whose the row is
+        # beside somebody's password or key even a public name is not shown: it would tell whose the row is. Nobody meant such a page, so nobody is asked
         apart, pages = [p for p in pages if p in self.leaky], [p for p in pages if p not in self.leaky]
         for page in apart:
-            self._ask(f"{place}{suffix}@{page}", f"{page}, which gives away secrets as well, shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. "
-                      "Is that meant to be so? The secrets stay hidden.", [page])
+            self._ask([f"{place}{suffix}@{page}"], f"{page}, which gives away secrets as well, shows {who} the {column} of {'every' if rows >= every else 'some'} {table}.", [page], "closed")
         if not pages:
             return
         if any(r.partition("[")[0] == table and "[" in r and (suffix == "" or r.endswith(suffix)) and rows <= self._rows_of(r) for r in rules):
@@ -564,31 +576,50 @@ class Learner:
                 rules.setdefault(rule, []).extend(pages)
                 return
             ask = f"{', '.join(pages)} shows {who} the {column} of a {table} where {c} is {v}. Is that meant to be so?"
-        elif kind in _ASK:                              # a site may mean it on one page, and have forgotten it on another
-            for page in pages:
-                self._ask(f"{place}{suffix}@{page}", f"{page} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?", [page])
+        elif kind in _ASK:                              # only on these pages: another may have it by mistake
+            self._ask([f"{place}{suffix}@{page}" for page in pages], f"{', '.join(pages)} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?", pages)
             return
         else:
             rule = f"{place}{suffix}"
             ask = f"{', '.join(pages)} shows {who} the {column} of {'every' if rows >= every else 'some'} {table}. Is that meant to be so?"
-        self._ask(rule, ask, pages)
+        self._ask([rule], ask, pages)
 
-    def _ask(self, rule: str, ask: str, pages: list[str]) -> None:
-        if not any(rule in (q.rule, q.rule + ":members") or rule.replace(":members", "") in q.rule.split(", ") for q in self.out.questions):
-            self.out.questions.append(Question(rule, ask, pages))
+    def _ask(self, rules: list[str], ask: str, pages: list[str], settled: str = "") -> None:
+        """One question for the same thing, however many pages show it. What everybody may be shown is not asked again for members."""
+        before = {r for q in self.out.questions for r in q.rule.split(", ")}
+        if fresh := [r for r in rules if r not in before and r.replace(":members", "") not in before]:
+            self.out.questions.append(Question(", ".join(fresh), ask, pages, settled == "published", settled))
 
     def _outside(self) -> None:
         """This copy has only invented people in its database. A real address on one of its pages is kept somewhere else: in a file, a second store, the program."""
         for form, places in sorted(self.elsewhere.items()):
             self.out.outside[form] = sorted(places)
             self.out.said.append(f"{form} shows {', '.join(sorted(places))} of real people, and not out of the database. It is searched for them.")
-            by_kind: dict[tuple, list[str]] = {}            # one name may stand in several tables: that is one question
+        same: dict[tuple, dict[str, list[str]]] = {}        # one name may stand in several tables, and on several pages: that is one question
+        for form, places in sorted(self.elsewhere.items()):
             for place, who in sorted(places.items()):
                 if (kind := self.people.kind(place)) not in _NEVER:
-                    by_kind.setdefault((kind, "" if "nobody" in who else ":members"), []).append(place)
-            for (_, suffix), same in by_kind.items():
-                self._ask(", ".join(f"{place}{suffix}@{form}" for place in same), f"{form} shows {'everybody' if not suffix else 'everybody who is signed in'} "
-                          f"the {' or '.join(same)} of some people, from outside the database. Is that meant to be so?", [form])
+                    ours = "nobody" in who and kind not in _ASK and form not in self.leaky and self._in_the_program(self.outside_values[form, place])
+                    same.setdefault((kind, "" if "nobody" in who else ":members", ours), {}).setdefault(form, []).append(place)
+        for (_, suffix, ours), by in same.items():
+            rules, what = [f"{place}{suffix}@{form}" for form, places in by.items() for place in places], " or ".join(sorted({p for places in by.values() for p in places}))
+            if ours:
+                self.out.said.append(f"Published with the program: the names on {', '.join(by)} ({what}) stand in its own files. They go on being shown there.")
+            self._ask(rules, f"{', '.join(by)} shows {'everybody' if not suffix else 'everybody who is signed in'} the {what} of some people, from outside the database. Is that meant to be so?",
+                      list(by), "published" if ours else "")
+
+    def _in_the_program(self, values: set[str]) -> bool:
+        """Does each of them stand in the files the program is made of? Then it was public before anybody had an account. A copy it keeps of its data does not count, so only
+        what is written like a program is read, and nothing where uploads and logs are kept."""
+        if not self.site.folder:
+            return False
+        if self._program is None:
+            words = []
+            for folder, inner, files in os.walk(self.site.folder):
+                inner[:] = [x for x in inner if x.lower() not in _NOT_ITS_OWN and not x.startswith(".")]
+                words += [p.read_text("utf-8", "ignore") for f in files if (p := Path(folder, f)).suffix.lower() in _PROGRAM and p.is_file() and p.stat().st_size < 5_000_000]
+            self._program = "\n".join(words)
+        return all(v in self._program or json.loads(f'"{v}"') in self._program for v in values)
 
     def _names_asked(self) -> None:
         """Pages on which somebody without an account gives a name, and which answer differently if there is one."""
