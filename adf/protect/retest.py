@@ -415,14 +415,13 @@ class Maker:
 
     def _other_ways(self, tests: Tests) -> None:
         known = self._known(tests)
-        visits, about_ = {}, {}
+        tests.honest += self._harmless(tests.honest)
+        visits, about_ = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, {}          # honest visitors first, see retest()
         for h, hole in enumerate(tests.holes):
             signs = {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
             forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
             for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs)):
                 visits[f"{h}/{w}"], about_[f"{h}/{w}"] = steps, (hole, how)
-        tests.honest += self._harmless(tests.honest)
-        visits |= {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
         if not visits:
             return
         t = self.tester(visits, 3)
@@ -430,28 +429,30 @@ class Maker:
             hole.ways.append(Way(how, visits[name], bool(t.harm(name))))
         for k, v in enumerate(tests.honest):
             v["answers"] = t.answers(f"honest/{k}")
-        self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
+        self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest if not v.get("typed") for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
         #: whoever turns out to depend on others here (a page that shows how many they are) says nothing about a repair
-        tests.honest = [v for k, v in enumerate(tests.honest) if not any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) and not (v.get("typed") and v["answers"][-1]["status"] >= 400)]
-        whole = [v for v in tests.honest if not v.get("typed")]
+        for k, v in enumerate(tests.honest):
+            if any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) or v.get("typed") and v["answers"][-1]["status"] >= 400:
+                v["not_compared"] = True                        # and still asked, for the sake of those that come after it
+        while tests.honest and tests.honest[-1].get("not_compared"):
+            tests.honest.pop()
+        whole, typed = ([v for v in tests.honest if bool(v.get("typed")) is x and not v.get("not_compared")] for x in (False, True))
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
                  f"{sum(len(v['steps']) for v in whole)} requests of {len(whole)} honest visits beside them, {len(self.unlike)} answered with another status than in the log, "
-                 f"and {len(tests.honest) - len(whole)} times something harmless that looks like an attack.")
+                 f"and {len(typed)} times something harmless that looks like an attack.")
 
     def _harmless(self, honest: list[dict]) -> list[dict]:
         """A repair may forbid a sign or a word, and nobody has typed it that day. So it is typed into the fields in which honest visitors have written something."""
         out, seen = [], set()
-        for v in honest:
-            for n, s in enumerate(v["steps"]):
-                signs = [x for x in v["steps"][:n] if self.learnt.login and x.method == "POST" and x.path == self.learnt.login["path"] and x.came_in][-1:]
-                new = {}
-                for name, text, steps in other_ways.harmless([*signs, s]):
-                    if (self._look(s).form, name) not in seen:
-                        new.setdefault(name, []).append({"steps": steps, "answers": [], "typed": f"{text} in the field {name}"})
-                for name, some in new.items():
-                    if len(seen) < FIELDS:
-                        seen.add((self._look(s).form, name))
-                        out += some
+        fields = [(s.method != "GET", v["steps"], n) for v in honest for n, s in enumerate(v["steps"])]
+        for _, steps, n in sorted(fields, key=lambda x: x[0]):                       # searches first: they show most of what a repair refuses
+            signs = [k for k, x in enumerate(steps[:n]) if self.learnt.login and x.method == "POST" and x.path == self.learnt.login["path"] and x.came_in]
+            before = [x for x in steps[:signs[-1] + 1] if x.method != "GET"] if signs else []          # they may have joined a moment ago
+            for name, some in other_ways.harmless([*before, steps[n]]):
+                field_ = self._look(steps[n]).form, name
+                if field_ not in seen and len(seen) < FIELDS:
+                    seen.add(field_)
+                    out += [{"steps": x, "answers": [], "typed": f"{text} in the field {name}"} for text, x in some]
         return out
 
     def _known(self, tests: Tests) -> other_ways.Known:
@@ -489,9 +490,12 @@ class Maker:
         by_name = {str(row[0]).lower(): r for row, r in zip(people, self._keys(), strict=True)} if login else {}
         self._mine = {by_name[n] for h in tests.holes for s in h.steps if login and s.path == login["path"] for _, n in [("", self._name(s).lower())] if n in by_name}
 
-        def signs_in(s: Sent, name: str) -> Sent | None:
+        def signs_in(s: Sent) -> list[Sent]:
+            """As somebody of the same rank. An administrator may do what the attacker might not, and that is no hole (memos 0.9.0, 2026-12-31)."""
             p = next((p for p in other_ways.places(s) if p.name == login["name"]), None)
-            return other_ways.put(s, p, name) if p and name != str(p.value) else None
+            rank = {str(row[0]).lower(): row[1:] for row in people}
+            mine = rank.get(self._name(s).lower(), often.most_common(1)[0][0] if often else ())
+            return [other_ways.put(s, p, str(row[0])) for row in people if row[0] and row[1:] == mine and str(row[0]).lower() != self._name(s).lower()][:3] if p else []
         names = [str(row[0]) for row in sorted(people, key=lambda row: often[row[1:]]) if row[0]]
         return other_ways.Known(typed, names[:3], others, signs_in)
 
@@ -563,7 +567,7 @@ class Report:
     lost: list[str] = field(default_factory=list)
     words: list[str] = field(default_factory=list)              # harmless texts that look like an attack, and are answered differently
     typed: int = 0                                              # of so many
-    order: int = 0                                              # honest requests that are answered with the same in another order
+    once: int = 0                                               # answers that were different the first time and not the second
 
     @property
     def open(self) -> list[Result]:
@@ -593,7 +597,7 @@ class Report:
         out += [f"NO TEST     {x}" for x in self.lost]
         out += ["", f"{self.asked - len(self.differ)} of {self.asked} requests of honest visitors are answered as before." + (" Not these:" if self.differ else "")]
         out += [f"  {x}" for x in self.differ[:20]] + ([f"  and {len(self.differ) - 20} more"] if len(self.differ) > 20 else [])
-        out += [f"  ({self.order} of them say the same in another order.)"] if self.order else []
+        out += [f"  ({self.once} were different the first time and not when they were asked again.)"] if self.once else []
         if self.typed:
             out += [f"{self.typed - len(self.words)} of {self.typed} harmless texts that look like an attack are answered as before." + (" Not these:" if self.words else "")]
             out += [f"  {x}" for x in self.words[:10]] + ([f"  and {len(self.words) - 10} more"] if len(self.words) > 10 else [])
@@ -604,34 +608,51 @@ def _one_line(s: Sent) -> str:
     return re.sub(r"\s+", " ", f"{s.method} {s.path}{'?' + s.query if s.query else ''}{' ' + s.body if s.body else ''}")[:220]
 
 
+def _differing(tests: Tests, t: Tester) -> dict[tuple[int, int], str]:
+    """(honest visit, its request) -> what is different about the answer."""
+    out = {}
+    for k, v in enumerate(tests.honest):
+        if v.get("not_compared"):
+            continue
+        for n, (s, old, new) in enumerate(zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True)):
+            if v.get("typed") and n < len(v["steps"]) - 1:
+                continue
+            drawn = {*old["drawn"], *new["drawn"]}
+            there = lambda x, drawn=drawn: {at: d for at, d in x["says"].items() if re.sub(r"\[\d+\]", "[]", at) not in drawn}
+            a, b = there(old), there(new)
+            if old["status"] == new["status"] and ("*" in drawn or a == b):
+                continue
+            what = f"{old['status']} before, {new['status']} now" if old["status"] != new["status"] else f"{sum(a.get(x) != b.get(x) for x in {*a, *b})} of {max(len(a), len(b))} values are different"
+            out[k, n] = f"{_one_line(s)}: {what}"
+    return out
+
+
 def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[[Hole], bool] = lambda _: True) -> Report:
     """The same requests on copies of another version of the application."""
     began, tests, learnt = time.monotonic(), Tests.load(folder), Learnt.load(folder / "learnt.json")
     holes = [h for h in tests.holes if only(h)]
-    visits = {f"{h}/used": hole.steps for h, hole in enumerate(holes)} | {f"{h}/{w}": way.steps for h, hole in enumerate(holes) for w, way in enumerate(hole.ways)}
-    visits |= {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
-    t = Tester(replace(site, database=str(folder / "people.sqlite")), learnt, _as_visits(visits), seed=tests.seed + 3 if seed is None else seed, settings=tests.settings, may=tests.may, staff=tests.staff)
-    if visits:
-        t.judge()
+    #: Honest visitors first, as when the tests were made: an application may remember something outside of its database (the translation files that Juice Shop writes while it runs, 2026-12-31).
+    honest = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
+    visits = honest | {f"{h}/used": hole.steps for h, hole in enumerate(holes)} | {f"{h}/{w}": way.steps for h, hole in enumerate(holes) for w, way in enumerate(hole.ways)}
+
+    def ask(visits: dict[str, list[Sent]]) -> Tester:
+        t = Tester(replace(site, database=str(folder / "people.sqlite")), learnt, _as_visits(visits), seed=tests.seed + 3 if seed is None else seed, settings=tests.settings, may=tests.may, staff=tests.staff)
+        if visits:
+            t.judge()
+        return t
+    t = ask(visits)
     results = []
     for h, hole in enumerate(holes):
         used, unlike = t.harm(f"{h}/used"), ""
         if not used and (k := next((k for k, i in enumerate(t.at[f"{h}/used"][:-1]) if (t.first[i][0] < 400) != (hole.status[k] < 400)), None)) is not None:
             unlike = f"its request {k + 1} was answered with {hole.status[k]} and is answered with {t.first[t.at[f'{h}/used'][k]][0]} now: {_one_line(hole.steps[k])}"
         results.append(Result(hole, used, [(w, does) for n, w in enumerate(hole.ways) if (does := t.harm(f"{h}/{n}"))], unlike))
-    differ, words, asked, typed, order = [], [], 0, 0, 0
-    for k, v in enumerate(tests.honest):
-        for s, old, new in list(zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True))[-1 if v.get("typed") else 0:]:
-            typed, asked = typed + bool(v.get("typed")), asked + (not v.get("typed"))
-            drawn = {*old["drawn"], *new["drawn"]}
-            there = lambda x, drawn=drawn: {at: d for at, d in x["says"].items() if re.sub(r"\[\d+\]", "[]", at) not in drawn}
-            a, b = there(old), there(new)
-            if "*" in drawn and old["status"] == new["status"] or old["status"] == new["status"] and a == b:
-                continue
-            anywhere = lambda x: sorted((re.sub(r"\[\d+\]", "[]", at), d) for at, d in x.items())
-            if old["status"] == new["status"] and anywhere(a) == anywhere(b):
-                order += 1                                      # some lists come in the order in which files were read (Juice Shop's languages, 2026-12-31)
-                continue
-            what = f"{old['status']} before, {new['status']} now" if old["status"] != new["status"] else f"{sum(a.get(x) != b.get(x) for x in {*a, *b})} of {max(len(a), len(b))} values are different"
-            (words if v.get("typed") else differ).append(f"{_one_line(s)}: {what}")
-    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, typed, order)
+    differs = _differing(tests, t)
+    once = len(differs)
+    if differs:                                                 # by chance, or always?
+        again = _differing(tests, ask(honest))
+        differs = {k: v for k, v in differs.items() if k in again}
+    typed = {k for k, v in enumerate(tests.honest) if v.get("typed") and not v.get("not_compared")}
+    asked = sum(len(v["steps"]) for v in tests.honest if not v.get("typed") and not v.get("not_compared"))
+    differ, words = ([v for (k, _), v in differs.items() if (k in typed) is x] for x in (False, True))
+    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, len(typed), once - len(differs))

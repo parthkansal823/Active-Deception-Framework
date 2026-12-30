@@ -264,9 +264,12 @@ among the tools that show that an agent was taken over [S49] (these four from th
 
 **Recommendation:** not in the present paper, which is full and has another question. It is the best candidate for the next one. That would need: a model of another maker and a larger one, attacks that others have written (AgentDojo), several tries each, a comparison with plain refusal, and a site that is not ours.
 
-### 5c. Repair, with the proof (not now: nothing of it has been tried)
+### 5c. Repair, with the proof (the second half built on 2026-12-31: `python -m adf.protect holes` and `retest`)
 
-After an attack the judge knows which request depended on whose data. A language model proposes a change to the code, and two databases that differ only in others' data show whether the hole is closed, while the day's honest requests show that nothing else broke. Repair by language models with a benchmark exists (BAC-BENCH); the check by two worlds was not found.
+After an attack the judge knows which request depended on whose data. Out of that comes a test: the few requests that matter, the database with invented people, many other ways to ask for the same, and what honest visitors asked. It says of a repaired version whether the hole is closed and whether something else broke.
+Goals, first contact and the reported run are in [SEM8_PLAN.md](SEM8_PLAN.md), related work in [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8. Most useful was what it said about repairs that everybody took for right: two of the five model answers in Juice Shop break the search.
+
+*Still an idea:* a language model proposes the change to the code, and the test sends it back until it holds. Repair by language models with a benchmark exists (BAC-BENCH). Whoever tries it has to watch for repairs that are written for the test.
 
 ### Evidence from outside
 

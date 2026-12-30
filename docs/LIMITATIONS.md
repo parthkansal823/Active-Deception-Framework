@@ -231,6 +231,15 @@ unchanged, not a screenshot. People who joined while `serve` ran are not in its 
 Who saw what by whom they were answered, own view or the bare application, it takes from the seed in the log. Logs of a `serve` older than 2026-12-30 lack its counterpart, so there it goes by the time only, and may
 hold a real file against somebody who had seen invented people. Of what one page shows to everybody it can only say who had the *invented* version, and not if that was read encoded on that same page.
 
+**A test made of an attack can show that a hole is open, and never that it is closed.** `python -m adf.protect retest` asks in many ways, and they are the ways that testers generally know. Whoever finds another one gets past it. It has further limits:
+
+- *Something true about a real person* cannot be in the test. Somebody who reset a password by knowing the answer to a question leaves no test on Juice Shop, because the invented person has another answer. The output names such a hole as one without a test.
+- *Numbers are given out in order.* If the attacker deleted note 100, the test has to write the notes before it, and is longer (up to eight requests on memos).
+- *A later version answers honest visitors differently for good reasons as well.* The tool shows where, and a person has to say whether it was meant. So `NOT YET` is a question, not a verdict.
+- *A repair can be broken where nobody was that day.* Harmless texts that look like an attack are typed into eight fields at most. Everything else that the log does not show stays unseen.
+- *What an application remembers outside of its database* (files, memory) is not put back between two tests. Honest visitors are asked first, so for them it is the same each time. For the attacks it may not be.
+- It works for sites that keep their data in SQLite only.
+
 **A change is where own view alone stops short.** It keeps what is read from leaving, but a change goes to the real application, and in 13 of 20 published holes of memos the attacker's change to somebody else's data was made. In three of them they reset another person's API key and were given the new one,
 since a value the application has just drawn is taken for the visitor's own (`decoy.drawn_fields`). Trying changes on a copy first closes both.
 

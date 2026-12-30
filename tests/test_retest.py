@@ -156,6 +156,22 @@ def test_other_ways_ask_for_the_same_in_another_form():
     assert len(set(asked)) == len(asked) and ("GET", "/search", q.query, "") not in asked
 
 
+def test_somebody_else_is_somebody_of_the_same_rank(tmp_path):
+    """An administrator read what the attacker might not, and a repair of memos was called open for it (2026-12-31)."""
+    from adf.decoy import twin
+    with contextlib.closing(sqlite3.connect(tmp_path / "people.db")) as conn:
+        conn.executescript("CREATE TABLE user (id INTEGER PRIMARY KEY, username TEXT, email TEXT, password_hash TEXT, role TEXT); CREATE TABLE memo (id INTEGER PRIMARY KEY, creator_id INTEGER REFERENCES user(id), content TEXT)")
+        conn.executemany("INSERT INTO user VALUES (?, ?, ?, 'x', ?)", [(n, name, f"{name}@example.org", role) for n, (name, role) in enumerate([("boss", "HOST"), ("asha", "USER"), ("ravi", "USER"), ("mira", "USER"), ("noor", "ADMIN")], 1)])
+        conn.commit()
+        plan = twin.read_plan(conn)
+    m = Maker.__new__(Maker)
+    m.learnt, m.plan, m.people = Learnt(login=LOGIN), plan, tmp_path / "people.db"
+    known = m._known(Tests({}))
+    who = lambda name: [json.loads(s.body)["username"] for s in known.signs_in(_signs_in("", name))]
+    assert who("asha") == ["ravi", "mira"] and who("somebody new") == ["asha", "ravi", "mira"] and who("boss") == []
+    assert known.names[0] in ("boss", "noor"), "an injection still begins with those who may do most"
+
+
 def test_a_hidden_password_stays_a_password():
     """It is filled in when the request is made again. An injection may be put into its field, and nothing else."""
     s = _signs_in("", "x' OR 1=1--")
@@ -163,22 +179,44 @@ def test_a_hidden_password_stays_a_password():
         assert "REDACTED" in steps[-1].body or steps[-1].method == "GET" or "password" in how, how
 
 
-def test_a_list_in_another_order_is_no_difference(made, monkeypatch):
-    """Juice Shop reads its languages from files and lists them as they come. Three right repairs were refused for it (first contact, 2026-12-31)."""
+def test_what_is_different_by_chance_is_asked_again(made, monkeypatch):
+    """A riddle that was right by luck, once in many times, made a repair of Juice Shop look broken (2026-12-31)."""
     import adf.protect.retest as R
     site, folder, tests = made
-    was = tests.honest[0]["steps"][0], {"status": 200, "drawn": [], "says": {"[0].key": "a1", "[0].name": "b1", "[1].key": "a2", "[1].name": "b2"}}
-    for says, same in (({"[0].key": "a2", "[0].name": "b2", "[1].key": "a1", "[1].name": "b1"}, True), ({"[0].key": "a2", "[0].name": "b2", "[1].key": "a2", "[1].name": "b1"}, False)):
+    step, was, now = tests.honest[0]["steps"][0], {"status": 200, "drawn": [], "says": {".a": "1"}}, {"status": 200, "drawn": [], "says": {".a": "2"}}
+    for said, passes in (([now, was], True), ([now, now], False), ([was], True)):
+        answers = iter(said)
+
         class Told:
-            at, copies, first = {"honest/0": [0]}, 1, [(200, {})]
-            def __init__(self, *a, **k): pass
-            def judge(self): pass
-            def harm(self, *a): return ""
-            def answers(self, _, says=says): return [was[1] | {"says": says}]
+            at, copies = {"honest/0": [0]}, 1
+
+            def __init__(self, *a, **k):
+                self.said = next(answers)
+
+            def judge(self): ...
+
+            def answers(self, _):
+                return [self.said]
         monkeypatch.setattr(R, "Tester", Told)
-        monkeypatch.setattr(R.Tests, "load", staticmethod(lambda _: replace(tests, holes=[], honest=[{"steps": [was[0]], "answers": [was[1]]}])))
-        r = retest(folder, site)
-        assert (r.order, r.passed, len(r.differ)) == ((1, True, 0) if same else (0, False, 1))
+        monkeypatch.setattr(R.Tests, "load", staticmethod(lambda _: replace(tests, holes=[], honest=[{"steps": [step], "answers": [was]}])))
+        r = R.retest(folder, site)
+        assert (r.passed, r.once, len(r.differ), next(answers, None)) == (passes, int(said == [now, was]), int(not passes), None)
+
+
+def test_honest_visitors_are_asked_first(made):
+    """An application may remember something outside of its database, and then an answer depends on what was asked before (Juice Shop writes its translations while it runs)."""
+    import adf.protect.retest as R
+    asked = []
+
+    class Told(R.Tester):
+        def judge(self):
+            asked.append([self._test_of(s).split("/")[0] for s in self.sent])
+            raise RuntimeError("enough")
+    with pytest.MonkeyPatch.context() as m, pytest.raises(RuntimeError, match="enough"):
+        m.setattr(R, "Tester", Told)
+        R.retest(made[1], made[0])
+    kinds = [x == "honest" for x in asked[0]]
+    assert kinds == sorted(kinds, reverse=True) and True in kinds and False in kinds
 
 
 def test_the_same_field_twice_reaches_the_site_twice():

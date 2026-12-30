@@ -83,19 +83,18 @@ class Known:
     typed: dict[str, list[str]] = field(default_factory=dict)       # name of a field -> what visitors who took nothing have sent in it
     names: list[str] = field(default_factory=list)                  # what people sign in with, those who run the site first
     others: object = None                                           # (request, value) -> (values of the same kind that are others', the visitor's own)
-    signs_in: object = None                                         # (login request, name) -> the login of somebody else
+    signs_in: object = None                                         # (login request) -> the logins of a few others who may do as much as this one
 
 
 #: What honest people type, and what a repair refuses that forbids signs or words: "orange" has "or" in it (a repair of Juice Shop, 2026-12-31).
 HARMLESS = ("orange", "sandals", "O'Neill", "rock & roll", "salt; pepper", "100% wool", "half-price -- today", "please select one", "drop me a line", "union jack", "#1", "I <3 it", "50/50", 'a "good" one')
 
 
-def harmless(steps: list[Sent]) -> Iterator[tuple[str, str, list[Sent]]]:
-    """(field, text, the last request with this text typed there)"""
+def harmless(steps: list[Sent]) -> Iterator[tuple[str, list[tuple[str, list[Sent]]]]]:
+    """For each field into which something was typed in the last request: (its name, each text with the request that has it there instead)."""
     for p in places(steps[-1]):
         if p.where != "path" and isinstance(p.value, str) and kind_of(p.value) == "{text}" and not _HIDDEN.search(p.value):
-            for text in HARMLESS:
-                yield p.name, text, [*steps[:-1], replace(put(steps[-1], p, text), status=0)]
+            yield p.name, [(text, [*steps[:-1], replace(put(steps[-1], p, text), status=0)]) for text in HARMLESS]
 
 
 # -- a command to the database --------------------------------------------------------------------------
@@ -257,9 +256,8 @@ def ways(steps: list[Sent], known: Known, logins: set[int] = frozenset()) -> lis
         i = max(logins)
         without = [x for k, x in enumerate(before) if k not in logins]
         add("without signing in", replace(s, signed=False, claims="", cookies={}), without)
-        for name in known.names[:3] if known.signs_in else ():
-            if (as_other := known.signs_in(before[i], name)) is not None:
-                add("signed in as somebody else", s, [*before[:i], as_other, *before[i + 1:]])
+        for as_other in known.signs_in(before[i]) if known.signs_in else ():
+            add("signed in as somebody else", s, [*before[:i], as_other, *before[i + 1:]])
     seen, unique = {tuple(map(_said, steps))}, []
     for label, test in out:
         if (what := tuple(map(_said, test))) not in seen:

@@ -28,6 +28,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -195,7 +196,7 @@ def juiceshop(site: Site, folder: Path, only: str = "", jobs: int = 2) -> dict:
         here = shop_with(site, route, code, folder / name.replace(" ", "_").replace(",", ""))
         try:
             report = retest(folder / "holes", here, only=lambda h: h.steps[-1].path == ROUTES[route])
-            row = {"repair": name, "makers_say_right": right, "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "honest_differ": report.differ, "words_differ": report.words, "in_another_order": report.order, "holes": len(report.results), "said": said(report), "seconds": round(report.seconds)}
+            row = {"repair": name, "makers_say_right": right, "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "honest_differ": report.differ, "words_differ": report.words, "different_once_only": report.once, "holes": len(report.results), "said": said(report), "seconds": round(report.seconds)}
         except RuntimeError as e:
             row = {"repair": name, "makers_say_right": right, "does_not_run": str(e)[-300:], "as_used": False, "open": False, "honest_differ": [], "words_differ": [], "holes": 0, "said": []}
         finally:
@@ -231,6 +232,23 @@ class Bold:
         return self._ask("post", *a, **k)
 
 
+def _carried_out(shop: Site, site: Site, plan, somebody: str) -> bool:
+    """Is a sign-in as somebody refused in words only? Whoever signs in for the first time gets a basket, so the database shows it. On a copy of its own, since such a shop may fall over."""
+    copy = Copy(shop, Path(site.database), plan, free_ports(1)[0])
+
+    def baskets() -> int:
+        with contextlib.closing(sqlite3.connect(f"file:{copy.database}?mode=ro", uri=True)) as conn:
+            return conn.execute("SELECT count(*) FROM Baskets").fetchone()[0]
+    try:
+        before = baskets()
+        with httpx.Client(base_url=copy.url, trust_env=False, timeout=20) as client:
+            refused = Bold(client).post("/rest/user/login", json={"email": somebody + "'--", "password": "x"}).status_code >= 400
+        time.sleep(2.5)                                         # it may be done after the answer
+        return refused and baskets() > before
+    finally:
+        copy.stop()
+
+
 def by_hand(site: Site, folder: Path) -> list[dict]:
     """The makers' word on a repair is not always what it does. So each one is asked directly, by code that shares nothing with the tests: may somebody sign in, does the search find an apple,
     and do the attacks of the shop's own solutions work? Written after the first contact, when the repairs had been read."""
@@ -239,6 +257,7 @@ def by_hand(site: Site, folder: Path) -> list[dict]:
         plan = twin.read_plan(conn)
         mails = {m for (m,) in conn.execute("SELECT email FROM Users")}
         hashes = {h for (h,) in conn.execute("SELECT password FROM Users")}
+        nobodys = next(m for (m,) in conn.execute("SELECT email FROM Users WHERE id NOT IN (SELECT UserId FROM Baskets WHERE UserId IS NOT NULL) ORDER BY id"))
         filler = ", ".join(f"'{n}'" for n in range(4, len(conn.execute("PRAGMA table_info(Products)").fetchall()) + 1))
     todo = [("as it is, " + route, route, None, None) for route in ROUTES]
     todo += [(f.stem.replace("_correct", ""), route, f.read_text(encoding="utf-8"), f.stem.endswith("_correct")) for c, route in CHALLENGES.items() for f in sorted(fixes.glob(f"{c}_*.ts"))]
@@ -258,6 +277,7 @@ def by_hand(site: Site, folder: Path) -> list[dict]:
                 row = {"repair": name, "makers_say_right": right, "a_person_signs_in": let_in(**me), "found": {q: len(r.json().get("data", [])) if (r := find(q)).status_code == 200 else None for q in ("apple", "orange")},
                        "signed_in_without_password": [e for e in ("' OR 1=1--", "' OR true--", "admin@juice-sh.op'--", "admin@juice-sh.op' /*", "x' UNION SELECT * FROM Users--") if let_in(email=e, password="x")]
                        + [f"password: {p}" for p in ("' OR 1=1--", "') OR 1=1--") if let_in(email="admin@juice-sh.op", password=p)],
+                       "refused_and_carried_out": route == "login" and _carried_out(here, site, plan, nobodys),
                        "people_from_the_search": max(got(find(q)) for q in (takes, "apple" + takes, "orange" + takes, takes.replace(" ", "/**/"), takes.replace("OR", "OorR")))}
         finally:
             copy.stop()
@@ -265,7 +285,7 @@ def by_hand(site: Site, folder: Path) -> list[dict]:
         works = row["a_person_signs_in"] if route == "login" else all(row["found"].values())
         row["does_what_it_should"] = bool(works) and not c.gone and not (row["signed_in_without_password"] if route == "login" else row["people_from_the_search"])
         print(f"   {name:32} makers: {'right' if right else '-' if right is None else 'wrong':6} signs in {row['a_person_signs_in']!s:6} found {row['found']} the server went away {c.gone} times, let in without password {len(row['signed_in_without_password'])} "
-              f"people from the search {row['people_from_the_search']:3} -> {'in order' if row['does_what_it_should'] else 'NOT in order'}", flush=True)
+              f"people from the search {row['people_from_the_search']:3} -> {'in order' if row['does_what_it_should'] else 'NOT in order'}{', and refuses in words what it carries out' if row['refused_and_carried_out'] else ''}", flush=True)
         rows.append(row)
     return rows
 
@@ -284,6 +304,7 @@ def published(args, folder: Path, seed: int) -> dict:
     new = replace(old, start=old.start.replace(old.start.split()[0], str(Path(args.repaired).absolute()), 1))
     with contextlib.closing(sqlite3.connect(old.database)) as conn:
         plan = twin.read_plan(conn, overrides=learnt.kinds())
+        staff = {name for (name,) in conn.execute("SELECT username FROM user WHERE role <> 'USER'")}
     folder.mkdir(parents=True, exist_ok=True)
     runner = folder / "runner.py"
     runner.write_text(bac_bench_eval.RUNNER, encoding="utf-8")
@@ -315,7 +336,12 @@ def published(args, folder: Path, seed: int) -> dict:
     def one(case: Path) -> dict:
         here = folder / case.name
         before, after = run(case, old, here / "old", here / "logs"), run(case, new, here / "new", None)
-        maker = Maker(old, learnt, from_log(sorted((here / "logs").glob("proxy*.jsonl")), everybody=True), here / "holes", seed=seed)
+        sent, signed_in = from_log(sorted((here / "logs").glob("proxy*.jsonl")), everybody=True), defaultdict(set)
+        for s in sent:
+            if s.method == "POST" and s.path == learnt.login["path"]:
+                signed_in[s.session] |= {v for n, v in twin._fields(s.body) if n == learnt.login["name"]}
+        # an operator names their administrators once. The truth leaves them out as well
+        maker = Maker(old, learnt, sent, here / "holes", seed=seed, not_hostile=[k for k, names in signed_in.items() if names and names <= staff])
         tests = maker.make()
         same, report = retest(here / "holes", old), retest(here / "holes", new)
         did = lambda x: bool(x["poc"]["changed"] or x["poc"]["read"])

@@ -1647,14 +1647,19 @@ A reported run on seed 1_690_000 with tagged code follows after repairs. The Jui
 | Right repairs refused | 0 of 5 | **5 of 5, missed** |
 | Kinds of attack with a test, requests in a test, private values, honest differences on the same version | 9 of 10, 2, 0, 0 | 12 of 12, 2, 0, 0 |
 
-Both first numbers are partly luck, and one fault of ours is behind it. The shop reads its languages from files and lists them in the order in which they come. The tool took another order for another answer. Six repairs were refused for nothing else, three right ones and three wrong ones. Without that it would have been 10 of 13 and 2 of 5.
+Both first numbers are partly luck, and one fault of ours is behind it. The shop shows for each language how much of it is translated, and while it runs it writes every new text into its file of translations. So this answer depends on what had been asked before, and that is kept in no database. The tests had been made with all attacks before it,
+and each repair was tried with one attack only. Six repairs were refused for nothing else, three right ones and three wrong ones. Without that it would have been 10 of 13 and 2 of 5.
+(Our first explanation was that the list came in another order. The change made for it did not help on the next run and was taken out again.)
 
 *The two right repairs that remain are broken.* Both write `LIKE '%:criteria%'`. Sequelize 6.37.8, which this version of the shop comes with, replaces nothing inside quotes, so the search finds nothing any more, whatever one looks for. The makers' code is there to be read in a game and was never run.
 So every repair was asked directly, by code that shares nothing with the tests (`--by-hand`, `data/eval/retest_juiceshop_by_hand.json`: may somebody sign in, does the search find an apple and an orange, do the shop's own attacks work?). **On 4 of 18 the makers' word is not what the repair does:** two "right" ones break the search,
 and two "wrong" ones are in order. These bind the name and join only `hash(password)` to the command. The makers call that "still wide open", but an MD5 hash in hexadecimal has no quote in it.
 
+*Three wrong repairs refuse the attack in words only* (`loginAdmin_1`, `loginBender_1`, `loginJim_4`). The shop answers 451, "SQL Injection detected", and the code goes on behind the answer: the command is carried out, and the person in whose name it signs in gets a basket. `retest` said "open" for one of 72 ways, where we had asked for a sign-in and seen none. We held it for a false alarm until we had counted the baskets.
+The question is part of `--by-hand` now, and these three are the only ones.
+
 *What was changed after it, and is no first contact any more:*
-1. The same entries in another order are no difference. The report counts them apart.
+1. Honest visitors are asked before the attacks, when the tests are made and when they are tried, so the same has been asked before them each time. Whatever is different then is asked once more on new copies, and counts if it is different both times: a riddle was answered right by luck once.
 2. One wrong repair forbids every search with "or" in it, so nobody finds an orange. It had been refused for the languages only, since nobody had looked for an orange that day. Now fourteen harmless texts that look like an attack are typed where honest visitors had typed something: *orange, O'Neill, rock & roll, half-price -- today*.
 3. Equal answers of the copies are kept once. One run needed 5.5 GB and was killed by the system.
 
