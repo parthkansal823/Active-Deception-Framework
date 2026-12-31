@@ -2111,6 +2111,61 @@ same two days as the reading by hand had, and nothing else (`data/eval/pages_beh
 | L2a | No honest visit that ended without an error on the bare site ends otherwise because of a lock: at most 1 in 100 |
 | L5 | Pages that show nobody else's data and are shut: none, on any of the twelve days |
 
+### Fixed in advance: logs of real websites
+
+*Written on 2026-12-31, before either file was downloaded. What is said of them here is from the pages that describe them.*
+
+**Why.** All traffic so far is ours or taken from published exploits. Each reviewer of the first paper named that. Two published logs are real:
+
+| Log | What it is | What it can say |
+|---|---|---|
+| "Online Shopping Store - Web Server Logs" (Zaker, Harvard Dataverse, 3QBYB5) | Five days of a shop in Iran, January 2019, 3.5 GB of access log | How many real customers the detector would move |
+| SR-BH 2020 (Sureda Riera and others, Harvard Dataverse, OGOIXX) | Twelve days of a WordPress site put up to be attacked, 907,814 requests, 382,619 labelled as attacks | How many real injections it recognises |
+
+**What is measured.** The second detector as it is frozen (`data/models`), with no lesson about either site, and the one of semester 7 beside it. One visitor is one address with one browser, until nothing has come for 30 minutes. A log has no bodies in the first case and no cookies, so what is typed into a form there stays unseen, and nothing is said about it.
+**It measures the detector only.** Containment, own view, the judge and the locks need a site that answers, and a log does not.
+
+**What is real and what is known are two things.** Nobody has written down who attacked the shop. So everybody who would be moved is counted, and up to 200 of them, drawn by lot if there are more, are read by hand and sorted into *attack*, *harmless* and *unclear*. The reader is one of the makers of this system. The labels of SR-BH come from another tool and its authors' correction, so 100 disagreements, drawn by lot, are read as well.
+
+**Development and report.** The first day of each log is for making the reader work; its numbers are not reported. The other days are read once. If the detector is changed because of what they show, that is said, and the numbers stay as they were.
+
+| | Goal |
+|---|---|
+| R1 | Shop: visits that would be moved and are read as harmless or unclear: at most 1 in 1,000 (for more than 200, estimated from the sample) |
+| R2 | Shop: nobody is moved for a search in Persian |
+| R3 | Lines that can be read: at least 999 of 1,000 in each log |
+| R4 | SR-BH: of the requests labelled as SQL injection, at least 80 of 100 recognised as such |
+| R5 | SR-BH: of the requests labelled as normal, at most 1 in 1,000 taken for an injection |
+
+**Changed before anything was opened (the same evening).** Harvard's server gives us neither file. The shop's log is the one of the same name on Kaggle (`eliasdabbas/web-server-access-logs`, CC0, which names Zaker's record as its source; `access.log` 3,502,440,823 bytes; sha256 of the archive ac587ea6...). A file in it that gives names for the addresses is not opened.
+Until SR-BH can be had, real attacks come from another log: "A Thirty-Day Dataset of Malicious HTTP Requests Blocked by OWASP ModSecurity on a Production Web Server" (Zenodo 17178461, September 2025, CC BY 4.0). It holds only what a rule set had stopped, so it says nothing about honest requests, and what the rules let pass is not in it. Its goals, written before the archive was opened:
+
+| | Goal |
+|---|---|
+| R6 | Of the requests that a rule against SQL injection (942...) stopped, at least 80 of 100 are recognised as an injection by the second detector |
+| R7 | The other 20: up to 100 of them, drawn by lot, are read, and it is said how many were no injection, and how many we missed |
+
+R6 may be missed for a good reason, since these rules are known to stop harmless requests as well. That is what R7 is for. The goal stays all the same.
+
+**What the first day of each log led to (31 December, before any other day was read).** Of the audit log, two days had been opened: the first of the thirty, 27 July, and 1 August, with which its archive begins. Both are left out.
+
+1. *One dead link was two tries.* The second detector counts how many different numbers a visitor was refused with. An address of the shop has two numbers, `/product/25837/53118/`, so one product that was no longer there was already somebody going through numbers. In two samples of the shop's first day (7,342 and 7,388 visits with a browser) it would have moved 25 and 12.
+   Now, if `application.dead_links` is on (it is off), one refused request is one try, only tries at the same kind of address count together, and 502, 503 and 504 refuse nobody. Four other ways were compared. Allowing one more dead link moved fewer customers still, but let go the 2 of 40 attackers of semester 7's portal who are found by this. The way chosen loses none of them and is no later, and moves 7 in the second sample.
+2. *What nginx writes as 499* (the visitor had left before the answer came) is not an answer of the site and is not counted as a refusal. That was a mistake of the reading program, not of the detector.
+3. *A long visit made every request slower.* The first detector's features kept the time of each request and went through all of them every time: 0.3 ms at the beginning of a visit, 2.3 ms after 3,000 requests. The log has visits of many thousands. Running sums give the same number (0 differences in 70,423 requests) and stay below 0.15 ms.
+4. *JSON without a known login page.* If nobody has told the proxy where people log in, the second detector read a JSON body as one text, whose own quotes looked like a break-out, and the first error moved an honest visitor. All reported runs had a login page declared, so none of them is touched by it.
+
+**Goals for the repaired detector (`repaired` in the results), on the days not read yet:**
+
+| | Goal |
+|---|---|
+| R8 | It moves fewer customers than the second detector, and at most 1 in 1,000 visits read as harmless or unclear |
+| R9 | Of the known injections put into visits, it moves as many as the second detector |
+
+R1 stays the goal of the second detector as it was. On the first day it did not look as if it would be reached.
+
+**People in these logs.** The shop's log may hold addresses of real people. The files stay in `data/real/`, which git ignores. Addresses are replaced by a keyed hash when a visit is made of them, the key is thrown away after each run, and only counts are kept. No address is looked up, and no example is quoted that could belong to a customer.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

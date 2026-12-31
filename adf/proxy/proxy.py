@@ -307,7 +307,8 @@ class Proxy:
                                bool(self.cfg.get("application.names_with_apostrophe", False)),
                                bool(self.cfg.get("application.within_fitted", False)),
                                self.cfg.get("application.meter", "first") in ("second", "taught"),
-                               Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None)
+                               Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None,
+                               bool(self.cfg.get("application.dead_links", False)))
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0

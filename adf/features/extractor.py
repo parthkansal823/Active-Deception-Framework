@@ -40,11 +40,12 @@ test that enforces this.
 
 from __future__ import annotations
 
+import decimal
 import re
-import statistics
 import urllib.parse
 from dataclasses import dataclass, field
 from datetime import datetime
+from fractions import Fraction
 
 from adf.schema import Record
 
@@ -262,6 +263,10 @@ def is_tool_user_agent(ua: str) -> bool:
     return True
 
 
+#: Enough digits that rounding to a float afterwards is the only rounding.
+_EXACT = decimal.Context(prec=60)
+
+
 def _parse_ts(value: str) -> float:
     return datetime.fromisoformat(value).timestamp()
 
@@ -281,8 +286,14 @@ class SessionFeatureExtractor:
     be computed online cannot be used online.
     """
 
-    # accumulated raw state
-    _times: list[float] = field(default_factory=list)
+    # accumulated raw state. Of the times only what the features need: with all of them kept and gone through at every request, the 3,000th request of a visit
+    # took seven times as long as the first, and a visitor who never stopped could hold up everybody (found with the log of a real shop, semester 8)
+    _first: float | None = None
+    _last: float = 0.0
+    _timed: int = 0
+    _gaps: int = 0                              # pauses longer than nothing, their sum and the sum of their squares, exactly
+    _gap_sum: Fraction = Fraction(0)
+    _gap_squares: Fraction = Fraction(0)
     _nav_count: int = 0
     _asset_count: int = 0
     _user_agents: set[str] = field(default_factory=set)
@@ -305,9 +316,17 @@ class SessionFeatureExtractor:
         if record.ts:
             try:
                 now = _parse_ts(record.ts)
-                if self._times:
-                    interarrival = max(0.0, now - self._times[-1])
-                self._times.append(now)
+                if self._first is None:
+                    self._first = now
+                else:
+                    interarrival = max(0.0, now - self._last)
+                self._last = now
+                self._timed += 1
+                if interarrival > 0:
+                    gap = Fraction(interarrival)
+                    self._gaps += 1
+                    self._gap_sum += gap
+                    self._gap_squares += gap * gap
             except ValueError:
                 pass
 
@@ -397,18 +416,18 @@ class SessionFeatureExtractor:
     # -- helpers -----------------------------------------------------------
 
     def _interarrival_cv(self) -> float:
-        gaps = [b - a for a, b in zip(self._times, self._times[1:], strict=False) if b - a > 0]
-        if len(gaps) < 2:
+        """Standard deviation over mean, the same number as statistics.pstdev and fmean give for the whole list."""
+        n = self._gaps
+        if n < 2:
             return 0.0
-        mean = statistics.fmean(gaps)
-        if mean <= 0:
-            return 0.0
-        return round(statistics.pstdev(gaps) / mean, 4)
+        spread = (n * self._gap_squares - self._gap_sum ** 2) / (n * n)
+        deviation = float(_EXACT.sqrt(_EXACT.divide(decimal.Decimal(spread.numerator), decimal.Decimal(spread.denominator))))
+        return round(deviation / (float(self._gap_sum) / n), 4)
 
     def _requests_per_min(self) -> float:
-        if len(self._times) < 2:
+        if self._timed < 2:
             return 0.0
-        span = self._times[-1] - self._times[0]
+        span = self._last - self._first
         if span <= 0:
             return 0.0
         return round(self._count / (span / 60.0), 3)

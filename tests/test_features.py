@@ -380,3 +380,20 @@ def test_the_credential_is_never_readable_from_the_body():
     assert auth_username(rec) == "rmehta"
     assert "REDACTED" in rec.request.body
     assert "Summer2024" not in rec.request.body
+
+
+def test_the_regularity_of_a_long_visit_is_exact_and_no_request_is_kept_for_it():
+    """The list of all times was gone through at every request: the 3,000th took seven times as long as the first (seen with the log of a real shop)."""
+    import random
+    import statistics
+    from datetime import datetime, timedelta, timezone
+    rng, at, times, measure = random.Random(3), datetime(2026, 1, 1, tzinfo=timezone.utc), [], SessionFeatureExtractor()
+    for n in range(400):
+        at += timedelta(seconds=rng.choice((0.0, 0.25, rng.random(), rng.lognormvariate(1, 1), 600)))
+        record = Record(ts=at.isoformat())
+        record.request.path = "/a"
+        seen = measure.observe(record)["auto_interarrival_cv"]
+        times.append(at.timestamp())
+        gaps = [b - a for a, b in zip(times, times[1:], strict=False) if b > a]
+        assert seen == (round(statistics.pstdev(gaps) / statistics.fmean(gaps), 4) if len(gaps) > 1 else 0.0), n
+    assert not any(isinstance(kept, (list, tuple)) and len(kept) > 2 for kept in vars(measure).values())

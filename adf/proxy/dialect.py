@@ -41,10 +41,11 @@ class Dialect:
     within: bool = False
     second: bool = False                    # the second detector (adf/features/second.py)
     taught: Taught | None = None            # and what the judge taught it about this site (adf/features/taught.py)
+    dead_links: bool = False                # the second detector takes a refusal for one try, whatever numbers the address has (adf/features/second.py)
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return TaughtExtractor() if self.taught else SecondExtractor() if self.second else _Within() if self.within else SessionFeatureExtractor()
+        return TaughtExtractor(self.dead_links) if self.taught else SecondExtractor(self.dead_links) if self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -73,10 +74,10 @@ class Dialect:
             record.request = copy.copy(record.request)
             record.request.body = " ".join(body[p.start:p.end].decode("utf-8", "replace") if p.filename is None else p.filename
                                            for p in multipart.parts(body, record.request.content_type))
-        if not self.login_path:
-            return record
         is_json = "json" in record.request.content_type
-        login = record.request.path == self.login_path
+        if not self.login_path and not (self.second and is_json):       # JSON's own quotes are nothing that was typed, whether or not we know where people log in
+            return record
+        login = bool(self.login_path) and record.request.path == self.login_path
         if not (login or is_json):
             return record
         out = copy.copy(record)

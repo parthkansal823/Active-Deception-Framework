@@ -12,12 +12,17 @@ The features carry the names of the first detector's, so that everything around 
   mal_param_mutation      how many different numbers were asked for and refused, less one. A dead link happens to anybody. Going through other people's records by number
                           meets one gap after the other
 
+With `dead_links` a refusal counts once. On a real shop (tools/real_log_eval.py) one product that was no longer there, /product/25837/53118/, was two numbers and so already somebody going through
+numbers, and so were a picture that is gone and a product that is gone. So one request is one try, only tries at the same kind of address count together, and a gateway that got no answer has refused nobody.
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
 from __future__ import annotations
 
+import itertools
 import urllib.parse
+from collections import defaultdict
 
 from adf.features.extractor import _AUTH_PATHS, SessionFeatureExtractor
 from adf.meter.sql_shape import breaks, injects
@@ -27,6 +32,8 @@ from adf.schema import Record
 BETWEEN = "\x1f"
 #: Where a refusal is a wrong guess at somebody's code.
 _CODES = _AUTH_PATHS - {"/login"}
+#: The application was not there to refuse anything. 500 is not among them: many answer so for a number they do not have.
+_DOWN = {502, 503, 504}
 
 
 def typed_values(record: Record) -> list[str]:
@@ -41,11 +48,17 @@ def typed_values(record: Record) -> list[str]:
 
 
 class SecondExtractor(SessionFeatureExtractor):
-    def __init__(self) -> None:
+    def __init__(self, dead_links: bool = False) -> None:
         super().__init__()
         self._injected = False
         self._probed = 0
         self._refused: set[str] = set()
+        self._dead_links = dead_links
+        self._tries: dict[str, set[tuple[str, ...]]] = defaultdict(set)     # kind of address -> the numbers it was refused with
+
+    def _numbers_tried(self) -> int:
+        """How many different ones were refused, less one: a dead link happens to anybody."""
+        return max(max(map(len, self._tries.values()), default=0) if self._dead_links else len(self._refused), 1) - 1
 
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
@@ -55,6 +68,9 @@ class SecondExtractor(SessionFeatureExtractor):
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))
         if refused:
-            values = [v for given in record.request.query_params.values() for v in given]
-            self._refused.update(v for v in (*record.request.path.split("/"), *values) if v.isdecimal())
-        return out | {"mal_param_mutation": float(max(len(self._refused) - 1, 0)), "mal_error_ratio": self._probed / self._responses if self._responses else 0.0, "mal_input_length": 0.0, "mal_special_char_ratio": 0.0, "mal_db_keyword_hits": float(now), "mal_db_keyword_any": float(self._injected)}
+            parts = record.request.path.split("/")
+            numbers = [v for v in (*parts, *(v for given in record.request.query_params.values() for v in given)) if v.isdecimal()]
+            self._refused.update(numbers)
+            if numbers and record.response.status not in _DOWN:
+                self._tries["/".join(itertools.takewhile(lambda part: not part.isdecimal(), parts))].add(tuple(numbers))
+        return out | {"mal_param_mutation": float(self._numbers_tried()), "mal_error_ratio": self._probed / self._responses if self._responses else 0.0, "mal_input_length": 0.0, "mal_special_char_ratio": 0.0, "mal_db_keyword_hits": float(now), "mal_db_keyword_any": float(self._injected)}

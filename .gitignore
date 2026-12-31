@@ -150,3 +150,6 @@ kaggle/kaggle.json
 
 # Other people's papers: IEEE holds the copyright, so they stay on this computer.
 /writing/paper-containment/reading/
+
+# Logs of real websites, as their authors published them (docs/SEM8_PLAN.md). Gigabytes, and addresses of real people: never to be committed.
+data/real/

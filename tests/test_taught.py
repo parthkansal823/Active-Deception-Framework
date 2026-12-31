@@ -227,7 +227,7 @@ def test_the_live_detector_says_the_same_as_the_lesson(lesson, tmp_path):
     save(lesson, tmp_path / "taught.json")
     meter, second = DualMeter.load(tmp_path / "taught.json"), DualMeter.load(SECOND)
     dialect = Dialect(names=True, second=True, taught=Taught.load(tmp_path / "taught.json"))
-    assert isinstance(dialect.extractor(), TaughtExtractor) and type(SECOND_ONLY.extractor()) is SecondExtractor
+    assert isinstance(dialect.extractor(), TaughtExtractor) and type(SECOND_ONLY.extractor()) is SecondExtractor and not dialect.extractor()._dead_links
     w, seen = np.array(lesson.weights), a_day(2, honest_ones=8)
     for v in seen:
         measure, plain, at = dialect.extractor(), SECOND_ONLY.extractor(), None

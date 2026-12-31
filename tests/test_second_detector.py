@@ -93,6 +93,32 @@ def test_one_dead_link_is_nothing_and_one_number_after_the_other_is():
     assert seen == [0, 0, 0, 0, 1, 2, 2]
 
 
+def test_a_dead_link_with_two_numbers_is_one_try():
+    """On a real shop 25 of 7,342 visits with a browser would have been moved on its first day, nearly all for this."""
+    asked = [("/product/25837/53118/a-harmonica", {}, 404), ("/image/7", {}, 403), ("/image/8", {}, 502), ("/search", {"query_params": {"page": ["6"]}}, 404), ("/product/25837/53118/a-harmonica", {}, 404)]
+    seen = {}
+    for dead_links in (False, True):
+        measure = Dialect(second=True, dead_links=dead_links).extractor()
+        for path, request, status in asked:
+            record = _record(path, **request)
+            record.response.status = status
+            seen[dead_links] = measure.observe(record)["mal_param_mutation"]
+        for number in (31, 32):                     # and whoever goes through them is still seen
+            record = _record(f"/product/{number}/1/x")
+            record.response.status = 404
+            seen[dead_links, number] = measure.observe(record)["mal_param_mutation"]
+    assert seen[False] == 4 and seen[True] == 0 and (seen[True, 31], seen[True, 32]) == (1, 2)
+
+
+def test_json_is_read_as_values_even_if_nobody_knows_where_people_log_in():
+    """Its own quotes looked as if somebody had broken out of one, and then the first error moved an honest visitor."""
+    record = _record("/api/basket", method="POST", body='{"product": 27, "note": "for my brother"}', content_type="application/json")
+    record.response.status = 400
+    for dialect in (Dialect(second=True), Dialect(second=True, login_path="/signin")):
+        assert dialect.extractor().observe(dialect.for_meter(record))["mal_error_ratio"] == 0.0
+    assert Dialect(within=True).for_meter(record).request.body == record.request.body, "the first detector sees what it always saw"
+
+
 def test_the_features_keep_their_names_and_the_dialect_keeps_the_values_apart():
     assert isinstance(Dialect(second=True).extractor(), SecondExtractor) and not isinstance(Dialect(within=True).extractor(), SecondExtractor)
     assert set(SecondExtractor().observe(_record())) == set(ALL_FEATURES)
