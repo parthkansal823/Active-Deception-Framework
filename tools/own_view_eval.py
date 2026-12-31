@@ -130,10 +130,8 @@ class Compared(T.Visitor):
 
 def _content(r: httpx.Response):
     text = _VARIES.sub("*", r.text)
-    if "captcha" in str(r.request.url):
-        return sorted(r.json()) if r.status_code == 200 else text
     try:
-        return json.loads(text)
+        return sorted(r.json()) if "captcha" in str(r.request.url) and r.status_code == 200 else json.loads(text)
     except ValueError:
         return text
 

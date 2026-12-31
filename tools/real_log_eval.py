@@ -69,7 +69,8 @@ GONE = 499
 SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `repaired` is the second one with application.dead_links, which the first day of the shop led to
 #: `wider` has application.every_field as well, which the audit log led to
-METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "first": "data/models/meter.json"}
+#: `all` has application.sql_anywhere on top of `patient`, which site X of the two in Indonesia led to
+METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "all": SECOND, "first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
@@ -126,7 +127,8 @@ class Listening:
         self.meters = {k: DualMeter.load(at).malice for k, at in METERS.items()}
         self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True),
                          "wider": Dialect(names=True, second=True, dead_links=True, every_field=True),
-                         "patient": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True), "first": Dialect(names=True, within=True)}
+                         "patient": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True),
+                         "all": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True), "first": Dialect(names=True, within=True)}
         self.limit = limit()
 
     def hear(self, v: Visit, r: Record) -> None:

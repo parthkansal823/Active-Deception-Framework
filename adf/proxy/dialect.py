@@ -49,10 +49,11 @@ class Dialect:
     every_field: bool = False               # it looks at the names of fields and at the whole log-in form but the password, and knows more ways of writing SQL
     dead_links: bool = False                # the second detector takes a refusal for one try, whatever numbers the address has (adf/features/second.py)
     answered_numbers: bool = False          # and none for a try if this visitor has been answered with that number before
+    sql_anywhere: bool = False              # it knows SQL where a name stands and no value, and looks at every field
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
+        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers, self.sql_anywhere) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def is_login(self, path: str) -> bool:
         return same_page(path, self.login_path)
@@ -82,9 +83,9 @@ class Dialect:
             body = record.request.body.encode("utf-8", "replace")
             record = copy.copy(record)
             record.request = copy.copy(record.request)
-            record.request.body = " ".join(body[p.start:p.end].decode("utf-8", "replace") if p.filename is None else p.filename
+            record.request.body = (BETWEEN if self.second else " ").join(body[p.start:p.end].decode("utf-8", "replace") if p.filename is None else p.filename
                                            for p in multipart.parts(body, record.request.content_type))
-        is_json = "json" in record.request.content_type
+        is_json = "json" in record.request.content_type.lower() or self.second and _is_json(record.request.body)
         if not self.login_path and not (self.second and is_json):       # JSON's own quotes are nothing that was typed, whether or not we know where people log in
             return record
         login = self.is_login(record.request.path)
@@ -93,14 +94,15 @@ class Dialect:
         out = copy.copy(record)
         out.request = copy.copy(record.request)
         if login:
-            name = self._username(record.request.body, is_json)
+            named = self._usernames(record.request.body) if (self.second or self.within) and not is_json else []
+            name = named[-1] if named else self._username(record.request.body, is_json)
             out.request.path = "/login"
             out.request.body = urllib.parse.urlencode({"username": name})
             # The portal's login cannot be injected, so the meter ignores its body. This
             # one may be: the account name stays in view as a parameter, and only the
             # password, which is supposed to look odd, does not.
-            others = self._other_fields(record.request.body, is_json) if self.second and self.every_field else {}
-            out.request.query_params = {**record.request.query_params, **others, "username": [name]}
+            others = self._other_fields(record.request.body, is_json) if self.second and (self.every_field or self.sql_anywhere) else {}
+            out.request.query_params = {**record.request.query_params, **others, "username": named or [name]}
         elif record.request.body:
             # the values, as for a query string, without JSON's own quotes and braces
             out.request.body = (BETWEEN if self.second else " ").join(_strings(record.request.body))
@@ -117,6 +119,10 @@ class Dialect:
             if name != self.username_field and not _SECRET.search(name):
                 out.setdefault(name, []).append(value)
         return out
+
+    def _usernames(self, body: str) -> list[str]:
+        """Every one that a form has. `email=' OR 1=1--&email=a` and `email[]=...` are a list for Express and PHP, and a list is pasted into a statement as well as a name."""
+        return [v for k, v in urllib.parse.parse_qsl(body, keep_blank_values=True) if k.partition("[")[0].strip() == self.username_field]
 
     def _username(self, body: str, is_json: bool) -> str:
         try:
@@ -138,6 +144,17 @@ class _Within(SessionFeatureExtractor):
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
         return out | {name: min(out[name], most) for name, most in FITTED.items()}
+
+
+def _is_json(body: str) -> bool:
+    """Whatever it is called. Some applications read it all the same."""
+    if body.lstrip()[:1] not in ("{", "["):
+        return False
+    try:
+        nested.loads(body)
+        return True
+    except (ValueError, RecursionError):
+        return False
 
 
 def _in_json(value) -> list[str]:

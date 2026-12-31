@@ -102,6 +102,8 @@ application:
   every_field: false
   # true: for the second detector a number that this visitor has been answered with before is no try at one. "Only up to 5 of this product" is said to who wants more, not to who goes through numbers
   answered_numbers: false
+  # true: the second detector also knows SQL that was typed where a name belongs (?sort=name AND (SELECT ...), ?table=t UNION SELECT ...), and looks at every field. A public site in Indonesia got such requests
+  sql_anywhere: false
   taught: ""
   # look so often (seconds) whether that file is a new one, and go on with it. 0: read it once, at the start. `python -m adf.protect serve --taught` looks, because `grow` writes one every night
   taught_again_seconds: 0

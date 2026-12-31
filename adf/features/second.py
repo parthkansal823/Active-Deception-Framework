@@ -30,6 +30,7 @@ import itertools
 import urllib.parse
 from collections import defaultdict
 
+from adf.decoy.xml_body import fields, is_xml
 from adf.features.extractor import _AUTH_PATHS, SessionFeatureExtractor
 from adf.meter.sql_shape import breaks, injects
 from adf.schema import Record
@@ -40,23 +41,32 @@ BETWEEN = "\x1f"
 _CODES = _AUTH_PATHS - {"/login"}
 #: The application was not there to refuse anything. 500 is not among them: many answer so for a number they do not have.
 _DOWN = {502, 503, 504}
+#: So many values of one request are looked at, each once. No form has more than a thousand, and a list of twenty thousand names takes half a second.
+_MOST = 20_000
 
 
 def typed_values(record: Record, names: bool = False) -> list[str]:
     ask = record.request
     out = [v for values in ask.query_params.values() for v in values] + (list(ask.query_params) if names else [])
     if ask.body and ask.path not in _AUTH_PATHS:
-        if BETWEEN in ask.body or "form-urlencoded" not in ask.content_type.lower():
+        kind = ask.content_type.lower()
+        if BETWEEN in ask.body or "form-urlencoded" not in kind:
             out += ask.body.split(BETWEEN)
+            if BETWEEN not in ask.body and "json" not in kind and "multipart/" not in kind:
+                if is_xml(ask.body):
+                    out += [v for _, v in fields(ask.body)]
+                elif "=" in ask.body:                       # a form that does not say so
+                    out += [v for _, v in urllib.parse.parse_qsl(ask.body)]
         else:
             out += [x for field in urllib.parse.parse_qsl(ask.body, keep_blank_values=True) for x in (field if names else field[1:])]
     return out + [part for part in urllib.parse.unquote(ask.path).split("/") if part]
 
 
 class SecondExtractor(SessionFeatureExtractor):
-    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False) -> None:
+    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False) -> None:
         super().__init__()
-        self._every_field = every_field
+        self._every_field = every_field or sql_anywhere     # an injection where a name stands is often in the name of a field
+        self._anywhere = sql_anywhere
         self._injected = False
         self._probed = 0
         self._refused: set[str] = set()
@@ -71,7 +81,7 @@ class SecondExtractor(SessionFeatureExtractor):
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
         typed = typed_values(record)
-        now = any(injects(v, self._every_field) for v in (typed_values(record, names=True) if self._every_field else typed))
+        now = any(injects(v, self._every_field, self._anywhere) for v in itertools.islice(dict.fromkeys(typed_values(record, names=True) if self._every_field else typed), _MOST))
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))

@@ -26,6 +26,7 @@ import threading
 import time
 from pathlib import Path
 
+from adf import nested
 from adf.decoy import stored_password
 
 FILE = "since.sqlite"
@@ -34,12 +35,12 @@ _KEEP_TOKENS = 30 * 86400
 
 def _under(token: str, copy: str, text: bytes) -> bytes:
     """`text` hidden under a token that nobody can guess, and the same again to read it."""
-    pad = hashlib.shake_256(f"{copy}\0{token}".encode()).digest(len(text))
+    pad = hashlib.shake_256(nested.whole(f"{copy}\0{token}").encode()).digest(len(text))
     return bytes(a ^ b for a, b in zip(text, pad, strict=True))
 
 
 def _digest(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
+    return hashlib.sha256(nested.whole(token).encode()).hexdigest()
 
 
 class Since:
@@ -77,8 +78,8 @@ class Since:
         what |= {"mixes": list(new.mixes)} if new.mixes else {}
         if not (what["pairs"] or what["names"] or what["passwords"] or files or new.mixes):
             return
-        with self._lock:
-            n = self._db.execute("INSERT INTO changes (what) VALUES (?)", (json.dumps(what, ensure_ascii=False),)).lastrowid
+        with self._lock:        # in ASCII: half a letter can be written down so, and is read again as it was typed
+            n = self._db.execute("INSERT INTO changes (what) VALUES (?)", (json.dumps(what),)).lastrowid
             if self._joins(what):
                 new.ref = f"n{n}"
                 self._people[new.ref] = new
@@ -88,7 +89,7 @@ class Since:
         says whose token it is."""
         with self._lock:
             self._db.executemany("INSERT OR REPLACE INTO signed_in VALUES (?,?,?,?,?)",
-                                 [(_digest(real), copy, self._ref(own), _under(real, copy, theirs.encode()), time.time())
+                                 [(_digest(real), copy, self._ref(own), _under(real, copy, nested.whole(theirs).encode()), time.time())
                                   for copy, pairs in tokens.items() for real, theirs in pairs.items()])
 
     def note_born(self, rows: list[tuple[str, str, str]]) -> None:

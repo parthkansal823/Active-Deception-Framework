@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import http
 import json
 import re
 import sqlite3
@@ -48,7 +49,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from starlette.routing import BaseRoute, Match
 
-from adf import nested
+from adf import bodies, nested
 from adf.addresses import at_the_door, leads_elsewhere, methods_of
 from adf.config import system
 from adf.features import SessionFeatureExtractor
@@ -312,7 +313,7 @@ class Proxy:
                                self.cfg.get("application.meter", "first") in ("second", "taught"),
                                Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None,
                                dead_links=bool(self.cfg.get("application.dead_links", False)), every_field=bool(self.cfg.get("application.every_field", False)),
-                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)))
+                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)), sql_anywhere=bool(self.cfg.get("application.sql_anywhere", False)))
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0
@@ -527,9 +528,25 @@ class Proxy:
         self._state_of(session_id).last_seen = now
         return session_id
 
+    @staticmethod
+    def _in_the_usual_way(request: Request, body: bytes) -> bytes:
+        """What is packed, in another alphabet or written in an odd way is written anew, for everybody who reads it from here on and for the application (adf/bodies.py)."""
+        request.state.adf_body_was, request.state.adf_body_refused = "", 0
+        try:
+            headers, body, did = bodies.at_the_door(request.scope["headers"], body)
+        except bodies.Refused as e:
+            request.state.adf_body_was, request.state.adf_body_refused = str(e), e.status
+            return b""
+        if did:
+            request.state.adf_body_was = "the body was " + ", ".join(did)
+            request.scope["headers"] = headers
+            if hasattr(request, "_headers"):
+                del request._headers
+        return body
+
     async def _answer(self, request: Request) -> Response:
         started = time.perf_counter()
-        body = await request.body()
+        body = self._in_the_usual_way(request, await request.body())
         session_id, fingerprint, is_new = self.sessions.resolve(request)
         if self.idle:
             session_id = self._after_a_pause(session_id, is_new, request)
@@ -568,11 +585,12 @@ class Proxy:
         state._last_bite = None      # type: ignore[attr-defined]
         state._last_vector = None    # type: ignore[attr-defined]
 
-        if nested.too_deep(body):
+        status = getattr(request.state, "adf_body_refused", 0)
+        if status or nested.too_deep(body):
             # Neither the detector nor own view can follow it, and what is not judged must not be answered.
-            self._log(request, b"", None, state, session_id, fingerprint, decision=None, fail_open=False,
-                      elapsed_ms=(time.perf_counter() - started) * 1000.0, note=f"refused: JSON nested deeper than {nested.MOST}")
-            refused = Response(content=b"Bad Request", status_code=400, media_type="text/plain")
+            self._log(request, b"", None, state, session_id, fingerprint, decision=None, fail_open=False, elapsed_ms=(time.perf_counter() - started) * 1000.0,
+                      note="refused: " + (request.state.adf_body_was if status else f"JSON nested deeper than {nested.MOST}"))
+            refused = Response(content=http.HTTPStatus(status or 400).phrase.encode(), status_code=status or 400, media_type="text/plain")
             self.sessions.attach(refused, cookie)
             return refused
 
@@ -814,7 +832,7 @@ class Proxy:
                     and self.policy is not None and self.rules_waf is None):
                 bite = self._check_bite(request, body, session_id)
                 if divert_is_certain(
-                        record=self.dialect.for_meter(self._to_record(request, body, None, state, session_id)),
+                        record=self.dialect.for_meter(self._to_record(request, body, None, state, session_id, whole=self.dialect.second)),
                         extractor=state.extractor, meter=self.meter, policy=self.policy,
                         # the check stops at the first answer that would not divert; an honest
                         # visitor's stops at once, so a caught one's has to as well
@@ -1115,7 +1133,7 @@ class Proxy:
 
     def _score_and_decide(self, request: Request, body: bytes, upstream: httpx.Response,
                           state: SessionState, session_id: str):
-        record = self.dialect.for_meter(self._to_record(request, body, upstream, state, session_id))
+        record = self.dialect.for_meter(self._to_record(request, body, upstream, state, session_id, whole=self.dialect.second))
         vector = state.extractor.observe(record)
         # FR-11: the record must carry the extracted feature vector and the
         # scores as they stood before this request's update.
@@ -1285,7 +1303,8 @@ class Proxy:
 
     # -- logging (spec §6.11) ---------------------------------------------
 
-    def _to_record(self, request, body, upstream, state, session_id) -> Record:
+    def _to_record(self, request, body, upstream, state, session_id, whole: bool = False) -> Record:
+        """`whole`: the body to its end. The log keeps the beginning, and until 2027-01-01 no detector saw more: an injection behind 8,192 characters was none. The first one still sees no more, as in semester 7."""
         rec = Record(source="proxy")
         rec.run.mode = self.mode
         rec.run.seed = self.cfg.seed
@@ -1306,7 +1325,9 @@ class Proxy:
         rec.request.query_params = {k: request.query_params.getlist(k) for k in request.query_params}
         rec.request.headers = {k.lower(): v for k, v in request.headers.items() if k.lower() in _LOGGED_HEADERS}
         rec.request.header_order = [k.lower() for k, _ in request.headers.items()]
-        rec.request.body = body.decode("utf-8", "replace")[: int(self.cfg.get("logging.max_body_capture_bytes", 8192))]
+        rec.request.body = body.decode("utf-8", "replace")
+        if not whole:
+            rec.request.body = rec.request.body[: int(self.cfg.get("logging.max_body_capture_bytes", 8192))]
         rec.request.content_type = request.headers.get("content-type", "")
         rec.request.user_agent = request.headers.get("user-agent", "")
         rec.request.remote_addr = request.client.host if request.client else ""
@@ -1330,7 +1351,8 @@ class Proxy:
         rec = self._to_record(request, body, upstream, state, session_id)
         rec.session.fingerprint = fingerprint
         rec.response.elapsed_ms = round(elapsed_ms, 3)
-        rec.run.notes = "; ".join(filter(None, (note, self._came_in(request, upstream))))
+        was = getattr(request.state, "adf_body_was", "")
+        rec.run.notes = "; ".join(filter(None, (note, was if was not in note else "", self._came_in(request, upstream))))
         # Redacted here, not in _to_record: scoring reads that record first and
         # must see exactly what the client sent.
         if self.cfg.get("logging.redact_credentials", True):

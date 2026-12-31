@@ -21,6 +21,7 @@ class Part:
     filename: str | None        # None: an ordinary field
     start: int                  # where its content is in the body
     end: int
+    kind: str = ""              # its own content type
 
 
 def parts(body: bytes, content_type: str) -> list[Part]:
@@ -40,9 +41,10 @@ def parts(body: bytes, content_type: str) -> list[Part]:
         if head >= 0:
             lines = body[at:head].decode("utf-8", "replace").split("\r\n")
             says = next((x for x in lines if x.lower().startswith("content-disposition:")), "")
+            own = next((x.partition(":")[2].strip() for x in lines if x.lower().startswith("content-type:")), "")
             name = re.search(r'(?<![\w*])name="((?:\\.|[^"\\])*)"', says)
             file = re.search(r'(?<!\w)filename="((?:\\.|[^"\\])*)"', says)
-            out.append(Part(name[1] if name else "", file[1] if file else None, head + 4, stop))
+            out.append(Part(name[1] if name else "", file[1] if file else None, head + 4, stop, own))
         at = end + 2 if end >= 0 else -1
     return out
 

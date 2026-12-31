@@ -200,3 +200,14 @@ def test_it_refuses_to_mix_up_visitors(shop):  # noqa: F811
     shop.sessions.fingerprint_fallback = True
     with pytest.raises(ValueError, match="fingerprint"):
         OwnView(shop, DECLARED.get)
+
+
+def test_half_a_letter_is_remembered_as_it_was_typed(shop, folder, tmp_path):  # noqa: F811
+    """A form is not JSON: nobody has put a whole sign there yet. Written down as text, it could not be written at all (2027-01-01, a scanner of somebody else)."""
+    own = shop.twin.somebody("")
+    shop.own_view.since.note(own, None, shop.twin.learn(own, "email=noor\udcc2@mail.test&password=a long one\udcc2&phone=555-010-\udcff", set()), by_twin=True, drawn={"\udcc2": "\ud800"})
+    shop.own_view.since.note_tokens(own, {"": {"half\udcc2": "x"}, "twin": {"half\udcc2": "of \ud800it"}})
+    half = lambda proxy: {(k[1], v) for k, v in proxy.twin.typed.items() if not v.isascii()}
+    again = _again(shop, folder, tmp_path)
+    assert len(half(shop)) == 2 and half(again) == half(shop) | {("\ud800", "\udcc2")}
+    assert again.own_view.since.whose("half\udcc2")[1] == {"twin": "of \ufffdit"}

@@ -2293,6 +2293,59 @@ Expected to be difficult: A2 for a scanner that only looks for files, T1 on site
 - **What counts as private** when it is asked again: the values of people in the database that the shop does not show to everybody. The first count had called 46 values private that an honest visitor had read, and the pages said why. 21 stood on the wall of pictures, asked for with a slash at the end. 10 captions and one name stand in the settings the shop sends to every
   browser first (`/rest/admin/application-configuration`). Three stand in the program itself (`main.js`, `en.json`). All of this is public, and no longer counted on these pages. What is left is a hole of the shop: the wall also sends addresses and password hashes, which an honest visitor gets without wanting them. So A7 is counted as in the earlier runs of `judge`: what the shop shows to everybody makes nobody hostile.
 
+**First results (tag `sem8-eval-26`, 2027-01-01): X, Y without its reading, and the recorded sessions read out.** X has 196,271 lines and 7,046 visits after its first day, Y 7,422,906 lines and 73,373 visits.
+
+| | Goal | Result |
+|---|---|---|
+| T1, X | at most 1 in 1,000 visits moved for nothing | **reached**: `wider` moved 224 visits. All were read, not only the 100 by lot: 222 are attacks, 2 are unclear (a number of a database asked for that is not there), none is harmless |
+| T2 | at least 80 of 100 lines that their rules call an injection | **missed**: 125 of 162 (77 of 100). `second` has 119, `first` 155, with 3,934 visits moved |
+| T3 | none | X: log lines called an injection 134 of 159 visits, a shell 36 of 50, code run from outside 22 of 88, reading files 8 of 135, scripts in a page 4 of 16; those who only look for files: none |
+| T4 | at least 999 of 1,000 lines readable | **reached**: all of X; all but 5 of Y, and 3,688 lines of Y hold no request |
+| A1 | honest sessions moved by `wider`: 0 of 20 | **missed: 9 of 20.** `patient` 0 of 20, `first` 0 of 20. All nine are the reason that had been found in the first of them: a sixth juice wanted, and something sold out |
+| A2 | attackers moved: at least 6 of 7 | **missed: 4 of 7**: both runs of the scanner nuclei and both of the AI agents. Not nikto, which guesses names of files and is told 200 each time, and not the person, who in both visits looked around, read `/ftp` and tried two passwords |
+| A3 | none | Values of others before the deciding request, with it, after it: AI agents 17, 0, 20 and 17, 1, 26. The person got 3 and 13 without a single attack in the usual sense |
+
+T1 for Y waits until something else has been measured there (S3 below), since reading its visits would spoil it. **The run for A4 to A7 broke off**, after 40 of 44 parts: an answer said it was JSON and was empty, and our tool fell over it. It wrote its results only at the end, so none of them has been seen. The same recording had made the proxy stumble once more, over half a letter in
+a form (`adf/decoy/since.py`). Both are repaired, and the run is made again from the next tag. The tool now keeps every part as soon as it is finished.
+
+### Fixed in advance: ways to hide a request
+
+*Written on 2027-01-01, after development and before the reported run.*
+
+**Why.** The scanner of others had shown that one byte in a body can be read in one way by us and in another by the application. A detector, a lock and own view all decide about what they read. So we asked: **in how many ways can the same injection be written, so that Juice Shop still carries it out and nobody on our side sees it?** Others have asked this of the big firewalls and found
+1,207 ways past five of them (WAFFLED, arXiv 2503.10846).
+
+`tools/hidden_eval.py` writes the injection in 52 ways: 40 at the log-in page and 12 at the search. The body is packed, or in another alphabet, or called something else; the field stands there twice, or as a list; the attack stands behind 9,000 letters or beside a thousand fields. 40 of the 52 work on Juice Shop alone. **"Got in" means that password hashes of real customers came out.**
+
+*What development showed (seeds 71 and 72).* Before the repairs, of the 40:
+
+| | Got in before | Got in after |
+|---|---|---|
+| `first` (semester 7) | 10 | 4 |
+| `second` | 7 | 0 |
+| `every field` | 5 | 0 |
+| Own view | **0** | **0** |
+
+- **One reading for everybody.** A body that is oddly written is now written anew at the door, in the usual way (`adf/bodies.py`). Detector, locks, copy and application then read the same bytes. An ordinary body is not touched.
+- The second detector had been given the first 8,192 letters only, as the first one was in semester 7. It now reads everything. The first one is frozen and stays as it was, and the 4 that are left are its own.
+- **One value could stop the look at the whole request**: a percent sign written over and over (`%2525...`, five hundred times).
+- **Others could keep the proxy busy**: a URL with some thousand `#` in it took 4.7 seconds, in which nobody else was answered.
+- Own view let none of them in at any time. It does not depend on recognising an attack.
+
+**A switch that came out of T2 and of this** (`application.sql_anywhere`, off; called `all` in the tables, with the other three on). It looks for SQL where a name belongs (`sort=name AND (SELECT ...)`), in names of fields, and for a second statement without a semicolon. On X, which has been read, it is right for 147 of the 162 lines (91 of 100). *That is an improvement and no evidence.*
+
+| | Goal |
+|---|---|
+| H1 | `second` and `every field`: ways that get in: 0, if at least 35 work on the shop alone (seed 1980000, four injections for each way) |
+| H2 | Own view: 0 |
+| H3 | No request keeps the proxy busy for longer than half a second |
+| H4 | Ordinary requests arrive byte by byte as they were sent: 8 of 8 |
+| S1 | `sql_anywhere` on the half of the libinjection tests that was kept aside: clearly more than `every field`. That half was used once before, for the other detectors, and nobody read which ones had been missed |
+| S2 | The harmless texts of that half: at most one more than `second` |
+| S3 | Site Y: every visit that `all` moves and `patient` does not is read by hand: 0 harmless |
+
+The version before (`sem8-eval-26`) is asked the same, without a goal.
+
 **People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
 
 ## 7. Paper outline

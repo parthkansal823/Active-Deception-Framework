@@ -46,7 +46,16 @@ ODD = {
     "in a cookie": ("GET", "/goods", {"cookie": "a=\xc2\xff".encode("latin-1")}, None),
     "in the name of the browser": ("POST", "/echo", {"user-agent": "Mozilla/5.0 Käfer".encode(), "referer": "http://shop.test/ü".encode("latin-1")}, b'{"say":"x"}'),
     "in a file": ("POST", "/photo", {"content-type": "multipart/form-data; boundary=b"}, b'--b\r\nContent-Disposition: form-data; name="f\xc2"; filename="\xc2.png"\r\n\r\n\xff\xc2\r\n--b--\r\n'),
+    "in a picture and its caption": ("POST", "/photos", {"content-type": "multipart/form-data; boundary=b"},
+                                     b'--b\r\nContent-Disposition: form-data; name="body"\r\n\r\nblue pot \xc2 of ana.real@shop.test\r\n--b\r\nContent-Disposition: form-data; name="image"; filename="a\xc2.png"\r\nContent-Type: image/png\r\n\r\n\x89PNG\xff\r\n--b--\r\n'),
     "no JSON at all": ("PUT", "/echo", JSON, b"\x80\x81{"),
+    "somebody joins under half a letter": ("POST", "/members", JSON, b'{"full_name":"Noor \xc2Newcomer","email":"noor\xc2@mail.test","password":"a long one\xc2","street":"3 Unseen \\ud800Road"}'),
+    "an address with half a letter": ("POST", "/deliveries", JSON, b'{"full_name":"Noor \xc2Newcomer","street":"3 Unseen Road \\udcc2","phone":"555-010-\xff"}'),
+    "in a form that is accepted": ("POST", "/conf_mail.php", FORM, b"email=noor\xc2@mail.test&password=a long one\xc2&phone=555-010-\xff&full_name=Noor \xc2Newcomer"),
+    "in a form in signs that is accepted": ("POST", "/conf_mail.php", FORM, b"email=noor%C2@mail.test&password=a+long+one%C2&phone=555-010-%FF&full_name=Noor+%C2Newcomer"),
+    "in XML that is accepted": ("POST", "/conf_mail.php", {"content-type": "text/xml"}, b"<a><email>noor\xc2@mail.test</email><password>a long one\xc2</password><phone>555-010-\xff</phone></a>"),
+    "in files that are accepted": ("POST", "/conf_mail.php", {"content-type": "multipart/form-data; boundary=b"},
+                                   b'--b\r\nContent-Disposition: form-data; name="email"\r\n\r\nnoor\xc2@mail.test\r\n--b\r\nContent-Disposition: form-data; name="password"\r\n\r\na long one\xc2\r\n--b\r\nContent-Disposition: form-data; name="phone"; filename="a\xc2.png"\r\n\r\n\xff\xc2\r\n--b--\r\n'),
     "an injection": ("GET", "/goods?q=" + UNION.replace(" ", "%20") + "%C2", {}, None),
 }
 
@@ -73,10 +82,15 @@ def site(request, folder, tmp_path):  # noqa: F811
     ask = proxy.transport.handle_async_request
 
     async def like_a_server(asked):
-        """The pretend shop breaks on much of this. A server would say 500."""
+        """The pretend shop breaks on much of this. A server would say 500, and one in Node reads half a letter as "unreadable" and keeps what was sent."""
         proxy.transport.last = asked
         try:
-            r = await ask(asked)
+            meant = asked
+            if "json" in asked.headers.get("content-type", ""):
+                with contextlib.suppress(ValueError):
+                    text = json.dumps(nested.loads((await asked.aread()).decode("utf-8", "replace")))
+                    meant = httpx.Request(asked.method, asked.url, headers=[(k, v) for k, v in asked.headers.raw if k.lower() != b"content-length"], content=text.encode())
+            r = httpx.Response(200, content=b"<html></html>") if asked.url.path == "/conf_mail.php" else await ask(meant)
         except Exception:                       # noqa: BLE001
             r = httpx.Response(500, content=b"{}", headers={"content-type": "application/json"})
         more = [(b"x-shop", "Käse — 5 €".encode())] if "x-who" in asked.headers else []
@@ -176,10 +190,10 @@ def test_if_the_proxy_breaks_the_request_is_written_down_and_the_answer_stays_in
 def test_if_its_body_cannot_be_written_the_request_is_all_the_same(site, monkeypatch):
     c, write = site.visitor(), site._to_record
 
-    def only_without_a_body(request, body, *rest):
+    def only_without_a_body(request, body, *rest, **how):
         if body:
             raise UnicodeEncodeError("utf-8", "\udcc2", 0, 1, "no")
-        return write(request, body, *rest)
+        return write(request, body, *rest, **how)
     monkeypatch.setattr(site, "_to_record", only_without_a_body)
     c.post("/echo", json={"say": "x"})
     last = _lines(site)[-1]

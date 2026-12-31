@@ -16,6 +16,8 @@ import hashlib
 import hmac
 import re
 
+from adf import nested
+
 _PBKDF2_HEX = re.compile(r"(pbkdf2:(sha\d+):(\d+)\$)([^$]+)\$[0-9a-f]+")
 _PBKDF2_B64 = re.compile(r"(pbkdf2_(sha\d+)\$(\d+)\$)([^$]+)\$[A-Za-z0-9+/=]+")
 _SCRYPT = re.compile(r"(scrypt:(\d+):(\d+):(\d+)\$)([^$]+)\$[0-9a-f]+")
@@ -30,7 +32,7 @@ def is_salted(stored: str) -> bool:
 
 def _stored(password: str, like: str, salt: str | None = None) -> str | None:
     """`password` as `like` is stored, with the same salt unless another is given. None: a form we do not know."""
-    word = password.encode()
+    word = nested.whole(password).encode()
     if m := _PBKDF2_HEX.fullmatch(like):
         salt = salt or m[4]
         return f"{m[1]}{salt}${hashlib.pbkdf2_hmac(m[2], word, salt.encode(), int(m[3])).hex()}"

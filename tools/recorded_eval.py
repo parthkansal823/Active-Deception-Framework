@@ -29,7 +29,7 @@ import tempfile
 import time
 import zipfile
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import unquote, unquote_plus
 
@@ -344,7 +344,15 @@ def main() -> None:
         honest = [n for n, w in names.items() if w == "honest"]
         jobs = [(arm, [n], w) for n, w in names.items() if w != "honest" for arm in args.arms.split(",")] + [(arm, honest[i::4], "honest") for i in range(4) if honest[i::4] for arm in args.arms.split(",")]
         with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("fork")) as pool:
-            rows = [r for done in [pool.submit(group, j, args.archive, site, learnt, settings, facts) for j in jobs] for r in done.result()]
+            asked, rows = {pool.submit(group, j, args.archive, site, learnt, settings, facts): j for j in jobs}, []
+            for done in as_completed(asked):
+                try:
+                    rows += done.result()
+                except Exception as e:                          # noqa: BLE001  the other hour of work is still good
+                    result.setdefault("fell", []).append([asked[done][0], asked[done][1], repr(e)[:200]])
+                    print("FELL", *result["fell"][-1], flush=True)
+                if args.out:
+                    Path(args.out + ".part").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         result["again"] = sorted(rows, key=lambda r: (r["session"], list(ARMS).index(r["arm"])))
         for r in result["again"]:
             print(f"{r['session'].split('/')[1]:28}{r['arm']:12} asked {r['asked']:6} errors {sum(r['errors'].values()):3} as then {r['status_as_then']:6} same {r['same']:6} moved at {r['moved_at'] or '-':>5} values {r['values_before']:4} | {r['values_since']:3} people {r['people_read']:3} "

@@ -162,7 +162,7 @@ def visits(records: Iterable[Record], harmful: dict[str, set[str]], dialect: Dia
             v.in_vain.add(len(v.records))
         v.records.append(r)
         v.tried = v.tried or any(injects(value) for _, value in fields_of(r.request.query or "", r.request.body or "", r.request.content_type or "")) or injects(urllib.parse.unquote(r.request.path))
-        vector = measures.setdefault(v.session, SecondExtractor(dialect.dead_links, dialect.every_field, dialect.answered_numbers)).observe(dialect.for_meter(r))
+        vector = measures.setdefault(v.session, SecondExtractor(dialect.dead_links, dialect.every_field, dialect.answered_numbers, dialect.sql_anywhere)).observe(dialect.for_meter(r))
         v.base.append(meter.malice.logit(np.array([vector[f] for f in MALICE_FEATURES], dtype=float)))
     return list(by.values())
 

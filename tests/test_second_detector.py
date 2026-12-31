@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -194,3 +195,52 @@ def test_the_half_kept_aside_shares_no_file_and_no_line_with_the_other(tmp_path)
     ours, theirs = inputs(tmp_path, False), inputs(tmp_path, True)
     assert ours.keys() & theirs.keys() == {"false_positives.txt"} and len(ours) + len(theirs) == 14
     assert not set(ours["false_positives.txt"]) & set(theirs["false_positives.txt"]) and "0' OR 1" in str({**ours, **theirs})
+
+
+# -- ways to hide (docs/DECISIONS.md, 2027-01-01) ----------------------------------
+
+@pytest.mark.parametrize("times", [1, 5, 600, 3000])
+def test_percent_signs_over_and_over_hide_nothing_and_nothing_beside_them(times):
+    """At 500 times Python gave up, and with it the look at the whole request."""
+    again = "1%" + "25" * times
+    assert not injects(again) and injects(again + "27 OR 1=1 --") and injects("1%u0027 OR 1=1 --") and injects("1\\u0027 OR 1=1 --")
+    seen = SecondExtractor().observe(_record("/search", query_params={"a": [again], "q": ["' OR 1=1 --"]}))
+    assert seen["mal_db_keyword_any"] == 1.0
+
+
+@pytest.mark.parametrize("filler", ["#" * 40000 + "\n", "-" * 40000 + "\n", "/*!" * 13000, "/* a" * 10000, "/*!*/" * 8000, "(" * 40000, "it's " * 8000, "%25" * 13000, "[" * 40000, "&a=1'" * 8000], ids=lambda x: ascii(x[:9]))
+def test_no_filler_keeps_it_busy(filler):
+    """The first of them took 42 seconds, in which the proxy answered nobody. Nine seconds is a slow computer, not a slow reader."""
+    began = time.perf_counter()
+    for value in ("1'" + filler, "1 " + filler):
+        for how in ({}, {"wide": True}, {"wide": True, "anywhere": True}):
+            injects(value, **how)
+    assert time.perf_counter() - began < 9
+
+
+@pytest.mark.parametrize("value", ["WORDS' OR 1=1 --", "' OR 1=1 -- WORDS", "' OR 'xWORDS'='y' OR '1'='1", "1 OR 'WORDS'<>'b'", "' OR 1=1 /*WORDS*/ --", "' /*WORDS*/ OR 1=1 --"])
+def test_a_long_text_hides_nothing(value):
+    assert injects(value.replace("WORDS", "blue pots and a tea " * 15000)) and not injects("It's a blue pot, isn't it? " * 15000)
+
+
+@pytest.mark.parametrize("typed", [
+    "name AND (SELECT 1340 FROM (SELECT(SLEEP(6)))ULQV)", "pay WHERE 1=1 UNION SELECT 1,2,CONCAT(md5(9)),4#_", "title,(select(sleep(6))),ID", "+or+sleep(if(1=1,6,0))+)--+-".replace("+", " "), "desc)a union select updatexml(1,2,1)#;",
+    "order=1&column=(SELECT (CASE WHEN (4=4) THEN 0x63 ELSE (SELECT 7 UNION SELECT 8) END))&page=1", "ids[0,updatexml(0,concat(0xa,user()),0)]", "size AND 8=3", "name;SELECT PG_SLEEP(5)--", "colour UNION ALL SELECT NULL,NULL#", "version()",
+    "21 update Content set Title=cast(Title as varchar(8000))", "x'declare @s varchar(8000);set @s=cast(0x6578 as varchar(max));exec(@s)--", "7 insert into users (name) values ('x')", "x' delete from users where id=1", "name AND/**/(SELECT/**/1/**/FROM/**/t)"])
+def test_sql_where_a_name_belongs(typed):
+    assert injects(typed, True, True) and not injects(typed, True)
+
+
+@pytest.mark.parametrize("typed", [
+    "the trade union select committee", "Western Union (select countries)", "Please select one of the dates (or two) from the list", "red and blue", "size 8 and 3", "a union of select people", "sleep (8 hours) is good",
+    "self.version(), name()", "update your list and set a date", "21 update my address, please", "7 insert into the box", "drop table tennis", "5 delete from list", "['name', \"it's\"]", 'Next: <a href="#Long-documents" rel="next">Long documents</a>, x',
+    "R&D and Q&A = fun", "1 or 2 benchmark(s)", "order by 2 or by 3", "Execute the plan; declare victory", "10 and 20 = 30?", "SELECT the best (one) from many"])
+def test_and_english_where_a_name_belongs(typed):
+    assert not injects(typed, True, True)
+
+
+def test_sql_anywhere_is_a_switch_and_looks_at_every_field():
+    named = _record("/list", query_params={"listing[or sleep(if(1=1,6,0)))-- ][1]": ["x"], "sort": ["name AND (SELECT 1 FROM (SELECT(SLEEP(6)))a)"]})
+    assert SecondExtractor(every_field=True).observe(named)["mal_db_keyword_any"] == 0.0
+    assert SecondExtractor(sql_anywhere=True).observe(named)["mal_db_keyword_any"] == 1.0
+    assert Dialect(second=True, sql_anywhere=True).extractor().observe(named)["mal_db_keyword_any"] == 1.0

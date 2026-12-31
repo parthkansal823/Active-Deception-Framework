@@ -50,7 +50,8 @@ def moved(which: str) -> Callable[[str], bool]:
     from adf.proxy.dialect import Dialect
     from adf.proxy.proxy import METERS
     from adf.schema import Record
-    meter, dialect = DualMeter.load(METERS[which]), Dialect(names=True, within=which == "first", second=which == "second")
+    meter = DualMeter.load(METERS["first" if which == "first" else "second"])
+    dialect = Dialect(names=True, within=which == "first", second=which != "first", every_field=which == "every field", sql_anywhere=which == "sql anywhere")
     table = costs()
 
     def one(text: str) -> bool:
@@ -72,7 +73,7 @@ def main() -> None:
     out = Path(args.out or f"data/eval/foreign_inputs{'' if args.fresh_seeds else '_dev'}.json")
     if args.fresh_seeds and out.exists():
         raise SystemExit(f"{out} exists: the reported run is made once.")
-    detectors = {which: moved(which) for which in ("first", "second")}
+    detectors = {which: moved(which) for which in ("first", "second", "every field", "sql anywhere")}
     files = {name: {"inputs": len(texts), **{which: sum(map(d, texts)) for which, d in detectors.items()}} for name, texts in inputs(Path(folder), args.fresh_seeds).items()}
     harmless = files.pop("false_positives.txt")
     # every file counts the same: two of them are one tool's output, and larger than all others together
