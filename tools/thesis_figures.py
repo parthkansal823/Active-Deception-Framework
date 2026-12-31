@@ -55,7 +55,7 @@ def save(fig, name: str) -> None:
     print("  ", name)
 
 
-def side_by_side(ax, groups: list[str], series: list[tuple[str, str, list]], *, fmt=str, width: float = 0.8, top: float = 1.16, legend: bool = True, shared: bool = False, **where) -> None:
+def side_by_side(ax, groups: list[str], series: list[tuple[str, str, list]], *, fmt=str, width: float = 0.8, top: float = 1.16, legend: bool = True, shared: bool = False, small: float = 8, **where) -> None:
     """Grouped upright bars with a gap between neighbours and the number on each."""
     w, high = width / len(series), max((v or 0) for *_, vs in series for v in vs) or 1
     for i, (label, colour, values) in enumerate(series):
@@ -63,7 +63,7 @@ def side_by_side(ax, groups: list[str], series: list[tuple[str, str, list]], *, 
         ax.bar(x, [v or 0 for v in values], w * 0.9, color=colour, label=label, zorder=3)
         for a, v in zip(x, values, strict=True):
             if v is not None:
-                ax.text(a, v + high * 0.015, fmt(v), ha="center", va="bottom", fontsize=8, color=INK)
+                ax.text(a, v + high * 0.015, fmt(v), ha="center", va="bottom", fontsize=small, color=INK)
     ax.set_xticks(range(len(groups)), groups)
     ax.set_ylim(0, max(high * top, ax.get_ylim()[1] if shared else 0))
     ax.grid(axis="x", visible=False)
@@ -341,6 +341,47 @@ def taught() -> None:
     save(fig, "taught")
 
 
+def practised() -> None:
+    """What the detector knows after a day on which nobody attacked."""
+    d, share = {a: read(f"practise_{a}") for a in APPS}, lambda c, a, b: 100 * c.get(a, 0) / c[b]
+    fig, axes = plt.subplots(1, 3, figsize=(8.6, 3.0), sharey=True)
+    names, arms = ["VAmPI", "memos", "Juice\nShop"], [("as delivered", BEFORE, "second"), ("has only practised", ADDED, "practice"), ("taught by a day with attackers", OURS, "taught")]
+    for ax, up, down, title in ((axes[0], "caught", "hostile", "attack sessions caught"), (axes[1], "answered", "harmful", "requests for others' data\nthat were still answered")):
+        side_by_side(ax, names, [(label, colour, [share(d[a]["arms"][arm], up, down) for a in APPS]) for label, colour, arm in arms], fmt=lambda v: f"{v:.0f}", small=6.8, width=0.88, legend=False)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_ylim(0, 112)
+    side_by_side(axes[2], names, [("taught", OURS, [share(d[a]["left_out"]["attack"]["taught"], "caught", "hostile") for a in APPS]), ("taught, and has practised", HIDE, [share(d[a]["left_out"]["attack"]["both"], "caught", "hostile") for a in APPS])],
+                 fmt=lambda v: f"{v:.0f}", small=6.8, legend=False)
+    axes[2].set_title("kinds of attack missing\non the teaching day, caught", fontsize=9.5)
+    axes[2].set_ylim(0, 112)
+    axes[0].set_ylabel("%")
+    marks = dict(zip(*(sum(x, []) for x in zip(*(ax.get_legend_handles_labels()[::-1] for ax in (axes[0], axes[2])), strict=True)), strict=True))
+    marks.pop("taught")                                     # the same detector and colour as "taught by a day with attackers"
+    fig.legend(marks.values(), marks, frameon=False, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.2), handlelength=1.1)
+    save(fig, "practised")
+
+
+def nights() -> None:
+    """Five days, one after the other. Each detector is marked before it learns from the day."""
+    d = {a: read(f"grow_{a}") for a in APPS}
+    arms = {"second": ("never learns", BEFORE, ":", "x"), "once": ("learnt once", GREY, "--", "s"), "nightly": ("learns from each day alone", HIDE, "-.", "^"), "remembers": ("and remembers", OURS, "-", "D"),
+            "grows": ("and attacks itself", ADDED, "-", "o")}
+    fig, axes = plt.subplots(2, 3, figsize=(8.6, 5.2), sharex=True, sharey=True)
+    for row, (up, down, title) in zip(axes, (("caught", "hostile", "of those who got\nsomething, caught (%)"), ("new_caught", "new", "the same, first day\nof their kind (%)")), strict=True):
+        for ax, a in zip(row, APPS, strict=True):
+            for arm, (label, colour, line, mark) in arms.items():
+                at = [(n + 1, 100 * x.get(up, 0) / x[down]) for n, x in enumerate(d[a]["days"][arm]) if x.get(down)]
+                ax.plot(*zip(*at, strict=True), color=colour, linestyle=line, marker=mark, markersize=5, linewidth=2 if arm == "grows" else 1.4, label=label, zorder=4 if arm == "grows" else 3, clip_on=False)
+            ax.set_ylim(0, 104)
+            ax.set_xticks(range(2, len(d[a]["days"]["grows"]) + 1))
+        row[0].set_ylabel(title)
+    for ax, a in zip(axes[0], APPS.values(), strict=True):
+        ax.set_title(a, fontsize=10)
+    axes[1][1].set_xlabel("day (nobody attacks on the first)")
+    axes[1][1].legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=5, fontsize=8.5, handlelength=2.6, columnspacing=1.2)
+    save(fig, "nights")
+
+
 def published_attacks() -> None:
     runs = {"memos 0.8.3": read("bac_bench")["summary"], "memos 0.9.0": read("bac_bench_090")["summary"]}
     arms = (("bare application", BEFORE, "bare"), ("own view", OURS, "guard"), ("own view, changes tried on a copy", ADDED, "tried"))
@@ -534,7 +575,7 @@ def faults() -> None:
 
 
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
+                                                    taught, practised, nights, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:

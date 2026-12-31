@@ -50,6 +50,9 @@ VERSIONS = {
             return JSONResponse({"error": "not yours"}, 403)
         ''' + PATIENT)],
     "search switched off": [(SEARCH, "return []"), (PATIENT, MINE + PATIENT)],
+    # nobody gets what is others', and those to whom it belongs do not get it either
+    "nobody can delete": [(DELETE, '''return JSONResponse({"error": "no such note"}, 404)''')],
+    "it only says so": [(DELETE, "pass")],
     "nobody can sign in": [('tokens[token := secrets.token_hex(16)] = row[0]["id"]', 'return JSONResponse({"error": "later"}, 503)')],
 }
 

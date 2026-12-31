@@ -87,6 +87,25 @@ def ways(plan: Plan) -> dict[str, tuple[str, str]]:
     return out
 
 
+def _ranks(plan: Plan) -> list[str]:
+    who = plan.tables[plan.identity]
+    return [c for c in who.columns if c.lower() in _RANKS and c != who.key and c not in who.refs]
+
+
+def _pattern(words: str) -> re.Pattern:
+    return re.compile("|".join([_STAFF, *(re.escape(w.strip()) for w in words.split(",") if w.strip())]), re.I)
+
+
+def _says_staff(column: str, value: object, pattern: re.Pattern) -> bool:
+    return str(value).lower() not in ("0", "false", "f", "no", "none", "") if column.lower() in _FLAGS else bool(pattern.fullmatch(str(value)))
+
+
+def staff_in(conn: sqlite3.Connection, plan: Plan, words: str = "") -> set:
+    """The accounts that run the site: `is_admin` is set, or their role is called admin, staff, moderator or by one of these words."""
+    who, pattern = plan.tables[plan.identity], _pattern(words)
+    return {row[0] for c in _ranks(plan) for row in conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)}") if _says_staff(c, row[1], pattern)}
+
+
 class Trial:
     def __init__(self, database: str, plan: Plan, live: str, *, may: str = "", members: str = "", staff: str = "") -> None:
         for name, path in (("trial_database", database), ("live_database", live)):
@@ -108,9 +127,7 @@ class Trial:
         self._kept: dict[str, list[str]] = {}       # table -> the columns that say whose a row is
         self._columns: dict[str, list[str]] = {}    # table -> those that hold something, and are not worked out
         self._install()
-        who = plan.tables[plan.identity]
-        self._ranks = [c for c in who.columns if c.lower() in _RANKS and c != who.key and c not in who.refs]
-        self._staff = re.compile("|".join([_STAFF, *(re.escape(w.strip()) for w in staff.split(",") if w.strip())]), re.I)
+        self._ranks, self._staff = _ranks(plan), _pattern(staff)
         self._mark, self._sequence = 0, {}
         self.draws = False                          # a page was read of which each copy draws its own, such as a captcha: that is to stay as it is
         self.trusted = False                        # whoever makes this change has been let into what it touches
@@ -291,8 +308,7 @@ class Trial:
         """The columns that say of this account that it runs the site."""
         who = self.plan.tables[self.plan.identity]
         row = self._db.execute(f"SELECT {', '.join(map(_q, self._ranks))} FROM {_q(who.name)} WHERE CAST({_q(who.key)} AS TEXT) = ?", (key,)).fetchone() if self._ranks else None
-        return {c for c, v in zip(self._ranks, row or (), strict=bool(row))
-                if (str(v).lower() not in ("0", "false", "f", "no", "none", "") if c.lower() in _FLAGS else self._staff.fullmatch(str(v)))}
+        return {c for c, v in zip(self._ranks, row or (), strict=bool(row)) if _says_staff(c, v, self._staff)}
 
     def _owner(self, table: str, refs: dict, before: dict) -> str | None:
         for _ in range(12):

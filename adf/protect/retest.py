@@ -30,6 +30,7 @@ import secrets
 import sqlite3
 import tempfile
 import time
+import urllib.parse
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field, replace
@@ -66,6 +67,8 @@ class Tester(Judge):
         super().__init__(site, learnt, sent, seed=seed, settings=settings, **more)
         self.apart, self._rules, self._trial = apart, (may, settings.get("ADF_DECOY__MEMBER_ROWS", ""), staff), None
         self.changes: dict[int, list[str]] = {}                 # request -> what it has changed that is somebody else's
+        self.does: dict[int, list[str]] = {}                    # request -> all it has changed
+        self.new: dict[int, list[tuple[str, int]]] = {}         # request -> the rows it has added: table, number
 
     def _begin(self, copies: list[Copy], stores: list, at_first: list[dict]) -> None:
         self._stores, self._at_first, self._theirs = stores, at_first, defaultdict(list)
@@ -99,6 +102,8 @@ class Tester(Judge):
         if self._trial and (wrote or s.method not in ("GET", "HEAD", "OPTIONS")):
             self._trial.wait()
             touched = self._trial.touched()
+            self.does[i] = sorted(str(x) for x in touched if x.table in self.plan.tables and self.plan.tables[x.table].personal)     # counters and the like may change as they please
+            self.new[i] = list(dict.fromkeys((x.table, x.row) for x in touched if x.op == "insert"))
             for x in touched:                                   # an account they have made is theirs from then on, also before they sign in
                 if x.table == self.plan.identity and x.op == "insert" and x.owner is not None:
                     own = Own()
@@ -139,7 +144,7 @@ class Tester(Judge):
         for i in self.at[test]:
             status, there = self.first[i]
             noise = self.noise[i]
-            out.append({"status": status, "drawn": sorted(noise), "says": {} if "*" in noise else {
+            out.append({"status": status, "drawn": sorted(noise), "does": self.does.get(i, []) if self._trial else None, "says": {} if "*" in noise else {
                 at: hashlib.sha256("\x1f".join(words).encode()).hexdigest()[:8] for at, words in there.items() if re.sub(r"\[\d+\]", "[]", at) not in noise}})
         return out
 
@@ -223,6 +228,7 @@ class Hole:
     steps: list[Sent]
     status: list[int]
     ways: list[Way] = field(default_factory=list)
+    through: bool = False           # the attacker had to come in by another hole, a command where one signs in: closed with that one, or by itself
 
     def does_it(self) -> str:
         does, _, what = self.does.partition(": ")
@@ -259,11 +265,22 @@ def _as_visits(tests: dict[str, list[Sent]]) -> list[Sent]:
 # -- making them ----------------------------------------------------------------------------------------------
 
 class Maker:
-    def __init__(self, site: Site, learnt: Learnt, sent: list[Sent], folder: Path, *, seed: int, may: str = "", staff: str = "", not_hostile: Iterable[str] = (), say: Callable[[str], None] = lambda _: None) -> None:
+    def __init__(self, site: Site, learnt: Learnt, sent: list[Sent], folder: Path, *, seed: int, may: str = "", staff: str = "", not_hostile: Iterable[str] = (), settings: dict[str, str] | None = None, say: Callable[[str], None] = lambda _: None) -> None:
         self.site, self.learnt, self.sent, self.folder, self.seed, self.say, self.rules = site, learnt, sent, folder, seed, say, {"may": may, "staff": staff}
-        self.settings, self.not_hostile = _as_answered(learnt.finish()), set(not_hostile)
+        self.settings, self.not_hostile = _as_answered(learnt.finish()) if settings is None else settings, set(not_hostile)
 
     def make(self) -> Tests:
+        day, tests = self._read(), Tests(self.settings, seed=self.seed, **self.rules)
+        self._holes(day, tests)
+        self._honest(day, tests)
+        self._new_numbers(day, tests)
+        self._other_ways(tests)
+        self._nobody_real(tests)
+        tests.save(self.folder)
+        return tests
+
+    def _read(self) -> Tester:
+        """The day, as the judge sees it, and the invented people who will do the same."""
         self.folder.mkdir(parents=True, exist_ok=True)
         self.folder.chmod(0o700)
         with tempfile.TemporaryDirectory(prefix="adf-holes-") as d:
@@ -282,13 +299,7 @@ class Maker:
         as_asked = lambda s: SimpleNamespace(request=SimpleNamespace(method=s.method, path=s.path, query=s.query, body=s.body, content_type=s.kind))
         self.taught = shape_of([Visit(v, [as_asked(self.sent[i]) for i in at]) for v, at in day.at.items()], known)
         self.hostile = {self.sent[i].session for i in {*day.reads, *day.changes}}
-        tests = Tests(self.settings, seed=self.seed, **self.rules)
-        self._holes(day, tests)
-        self._honest(day, tests)
-        self._other_ways(tests)
-        self._nobody_real(tests)
-        tests.save(self.folder)
-        return tests
+        return day
 
     def tester(self, visits: dict[str, list[Sent]], seed: int = 2) -> Tester:
         t = Tester(replace(self.site, database=str(self.people)), self.small, _as_visits(visits), seed=self.seed + seed, settings=self.settings, **self.rules)
@@ -340,6 +351,7 @@ class Maker:
                         best[h] = visit, picked
         self._shorten(day, best)
         last = {h: [replace(s, forged=self.forgeries[0]) for s in self._steps(day, *x)] if forms[h] == FORGED else self._steps(day, *x) for h, x in best.items()}
+        through = self._by_themselves(tests, last)
         t = self.tester({str(h): steps for h, steps in last.items()}) if best else None
         for h, form in enumerate(forms):
             if h not in best or not (does := t.harm(str(h))):
@@ -347,8 +359,23 @@ class Maker:
                 continue
             steps, what = last[h], t.changes.get(t.at[str(h)][-1], ())
             name = f"a forged token ({self.forgeries[0]}), for example with {steps[-1].method} {steps[-1].path}" if form == FORGED else self._called(steps[-1])
-            tests.holes.append(Hole(name, form, f"{does}{': ' + ', '.join(what) if what else ''}", len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]]))
+            tests.holes.append(Hole(name, form, f"{does}{': ' + ', '.join(what) if what else ''}", len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]], through=h in through))
         self.say(f"{len(tests.holes)} kinds of holes, {len(tests.lost)} without a test.")
+
+    def _by_themselves(self, tests: Tests, last: dict[int, list[Sent]]) -> set[int]:
+        """Who has come in by a command where one signs in, as the administrator, may open what is the administrator's. Then the test would stay open until the sign-in is repaired, however
+        well this page was (a right repair of Juice Shop was refused for it, 2026-12-31). So it is tried by somebody who signs in as people do. Returned are those where that gets nothing."""
+        commands = lambda s: any(kind_of(str(p.value)) in ("{sql}", "{quote}") for p in other_ways.places(s))
+        through = {h: [k for k, s in enumerate(steps[:-1]) if self.learnt.login and s.path == self.learnt.login["path"] and commands(s)] for h, steps in last.items()}
+        known, usual = self._known(tests) if any(through.values()) else None, {}
+        for h, at in through.items():
+            if at and (some := known.signs_in(last[h][at[0]])):
+                usual[h] = [some[0] if k in at else s for k, s in enumerate(last[h])]
+        t = self.tester({str(h): steps for h, steps in usual.items()}) if usual else None
+        for h, steps in usual.items():
+            if t.harm(str(h)):
+                last[h], through[h] = steps, []
+        return {h for h, at in through.items() if at}
 
     def _picks(self, day: Tester, visit: str, i: int, did: list[int], others_too: bool) -> list[tuple[int, ...]]:
         """What may have to come before request i."""
@@ -416,11 +443,12 @@ class Maker:
     def _other_ways(self, tests: Tests) -> None:
         known = self._known(tests)
         tests.honest += self._harmless(tests.honest)
+        signs_of = lambda hole: {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
+        tests.honest += [{"steps": steps, "answers": [], "typed": "", "rightful": hole.name} for hole in tests.holes if hole.form != FORGED for steps in other_ways.rightful(hole.steps, known, signs_of(hole))]
         visits, about_ = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, {}          # honest visitors first, see retest()
         for h, hole in enumerate(tests.holes):
-            signs = {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
             forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
-            for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs)):
+            for w, (how, steps) in enumerate(forgeries or other_ways.ways(hole.steps, known, signs_of(hole))):
                 visits[f"{h}/{w}"], about_[f"{h}/{w}"] = steps, (hole, how)
         if not visits:
             return
@@ -429,10 +457,10 @@ class Maker:
             hole.ways.append(Way(how, visits[name], bool(t.harm(name))))
         for k, v in enumerate(tests.honest):
             v["answers"] = t.answers(f"honest/{k}")
-        self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest if not v.get("typed") for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
+        self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest if "typed" not in v for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
         #: whoever turns out to depend on others here (a page that shows how many they are) says nothing about a repair
         for k, v in enumerate(tests.honest):
-            if any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) or v.get("typed") and v["answers"][-1]["status"] >= 400:
+            if any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) or "typed" in v and v["answers"][-1]["status"] >= 400:
                 v["not_compared"] = True                        # and still asked, for the sake of those that come after it
         while tests.honest and tests.honest[-1].get("not_compared"):
             tests.honest.pop()
@@ -440,10 +468,11 @@ class Maker:
             again = self.tester({f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, 3)
             for k, v in enumerate(tests.honest):
                 v["answers"] = [_steady(a, b) for a, b in zip(v["answers"], again.answers(f"honest/{k}"), strict=True)]
-        whole, typed = ([v for v in tests.honest if bool(v.get("typed")) is x and not v.get("not_compared")] for x in (False, True))
+        kept = [v for v in tests.honest if not v.get("not_compared")]
+        whole, typed, rightful = [v for v in kept if "typed" not in v], [v for v in kept if v.get("typed")], [v for v in kept if v.get("rightful")]
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
                  f"{sum(len(v['steps']) for v in whole)} requests of {len(whole)} honest visits beside them, {len(self.unlike)} answered with another status than in the log, "
-                 f"and {len(typed)} times something harmless that looks like an attack.")
+                 f"{len(typed)} times something harmless that looks like an attack, and {len(rightful)} times the request of an attack by the one it belongs to.")
 
     def _harmless(self, honest: list[dict]) -> list[dict]:
         """A repair may forbid a sign or a word, and nobody has typed it that day. So it is typed into the fields in which honest visitors have written something."""
@@ -475,14 +504,12 @@ class Maker:
             people = conn.execute(f"SELECT {_q(login['column'])}{''.join(', ' + _q(c) for c in ranks)} FROM {_q(who.name)} ORDER BY rowid").fetchall() if login else []
             often = Counter(row[1:] for row in people)
             for t in self.plan.tables.values():
-                for c in dict.fromkeys([t.key, *(c for c, k in t.kinds.items() if k in ("username", "email", "key", "token"))]) if t.personal else ():
-                    if c not in t.columns:
-                        continue
+                for c in _names_of(conn, t) if t.personal else ():
                     rows_of[t.name, c] = rows = [(str(v), owners.get(t.name, {}).get(r)) for r, v in conn.execute(f"SELECT rowid, {_q(c)} FROM {_q(t.name)}") if v not in (None, "")]
                     for v, _ in rows:
                         columns[v].append((t.name, c, rows))
 
-        def others(s: Sent, value: str) -> tuple[list[str], list[str]]:
+        def others(s: Sent, value: str, most: int = 3) -> tuple[list[str], list[str]]:
             near = lambda t: max((_alike(t.lower(), part.lower()) for part in s.path.split("/") if part), default=0)
             there = max(columns.get(value, ()), key=lambda x: near(x[0]), default=None)
             if there is None:
@@ -490,7 +517,15 @@ class Maker:
             owner = next((o for v, o in there[2] if v == value), None)
             theirs = [v for v, o in there[2] if o != owner]
             mine = [v for v, o in there[2] if o in self._mine]
-            return [v for v in theirs if v not in mine][:3], mine
+            return [v for v in theirs if v not in mine][:most], mine
+
+        def owner(s: Sent, value: str, signed: Sent) -> Sent | None:
+            """The sign-in of the one it belongs to."""
+            near = lambda t: max((_alike(t.lower(), part.lower()) for part in s.path.split("/") if part), default=0)
+            there = max(columns.get(value, ()), key=lambda x: near(x[0]), default=None)
+            whose = next((o for v, o in there[2] if v == value), None) if there else None
+            name, p = next((n for n, r in by_name.items() if r == whose), None), next((p for p in other_ways.places(signed) if p.name == login["name"]), None) if login else None
+            return other_ways.put(signed, p, name) if whose is not None and name and p and whose not in self._mine else None
         by_name = {str(row[0]).lower(): r for row, r in zip(people, self._keys(), strict=True)} if login else {}
         self._mine = {by_name[n] for h in tests.holes for s in h.steps if login and s.path == login["path"] for _, n in [("", self._name(s).lower())] if n in by_name}
 
@@ -501,7 +536,7 @@ class Maker:
             mine = rank.get(self._name(s).lower(), often.most_common(1)[0][0] if often else ())
             return [other_ways.put(s, p, str(row[0])) for row in people if row[0] and row[1:] == mine and str(row[0]).lower() != self._name(s).lower()][:3] if p else []
         names = [str(row[0]) for row in sorted(people, key=lambda row: often[row[1:]]) if row[0]]
-        return other_ways.Known(typed, names[:3], others, signs_in)
+        return other_ways.Known(typed, names[:3], others, signs_in, owner)
 
     def _keys(self) -> list:
         who = self.plan.tables[self.plan.identity]
@@ -515,6 +550,7 @@ class Maker:
 
     def _honest(self, day: Tester, tests: Tests) -> None:
         """Of the visits that took nothing those that ask for the most different things."""
+        self.came_from: list[list[int]] = []
         left = {v: at for v, at in day.at.items() if len(at) <= LONG and not {*day.reads, *day.changes} & set(at)
                 and not any(kind_of(str(p.value)) in ("{sql}", "{quote}") for i in at for p in other_ways.places(self.sent[i]))}
         forms = {v: {self._look(self.sent[i]).form for i in at if self.sent[i].status < 400} for v, at in left.items()}
@@ -526,7 +562,62 @@ class Maker:
                 continue
             seen |= forms[v]
             many += len(at)
+            self.came_from.append(at)
             tests.honest.append({"steps": [replace(self.invented.honest(self._signed(day, i, True), self.taught), session="") for i in at], "answers": []})
+
+    def _new_numbers(self, day: Tester, tests: Tests) -> None:
+        """Whoever joined on that day got basket 15. In a test of their own, on a fresh database, they get basket 6, and 15 is nobody's: a right repair refuses it (Juice Shop, 2026-12-31)."""
+        for _ in range(3):                                      # what was refused before may work now, and give a number itself
+            asks = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest) if self._has_other_numbers(day, self.came_from[k], v["steps"])}
+            if not asks:
+                return
+            t = self.tester(asks, 3)
+            if not any([self._as_called_here(day, self.came_from[int(visit.partition("/")[2])], steps, t, visit) for visit, steps in asks.items()]):
+                return
+
+    def _is_about(self, p: other_ways.Place, name: str, table: str) -> bool:
+        """/rest/basket/15 is about a basket and /rest/products/15 is not. /o/r/15 does not say, and an address is about what was made a moment ago rather than about nothing."""
+        said = _table_of(name, self.plan.tables)
+        return said == table or said is None and p.where == "path"
+
+    def _has_other_numbers(self, day: Tester, at: list[int], steps: list[Sent]) -> bool:
+        made = [(n, table, str(row)) for n, i in enumerate(at) for table, row in day.new.get(i, ())]
+        return any(any(n < m and row == str(p.value) and self._is_about(p, name, table) for n, table, row in made)
+                   or str(p.value).isdigit() and (table := _table_of(name, self.plan.tables)) is not None and str(p.value) not in self._numbers(table) for m, s in enumerate(steps) for p, name in _named(s))
+
+    def _as_called_here(self, day: Tester, at: list[int], steps: list[Sent], t: Tester, visit: str) -> bool:
+        """The day has been replayed, so it is known which request gave which number, and the same request gives the other one here."""
+        changed = False
+        for n, i in enumerate(at):
+            then, now = day.new.get(i, []), t.new.get(t.at[visit][n], [])
+            if not then or [x for x, _ in then] != [x for x, _ in now]:
+                continue
+            for (table, old), (_, new) in zip(then, now, strict=True):
+                for m in range(n + 1, len(steps)) if old != new else ():
+                    for p, name in _named(steps[m]):
+                        if str(p.value) == str(old) and self._is_about(p, name, table):
+                            steps[m], changed = other_ways.put(steps[m], p, new if isinstance(p.value, int) else str(new)), True
+            day.new[i] = now                                    # it is called so from now on
+        return self._nobodys_numbers(steps, [x for n in range(len(at)) for x in t.new.get(t.at[visit][n], [])]) or changed
+
+    def _numbers(self, table: str) -> set[str]:
+        with contextlib.closing(sqlite3.connect(self.people)) as conn:
+            return {str(k) for (k,) in conn.execute(f"SELECT {_q(self.plan.tables[table].key)} FROM {_q(table)}")}
+
+    def _nobodys_numbers(self, steps: list[Sent], made: list[tuple[str, int]]) -> bool:
+        """The day replayed gives some of them other numbers than the day itself (somebody's sign-in did not work again). But a number of a table that stands nowhere in it, in the visit of
+        somebody who has just made one row there, can only be that one."""
+        changed = False
+        for table in {x for x, _ in made if x in self.plan.tables}:
+            rows = [n for x, n in made if x == table]
+            there = self._numbers(table) | {str(n) for n in rows}
+            unknown = {str(p.value) for s in steps for p, name in _named(s) if str(p.value).isdigit() and _table_of(name, self.plan.tables) == table and str(p.value) not in there}
+            if len(rows) == 1 and len(unknown) == 1:
+                for m, s in enumerate(steps):
+                    for p, name in _named(s):
+                        if str(p.value) in unknown and _table_of(name, self.plan.tables) == table:
+                            steps[m], changed = other_ways.put(steps[m], p, rows[0] if isinstance(p.value, int) else str(rows[0])), True
+        return changed
 
     def _nobody_real(self, tests: Tests) -> None:
         for hole in list(tests.holes):
@@ -536,6 +627,31 @@ class Maker:
         tests.honest = [v for v in tests.honest if not self.invented.named_in(v["steps"])]
         for steps in [*(h.steps for h in tests.holes), *(w.steps for h in tests.holes for w in h.ways), *(v["steps"] for v in tests.honest)]:
             steps[:] = [replace(s, at="", seed=0) for s in steps]
+
+
+def _named(s: Sent) -> list[tuple[other_ways.Place, str]]:
+    """Each value of a request with the word that says what it is: the name of its field, or the part of the address before it."""
+    parts = s.path.split("/")
+    return [(p, p.name or urllib.parse.unquote(parts[p.at[0] - 1] if p.at[0] else "")) for p in other_ways.places(s)]
+
+
+def _table_of(name: str, tables: Iterable[str]) -> str | None:
+    """Which table a word of a request is about: "BasketId" is about Baskets, and "BasketItems" about BasketItems."""
+    word = re.sub(r"(?<=\w)_?id$", "", name, flags=re.I).lower()
+    like = lambda t: max(_alike(w, word) for w in (t.lower(), *t.lower().split("_")))
+    best = max(tables, key=lambda t: (like(t), -len(t)), default=None)
+    return best if best is not None and like(best) >= 3 else None
+
+
+def _names_of(conn: sqlite3.Connection, t) -> list[str]:
+    """The columns by which one thing of this table may be asked for: its number, and any short text that no two of them share (the title of a book, on VAmPI)."""
+    out = [c for c in dict.fromkeys([t.key, *(c for c, k in t.kinds.items() if k in ("username", "email", "key", "token"))]) if c in t.columns]
+    for c in t.columns:
+        if c not in out and t.kinds.get(c) not in ("password", "json", "card") and not re.search(r"(_at|At|date|time|_ts)$", c):
+            many, unlike, long, text = conn.execute(f"SELECT count({_q(c)}), count(DISTINCT {_q(c)}), max(length({_q(c)})), sum(typeof({_q(c)}) = 'text') FROM {_q(t.name)}").fetchone()
+            if many > 1 and many == unlike == text and long <= 60:
+                out.append(c)
+    return out
 
 
 def _alike(a: str, b: str) -> int:
@@ -571,6 +687,8 @@ class Report:
     lost: list[str] = field(default_factory=list)
     words: list[str] = field(default_factory=list)              # harmless texts that look like an attack, and are answered differently
     typed: int = 0                                              # of so many
+    denied: list[str] = field(default_factory=list)             # what the one it belongs to asks for or changes in the way of the attack, and is answered differently
+    rightful: int = 0                                           # of so many
     once: int = 0                                               # answers that were different the first time and not the second
 
     @property
@@ -579,7 +697,7 @@ class Report:
 
     @property
     def passed(self) -> bool:
-        return all(r.closed for r in self.results) and not self.differ and not self.words
+        return all(r.closed for r in self.results) and not self.differ and not self.words and not self.denied
 
     def lines(self) -> list[str]:
         out = []
@@ -589,6 +707,7 @@ class Report:
             out.append(f"{word:10}  {n}. {r.hole.name}  ({r.hole.does_it()}; {r.hole.visits} visit{'s' * (r.hole.visits > 1)}, {len(r.hole.steps)} request{'s' * (len(r.hole.steps) > 1)})")
             if r.as_used:
                 out.append(f"            the request that was used still {r.as_used} what is others': {_one_line(r.hole.steps[-1])}")
+                out += ["            They come in by another hole, a command where one signs in. Nobody who signs in as people do gets anything here."] if r.hole.through else []
             elif r.unlike:
                 out.append(f"            {r.unlike}")
             else:
@@ -602,6 +721,9 @@ class Report:
         out += ["", f"{self.asked - len(self.differ)} of {self.asked} requests of honest visitors are answered as before." + (" Not these:" if self.differ else "")]
         out += [f"  {x}" for x in self.differ[:20]] + ([f"  and {len(self.differ) - 20} more"] if len(self.differ) > 20 else [])
         out += [f"  ({self.once} were different the first time and not when they were asked again.)"] if self.once else []
+        if self.rightful:
+            out += [f"{self.rightful - len(self.denied)} of {self.rightful} times the one it belongs to may still do what the attacker did with it." + (" Not these:" if self.denied else "")]
+            out += [f"  {x}" for x in self.denied[:10]]
         if self.typed:
             out += [f"{self.typed - len(self.words)} of {self.typed} harmless texts that look like an attack are answered as before." + (" Not these:" if self.words else "")]
             out += [f"  {x}" for x in self.words[:10]] + ([f"  and {len(self.words) - 10} more"] if len(self.words) > 10 else [])
@@ -616,6 +738,8 @@ def _steady(a: dict, b: dict) -> dict:
     """What the same version answers each time. memos sorts by the second in which something was written, and one list in twenty cases came out in another order for it (2026-12-31)."""
     if a["status"] != b["status"]:
         return a | {"by_chance": True}
+    if a.get("does") != b.get("does"):
+        a = a | {"does": None}
     changing = {re.sub(r"\[\d+\]", "[]", at) for at in {*a["says"], *b["says"]} if a["says"].get(at) != b["says"].get(at)}
     return a | {"drawn": sorted({*a["drawn"], *b["drawn"], *changing})}
 
@@ -627,12 +751,16 @@ def _differing(tests: Tests, t: Tester) -> dict[tuple[int, int], str]:
         if v.get("not_compared"):
             continue
         for n, (s, old, new) in enumerate(zip(v["steps"], v["answers"], t.answers(f"honest/{k}"), strict=True)):
-            if old.get("by_chance") or v.get("typed") and n < len(v["steps"]) - 1:
+            if old.get("by_chance") or "typed" in v and n < len(v["steps"]) - 1:
                 continue
             drawn = {*old["drawn"], *new["drawn"]}
             there = lambda x, drawn=drawn: {at: d for at, d in x["says"].items() if re.sub(r"\[\d+\]", "[]", at) not in drawn}
             a, b = there(old), there(new)
+            did, does = old.get("does"), new.get("does")
             if old["status"] == new["status"] and ("*" in drawn or a == b):
+                if did is None or does is None or did == does:
+                    continue
+                out[k, n] = f"{_one_line(s)}: answered the same, and in the database it did \"{', '.join(did) or 'nothing'}\" before and does \"{', '.join(does) or 'nothing'}\" now"[:400]
                 continue
             what = f"{old['status']} before, {new['status']} now" if old["status"] != new["status"] else f"{sum(a.get(x) != b.get(x) for x in {*a, *b})} of {max(len(a), len(b))} values are different"
             out[k, n] = f"{_one_line(s)}: {what}"
@@ -664,7 +792,8 @@ def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[
     if differs:                                                 # by chance, or always?
         again = _differing(tests, ask(honest))
         differs = {k: v for k, v in differs.items() if k in again}
-    typed = {k for k, v in enumerate(tests.honest) if v.get("typed") and not v.get("not_compared")}
-    asked = sum(len(v["steps"]) for v in tests.honest if not v.get("typed") and not v.get("not_compared"))
-    differ, words = ([v for (k, _), v in differs.items() if (k in typed) is x] for x in (False, True))
-    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, len(typed), once - len(differs))
+    kind = ["rightful" if v.get("rightful") else "typed" if "typed" in v else "honest" for v in tests.honest]
+    many = Counter(k for k, v in zip(kind, tests.honest, strict=True) if not v.get("not_compared"))
+    asked = sum(len(v["steps"]) for v in tests.honest if "typed" not in v and not v.get("not_compared"))
+    differ, words, denied = ([v for (k, _), v in differs.items() if kind[k] == x] for x in ("honest", "typed", "rightful"))
+    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, many["typed"], denied, many["rightful"], once - len(differs))

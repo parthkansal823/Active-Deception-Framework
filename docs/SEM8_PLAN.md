@@ -1684,6 +1684,117 @@ So `holes` now asks honest visitors twice as well, and leaves out what the same 
 
 **The run again** (2026-12-31, seed 1_700_000, tag `sem8-eval-16`, the same files). Every number of the table is the same but the one that had been missed: **0 of 426** honest answers of the same memos differ. The tests for memos are still longer than the goal, 8 requests and not 2, and that stays missed. These are the numbers of the thesis.
 
+### Fixed in advance: a language model writes the repair, and the test says whether it is one
+
+Written on 2026-12-31, before any model had been asked. `retest` needs nobody to judge a repair, so it can send a repair back by itself. Two things are to be learnt: whether that helps the model, and, more important to us, **whether `retest` is right about repairs nobody has seen**. The repairs of Juice Shop's makers are no fresh cases any more, and these are.
+
+*Cases.* Fourteen holes in three applications, each repaired alone: six in VAmPI, five in Juice Shop (those whose fault is in one file of `routes/`), three in our clinic. The code is given without comments, and without the branches in which VAmPI's makers wrote the safe version. The model gets the part of the file with the fault, the requests of the test with invented people, and the request to answer honest visitors as before. It is told neither the kind of the fault nor how to repair it.
+If `retest` does not pass, the model gets what `retest` says (which other ways still get something, which honest answers differ) and tries again, three times in all.
+
+*What is true* is asked directly, as for the makers' repairs: for each hole a few attacks and a few honest visits of our own, written before the first repair is read, on the real database and with people who are not in the test. A repair is *in order* if none of the attacks gets anything and the honest visits are answered as by the application before. Each check is first tried on the code as it is (the attacks must work) and on a right repair written by us (they must not).
+
+*Models:* `gemma4:12b`, three answers to each case, and `qwen3.5:9b`, one answer, on a laptop without a graphics card. Both have most likely seen VAmPI and Juice Shop in training. That makes the repairs better, and does not make `retest` better.
+
+| | Goal |
+|---|---|
+| `retest` and the direct check say the same, over all repairs | at least 90% |
+| Repairs that `retest` passes and in which one of our attacks still gets something | 0 |
+| Repairs that `retest` passes and that answer honest visitors differently | at most 5% |
+| Repairs in order that `retest` refuses | at most 10% |
+| Repairs that the old attack alone would pass and that are not in order, for comparison | no goal |
+| Cases in order after one, two and three answers | no goal |
+
+Seed 1_710_000 for the tests. Tried out on the clinic only, with other seeds.
+
+**Before the run** (2026-12-31): the controls, and what they changed in `retest`. Each of the 14 cases was tried with the code as it is and with a right repair of ours. On the clinic a model was asked too, once for each case. No repair of a model for VAmPI or Juice Shop had been read or asked for.
+
+*The first repair that a model wrote for the clinic was wrong in a way that `retest` did not see.* It asked the database for a column that is not there. So nobody could delete the notes of others any more, and nobody could delete their own either. No honest visitor of that day had deleted a note, so nobody was missed.
+Now the one it belongs to takes their turn as well: what an attacker did with something of somebody else's, its owner does with it, and what this does to the database is compared too (`rightful`).
+
+*Four of our 14 right repairs were refused at first, all on Juice Shop*, and all four were faults of `retest`, or of what it had been told:
+
+- Whoever joined on the day got basket 15. In a test of their own they get basket 6, and a right repair refuses to show them 15. The numbers of a test are now those of its own database (`_new_numbers`).
+- The attacker had come in as the administrator, by a command where one signs in. So the page for administrators stayed open to them after it had been repaired. Now such a test is made with somebody who signs in as people do (`_by_themselves`), and if that gets nothing, the report says so.
+- A repair of the sign-in no longer writes into the table of the game's points. What belongs to nobody is not compared any more.
+- The photo wall shows pictures, what is written under them and by whom, to everybody. Only the one who runs the site can say so. It is declared for this case.
+
+**So `retest` is another program than in the run of `sem8-eval-16`**, and that run is made again, on seed 1_720_000, with the same goals.
+
+### Fixed in advance: the site attacks itself, and the detector learns from it
+
+Written on 2026-12-31, after development on three days of VAmPI and memos (991_001, 992_001, 994_001) and before the seeds below were used.
+
+**The gap.** `teach` learns from whoever has obtained something of others. So it learns from the first victim, and a kind of attack that was not there on the teaching day is missed: on memos three kinds of seven.
+**The idea.** The judge does not need an attacker. It needs requests, and says what each of them got. So at night the system takes an ordinary day, in which maybe nobody did anything wrong, and asks on copies with invented people for what somebody would ask who wants more than their own (`adf/protect/practise.py`):
+the same page for the thing of somebody else, or without having signed in; with another method; with a command to the database in each field; with a rank or an owner written into what is sent; with the names of columns as filters; the pages `learn` has found and nobody opened, and the list one level above a thing.
+What got something is asked once more in the other ways of `retest`, and whoever got one thing of others goes on to the next. All of it is judged by whose data an answer depends on. The sessions that come out teach the detector beside the honest ones of the day, by the rules of `teach`: nobody cleared would have been moved, and it never catches less than before.
+
+These ways are what anybody would try, and three of them were added after the first look at memos in development: filters by column, two values of one row, and the list above a thing. So the days of development say little, and the test is on new days, and above all on an application it has never met.
+
+*Closest.* GenWebSec (arXiv 2612.04641, 2 December 2026) lets language models attack a firewall and repair its rules in turns. It is about commands to the database and scripts, which have a payload, and each of its pages has an oracle written for it. "Cross-evidence authorization state learning" (arXiv 2611.00738, 31 October 2026) learns at run time
+who may open what, from traffic alone, on synthetic requests, with 33.65% of the honest ones refused. BACFuzz, Autorize and RESTler ask for other people's things to find a hole, and nothing learns from it. That a detector is taught by attacks which the site makes on its own copy, for holes without a payload and without anybody naming one, we have not found.
+
+`python -m tools.practise_eval <application>`: five days with the visitors of `teach_eval`. From the teaching day everybody is taken out who attacked. Fresh seeds 1_730_000 to 1_770_000.
+
+| | Goal |
+|---|---|
+| Attack sessions caught by a detector that has only practised, on each application | at least 80% |
+| Harmful requests answered, against the second as delivered | at most half as many |
+| Honest sessions moved | at most 1 in 50 |
+| The same for each kind of honest visitor that was left out of the teaching day (administrators apart) | at most 1 in 50 |
+| Practised and taught by the attackers of a day: attack sessions caught | no fewer than taught alone |
+| Kinds of attack left out of the teaching day, caught by the one that has practised as well | more than without practice, where that misses any |
+| Real values in what is kept | 0 |
+| Time for one night, two sites at the same time on this laptop | under 15 minutes |
+
+**And then it goes on every night by itself** (`adf/protect/grow.py`, `serve --grow 24`). It reads the day, marks the detector of that day before it learns, attacks the site on a copy, and makes a new detector out of the day, the practice and what is remembered.
+What is remembered are shapes of visits with a stand-in for every value, so nobody is in it. The new detector is taken only if on all of that it moves no more honest visitors than the old one and catches no fewer attackers. What gave data away once and is asked for in vain on two nights running is forgotten, because the hole has been closed.
+The proxy takes the new file while it runs. Off by default.
+
+`python -m tools.grow_eval <application>`, on the same five days: on the first nobody attacks, then every day some new kinds of attackers come beside the old ones. In 20 orders of the kinds, every day being the first one in turn. It is compared with never learning, with learning once, with learning from each day alone, and with remembering without practice.
+
+| | Goal |
+|---|---|
+| Attack sessions caught on the first day of their kind, on each application | at least 80%, and more than without practice |
+| Harmful requests answered from the second day on | fewer than by each of the four others |
+| Honest sessions moved, over all days | at most 1 in 50 |
+| Real values in what is remembered | 0 |
+
+**On the days of development** (991_001, 992_001, 994_001; nobody attacked on the teaching day; six pairs of days). These numbers are good because the ways of attacking were chosen while looking at these applications, and prove nothing yet:
+
+| | As delivered, caught | Has only practised, caught | Harmful requests answered, before and after | Honest moved |
+|---|---|---|---|---|
+| VAmPI | 54 of 144 | 144 of 144 | 492, 104 of 704 | 0 of 198 |
+| memos | 0 of 126 | 126 of 126 | 2,416, 824 of 2,416 | 0 of 306 |
+| Juice Shop | 126 of 198 | 180 of 198 | 326, 196 of 950 | 0 of 394 |
+
+What was changed on the way, in this order. *Filters by column, two values of one row, the list above a thing* (memos: 18 of 126 before, all after). *Who goes through the numbers asks for those that do not exist, too* (Juice Shop: 42 of 66 before, 60 after).
+*When there are more than 1,500 attempts, each example gives its first ones first.* The shop's 18 that are still missed change `/api/Addresss/1`. The address was among the examples, but the shop makes about 5,000 attempts, and those on pages nobody had opened stood behind the limit.
+We had first taken it for an address that nobody knew, and tried the names of other tables in its place. That found nothing new on any of the three, and is no longer in the code.
+Reading the code again before any run showed three faults of `grow`: whoever comes in a thousand new forms could have pushed the attacks out of its memory; a first night without a better detector ended in an error; and administrators, whose work it is to see everybody, would have been moved on the next day. They are now known by the role the database gave them *in the morning*, and whoever has become one since the first night is not believed until a person says so.
+
+### Fixed in advance: the first contact with Homebox
+
+Written on 2026-12-31. Everything above was developed on VAmPI, Juice Shop, memos and a small clinic, and "new seeds" means new visitors on the same four. So one more application is met **once**, with the code of the tag `sem8-eval-17`, and nothing is changed for it before the numbers stand here.
+
+[Homebox](https://github.com/sysadminsmedia/homebox) keeps lists of what a household owns: things, places, receipts, maintenance, warranties. It is written in Go, keeps its data in SQLite, and families share an account group. Chosen because its makers have published holes in it *and repaired them themselves*, so neither the attacks nor the right answers are ours.
+When it was chosen, the titles of its published advisories had been read and nothing else: neither its source, nor how the holes are used, nor how any part of our system does on it.
+
+*In scope*: every published hole of version 0.25.0 by which one group reads or changes what is another group's: CVE-2026-48975 (maintenance entries), CVE-2026-48976 (notifiers), CVE-2026-48826 (a whole inventory), CVE-2026-48974 (membership by force), and those with no number yet that name 0.25.0. *Not in scope*: requests the server makes to others, scripts in the browser, speed of the sign-in.
+
+What a day there looks like is written by us from its description of its own interface (`swagger.json`): families who sign in, look for a thing, add one, note a repair. Attackers are written from the advisories.
+
+| | Goal |
+|---|---|
+| `learn` without help: a start command and the database, nothing else | it passes its own trial, or says what it does not understand |
+| `practise` on 0.25.0, before any attacker: published holes in scope that it finds | at least half |
+| `practise` on the newest version: holes it names that are none (each one looked at by hand) | none |
+| The detector that has only practised: attackers of the published holes caught | at least half |
+| Honest visitors moved | none of 50 |
+| `holes` and `retest`: 0.25.0 still open, and the makers' own repair (0.26 or later) closed, for each hole that has a test | all |
+
+These goals are lower than those on the four we know, because we do not know what comes. Whatever comes out is reported, and what is then repaired for it is reported as repaired after the first contact.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

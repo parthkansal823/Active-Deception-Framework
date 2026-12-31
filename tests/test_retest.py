@@ -14,6 +14,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -84,7 +85,7 @@ def test_nobody_real_is_in_the_tests(made):
             assert p[k] not in said and urllib.parse.quote_plus(p[k]) not in said, k
     assert "Zwergwuchs" not in said and "1987" in said and "Krankenhaus" not in said, "what an honest visitor typed is about them. A short number stays"
     assert "Heart" in said and "UNION SELECT username, diagnosis, phone" in urllib.parse.unquote_plus(said), "a word the site shows to everybody, and what the attacker typed"
-    whole = [v for v in tests.honest if not v.get("typed")]
+    whole = [v for v in tests.honest if "typed" not in v]
     assert len(whole) == 3 and all(s.path.startswith("/api") or s.path == "/" for v in whole for s in v["steps"])
 
 
@@ -103,6 +104,18 @@ def test_a_right_repair_passes_and_wrong_ones_do_not(made):
     assert word(off)["search"] == "closed" and not off.passed and off.differ and all("/api/search" in x for x in off.differ), "nothing gets out any more, and nobody finds a doctor"
     assert word(found["nobody can sign in"])["patients"] == "unknown", "a test that could not begin says nothing"
     assert not any(p["username"] in "\n".join(r.lines()) for r in found.values() for p in P)
+
+
+def test_the_one_it_belongs_to_may_still_do_it(made):
+    """On that day nobody deleted a note of their own, so nobody honest misses it when it is over. A repair that a model wrote asked for a column that is not there (2026-12-31)."""
+    _, _, tests = made
+    turns = [v for v in tests.honest if v.get("rightful") and not v.get("not_compared")]
+    assert {v["rightful"].partition(" ")[0] for v in turns} == {"GET", "DELETE"} and all(v["answers"][-1]["status"] == 200 for v in turns)
+    assert ["delete notes"] in [v["answers"][-1]["does"] for v in turns], "what it does to the database is written down as well"
+    for version, word in (("nobody can delete", "200 before, 404 now"), ("it only says so", 'it did "delete notes" before and does "nothing" now')):
+        r = _with(made, version)
+        assert not r.passed and not r.differ and not r.words and r.denied and all(word in x for x in r.denied), version
+        assert not next(x for x in r.results if x.hole.name.startswith("DELETE")).open and "the one it belongs to" in "\n".join(r.lines())
 
 
 def test_a_request_of_theirs_alone_is_no_hole(made):
@@ -170,6 +183,42 @@ def test_somebody_else_is_somebody_of_the_same_rank(tmp_path):
     who = lambda name: [json.loads(s.body)["username"] for s in known.signs_in(_signs_in("", name))]
     assert who("asha") == ["ravi", "mira"] and who("somebody new") == ["asha", "ravi", "mira"] and who("boss") == []
     assert known.names[0] in ("boss", "noor"), "an injection still begins with those who may do most"
+
+
+def test_what_was_made_that_day_has_another_number_in_a_test(tmp_path):
+    """The second visitor's note was number 10 on that day. In a test of their own it is number 9, and a right repair refuses 10 (a basket of Juice Shop, 2026-12-31)."""
+    def writes(who: str, n: int, note: int) -> list[Sent]:
+        return [_signs_in(who, P[n - 1]["username"]), Sent(who, "POST", "/api/notes", body=json.dumps({"text": "bread"}), kind=JSON, signed=True, status=200), _get(who, f"/api/patients/{n}", signed=True),
+                Sent(who, "DELETE", f"/api/notes/{note}", signed=True, status=200)]
+    site = Site(f"{sys.executable} -B {Path(clinic_versions.__file__)} {{port}} {{data}} 'as it is'", str(clinic_versions.fill(tmp_path / "clinic.db")))
+    tests = Maker(site, Learnt(login=LOGIN), [*writes("a", 5, 9), *writes("b", 6, 10), _get("b", "/api/me", signed=True)], tmp_path / "holes", seed=13).make()
+    whole = [v for v in tests.honest if "typed" not in v]
+    assert [[s.path for s in v["steps"] if s.method == "DELETE"] for v in whole] == [["/api/notes/9"]] * 2 and all(["delete notes"] in [a["does"] for a in v["answers"]] for v in whole)
+    asked = {s.path for v in whole for s in v["steps"] if "/patients/" in s.path}
+    assert len(asked) == 2 and "/api/patients/9" not in asked, "a patient's number is no note's"
+
+
+def test_a_word_of_a_request_says_which_table_it_is_about():
+    from adf.protect.retest import _table_of
+    tables = ["Users", "BasketItems", "Baskets", "Addresses", "app_note", "Products"]
+    assert [_table_of(x, tables) for x in ("BasketId", "basket", "BasketItems", "Addresss", "note_id", "UserId", "quantity", "id", "")] == ["Baskets", "Baskets", "BasketItems", "Addresses", "app_note", "Users", None, None, None]
+
+
+def test_a_page_is_tried_by_somebody_who_signs_in_as_people_do(monkeypatch):
+    """Who came in as the administrator by a command opens the administrator's pages, however well they are repaired."""
+    m = Maker.__new__(Maker)
+    m.learnt = Learnt(login=LOGIN)
+    inside, plain = _signs_in("", "' OR 1=1--"), _signs_in("", "asha")
+    monkeypatch.setattr(Maker, "_known", lambda *_: SimpleNamespace(signs_in=lambda s: [plain]))
+    asked = {}
+
+    def tester(_, visits):
+        asked.update(visits)
+        return SimpleNamespace(harm=lambda h: "reads" if h == "0" else "")
+    monkeypatch.setattr(Maker, "tester", tester)
+    last = {h: [inside, _get("", page, signed=True)] for h, page in enumerate(("/api/users", "/api/admin"))} | {2: [plain, _get("", "/api/users", signed=True)], 3: [_get("", "/api/search", "x' OR 1=1--")]}
+    assert m._by_themselves(None, last) == {1} and asked.keys() == {"0", "1"}
+    assert last[0][0] == plain and last[1][0] == inside, "the first page opens for everybody, and the second only for whom the command lets in"
 
 
 def test_a_hidden_password_stays_a_password():

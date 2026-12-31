@@ -84,6 +84,7 @@ class Known:
     names: list[str] = field(default_factory=list)                  # what people sign in with, those who run the site first
     others: object = None                                           # (request, value) -> (values of the same kind that are others', the visitor's own)
     signs_in: object = None                                         # (login request) -> the logins of a few others who may do as much as this one
+    owner: object = None                                            # (request, value, login request) -> the login of the one it belongs to, or None
 
 
 #: What honest people type, and what a repair refuses that forbids signs or words: "orange" has "or" in it (a repair of Juice Shop, 2026-12-31).
@@ -264,6 +265,23 @@ def ways(steps: list[Sent], known: Known, logins: set[int] = frozenset()) -> lis
             seen.add(what)
             unique.append((label, test))
     return unique
+
+
+def rightful(steps: list[Sent], known: Known, logins: set[int] = frozenset()) -> list[list[Sent]]:
+    """The last request as the one makes it who may: about something of their own, or signed in as the one it belongs to. A repair that stops them as well is none, and maybe no
+    honest visitor did this on that day (a model's repair asked for a column that is not there, 2026-12-31). What is not theirs after all, the judge finds out."""
+    *before, s = steps
+    found = [p for p in places(s) if not _HIDDEN.search(str(p.value))]
+    if not logins or any(kind_of(str(p.value)) in ("{sql}", "{quote}") for p in found):
+        return []
+    out = [[*(x for x in before if x.session), replace(s, session=who, status=0)] for who in dict.fromkeys(x.session for x in before if x.session)]        # they wrote it the same day
+    i = max(logins)
+    for p in found:
+        _, own = known.others(s, str(p.value)) if known.others else ([], [])
+        out += [[*before, replace(put(s, p, int(x) if isinstance(p.value, int) and x.isdigit() else x), status=0)] for x in own[:1]]
+        if known.owner and (login := known.owner(s, str(p.value), before[i])) is not None:
+            out.append([*before[:i], login, *before[i + 1:], replace(s, status=0)])
+    return list({tuple(map(_said, x)) + tuple(y.session for y in x): x for x in out}.values())[:4]
 
 
 def _said(s: Sent) -> tuple:

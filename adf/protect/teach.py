@@ -144,11 +144,11 @@ def read(logs: Iterable[str | Path]) -> list[Record]:
     return sorted((Record.from_dict(json.loads(line)) for f in logs for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()), key=lambda r: r.ts)
 
 
-def visits(records: Iterable[Record], harmful: dict[str, set[str]], dialect: Dialect, in_vain: dict[str, set[str]] | None = None) -> list[Visit]:
+def visits(records: Iterable[Record], harmful: dict[str, set[str]], dialect: Dialect, in_vain: dict[str, set[str]] | None = None, moved_too: bool = False) -> list[Visit]:
     """What the detector would have thought of each session after each of its requests. Of one that ended in the decoy without having obtained anything nobody
-    knows what it would have got, so it is no example of either kind."""
+    knows what it would have got, so it is no example of either kind. With `moved_too` the judge has asked the application for what they asked the decoy, and it is known."""
     records = [r for r in records if r.session.session_id in harmful]
-    unknown = {r.session.session_id for r in records if r.session.in_decoy and not harmful[r.session.session_id]}
+    unknown = {r.session.session_id for r in records if r.session.in_decoy and not harmful[r.session.session_id] and not moved_too}
     meter, by = DualMeter.load(SECOND), {}
     measures: dict[str, SecondExtractor] = {}
     for r in records:

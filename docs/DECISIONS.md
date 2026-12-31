@@ -2385,3 +2385,18 @@ The paper that had to be read first (Adams, multi-execution for agents) came fro
 - **A role only one person has is kept if a page depends on it, and this is tried.** *Rejected:* to keep every role, since an occupation is also called `role` and names a person; to ask the operator, since they would not know why.
 - **An invented answer is not always the better one.** Somebody who honestly speaks for their mother is misled by it. This is written down as a limit and not solved.
 - *Lesson:* our honest visitors were all of the common kind. The accountant of the shop had been there from the first day.
+
+## 2026-12-31: the detector learns by itself
+
+- **The site attacks itself, because the judge does not need an attacker.** `teach` learns from the first victim. The judge needs only requests, so the requests are made here, on copies with invented people (`adf/protect/practise.py`). *Rejected:* a language model that thinks of attacks. It would find more, but a night would cost hours on this laptop, and the same night could not be repeated.
+- **Honest requests are the beginning of every attack.** They have the right fields and the right order, which a list of attacks from elsewhere does not. *What it costs:* a page nobody opened on that day is attacked only as `learn` has found it.
+- **An invented person who was there before asks, and not the one of the log.** Whoever had joined on that day has no account on the copy, and everything they asked was refused.
+- **Whoever goes through the numbers also asks for those that do not exist.** The first version asked for existing ones only. The shop's copy had five baskets, so it learnt that five are many, or nothing. An attacker cannot know which numbers there are.
+- **Remembered are shapes, not visits.** The detector looks at nothing else, so nothing is lost, and there is nobody to protect in the memory. *Rejected:* to keep old logs, which would have been simpler and a second store of confidential data.
+- **Forgetting takes two nights.** Once may be chance: nobody of the right kind was there to begin with. *Rejected:* never to forget, since a page that was a hole and is a feature in the next version would move honest visitors on its first day.
+- **Better means first of all: nobody more is moved without reason.** Only then does the number of attackers count.
+- **When there are too many attempts, each example gives its first ones first.** The shop makes about 5,000 out of 156 examples, and 1,500 are carried out. Before, the examples at the end were cut off completely, and those are the pages nobody had opened.
+- *Tried and taken out again:* guessing addresses from the names of the other tables (`/api/Products` says that there may be `/api/Cards`). On all three applications every address found like this was known already, from `learn` or from what somebody had sent.
+- **Half of the memory is for those that got something.** Otherwise an attacker with many new forms could push the others out.
+- **Staff are known by the role they had in the morning, and new staff are not believed.** Administrators see what is others', so the judge would have made attackers of them. *Rejected:* the role in the evening, because writing a role into one's own account is one of the attacks. *What it costs:* a real new administrator has to be confirmed once.
+- **The new file is taken while the proxy runs.** Restarting it would forget who is signed in as whom.

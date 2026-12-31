@@ -97,6 +97,8 @@ application:
   # taught: the second, and what the judge found dangerous on this site (`python -m adf.protect teach`). `taught` is the file it wrote
   meter: "first"
   taught: ""
+  # look so often (seconds) whether that file is a new one, and go on with it. 0: read it once, at the start. `python -m adf.protect serve --taught` looks, because `grow` writes one every night
+  taught_again_seconds: 0
 
 # -----------------------------------------------------------------------------
 # Proxy behaviour.

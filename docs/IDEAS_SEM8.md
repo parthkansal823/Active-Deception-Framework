@@ -271,6 +271,13 @@ Goals, first contact and the reported run are in [SEM8_PLAN.md](SEM8_PLAN.md), r
 
 *Still an idea:* a language model proposes the change to the code, and the test sends it back until it holds. Repair by language models with a benchmark exists (BAC-BENCH). Whoever tries it has to watch for repairs that are written for the test.
 
+### 5d. The site attacks itself, and its detector learns every night (built on 2026-12-31: `python -m adf.protect grow`, `serve --grow 24`)
+
+The judge needs no attacker, only requests. So at night the system makes them itself, on copies with invented people, out of what honest visitors asked that day, and what gets something teaches the detector before anybody has come. It marks itself before it learns, remembers shapes of visits with nobody in them, forgets holes that have been closed, and keeps the old detector if the new one is no better.
+Goals and runs are in [SEM8_PLAN.md](SEM8_PLAN.md), related work in [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.
+
+*What it makes possible, and is not built:* everything `practise` finds is a hole that nobody has used yet. With `holes` it could become a test, with 5c a repair, and `retest` could say whether the repair holds. Then a site would find, prove and close its holes with a person only at the end, who says yes.
+
 ### Evidence from outside
 
 | What | What it would show | State |

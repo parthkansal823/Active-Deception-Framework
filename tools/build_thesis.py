@@ -167,6 +167,30 @@ def table_shop_kinds() -> Rows:
     return rows
 
 
+def table_practised() -> Rows:
+    """Attack sessions, harmful requests and honest visitors, on days the detector had not seen."""
+    names = {"second": "As delivered", "practice": "**Has only practised**", "taught": "Taught by a day with attackers", "both": "Both"}
+    rows = [["Application", "Detector", "Attack sessions caught", "... before anything had left", "Harmful requests answered", "Honest moved", "Honest moved, of a kind it had never seen"]]
+    for a, name in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop")):
+        d = read(f"practise_{a}")
+        for arm, label in names.items():
+            c, left = d["arms"][arm], d["left_out"]["honest"].get(arm)
+            rows.append([name, label, f"{c.get('caught', 0)} of {c['hostile']}", c.get("in_time", 0), f"{c.get('answered', 0):,} of {c['harmful']:,}", f"{c.get('moved', 0)} of {c['honest']}", f"{left.get('moved', 0)} of {left['honest']}" if left else ""])
+            name = ""
+    return rows
+
+
+def table_nights() -> Rows:
+    names = {"second": "Never learns", "once": "Learnt once", "nightly": "Learns from each day alone", "remembers": "... and remembers", "grows": "**... and attacks itself (`grow`)**"}
+    rows = [["Application", "Detector", "Caught, days 2 to 5", "Caught on the first day of their kind", "Harmful requests answered", "Honest moved"]]
+    for a, name in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop")):
+        for arm, label in names.items():
+            t = {k: sum(x.get(k, 0) for x in read(f"grow_{a}")["days"][arm]) for k in ("caught", "hostile", "new", "new_caught", "answered", "harmful", "moved", "honest")}
+            rows.append([name, label, pct(t["caught"], t["hostile"]), pct(t["new_caught"], t["new"]), pct(t["answered"], t["harmful"]), f"{t['moved']} of {t['honest']:,}"])
+            name = ""
+    return rows
+
+
 def table_own_view() -> Rows:
     ov, hi = facts()["OV"], facts()["HI"]
     said = {"union_dump": "Dump by `UNION`", "one_shot": "One injection", "login_bypass": "Login by injection", "basket_walk": "Walks through baskets", "quiet_reader": "Reads a leaky public page", "curious_walk": "Walks, and tries baits", "blind": "Blind, one yes or no at a time",

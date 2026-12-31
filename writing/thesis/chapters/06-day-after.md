@@ -89,6 +89,50 @@ The question asked of an answer is the one of @prop:codes: *does it depend on pr
 
 A test can show that a hole is open. That it is closed it can only make likely: *there may be a way to ask that nobody has thought of.*
 
+## The site attacks itself {#sec:practise}
+
+What @sec:teach teaches has a price: somebody must have been the first victim. A kind of attack that did not come on the teaching day is not known on the next.
+
+The judge does not need an attacker, though. It needs requests, and says of each what it got. So `practise` makes the requests itself. It takes an ordinary day on which perhaps nobody did anything wrong, takes one honest request of each kind, lets an invented person ask it on a copy, and then asks for what somebody would want who wants more than their own:
+
+**Table: How the site is attacked on its copy** {tab:practise-ways}
+
+| What an honest visitor asked | What is asked instead |
+|---|---|
+| Their own order, note or file | Somebody else's. If a file is named by its number and its name, both are changed |
+| Something, after signing in | The same without having signed in, and with another method |
+| A list | The same list with the names of columns as filters: whose it is, and in which state |
+| Something they sent | The same with a rank or an owner written into it |
+| Any field | A command to the database, and one that shows a table with secrets |
+| One thing of a list | The list one level above it, and the pages `learn` has found and nobody opened |
+| Whatever has worked | The same in the other ways of @sec:retest, and one thing of others after the next |
+
+The question asked of each answer is the old one of @prop:codes: does it depend on private data of others? So nobody has to say for any page what a wrong answer looks like. That is what makes a machine enough here. With an attack that has a payload a filter can be trained on payloads, as GenWebSec does with two language models and a check written for each page [@babaey2026genwebsec]. Whoever opens the next person's record sends no payload.
+Fuzzers for access control ask for other people's things too [@dharmaadi2025bacfuzz], and their list is read by a person. Here it is read by the detector.
+
+The sessions that got something stand beside the honest ones of the day, and the lesson is that of @sec:teach with the same limits: nobody cleared would have been moved, and nothing the second detector catches is lost.
+
+## Night after night {#sec:grow}
+
+`grow` puts the parts of this chapter together, and leaves out the person.
+
+![The loop of a night: judge, mark, attack, learn, compare](dia-grows)
+**Figure: Night after night.** Nobody labels, chooses or confirms anything. `serve --grow 24` does this while it serves.
+
+**It is marked before it learns.** The judge says who got something on that day. So the detector of that day has a mark each night, on visitors it had never seen: how many of these it would have missed, and whom it moved without reason. For somebody who was moved the judge asks the application for what the decoy was asked for. So a visitor who was moved wrongly is an example of honest behaviour on the next day, and not one of an attacker.
+
+**It remembers, and it remembers nobody.** Of a visit stays its shape: the addresses and fields of the program, and in the place of each value a stand-in of the same kind, the same one for the same value. Nothing else is ever looked at by the detector. A visit that shows nothing new is not kept.
+
+**It forgets what is no longer true.** What once gave data away is asked for again every night. If it is asked for in vain on two nights running, the hole has been closed, and the shape is forgotten. Otherwise an ordinary page of the next version could be taken for an attack.
+
+**It cannot be made to forget by noise.** The memory has room for a number of shapes, and half of it is kept for those that got something. Whoever comes in a thousand new forms pushes out harmless ones only.
+
+**It knows who works there.** An administrator opens what belongs to others all day, and the judge sees just that. So whoever had a higher rank in the database *in the morning* is no example of an attacker. The morning counts, since an attacker may have given themselves the rank during the day. Whoever has got one since the first night is not believed until a person says so (`--new-staff-is-right`).
+
+**It does not get worse.** The new detector is compared with the old one on the day, the practice and everything remembered. First of all it must move no more honest visitors, then it must catch no fewer attackers, then it must not be later. Otherwise the old one stays. The one before is kept beside it.
+
+Learning at run time who may open what has been tried from traffic alone [@lin2026crossevidence]. There a third of the honest requests were reported, because traffic does not say what is right. The judge can ask.
+
 ## One page a day
 
 `python -m adf.protect day` puts all this on one page: who got data of others, whose, who has to be told, and what the detector would learn from it. Together with `watch`, which stands in front of a site and changes nothing, this is the way to begin without risk.

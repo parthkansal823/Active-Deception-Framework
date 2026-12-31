@@ -76,3 +76,20 @@ input   log of a day, verdict of the judge for each session and request
 7  among allowed:  fewest harmful requests answered, then the smallest weights
 8  score <- second detector + w1 * harm + w2 * targets
 ```
+
+**Algorithm: Night after night** {alg:grow}
+
+```
+input   log L of the day, detector D that was in use, memory M (shapes of visits)
+1  judge L;  mark D:  whom did it miss, whom did it move without reason?
+2  E <- one request of each form that honest visitors made, asked by an invented person
+3  for each e in E and each way to want more than one's own (Table: how the site is attacked):
+4      ask it on copies in which others have different data
+5      worked <- the answer, or what it changes, depends on data of others
+6  P <- sessions of ours in which something worked;  V <- forms that got nothing
+7  M <- M without the forms that were in V, and gave nobody anything, on two nights running
+8  D' <- Teaching on L, P and M together
+9  if D' moves more honest visitors than D, or else catches fewer, or else later:  D' <- D
+10 M <- M and the shapes of the visits in L and P that show something new
+11 D' is in use from now on
+```

@@ -35,9 +35,10 @@ import base64
 import json
 import re
 import sqlite3
+import sys
 import time
 import urllib.parse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from pathlib import Path
 
@@ -306,6 +307,9 @@ class Proxy:
                                bool(self.cfg.get("application.within_fitted", False)),
                                self.cfg.get("application.meter", "first") in ("second", "taught"),
                                Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None)
+        #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
+        self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
+        self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0
         self.twin = None
         twin_dir = str(self.cfg.get("decoy.twin_dir", "") or "")
         if self.cfg.decoy_enabled and twin_dir:
@@ -382,7 +386,23 @@ class Proxy:
         if self.store is not None:
             self.store.close()
 
+    def _taught_again(self) -> None:
+        """`python -m adf.protect grow` has written what it learnt last night. A file that cannot be read changes nothing."""
+        self._looked = time.monotonic()
+        path = Path(str(self.cfg.get("application.taught", "")))
+        try:
+            if (now := path.stat().st_mtime_ns) == self._taught_at:
+                return
+            self._taught_at = now
+            meter, taught = DualMeter.load(path), Taught.load(path)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"{path} cannot be read ({type(e).__name__}), so the detector stays as it was.", file=sys.stderr, flush=True)
+            return
+        self.meter, self.dialect = meter, replace(self.dialect, taught=taught)
+
     def _state_of(self, session_id: str) -> SessionState:
+        if self.taught_again and time.monotonic() - self._looked >= self.taught_again:
+            self._taught_again()
         state = self._state.get(session_id)
         if state is None:
             state = self._state[session_id] = SessionState(extractor=self.dialect.extractor())

@@ -299,6 +299,18 @@ def retest() -> Diagram:
     return d
 
 
+def grows() -> Diagram:
+    d = flow("Night after night", [
+        [("a", "x", "The day: what visitors asked,\nand what they were answered", 250, 58)],
+        [("b", "p", "The judge: who obtained\nwhat is somebody else's?", 250, 60), ("c", "p", "One honest request of each kind,\nasked by an invented person", 260, 60)],
+        [("e", "p", "Mark today's detector:\nwhom did it miss, whom did it\nmove without reason?", 250, 74), ("d", "p", "Ask on copies for what belongs to\nsomebody else, in every way we know.\nThe same judge says what worked", 290, 74)],
+        [("g", "p", "Learn: the day, the practice,\nand what is remembered", 270, 60), ("m", "s", "Remembered:\nshapes of visits, and nobody", 230, 80)],
+        [("h", "d", "On all of that no worse\nthan the old one?", 250, 110)],
+        [("i", "g", "The new detector.\nThe proxy takes it while it runs", 250, 60), ("j", "w", "The old one stays", 190, 60)]],
+        [("a", "b"), ("a", "c"), ("c", "d"), ("b", "e"), ("e", "g"), ("d", "g"), ("m", "g"), ("g", "h"), ("h", "i", "yes"), ("h", "j", "no")])
+    return d
+
+
 def assistant() -> Diagram:
     return sequence("An assistant that asks for one person", ["Customer", "Chat program", "Language model", "Proxy", "Copies"], [
         ("Customer", "Chat program", "my session, and a question"), ("Chat program", "Language model", "the question, without the session"), ("Language model", "Chat program", "< ask for /people/7"), ("Chat program", "Proxy", "GET /people/7, header: this customer's session"),
@@ -568,7 +580,7 @@ def picture(file: Path, name: str) -> None:
     plt.close(fig)
 
 
-DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, retest, assistant,
+DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, retest, grows, assistant,
                                                      context, data_flow, use_cases, states, packages, deployment, records, protocol, two_worlds)}
 
 

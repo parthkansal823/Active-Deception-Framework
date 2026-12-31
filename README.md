@@ -296,6 +296,16 @@ python -m adf.protect trace --site site --leak found.csv --database <a backup fr
 It names whoever *had* what is in the file, which is not the same as having published it. Only what own view had invented proves that a file went out through this site: a real address may be in another site's file as well.
 
 ```bash
+# grow: every night the detector learns by itself, from the day and from attacking the site on copies. Nobody has to be attacked first, and nobody has to do anything
+python -m adf.protect serve --site site --application http://127.0.0.1:5230 --port 8080 --grow 24
+
+# or one night at a time, for example from cron. The first one can follow a day of `watch`
+python -m adf.protect grow --site site
+```
+
+It takes a new detector only if it does no worse than the old one on all it knows, and it remembers shapes of visits with nobody in them. Administrators see everybody's data, so they are known by the role the database gave them in the morning. Whoever has got such a role since the first night is not believed until you say so (`grow --new-staff-is-right`), and roles with other names are given with `--staff-words`. It needs SQLite to attack a copy; with PostgreSQL and MariaDB it learns from the visitors alone. In the site's folder it keeps a backup of the database (`then.sqlite`), which is as confidential as the original.
+
+```bash
 # holes: what attackers did that day becomes tests, with invented people only. Whoever repairs the site gets this folder and need not see a real person
 python -m adf.protect holes --site site --database <a backup from the start of that day>
 

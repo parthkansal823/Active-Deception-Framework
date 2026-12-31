@@ -367,6 +367,18 @@ That the old attack alone says too little about a repair is well measured for pr
 All of these know that something is wrong by a *crash*, or by a test that somebody wrote. A website that shows a stranger's record does not crash, and the right answer is written nowhere.
 What we have not found: tests made from an ordinary day's log without anybody naming an attack, whose only question is whether an answer *depends on private data of others*, and which contain no real person. That combination is what we claim.
 
+**A site that attacks itself so that its detector learns** (2026-12-31, not in the present paper): that a defender trains on attacks of its own making is an old idea, and games of an attacker against a defender are too. The closest we have read:
+
+| | Attacks it makes | How it knows that one worked | What learns from it | Honest visitors |
+|---|---|---|---|---|
+| GenWebSec [S56], 2 December 2026 | Commands to the database and scripts, written by a language model, against a firewall | A check written for each of its six pages | Rules of the firewall, written by a second model | At most 0.28% more refused, on collections of harmless requests |
+| Cross-evidence learning [S57], 31 October 2026 | None. It learns who may open what from the traffic | Not known at run time; the benchmark is a simulation | The detector itself, and it can take back what it learnt | 33.65% of them reported |
+| BACFuzz [S58] | Parameters that name things of others, chosen with a language model and with feedback from the running program | By looking at the statements that reach the database | Nothing: a person reads the list | Not its subject |
+| Ours | Honest requests of the day, changed: somebody else's thing, no sign-in, another method, a rank or an owner written in, filters by column, commands | Whether the answer *depends on private data of others*. One question for all kinds, nobody writes a check | The detector that stands in front of the site | Measured, also for kinds of visitors that were not there when it learnt |
+
+[S56] is about attacks that have a payload, and a filter can refuse a payload. Whoever opens record after record of others sends none. [S57] has this same gap as its subject and shows how hard it is from traffic alone: a third of the honest requests are reported. The judge is what makes the difference, because it can *ask* the site on a copy and need not guess.
+What we have not found: a detector that is taught by attacks the site makes on its own copy out of an ordinary day, for holes without a payload, judged without a person or a rule for each page. That combination is what we claim.
+
 The search cannot prove that nobody did these. It covers what is listed in section 10.
 
 ---
@@ -527,6 +539,12 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S54]** L. Sarker, S. K. Lahiri, "DeepDiff: Neuro-Dynamic Regression-Freedom Checking for Security Patch Validation," arXiv:2610.39066, 2026 [abstract]. https://arxiv.org/abs/2610.39066
 
 **[S55]** A. Zeller, R. Hildebrandt, "Simplifying and Isolating Failure-Inducing Input," *IEEE Trans. Software Engineering* 28(2), 2002, pp. 183–200 [known, not read again]. https://doi.org/10.1109/32.988498
+
+**[S56]** V. Babaey, A. Ravindran, "GenWebSec: Adaptive Web Application Firewall Hardening with Co-Evolving LLM Attack and Defense Agents," arXiv:2612.04641, 2026 [parts: abstract, method, limitations, conclusion]. https://arxiv.org/abs/2612.04641
+
+**[S57]** S. Lin, Q. Cheng, Y. Mao, "Cross-Evidence Authorization State Learning for Runtime Detection of Broken Object-Level Authorization in Black-Box Web Applications," arXiv:2611.00738, 2026 [parts: abstract, method, benchmark, limitations]. https://arxiv.org/abs/2611.00738
+
+**[S58]** I P. A. Dharmaadi, M. Alhanahnah, V.-T. Pham, F. Mohsen, F. Turkmen, "BACFuzz: Exposing the Silence on Broken Access Control Vulnerabilities in Web Applications," arXiv:2507.15984, 2025 [parts]. https://arxiv.org/abs/2507.15984
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled
