@@ -44,7 +44,7 @@ from adf.protect.site import Copy, Site, free_ports
 from tools import bac_bench_eval, breach_eval
 from tools.judge_eval import known, truth_of
 
-DEV_SEED, FRESH_SEED = 818_001, 1_720_000
+DEV_SEED, FRESH_SEED = 818_001, 1_950_000
 
 
 def visited(name: str, site: Site, learnt: Learnt, folder: Path, seed: int, many: int) -> tuple[list[dict], list[Path]]:
@@ -352,7 +352,7 @@ def published(args, folder: Path, seed: int) -> dict:
         same, report = retest(here / "holes", old), retest(here / "holes", new)
         did = lambda x: bool(x["poc"]["changed"] or x["poc"]["read"])
         row = {"case": case.name, "before": before["poc"], "after": after["poc"], "worked_before": did(before), "works_after": did(after), "tests": [h.does for h in tests.holes], "requests": [len(h.steps) for h in tests.holes],
-               "visitors": [len({s.session for s in h.steps}) for h in tests.holes], "lost": tests.lost, "same_version": {"open": len(same.open), "of": len(same.results), "honest_differ": len(same.differ), "honest_requests": same.asked},
+               "visitors": [len({s.session for s in h.steps}) for h in tests.holes], "lost": tests.lost, "same_version": {"open": len(same.open), "of": len(same.results), "honest_differ": len(same.differ), "honest_requests": same.asked, "differ": same.differ, "once_only": same.once},
                "as_used": any(r.as_used for r in report.results), "open": bool(report.open), "unknown": any(r.unlike for r in report.results), "honest_differ": report.differ, "real_values": real_values_in(here / "holes", old, learnt), "said": said(report)}
         print(f"   {row['case'][4:]:10} before {str(before['poc']['changed'] + before['poc']['read']):60.60} after {'works' if row['works_after'] else '-':5} test {'/'.join(map(str, row['requests'])) or 'NONE':8} says {'open' if row['open'] else 'closed' if row['tests'] else '?':6} "
               f"(as used {row['as_used']}) honest differ {len(report.differ)}/{report.asked} {row['lost'] or ''}", flush=True)

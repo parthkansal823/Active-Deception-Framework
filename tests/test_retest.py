@@ -10,6 +10,7 @@ import json
 import re
 import sqlite3
 import sys
+import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -56,7 +57,11 @@ def _day() -> list[Sent]:
 def made(tmp_path_factory) -> tuple[Site, Path, Tests]:
     folder = tmp_path_factory.mktemp("clinic")
     site = Site(f"{sys.executable} -B {Path(clinic_versions.__file__)} {{port}} {{data}} 'as it is'", str(clinic_versions.fill(folder / "clinic.db")))
-    return site, folder / "holes", Maker(site, Learnt(login=LOGIN), _day(), folder / "holes", seed=11).make()
+    maker, asked = Maker(site, Learnt(login=LOGIN), _day(), folder / "holes", seed=11), []
+    maker.tester = lambda *a, plain=maker.tester, **k: asked.append(k.get("slowly", False)) or plain(*a, **k)
+    tests = maker.make()
+    tests.asked = asked
+    return site, folder / "holes", tests
 
 
 def _with(made, version: str) -> Report:
@@ -244,13 +249,14 @@ def test_what_is_different_by_chance_is_asked_again(made, monkeypatch):
     site, folder, tests = made
     step, was, now = tests.honest[0]["steps"][0], {"status": 200, "drawn": [], "says": {".a": "1"}}, {"status": 200, "drawn": [], "says": {".a": "2"}}
     for said, passes in (([now, was], True), ([now, now], False), ([was], True)):
-        answers = iter(said)
+        answers, slowly = iter(said), []
 
         class Told:
             at, copies = {"honest/0": [0]}, 1
 
             def __init__(self, *a, **k):
                 self.said = next(answers)
+                slowly.append(k["slowly"])
 
             def judge(self): ...
 
@@ -259,7 +265,7 @@ def test_what_is_different_by_chance_is_asked_again(made, monkeypatch):
         monkeypatch.setattr(R, "Tester", Told)
         monkeypatch.setattr(R.Tests, "load", staticmethod(lambda _: replace(tests, holes=[], honest=[{"steps": [step], "answers": [was]}])))
         r = R.retest(folder, site)
-        assert (r.passed, r.once, len(r.differ), next(answers, None)) == (passes, int(said == [now, was]), int(not passes), None)
+        assert (r.passed, r.once, len(r.differ), next(answers, None)) == (passes, int(said == [now, was]), int(not passes), None) and slowly == [False, True][:len(said)]
 
 
 def test_what_the_same_version_answers_differently_is_not_compared(made):
@@ -278,6 +284,24 @@ def test_what_the_same_version_answers_differently_is_not_compared(made):
     assert not differs(one, other, other) and not differs(other, one, one)
     assert differs(one, other, broken), "the rest of that answer is still compared"
     assert differs(one, other, gone) and not differs(one, gone, one) and not differs(one, gone, gone)
+
+
+def test_what_goes_by_the_second_is_asked_in_other_seconds(made):
+    """The same twice in a row is no proof. memos writes down when a note was changed, by the second: a change in the same second as the last one changes nothing. It came back in the next run but one (2027-01-01)."""
+    import adf.protect.retest as R
+    assert made[2].asked.count(True) == 1 and made[2].asked[-1] is True, "the honest visits, the second time"
+    write, read = (Sent("0|h", m, "/api/notes", status=200) for m in ("PATCH", "GET"))
+    for slowly in (True, False):
+        t = object.__new__(R.Tester)
+        t.apart, t.slowly, t._trial, t._stores, t._clean, t._at_first, t.logins, t._changed_at = True, slowly, None, [], [], [], {}, 0.0
+        t.sent, at = [write, write, read, write, replace(write, session="1|h")], []
+        time.sleep(1.02 - time.time() % 1)                              # all of it would fit into one second
+        for i, s in enumerate(t.sent):
+            t._next(i)
+            at.append(int(time.time()))
+            t._answered(i, s.method != "GET")
+        first = at[0]
+        assert [x - first for x in at] == ([0, 1, 1, 2, 2] if slowly else [0] * 5), "each change of a visit has its second, whoever only reads waits for nobody, and nor does the next visit"
 
 
 def test_honest_visitors_are_asked_first(made):

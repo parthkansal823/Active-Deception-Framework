@@ -2447,3 +2447,10 @@ On Homebox the detector caught 0 of 35 attackers although practice had found the
 - *Lesson:* count attacks also where the detector says nothing. Counted among the visits it had moved, all scanners had been moved. Counted in the log, eight of 199 had not, and of another kind 142 of 144.
 - *Lesson:* reading a hundred cases one by one found a fault of the reading program that no total had shown: most of them were empty.
 - *Lesson:* a real log is worth reading for its length alone. A visit of 200,000 requests showed that each request cost more than the one before.
+
+## 2027-01-01: asked again, but slowly
+
+- **`retest` asks the second time with every change in a second of its own.** One answer in two hundred of the same memos had differed in two of three reported runs. *Rejected:* to ask three or four times in a row, which would have made it rarer and not gone. *Rejected:* to leave out times and what depends on them by their names, since each program calls them otherwise.
+- *Lesson:* asking twice in the same way measures how alike two askings are, and not how sure an answer is. The second one has to differ in what might matter.
+- *Lesson:* the explanation written down after the first run (the order of a list) was a guess, and it was half wrong. The tool now writes down which answer differed, so that nobody has to guess.
+- *Lesson:* the first test we wrote for the repair passed without the repair as well. Each new test is now tried once with the repair taken out.

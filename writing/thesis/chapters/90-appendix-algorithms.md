@@ -83,7 +83,7 @@ input   log of a day, verdict of the judge for each session and request
 input   log L of the day, detector D that was in use, memory M (shapes of visits)
 1  judge L;  mark D:  whom did it miss, whom did it move without reason?
 2  E <- one request of each form that honest visitors made, asked by an invented person
-3  for each e in E and each way to want more than one's own (Table: how the site is attacked):
+3  for each e in E and each way to want more than one's own (how the site is attacked):
 4      ask it on copies in which others have different data
 5      worked <- the answer, or what it changes, depends on data of others
 6  P <- sessions of ours in which something worked;  V <- forms that got nothing

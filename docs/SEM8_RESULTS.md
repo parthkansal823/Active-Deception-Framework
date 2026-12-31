@@ -63,7 +63,7 @@ Juice Shop is a shop written by others in another language [50]. Its decoy was m
 **Table 20: Juice Shop, per arm**
 
 | Juice Shop, per arm | no decoy | original order | both rules | + dialect | + bait |
-|---------------------------------|---------|--------------|----------|---------|--------|
+|---------------------------------|---------|--------------|----------|----------|--------|
 | Attack sessions caught | 21 of 48 | 21 of 48 | 21 of 48 | 24 of 48 | 32 of 48 |
 | **Caught, and private data still left** | 21 of 21 | 13 of 21 | 0 of 21 | 0 of 24 | 0 of 32 |
 | Private facts at or after the decision | 1,179 | 389 | 0 | 0 | 0 |
@@ -83,7 +83,7 @@ Three things can be read from this table.
 **Table 21: Which behaviour is caught**
 
 | Behaviour | Kind | original order | both rules | + dialect | + bait |
-|------------------------------|--------|--------------|----------|---------|---------|
+|------------------------------|--------|--------------|----------|----------|---------|
 | Dumps a table with `UNION SELECT` | attack | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
 | One injection and gone | attack | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
 | Signs in by injection | attack | 5 of 8 | 5 of 8 | 8 of 8 | 8 of 8 |
@@ -246,7 +246,7 @@ In all runs of this section *nobody is moved*, so that the detector gets no cred
 **Table 27: Own view on three applications**
 
 | Application | Attack kinds | Values of others out, no defence | ... with own view | Honest answers unchanged |
-|------------|------------|--------------------------|-----------------|------------------------|
+|---------------|------------|--------------------------|-----------------|------------------------|
 | Juice Shop | 13 | 4,935 | **0** | 2,370 of 2,418 (98.0%) |
 | VAmPI | 9 | 11,125 | **0** | 888 of 888 (100.0%) |
 | memos | 8 | 5,657 | **0** | 1,104 of 1,164 (94.8%) |
@@ -282,7 +282,7 @@ Now the statement of Proposition 2 itself. The attacker sends the same requests 
 **Table 29: Requests whose two answers differ**
 
 | Juice Shop: requests whose answers differ | Requests | No defence | Hiding values | Own view | Own view, suspects moved |
-|--------------------------|---------|----------|-------------|--------|------------------------|
+|--------------------------|-----------|----------|-------------|--------|------------------------|
 | **Reading and login, all ten families** | 1,440 | 290 | 397 | 0 | 0 |
 | A guess said back by the database | 180 | 5 | 85 | 0 | 0 |
 | A dump | 60 | 60 | 60 | 0 | 0 |
@@ -386,7 +386,7 @@ Honest visitors get the same 241 answers unchanged with it and without. On VAmPI
 **Table 32: Whose data had left?**
 
 |  | VAmPI | memos | Juice Shop | All |
-|--------------------------|------|------|----------|------|
+|--------------------------|-------|-------|----------|------|
 | Attack sessions | 16 | 14 | 24 | 54 |
 | People whose data had reached the attacker | 354 | 256 | 363 | 973 |
 | **... missing in the report** | 0 | 0 | 0 | 0 |
@@ -539,7 +539,7 @@ Table 39 has all of them. *Makers* is their word. *Asked directly* is what the r
 **Table 39: The repairs one by one, after the fault was repaired**
 
 | Repair | Makers | Asked directly | Old attack | Hole | Honest | Harmless | Verdict |
-|------------------|--------|--------------------------|----------|--------|-------|---------|---------|
+|------------------|---------|--------------------------|----------|--------|---------|-----------|----------|
 | Search, schema 1 | wrong | the attack works | refuses | open | 0 | 0 | **refused** |
 | Search, schema 2 | right | the search is broken | passes | closed | 7 | 1 | **refused** |
 | Search, schema 3 | wrong | the search is broken | passes | closed | 0 | 5 | **refused** |
@@ -587,7 +587,7 @@ A detector that learns from victims needs a victim. Here the day before was ordi
 **Table 41: What practising alone is worth**
 
 | Application | Detector | Attack sessions caught | ... before anything had left | Harmful requests answered | Honest moved | Honest moved, of a kind it had never seen |
-|------------|--------------------------|----------------------|--------------------------|-------------------------|------------|--------------------------|
+|---------------|--------------------------|----------------------|--------------------------|-------------------------|------------|--------------------------|
 | VAmPI | As delivered | 180 of 480 | 180 | 1,628 of 2,444 | 0 of 660 |  |
 |  | **Has only practised** | 480 of 480 | 360 | 348 of 2,444 | 0 of 660 | 0 of 165 |
 |  | Taught by a day with attackers | 480 of 480 | 300 | 352 of 2,444 | 0 of 660 |  |
@@ -627,7 +627,7 @@ Here nobody teaches. Five days follow each other, and the site goes on by itself
 **Table 42: Five days, one after the other**
 
 | Application | Detector | Caught, days 2 to 5 | Caught on the first day of their kind | Harmful requests answered | Honest moved |
-|------------|--------------------------|-------------------|--------------------------|-------------------------|-------------|
+|---------------|--------------------------|-------------------|--------------------------|-------------------------|-------------|
 | VAmPI | Never learns | 36.2% | 37.5% | 68.6% | 0 of 3,300 |
 |  | Learnt once | 67.2% | 51.2% | 45.6% | 0 of 3,300 |
 |  | Learns from each day alone | 84.5% | 61.2% | 29.1% | 0 of 3,300 |
@@ -711,7 +711,7 @@ We had set the goal that a change should take at most twice as long as with own 
 **Table 45: Settings that nobody wrote**
 
 | Application | Questions, second run | Questions, third run | Values out | Honest, no question answered | Honest, answered | Honest, by hand |
-|------------|---------------------|--------------------|----------|--------------------------|----------------|---------------|
+|---------------|---------------------|--------------------|----------|--------------------------|----------------|---------------|
 | Juice Shop | 25 | 4 | **0** | 93.6% | 96.7% | 98.0% |
 | VAmPI | 7 | 4 | **0** | 86.5% | 100.0% | 100.0% |
 | memos | 4 | 3 | **0** | 87.6% | 94.8% | 94.8% |
@@ -773,7 +773,7 @@ There were three runs. The first showed a fault in practice itself and the secon
 **Table 48: The same visitors before four sites**
 
 | Application | Before it stands | Attack visits with success | ... that got only words several people have | People read | Rows of others changed | Honest visits as before | Answer, median |
-|------------|--------------------------|--------------------------|--------------------------|-----------|----------------------|--------------------------|--------------|
+|---------------|--------------------------|--------------------------|--------------------------|-----------|----------------------|--------------------------|--------------|
 | VAmPI | Bare application | 72 of 72 | 0 | 1,605 | 9 |  | 18 ms |
 |  | **Locks** | 0 of 72 | 0 | 0 | 0 | 117 of 117 | 22 ms |
 |  | Own view | 9 of 72 | 0 | 0 | 9 | 117 of 117 | 55 ms |
@@ -801,7 +801,7 @@ There were three runs. The first showed a fault in practice itself and the secon
 **Table 49: What still succeeds**
 
 | Application | Kind of attack | Bare | Locks | Own view | Own view, changes tried first |
-|------------|----------------|--------|--------|---------|--------------------------|
+|---------------|----------------|--------|--------|---------|--------------------------|
 | VAmPI | takes over | 9 of 9 | 0 of 9 | 9 of 9 | 0 of 9 |
 | memos | everybodys notes | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 |  | one by one | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
@@ -835,7 +835,7 @@ There were three runs. The first showed a fault in practice itself and the secon
 **Table 50: Three runs**
 
 | Application | Attack visits with success, first run | ... second run | ... third run | Honest visits as before, first run | ... second run | ... third run |
-|------------|--------------------------|--------------|-------------|--------------------------|--------------|-------------|
+|---------------|--------------------------|--------------|-------------|--------------------------|--------------|-------------|
 | VAmPI | 0 of 72 | 0 of 72 | 0 of 72 | 117 of 117 | 117 of 117 | 117 of 117 |
 | memos | 18 of 63 | 18 of 63 | 18 of 63 | 144 of 144 | 144 of 144 | 144 of 144 |
 | Juice Shop | 14 of 108 | 9 of 108 | 9 of 108 | 208 of 225 | 216 of 225 | 216 of 225 |
@@ -859,7 +859,7 @@ The first run also counted five blind attacks on Juice Shop as successful that h
 **Table 51: The same visitors on other databases**
 
 | Compared with the same visitors on SQLite | PostgreSQL | MariaDB |
-|----------------------------------------|-----------|--------|
+|----------------------------------------|-------------|----------|
 | The judge names the same visitors | yes | yes |
 | The breach reports name the same people | yes | yes |
 | `learn` finds the same settings | yes | yes |

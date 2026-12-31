@@ -533,7 +533,7 @@ def table_markdown(rows: Rows) -> str:
     for i in range(len(text[0])):
         cells = [plain(r[i]) for r in text]
         code = [len(w) for r in text for c in re.findall(r"`([^`]*)`", r[i]) for w in re.split(r"(?<=[/_=])|(?<=\.)(?!\d)|\s", c)]
-        word = max([len(w) for c in cells for w in re.split(r"(?<=[/_])|\s", c)] + [round(1.35 * n) for n in code] + [3])
+        word = max([len(w) for c in cells for w in re.split(r"(?<=[/_])|\s", c)] + [round(1.35 * n) for n in code] + [round(1.25 * len(w)) for w in cells[0].split()] + [3])          # the head is bold, and so wider
         wide.append(max(word + 1, min(44, sum(len(c) for c in cells) // len(cells) + 3), min(26, max(len(c) for c in cells))))
     line = lambda r: "| " + " | ".join(r) + " |"
     return "\n".join([line(text[0]), "|" + "|".join("-" * max(3, w) for w in wide) + "|", *map(line, text[1:])])

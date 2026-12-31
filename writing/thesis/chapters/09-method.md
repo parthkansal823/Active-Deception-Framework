@@ -21,7 +21,7 @@ Three kinds of number appear in this thesis, and the text says which:
 **Table: Applications** {tab:apps}
 
 | | Portal | Juice Shop [@juiceshop] | VAmPI [@vampi] | memos [@memos] | Vikunja [@vikunja] |
-|---|---|---|---|---|---|
+|------|-----|-----|-----|-----|-----|
 | What it is | staff portal, ours | shop, vulnerable on purpose | API for books, vulnerable on purpose | notes, in real use | to-do lists for teams, in real use |
 | Written in | Python | Node, Angular | Python | Go, React | Go, Vue |
 | Passwords | digest | MD5 | as they are | bcrypt | bcrypt |

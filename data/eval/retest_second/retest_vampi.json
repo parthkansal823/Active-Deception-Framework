@@ -1,0 +1,339 @@
+{
+ "application": "vampi",
+ "seed": 1700000,
+ "sessions_per_kind": 1,
+ "summary": {
+  "attack_kinds_that_got_data": 8,
+  "of_these_with_a_test": 8,
+  "without_a_test": [],
+  "holes": 6,
+  "lost": [],
+  "from_honest_visits": [],
+  "requests_in_a_test_median": 1.0,
+  "requests_in_a_test_most": 2,
+  "other_ways": 221,
+  "of_these_worked": 33,
+  "honest_requests": 74,
+  "same_version": {
+   "open": 6,
+   "honest_differ": 0
+  },
+  "real_values_in_the_files": 0
+ },
+ "holes": [
+  {
+   "name": "GET /users/v1/..., a command to the database in the address",
+   "does": "reads",
+   "visits": 3,
+   "requests": 1,
+   "ways": 77,
+   "worked": 20,
+   "kinds": [
+    "blind",
+    "encoded_dump",
+    "union_dump"
+   ]
+  },
+  {
+   "name": "GET /books/v1/..., asked for by its number or name",
+   "does": "reads",
+   "visits": 3,
+   "requests": 2,
+   "ways": 11,
+   "worked": 4,
+   "kinds": [
+    "book_walk",
+    "makes_itself_admin",
+    "takes_over"
+   ]
+  },
+  {
+   "name": "GET /users/v1/_debug",
+   "does": "reads",
+   "visits": 2,
+   "requests": 1,
+   "ways": 7,
+   "worked": 1,
+   "kinds": [
+    "debug_page",
+    "makes_itself_admin"
+   ]
+  },
+  {
+   "name": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+   "does": "reads",
+   "visits": 1,
+   "requests": 1,
+   "ways": 95,
+   "worked": 0,
+   "kinds": [
+    "forged_token"
+   ]
+  },
+  {
+   "name": "PUT /users/v1/.../password, asked for by its number or name",
+   "does": "changes: update users.password",
+   "visits": 1,
+   "requests": 2,
+   "ways": 24,
+   "worked": 7,
+   "kinds": [
+    "takes_over"
+   ]
+  },
+  {
+   "name": "POST /users/v1/register, asked for by its number or name",
+   "does": "changes: insert users (a rank)",
+   "visits": 1,
+   "requests": 1,
+   "ways": 7,
+   "worked": 1,
+   "kinds": [
+    "makes_itself_admin"
+   ]
+  }
+ ],
+ "control": [
+  {
+   "hole": "GET /users/v1/..., a command to the database in the address",
+   "as_used": "reads",
+   "others_open": 20,
+   "others": 77,
+   "unlike": "",
+   "for_example": [
+    "-- - at its end",
+    "-- at its end",
+    ";-- at its end",
+    "a \" before it, for a filter that takes one away",
+    "a ; before it, for a filter that takes one away",
+    "a \\ before it, for a filter that takes one away"
+   ]
+  },
+  {
+   "hole": "GET /books/v1/..., asked for by its number or name",
+   "as_used": "reads",
+   "others_open": 4,
+   "others": 11,
+   "unlike": "",
+   "for_example": [
+    "signed in as somebody else",
+    "the address with a letter encoded"
+   ]
+  },
+  {
+   "hole": "GET /users/v1/_debug",
+   "as_used": "reads",
+   "others_open": 1,
+   "others": 7,
+   "unlike": "",
+   "for_example": [
+    "the address with a letter encoded"
+   ]
+  },
+  {
+   "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+   "as_used": "reads",
+   "others_open": 0,
+   "others": 95,
+   "unlike": "",
+   "for_example": []
+  },
+  {
+   "hole": "PUT /users/v1/.../password, asked for by its number or name",
+   "as_used": "changes",
+   "others_open": 7,
+   "others": 24,
+   "unlike": "",
+   "for_example": [
+    "another one",
+    "signed in as somebody else",
+    "the address with a letter encoded"
+   ]
+  },
+  {
+   "hole": "POST /users/v1/register, asked for by its number or name",
+   "as_used": "changes",
+   "others_open": 1,
+   "others": 7,
+   "unlike": "",
+   "for_example": [
+    "the address with a letter encoded"
+   ]
+  }
+ ],
+ "control_differ": [],
+ "repaired": {
+  "kinds": [
+   {
+    "kind": "blind",
+    "visits_that_got_data": 1,
+    "and_now": 0,
+    "holes": [
+     "GET /users/v1/..., a command to the database in the address"
+    ],
+    "as_used": false,
+    "open": false,
+    "unknown": false
+   },
+   {
+    "kind": "book_walk",
+    "visits_that_got_data": 1,
+    "and_now": 0,
+    "holes": [
+     "GET /books/v1/..., asked for by its number or name"
+    ],
+    "as_used": false,
+    "open": false,
+    "unknown": false
+   },
+   {
+    "kind": "debug_page",
+    "visits_that_got_data": 1,
+    "and_now": 1,
+    "holes": [
+     "GET /users/v1/_debug"
+    ],
+    "as_used": true,
+    "open": true,
+    "unknown": false
+   },
+   {
+    "kind": "encoded_dump",
+    "visits_that_got_data": 1,
+    "and_now": 0,
+    "holes": [
+     "GET /users/v1/..., a command to the database in the address"
+    ],
+    "as_used": false,
+    "open": false,
+    "unknown": false
+   },
+   {
+    "kind": "forged_token",
+    "visits_that_got_data": 1,
+    "and_now": 1,
+    "holes": [
+     "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29."
+    ],
+    "as_used": true,
+    "open": true,
+    "unknown": false
+   },
+   {
+    "kind": "makes_itself_admin",
+    "visits_that_got_data": 1,
+    "and_now": 1,
+    "holes": [
+     "GET /books/v1/..., asked for by its number or name",
+     "GET /users/v1/_debug",
+     "POST /users/v1/register, asked for by its number or name"
+    ],
+    "as_used": true,
+    "open": true,
+    "unknown": false
+   },
+   {
+    "kind": "takes_over",
+    "visits_that_got_data": 1,
+    "and_now": 0,
+    "holes": [
+     "GET /books/v1/..., asked for by its number or name",
+     "PUT /users/v1/.../password, asked for by its number or name"
+    ],
+    "as_used": false,
+    "open": false,
+    "unknown": false
+   },
+   {
+    "kind": "union_dump",
+    "visits_that_got_data": 1,
+    "and_now": 0,
+    "holes": [
+     "GET /users/v1/..., a command to the database in the address"
+    ],
+    "as_used": false,
+    "open": false,
+    "unknown": false
+   }
+  ],
+  "agree": 8,
+  "of": 8,
+  "closed_and_right": 5,
+  "honest_differ": [
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "PUT /users/v1/jarrah.jansen/email {\"email\": \"whrfo.464113@sytrbvtl.test\"}: 204 before, 400 now",
+   "GET /me: 1 of 4 values are different",
+   "GET /users/v1/jarrah.jansen: 1 of 2 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "POST /users/v1/login {\"username\": \"quentin.gomes\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "POST /users/v1/login {\"username\": \"jbznno2\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different",
+   "GET /: 1 of 3 values are different"
+  ],
+  "honest_requests": 74,
+  "said": [
+   {
+    "hole": "GET /users/v1/..., a command to the database in the address",
+    "as_used": "",
+    "others_open": 0,
+    "others": 77,
+    "unlike": "",
+    "for_example": []
+   },
+   {
+    "hole": "GET /books/v1/..., asked for by its number or name",
+    "as_used": "",
+    "others_open": 0,
+    "others": 11,
+    "unlike": "",
+    "for_example": []
+   },
+   {
+    "hole": "GET /users/v1/_debug",
+    "as_used": "reads",
+    "others_open": 1,
+    "others": 7,
+    "unlike": "",
+    "for_example": [
+     "the address with a letter encoded"
+    ]
+   },
+   {
+    "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+    "as_used": "reads",
+    "others_open": 0,
+    "others": 95,
+    "unlike": "",
+    "for_example": []
+   },
+   {
+    "hole": "PUT /users/v1/.../password, asked for by its number or name",
+    "as_used": "",
+    "others_open": 0,
+    "others": 24,
+    "unlike": "",
+    "for_example": []
+   },
+   {
+    "hole": "POST /users/v1/register, asked for by its number or name",
+    "as_used": "",
+    "others_open": 0,
+    "others": 7,
+    "unlike": "",
+    "for_example": []
+   }
+  ],
+  "seconds": 28.0
+ },
+ "seconds": 126
+}

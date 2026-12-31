@@ -1,0 +1,5 @@
+{
+ "what": "The honest visits of the test of CVE-2022-4801, asked again of the very same memos 0.8.3. A development run on seed 819_101, made to find out why 2 of 426 answers had differed.",
+ "twice_as_fast_as_it_goes": {"asked": 72, "something_differs": 4, "always_the_same": "a note changed twice: the database did \"nothing\" before and does \"update memo.updated_ts\" now"},
+ "the_second_time_slowly": {"asked": 72, "something_differs": 0, "differed_until_asked_slowly": 30}
+}

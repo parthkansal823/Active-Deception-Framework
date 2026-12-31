@@ -63,9 +63,11 @@ _WORD = re.compile(r"[^\W\d_]{3,}|\d{5,}")
 # -- the judge, asked about short visits, each of which begins on a fresh database --------------------------
 
 class Tester(Judge):
-    def __init__(self, site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, settings: dict[str, str], apart: bool = True, may: str = "", staff: str = "", **more) -> None:
+    def __init__(self, site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, settings: dict[str, str], apart: bool = True, may: str = "", staff: str = "", slowly: bool = False, **more) -> None:
         super().__init__(site, learnt, sent, seed=seed, settings=settings, **more)
         self.apart, self._rules, self._trial = apart, (may, settings.get("ADF_DECOY__MEMBER_ROWS", ""), staff), None
+        #: Every change in a second of its own. memos sorts by the second in which something was written: two notes of the same second come in one order and two of different seconds in the other
+        self.slowly, self._changed_at = slowly, 0.0
         self.changes: dict[int, list[str]] = {}                 # request -> what it has changed that is somebody else's
         self.whose: dict[int, set[tuple[str | None, str]]] = {} # the same, with the account it belonged to
         self.does: dict[int, list[str]] = {}                    # request -> all it has changed
@@ -86,7 +88,9 @@ class Tester(Judge):
     def _next(self, i: int) -> bool:
         cleared = self._trial is not None and self._trial.forget()
         if self.apart and i and self._test_of(self.sent[i]) != self._test_of(self.sent[i - 1]):
-            self._called_here, self._made = {}, []              # what the test before has made is gone, and this one makes its own
+            self._called_here, self._made, self._changed_at = {}, [], 0.0       # what the test before has made is gone, and this one makes its own
+        if self.slowly and self.sent[i].method not in ("GET", "HEAD", "OPTIONS") and (now := time.time()) < int(self._changed_at) + 1:
+            time.sleep(int(self._changed_at) + 1.02 - now)
         if not (self.apart and i and self._test_of(self.sent[i]) != self._test_of(self.sent[i - 1])) or [x.version() for x in self._stores] == self._clean:
             return cleared
         for store, first in zip(self._stores, self._at_first, strict=True):
@@ -100,6 +104,8 @@ class Tester(Judge):
 
     def _answered(self, i: int, wrote: bool) -> None:
         s = self.sent[i]
+        if wrote:
+            self._changed_at = time.time()
         if i in self.logins and s.came_in:
             own = Own()
             if (key := self.logins[i]) is not None:
@@ -352,8 +358,8 @@ class Maker:
         self.hostile = {self.sent[i].session for i in {*day.reads, *day.changes}}
         return day
 
-    def tester(self, visits: dict[str, list[Sent]], seed: int = 2, nobodys: Iterable[str] = ()) -> Tester:
-        t = Tester(replace(self.site, database=str(self.people)), self.small, _as_visits(visits), seed=self.seed + seed, settings=self.settings, **self.rules)
+    def tester(self, visits: dict[str, list[Sent]], seed: int = 2, nobodys: Iterable[str] = (), slowly: bool = False) -> Tester:
+        t = Tester(replace(self.site, database=str(self.people)), self.small, _as_visits(visits), seed=self.seed + seed, settings=self.settings, slowly=slowly, **self.rules)
         t.nobodys = frozenset(nobodys)
         t.judge()
         return t
@@ -517,7 +523,7 @@ class Maker:
         while tests.honest and tests.honest[-1].get("not_compared"):
             tests.honest.pop()
         if tests.honest:
-            again = self.tester({f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, 3)
+            again = self.tester({f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, 3, slowly=True)
             for k, v in enumerate(tests.honest):
                 v["answers"] = [_steady(a, b) for a, b in zip(v["answers"], again.answers(f"honest/{k}"), strict=True)]
         kept = [v for v in tests.honest if not v.get("not_compared")]
@@ -789,7 +795,8 @@ def _one_line(s: Sent) -> str:
 
 
 def _steady(a: dict, b: dict) -> dict:
-    """What the same version answers each time. memos sorts by the second in which something was written, and one list in twenty cases came out in another order for it (2026-12-31)."""
+    """What the same version answers each time. memos sorts by the second in which something was written, and one list in twenty cases came out in another order for it (2026-12-31).
+    Asked twice in the same way it came back in the next run but one (2027-01-01), so `b` is asked slowly."""
     if a["status"] != b["status"]:
         return a | {"by_chance": True}
     if a.get("does") != b.get("does"):
@@ -829,8 +836,8 @@ def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[
     honest = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}
     visits = honest | {f"{h}/used": hole.steps for h, hole in enumerate(holes)} | {f"{h}/{w}": way.steps for h, hole in enumerate(holes) for w, way in enumerate(hole.ways)}
 
-    def ask(visits: dict[str, list[Sent]]) -> Tester:
-        t = Tester(replace(site, database=str(folder / "people.sqlite")), learnt, _as_visits(visits), seed=tests.seed + 3 if seed is None else seed, settings=tests.settings, may=tests.may, staff=tests.staff)
+    def ask(visits: dict[str, list[Sent]], slowly: bool = False) -> Tester:
+        t = Tester(replace(site, database=str(folder / "people.sqlite")), learnt, _as_visits(visits), seed=tests.seed + 3 if seed is None else seed, settings=tests.settings, may=tests.may, staff=tests.staff, slowly=slowly)
         if visits:
             t.judge()
         return t
@@ -843,8 +850,8 @@ def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[
         results.append(Result(hole, used, [(w, does) for n, w in enumerate(hole.ways) if (does := t.harm(f"{h}/{n}"))], unlike))
     differs = _differing(tests, t)
     once = len(differs)
-    if differs:                                                 # by chance, or always?
-        again = _differing(tests, ask(honest))
+    if differs:                                                 # by chance, or always? Slowly this time: if the tests hold the order of notes written in different seconds, that is the order now
+        again = _differing(tests, ask(honest, slowly=True))
         differs = {k: v for k, v in differs.items() if k in again}
     kind = ["rightful" if v.get("rightful") else "typed" if "typed" in v else "honest" for v in tests.honest]
     many = Counter(k for k, v in zip(kind, tests.honest, strict=True) if not v.get("not_compared"))

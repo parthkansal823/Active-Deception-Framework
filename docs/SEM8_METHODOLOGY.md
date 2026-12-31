@@ -623,7 +623,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,484 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,485 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -795,7 +795,7 @@ input   log of a day, verdict of the judge for each session and request
 input   log L of the day, detector D that was in use, memory M (shapes of visits)
 1  judge L;  mark D:  whom did it miss, whom did it move without reason?
 2  E <- one request of each form that honest visitors made, asked by an invented person
-3  for each e in E and each way to want more than one's own (Table: how the site is attacked):
+3  for each e in E and each way to want more than one's own (how the site is attacked):
 4      ask it on copies in which others have different data
 5      worked <- the answer, or what it changes, depends on data of others
 6  P <- sessions of ours in which something worked;  V <- forms that got nothing
@@ -813,7 +813,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 **Table 59: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
-|---------|--------------------------|----------------------------------------|--------------------------|
+|----------|--------------------------|----------------------------------------|--------------------------|
 | `learn` | start command, database | a folder with settings, trial, holes | reads its database once |
 | `check` | that folder | repeats the trial | no |
 | `watch` | the folder, the application | a log | passes requests on, unchanged |
@@ -831,7 +831,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 **Table 60: Options of `serve`**
 
 | Option | Effect | Default |
-|--------------------------|------------------------------------------|--------|
+|--------------------------|------------------------------------------|----------|
 | `--taught` | uses what `teach` or `grow` has learnt | off |
 | `--grow HOURS` | learns by itself, so often | off |
 | `--only-locks` | no copies: what `lock` has closed is closed, everything else is the application's | off |

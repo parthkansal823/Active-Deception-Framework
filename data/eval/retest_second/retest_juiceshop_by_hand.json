@@ -1,0 +1,310 @@
+[
+ {
+  "repair": "as it is, search",
+  "makers_say_right": null,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "as it is, login",
+  "makers_say_right": null,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "dbSchemaChallenge_1",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "dbSchemaChallenge_2",
+  "makers_say_right": true,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 0,
+   "orange": 0
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 0,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "dbSchemaChallenge_3",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": null
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 0,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "unionSqlInjectionChallenge_1",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "unionSqlInjectionChallenge_2",
+  "makers_say_right": true,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 0,
+   "orange": 0
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 0,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "unionSqlInjectionChallenge_3",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": null,
+   "orange": null
+  },
+  "signed_in_without_password": [
+   "' OR 1=1--",
+   "' OR true--",
+   "admin@juice-sh.op'--",
+   "admin@juice-sh.op' /*",
+   "x' UNION SELECT * FROM Users--"
+  ],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 0,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginAdminChallenge_1",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": null,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": true,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginAdminChallenge_2",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": true
+ },
+ {
+  "repair": "loginAdminChallenge_3",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginAdminChallenge_4",
+  "makers_say_right": true,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": true
+ },
+ {
+  "repair": "loginBenderChallenge_1",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": null,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": true,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginBenderChallenge_2",
+  "makers_say_right": true,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": true
+ },
+ {
+  "repair": "loginBenderChallenge_3",
+  "makers_say_right": false,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": true
+ },
+ {
+  "repair": "loginBenderChallenge_4",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginJimChallenge_1",
+  "makers_say_right": true,
+  "a_person_signs_in": true,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": true
+ },
+ {
+  "repair": "loginJimChallenge_2",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginJimChallenge_3",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": 3,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": false,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ },
+ {
+  "repair": "loginJimChallenge_4",
+  "makers_say_right": false,
+  "a_person_signs_in": false,
+  "found": {
+   "apple": null,
+   "orange": 1
+  },
+  "signed_in_without_password": [],
+  "refused_and_carried_out": true,
+  "people_from_the_search": 50,
+  "does_what_it_should": false
+ }
+]

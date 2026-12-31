@@ -1735,6 +1735,16 @@ Now the one it belongs to takes their turn as well: what an attacker did with so
 
 **So `retest` is another program than in the run of `sem8-eval-16`**, and that run is made again, on seed 1_720_000, with the same goals.
 
+**That run, and the goal it missed again** (night to 2027-01-01, seed 1_720_000, files of `sem8-eval-21`, kept in `data/eval/retest_third/`; the run of `sem8-eval-16` in `data/eval/retest_second/`). VAmPI and Juice Shop as before: every kind of attack has a test, every hole is found open again, 0 honest answers of the same version differ, and the verdict on all 18 repairs of Juice Shop is what the repaired shop does when it is asked directly.
+On memos, **2 of 426 honest answers of the same version differ, and the goal is 0**. This is the number of the first run. The 0 in between had been luck.
+
+*What it was.* The file of that run did not say which answers. So the tests of one of the two cases were made again on a development seed and the same memos was asked 72 times: 4 times something differed, and it was always the same request. memos keeps the second in which a note was last changed. A note that is changed twice within one second has the same time as before, so the second change does "nothing" in the database, and otherwise it does "update". Which of the two it is depends on how fast the replay happens to be.
+We had thought of the order of lists, and had asked honest visitors twice in a row. Both times are equally fast, so both can be wrong in the same way.
+
+*The repair* (`slowly` in `adf/protect/retest.py`): the first time as fast as it goes, and the second time with every change in a second of its own. What depends on the second is then seen when the tests are made. If a test does hold an answer that belongs to different seconds, `retest` asks for it slowly before it calls it a difference. The same case, again 72 times: **0** (it had differed at first in 30 of them, and no longer when it was asked slowly).
+
+The code has changed after the run, so by rule 4 everything is run again, from a new tag and on seed 1_950_000, with the same goals. The repairs of the language models are made from that tag too, since they had not begun.
+
 ### Fixed in advance: the site attacks itself, and the detector learns from it
 
 Written on 2026-12-31, after development on three days of VAmPI and memos (991_001, 992_001, 994_001) and before the seeds below were used.
