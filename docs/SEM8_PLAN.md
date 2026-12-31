@@ -1927,9 +1927,22 @@ The two others were faults of the judge, and they would have hurt honest people:
 | On the newest version it names nothing that is none | 1,200 requests on 0.27.1, 0 named | Yes |
 | The detector that has only practised catches at least half | 0 of 35 | **No** |
 | Honest visitors moved: none of 50 | 0 of 50 | Yes |
-| `holes` and `retest`: 0.25.0 open, the makers' repair closed | Being measured | |
+| `holes` and `retest`: 0.25.0 open, the makers' repair closed | 0.25.0: all 9 kinds found on the day of the attacks and all 7 of practice open, and everything honest answered as before. 0.26.2 and 0.27.1: **not judged** | **Half** |
 
 The judge named 35 of 35 attack visits and 0 of 55 honest ones.
+
+*Why the makers' versions were not judged.* The first change after 0.25.0 (`7600738b`, 16 April) puts things and places into one table, and every repair came after it. `retest` starts the new version with the data of the tests, sees that the tables it knows are gone, and says so: exit code 2, "does not run", and not "repaired".
+Our script had first forgotten a setting that these versions want; `retest` said that as well. For the list of currencies `holes` wrote no test, because the same request did not get it again.
+
+**Fixed in advance (2026-12-31, before it is run): the makers' repair by itself.** Their history has one commit that repairs holes of this kind, `f51bae8b` ("stronger protections", 15 May). The tables are the same before and after it. We build the version before it and the version with it, fill the one before with new households (seed 1 900 000),
+let it `learn`, practise on a quiet day and write the tests from that, and hold both versions against them. *What is right* is read from the makers' commit, not from our tool.
+
+| | Goal |
+|---|---|
+| Holes of practice that the commit repairs: open before it | all |
+| The same: closed with it | all |
+| Holes that the commit does not touch: still open with it | all |
+| Honest requests answered as before | all |
 
 ### Fixed in advance: what practice finds is locked
 
