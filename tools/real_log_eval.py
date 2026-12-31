@@ -14,6 +14,8 @@ So each line is made into the record the proxy would have made, and goes through
 
 It counts who would be moved. It does not know who attacked: the visits it writes to --read are for a person to read. They hold no address and no browser, and belong in data/real/, which git ignores.
 
+Some attacks can be seen in a line by anybody (`UNION SELECT`, `../`). Visits with such a line are counted whether or not a detector moved them.
+
 A detector that moves nobody may be a good one or may not have been listening. So at the end published injections are put into the last request of visits that were not moved, and it has to move those.
 """
 
@@ -68,6 +70,12 @@ METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "first": "data/
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
          "' AND extractvalue(1,concat(0x7e,version()))-- -", "1' ORDER BY 10-- -", "1) AND 5=5 AND (1=1", "' || (SELECT password FROM users LIMIT 1) || '", "1 or 1=1")
 
+#: Attacks that anybody can see in a line, whatever our detectors think of it: so that those they do not move are counted as well. Written after the days had been read; nothing is fitted to it.
+SIGNS = {"SQL injection": re.compile(r"union(\s|/\*|\+)+(all\s+)?select|sleep\(\d|benchmark\(|information_schema|'\s*(or|and)\s+['\d%(]|waitfor\s+delay|extractvalue\(|updatexml\(", re.I),
+         "a command for the server": re.compile(r"invokefunction|shell_exec|login\.cgi\?cli=|\beval\(|;\s*wget\s", re.I),
+         "looking for a file or a program": re.compile(r"\.\./|/etc/passwd|\.env\b|/\.git/|wp-login|phpmyadmin", re.I),
+         "a script for a browser": re.compile(r"<script", re.I)}
+
 
 @dataclass
 class Visit:
@@ -80,6 +88,7 @@ class Visit:
     kept: list[tuple[str, str, int]] = field(default_factory=list)
     measures: dict = field(default_factory=dict)
     last: Record | None = None
+    signs: dict[str, list[int]] = field(default_factory=dict)      # kind of attack -> at which requests
 
 
 def plain(text: str) -> str:
@@ -155,7 +164,7 @@ def lines(file: Path, part: int, parts: int, days: str) -> Iterator[tuple[str, f
 
 def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 0) -> dict:
     ears, key, open_, count, moved, others, rng = Listening(), secrets.token_bytes(16), {}, Counter(), [], [], random.Random(seed + part)
-    visits, longest = Counter(), Counter()
+    visits, longest, signs = Counter(), Counter(), Counter()
 
     def ends(v: Visit) -> None:
         visits[v.who, "visits"] += 1
@@ -163,6 +172,12 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
         longest[v.who] = max(longest[v.who], v.requests)
         for name in v.over:
             visits[v.who, name] += 1
+        for kind, at in v.signs.items():
+            signs[kind, "visits"] += 1
+            signs[kind, "requests"] += len(at)
+            for name in METERS:
+                signs[kind, name] += name in v.over
+                signs[kind, name + ": of these requests, before the one that moved the visitor"] += sum(n < v.over.get(name, v.requests) for n in at)
         if v.over:
             moved.append({"who": v.who, "moved_by": v.over, "requests": v.requests, "asked": v.kept})
         elif v.who == "a browser" and rng.random() < 0.02:
@@ -187,6 +202,11 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
                 ends(v)
             v = open_[who] = Visit(n, who_is(browser))
         v.at, v.last, before = at, r, len(v.over)
+        text = urllib.parse.unquote_plus(asked)
+        for kind in [k for k, sign in SIGNS.items() if sign.search(text)]:
+            for k in (kind, "any of these"):
+                if v.signs.get(k, [-1])[-1] != v.requests:
+                    v.signs.setdefault(k, []).append(v.requests)
         ears.hear(v, r)
         if len(v.over) > before:                        # what moved it, and by whom
             v.kept.append((f"{r.request.method} {r.request.path}" + (f"?{r.request.query}" if r.request.query else ""), ",".join(v.over), status))
@@ -210,7 +230,7 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
         heard[way, "of"] += 1
         for name in v.over:
             heard[way, name] += 1
-    return {"count": count, "visits": visits, "moved": moved, "heard": heard, "longest": longest}
+    return {"count": count, "visits": visits, "moved": moved, "heard": heard, "longest": longest, "signs": signs}
 
 
 def stopped(file: Path, days: str) -> Iterator[tuple[str, str, Record | None, str]]:
@@ -277,12 +297,13 @@ def main() -> None:
     began, parts = time.monotonic(), args.only_part or args.jobs
     with ProcessPoolExecutor(args.jobs) as pool:
         got = [f.result() for f in [pool.submit(listen, args.log, k, parts, args.days, args.seed) for k in range(args.jobs)]]
-    total = {k: sum((g[k] for g in got), Counter()) for k in ("count", "visits", "heard")}
+    total = {k: sum((g[k] for g in got), Counter()) for k in ("count", "visits", "heard", "signs")}
     moved = [m for g in got for m in g["moved"]]
     random.Random(args.seed).shuffle(moved)
     for i, m in enumerate(moved, 1):
         m["number"] = i
     out = {"log": args.log.name, "days": args.days, "lines": dict(total["count"]), "visits": {who: {k: total["visits"][who, k] for k in ("visits", "requests", *METERS)} | {"longest": max(g["longest"][who] for g in got)} for who in sorted({w for w, _ in total["visits"]})},
+           "attacks_anybody_can_see": {kind: {k: total["signs"][kind, k] for k in ("visits", "requests", *METERS, *(f"{m}: of these requests, before the one that moved the visitor" for m in METERS))} for kind in (*SIGNS, "any of these")},
            "known_injections": {way: {k: total["heard"][way, k] for k in ("of", *METERS)} for way in ("in the query", "in the path")}, "seconds": round(time.monotonic() - began)}
     print(json.dumps(out, indent=1))
     if args.read:
