@@ -85,7 +85,7 @@ Most of what is good in the design came from something that failed. The table li
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
-| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
+| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after two runs had shown nothing | Every copy is asked again before a page is held against anybody |
 | That repair let whoever opened somebody's one-time link go free: asked again, the page was gone in every copy, and that was taken for chance | Reading the code again after its own test had failed once in a run of the whole suite | If all copies say the same when asked again, and something else than at first, the first answer stands |
 
 ![How the faults of the register were noticed](faults)

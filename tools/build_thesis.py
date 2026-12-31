@@ -111,9 +111,13 @@ def every(what: str, get) -> int:
 GUARDED = (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"), ("homebox", "Homebox"))
 
 
-def guard(arm: str, key: str, app: str = "", first: bool = False) -> int:
-    """Over the four applications of tools/guarded_eval.py, or for one. `first`: in the run from the files of sem8-eval-18."""
-    return sum(read(f"{'guarded_first/' if first else ''}guarded_{a}")["summary"][arm][key] for a in ([app] if app else dict(GUARDED)))
+#: Where each reported run of tools/guarded_eval.py is kept: from the files of sem8-eval-18, 19 and 21.
+GUARDED_RUNS = {1: "guarded_first/", 2: "guarded_second/", 3: ""}
+
+
+def guard(arm: str, key: str, app: str = "", run: int = 3) -> int:
+    """Over the four applications of tools/guarded_eval.py, or for one, in one of the three reported runs."""
+    return sum(read(f"{GUARDED_RUNS[run]}guarded_{a}")["summary"][arm][key] for a in ([app] if app else dict(GUARDED)))
 
 
 def lesson(arm: str, key: str, without: str = "", first: bool = False) -> int:
@@ -143,7 +147,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -220,9 +224,14 @@ def named_at_homebox(honest_ones: bool, which: int) -> int:
     return sum(v[which] for k, v in read("homebox")["judge"].items() if (k not in attacks_) == honest_ones)
 
 
-def pages_shut(wrongly: bool) -> int:
-    """Days, of both reported runs, on which a lock shut a page: any, or one that showed nobody else's data."""
-    return sum(any(p["wrongly_shut"] or not wrongly for p in x["shut"]) for x in read("pages_behind_locks"))
+def pages(last: bool) -> list[dict]:
+    """Every page of every day before the bare site and before the locks: of the third reported run, or of the two before it."""
+    return [x for x in read("pages_behind_locks") if (x["run"] == "sem8-eval-21") == last]
+
+
+def pages_shut(wrongly: bool, last: bool = False) -> int:
+    """Days on which a lock shut a page: any, or one that showed nobody else's data."""
+    return sum(any(p["wrongly_shut"] or not wrongly for p in x["shut"]) for x in pages(last))
 
 
 def slower(which) -> str:
@@ -230,12 +239,12 @@ def slower(which) -> str:
     return f"{which(guard('locks', 'ms_median', a) - guard('bare', 'ms_median', a) for a in dict(GUARDED)):.1f}"
 
 
-def table_guarded_twice() -> Rows:
-    """What locks did in the two reported runs, the second one after a repair and on other seeds."""
-    rows = [["Application", "Attack visits with success, first run", "... second run", "Honest visits as before, first run", "... second run"]]
+def table_guarded_runs() -> Rows:
+    """What locks did in the three reported runs, the second and the third one after a repair and on other seeds."""
+    rows = [["Application", "Attack visits with success, first run", "... second run", "... third run", "Honest visits as before, first run", "... second run", "... third run"]]
     for a, name in (*GUARDED, ("", "**Together**")):
-        g = lambda key, first, a=a: guard("locks", key, a, first)
-        rows.append([name, *(f"{g('with_success', x)} of {g('attacks', x)}" for x in (True, False)), *(f"{g('alike', x)} of {g('honest', x)}" for x in (True, False))])
+        g = lambda key, run, a=a: guard("locks", key, a, run)
+        rows.append([name, *(f"{g('with_success', x)} of {g('attacks', x)}" for x in GUARDED_RUNS), *(f"{g('alike', x)} of {g('honest', x)}" for x in GUARDED_RUNS)])
     return rows
 
 

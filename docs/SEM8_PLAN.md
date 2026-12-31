@@ -2111,6 +2111,20 @@ same two days as the reading by hand had, and nothing else (`data/eval/pages_beh
 | L2a | No honest visit that ended without an error on the bare site ends otherwise because of a lock: at most 1 in 100 |
 | L5 | Pages that show nobody else's data and are shut: none, on any of the twelve days |
 
+**The third reported run** (from 2026-12-31 to 2027-01-01, files of `sem8-eval-21`, `data/eval/guarded_*.json`; the second run is in `data/eval/guarded_second/`).
+
+| | Goal | Third run | |
+|---|---|---|---|
+| L1 | at least half stopped, on each application | VAmPI 72 of 72, memos 45 of 63, Juice Shop 99 of 108, Homebox 54 of 63 | met |
+| L2 | at most 1 in 100 honest visits otherwise | 9 of 585, all the search with an apostrophe | missed by the letter, as said beforehand |
+| L2a | the same without those that had an error before | 0 of 585 | met |
+| L3 | at most 5 ms more | 1.8 to 4.2 ms | met |
+| L4 | what still succeeds, with the reason | *addresses*, *files* (memos), *quiet reader* (Juice Shop), *forces in* (Homebox), 9 each, for the reasons given above | met |
+| L5 | no harmless page shut on twelve days | 0. Pages shut on 9 days, each with data of others | met |
+
+Behind the locks every number is that of the second run. L5 is weak evidence for Homebox by itself: the fault had come on one day of three, so three days without it happen by luck about three times in ten. The 0 of 20 guests of the test say more.
+While this ran, other small programs of ours ran beside it, at the lowest priority. The times of all four arms are those of a busy laptop.
+
 ### Fixed in advance: logs of real websites
 
 *Written on 2026-12-31, before either file was downloaded. What is said of them here is from the pages that describe them.*

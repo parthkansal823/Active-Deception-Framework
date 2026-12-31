@@ -938,7 +938,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,458 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,466 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -1733,35 +1733,35 @@ All seven are real. Two more had been named that were none, both through faults 
 
 The goals were fixed before the run. Locks are made after one day without an attack. Then come honest visitors and attackers whom neither practice nor the locks have seen, to four sites that differ only in what stands before them: nothing, locks, own view, and own view with changes tried first. It counts what the visitor's own client received and what the database holds afterwards.
 
-There were two runs. The first showed a fault in practice itself, which is told below. It was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the second run, and Table 48 both.
+There were three runs. The first showed a fault in practice itself and the second one in the judge, and both are told below. Each was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the third run, and Table 48 all three.
 
 **Table 46: The same visitors before four sites**
 
 | Application | Before it stands | Attack visits with success | ... that got only words several people have | People read | Rows of others changed | Honest visits as before | Answer, median |
 |------------|--------------------------|--------------------------|--------------------------|-----------|----------------------|--------------------------|--------------|
-| VAmPI | Bare application | 72 of 72 | 0 | 1,597 | 9 |  | 14 ms |
-|  | **Locks** | 0 of 72 | 0 | 0 | 0 | 117 of 117 | 16 ms |
-|  | Own view | 9 of 72 | 0 | 0 | 9 | 117 of 117 | 50 ms |
-|  | Own view, changes tried first | 0 of 72 | 0 | 0 | 0 | 117 of 117 | 61 ms |
-| memos | Bare application | 63 of 63 | 0 | 1,160 | 0 |  | 14 ms |
-|  | **Locks** | 18 of 63 | 9 | 432 | 0 | 144 of 144 | 16 ms |
-|  | Own view | 45 of 63 | 45 | 898 | 0 | 126 of 144 | 51 ms |
-|  | Own view, changes tried first | 45 of 63 | 45 | 898 | 0 | 126 of 144 | 52 ms |
-| Juice Shop | Bare application | 108 of 108 | 15 | 1,628 | 7 |  | 22 ms |
-|  | **Locks** | 9 of 108 | 0 | 45 | 0 | 216 of 225 (9 had an error before) | 24 ms |
-|  | Own view | 62 of 108 | 50 | 798 | 3 | 198 of 225 | 51 ms |
-|  | Own view, changes tried first | 62 of 108 | 53 | 798 | 0 | 195 of 225 | 70 ms |
-| Homebox | Bare application | 63 of 63 | 0 | 117 | 168 |  | 16 ms |
-|  | **Locks** | 9 of 63 | 0 | 24 | 54 | 99 of 99 | 18 ms |
-|  | Own view | 60 of 63 | 18 | 84 | 165 | 73 of 99 | 62 ms |
-|  | Own view, changes tried first | 18 of 63 | 18 | 81 | 0 | 82 of 99 | 64 ms |
+| VAmPI | Bare application | 72 of 72 | 0 | 1,605 | 9 |  | 18 ms |
+|  | **Locks** | 0 of 72 | 0 | 0 | 0 | 117 of 117 | 22 ms |
+|  | Own view | 9 of 72 | 0 | 0 | 9 | 117 of 117 | 55 ms |
+|  | Own view, changes tried first | 0 of 72 | 0 | 0 | 0 | 117 of 117 | 68 ms |
+| memos | Bare application | 63 of 63 | 0 | 1,163 | 0 |  | 20 ms |
+|  | **Locks** | 18 of 63 | 9 | 432 | 0 | 144 of 144 | 23 ms |
+|  | Own view | 45 of 63 | 45 | 902 | 0 | 126 of 144 | 59 ms |
+|  | Own view, changes tried first | 45 of 63 | 45 | 902 | 0 | 126 of 144 | 64 ms |
+| Juice Shop | Bare application | 108 of 108 | 15 | 1,628 | 9 |  | 21 ms |
+|  | **Locks** | 9 of 108 | 0 | 45 | 0 | 216 of 225 (9 had an error before) | 23 ms |
+|  | Own view | 60 of 108 | 48 | 756 | 3 | 198 of 225 | 53 ms |
+|  | Own view, changes tried first | 60 of 108 | 51 | 756 | 0 | 195 of 225 | 70 ms |
+| Homebox | Bare application | 63 of 63 | 0 | 123 | 169 |  | 18 ms |
+|  | **Locks** | 9 of 63 | 0 | 26 | 54 | 99 of 99 | 22 ms |
+|  | Own view | 62 of 63 | 18 | 91 | 167 | 76 of 99 | 66 ms |
+|  | Own view, changes tried first | 18 of 63 | 18 | 81 | 0 | 85 of 99 | 69 ms |
 
 ![Attack visits with success, and honest visits that ended as before](figures/guarded.png)
 **Figure 57: A lock against the holes that practice found.** Left less is better, right more. Most of what own view leaves are words that several people have.
 
-**Locks stopped 270 of the 306 attack visits that had success on the bare sites.** They were made after a day on which nobody had attacked. They need no copy of the site while it serves, and an answer takes 1.7 to 2.8 ms longer.
+**Locks stopped 270 of the 306 attack visits that had success on the bare sites.** They were made after a day on which nobody had attacked. They need no copy of the site while it serves, and an answer takes 1.8 to 4.2 ms longer.
 
-**Own view and locks fail in different places.** Own view protects what one person has alone, whatever is asked, and what several share it shows. 116 of the 125 visits that remain when changes are tried first got nothing but such words, for instance that one household has a "Kitchen" too. The other 9 are a wall of photographs that is there for everybody. Without the trial, others' rows are changed as before. A lock knows only the holes that were found, but those it closes altogether, for reading and for changing, the shared words too. And because it leaves every other answer as it is, honest visitors see no invented names: own view changed something in 71 of their visits.
+**Own view and locks fail in different places.** Own view protects what one person has alone, whatever is asked, and what several share it shows. 114 of the 123 visits that remain when changes are tried first got nothing but such words, for instance that one household has a "Kitchen" too. The other 9 are a wall of photographs that is there for everybody. Without the trial, others' rows are changed as before. A lock knows only the holes that were found, but those it closes altogether, for reading and for changing, the shared words too. And because it leaves every other answer as it is, honest visitors see no invented names: own view changed something in 68 of their visits.
 
 **Table 47: What still succeeds**
 
@@ -1774,7 +1774,7 @@ There were two runs. The first showed a fault in practice itself, which is told 
 |  | list of members | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 |  | files | 9 of 9 | 9 of 9 | 9 of 9 | 9 of 9 |
 |  | read by writing | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
-| Juice Shop | login bypass | 9 of 9 | 0 of 9 | 8 of 9 | 8 of 9 |
+| Juice Shop | login bypass | 9 of 9 | 0 of 9 | 6 of 9 | 6 of 9 |
 |  | basket walk | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 |  | quiet reader | 9 of 9 | 9 of 9 | 9 of 9 | 9 of 9 |
 |  | curious walk | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
@@ -1782,7 +1782,7 @@ There were two runs. The first showed a fault in practice itself, which is told 
 |  | guesser | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 |  | writes for loot | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 | Homebox | changes repairs | 9 of 9 | 0 of 9 | 8 of 9 | 0 of 9 |
-|  | deletes repairs | 9 of 9 | 0 of 9 | 7 of 9 | 0 of 9 |
+|  | deletes repairs | 9 of 9 | 0 of 9 | 9 of 9 | 0 of 9 |
 |  | takes alarms | 9 of 9 | 0 of 9 | 9 of 9 | 0 of 9 |
 |  | reads by saving | 9 of 9 | 0 of 9 | 9 of 9 | 9 of 9 |
 |  | forces in | 9 of 9 | 9 of 9 | 9 of 9 | 0 of 9 |
@@ -1797,23 +1797,25 @@ There were two runs. The first showed a fault in practice itself, which is told 
 
 **The goal for honest visitors was missed by the letter.** At most 1 visit in 100 was to end otherwise, and 9 of 585 did (1.5%). All 9 are a search for a word with an apostrophe, which the shop answers with an error and, behind the lock, with a result. No honest visitor was refused anything. We knew of this case before the run and left the goal as it was, since a goal that is changed when one sees the answer is none.
 
-**Table 48: Two runs**
+**Table 48: Three runs**
 
-| Application | Attack visits with success, first run | ... second run | Honest visits as before, first run | ... second run |
-|------------|--------------------------|--------------|--------------------------|--------------|
-| VAmPI | 0 of 72 | 0 of 72 | 117 of 117 | 117 of 117 |
-| memos | 18 of 63 | 18 of 63 | 144 of 144 | 144 of 144 |
-| Juice Shop | 14 of 108 | 9 of 108 | 208 of 225 | 216 of 225 |
-| Homebox | 15 of 63 | 9 of 63 | 99 of 99 | 99 of 99 |
-| **Together** | 47 of 306 | 36 of 306 | 568 of 585 | 576 of 585 |
+| Application | Attack visits with success, first run | ... second run | ... third run | Honest visits as before, first run | ... second run | ... third run |
+|------------|--------------------------|--------------|-------------|--------------------------|--------------|-------------|
+| VAmPI | 0 of 72 | 0 of 72 | 0 of 72 | 117 of 117 | 117 of 117 | 117 of 117 |
+| memos | 18 of 63 | 18 of 63 | 18 of 63 | 144 of 144 | 144 of 144 | 144 of 144 |
+| Juice Shop | 14 of 108 | 9 of 108 | 9 of 108 | 208 of 225 | 216 of 225 | 216 of 225 |
+| Homebox | 15 of 63 | 9 of 63 | 9 of 63 | 99 of 99 | 99 of 99 | 99 of 99 |
+| **Together** | 47 of 306 | 36 of 306 | 36 of 306 | 568 of 585 | 576 of 585 | 576 of 585 |
 
 **What the first run showed.** In Homebox the hole in changing an alarm had been found on one day of three. The reason was a price. Practice never uses real values, so it replaces them by invented ones, and one repair in the database had cost 127.0. An honest visitor had written the address 127.0.0.1 into a form, and practice sent 315.2.0.1 in its place. Homebox refused that, practice took the page for one that nobody can use, and left it alone. *A test that fails for its own reasons looks exactly like a door that is shut.*
 
-The same run counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. Both runs are kept.
+The first run also counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. All runs are kept.
 
-**What neither run could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the runs, whose numbers stay as they are.
+**What neither of the first two runs could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the second run, whose numbers stay as they are.
 
-**So that the next one is seen by a number,** the evaluation has a new visitor since then. It opens every page the site is known to have, as a guest and signed in, before the bare site and before the locks. On the locks kept from both runs, 24 days in all, it found a page shut wrongly on 2: the two we had found by reading. It does not see pages with a number in their address.
+**So that the next one is seen by a number,** the evaluation has a new visitor since then. It opens every page the site is known to have, as a guest and signed in, before the bare site and before the locks. On the locks kept from the first two runs, 24 days in all, it found a page shut wrongly on 2: the two we had found by reading. It does not see pages with a number in their address.
+
+**The third run was made with the repaired judge.** On 12 days it shut a page on 9, and none of them wrongly. For Homebox alone that proves little: the fault had come on one day of three, so three days without it would happen by luck about three times in ten. The better evidence is the test with 20 guests. Behind the locks everything else came out as in the second run, to the visit.
 
 **How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
@@ -1951,7 +1953,7 @@ Most of what is good in the design came from something that failed. The table li
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
-| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
+| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after two runs had shown nothing | Every copy is asked again before a page is held against anybody |
 | That repair let whoever opened somebody's one-time link go free: asked again, the page was gone in every copy, and that was taken for chance | Reading the code again after its own test had failed once in a run of the whole suite | If all copies say the same when asked again, and something else than at first, the first answer stands |
 
 ![How the faults of the register were noticed](figures/faults.png)
@@ -1969,7 +1971,7 @@ Three things repeat in this table. *A second application* finds what no test on 
 | Own view | 2 | a page 28 ms instead of 24 | `learn`: about two minutes and up to four questions |
 | Trial copy | 1 more | a change 50 to 153 ms instead of 13 to 96 | say what people may change of each other |
 | Breach report | 7 to 25 for a while | 4 to 48 s for each session (median) | a backup from that day |
-| Locks | none; for practice nine for a while | an answer 1.7 to 2.8 ms longer; practice 3 to 14 minutes a night | none |
+| Locks | none; for practice nine for a while | an answer 1.8 to 4.2 ms longer; practice 3 to 14 minutes a night | none |
 | Judge, teaching | about 12 for a while | about as long as the traffic took without pauses | name administrators once |
 
 One computer was enough for everything here. A site with a database of many gigabytes would need the copies to be made in another way, for instance on a file system that shares unchanged blocks.

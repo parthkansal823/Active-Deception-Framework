@@ -89,7 +89,7 @@ All seven are real. Two more had been named that were none, both through faults 
 
 The goals were fixed before the run. Locks are made after one day without an attack. Then come honest visitors and attackers whom neither practice nor the locks have seen, to four sites that differ only in what stands before them: nothing, locks, own view, and own view with changes tried first. It counts what the visitor's own client received and what the database holds afterwards.
 
-There were two runs. The first showed a fault in practice itself, which is told below. It was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the second run, and @tab:guarded-twice both.
+There were three runs. The first showed a fault in practice itself and the second one in the judge, and both are told below. Each was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the third run, and @tab:guarded-runs all three.
 
 **Table: The same visitors before four sites** {tab:guarded}
 
@@ -114,17 +114,19 @@ There were two runs. The first showed a fault in practice itself, which is told 
 
 **The goal for honest visitors was missed by the letter.** At most 1 visit in 100 was to end otherwise, and {{guard("locks", "honest") - guard("locks", "alike")}} of {{guard("locks", "honest")}} did ({{pct(guard("locks", "honest") - guard("locks", "alike"), guard("locks", "honest"))}}). All {{guard("locks", "mended")}} are a search for a word with an apostrophe, which the shop answers with an error and, behind the lock, with a result. No honest visitor was refused anything. We knew of this case before the run and left the goal as it was, since a goal that is changed when one sees the answer is none.
 
-**Table: Two runs** {tab:guarded-twice}
+**Table: Three runs** {tab:guarded-runs}
 
-{{table:guarded-twice}}
+{{table:guarded-runs}}
 
 **What the first run showed.** In Homebox the hole in changing an alarm had been found on one day of three. The reason was a price. Practice never uses real values, so it replaces them by invented ones, and one repair in the database had cost 127.0. An honest visitor had written the address 127.0.0.1 into a form, and practice sent 315.2.0.1 in its place. Homebox refused that, practice took the page for one that nobody can use, and left it alone. *A test that fails for its own reasons looks exactly like a door that is shut.*
 
-The same run counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. Both runs are kept.
+The first run also counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. All runs are kept.
 
-**What neither run could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the runs, whose numbers stay as they are.
+**What neither of the first two runs could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the second run, whose numbers stay as they are.
 
-**So that the next one is seen by a number,** the evaluation has a new visitor since then. It opens every page the site is known to have, as a guest and signed in, before the bare site and before the locks. On the locks kept from both runs, {{len(read("pages_behind_locks"))}} days in all, it found a page shut wrongly on {{pages_shut(True)}}: the two we had found by reading. It does not see pages with a number in their address.
+**So that the next one is seen by a number,** the evaluation has a new visitor since then. It opens every page the site is known to have, as a guest and signed in, before the bare site and before the locks. On the locks kept from the first two runs, {{len(pages(False))}} days in all, it found a page shut wrongly on {{pages_shut(True)}}: the two we had found by reading. It does not see pages with a number in their address.
+
+**The third run was made with the repaired judge.** On {{len(pages(True))}} days it shut a page on {{pages_shut(False, True)}}, and {{pages_shut(True, True) or "none"}} of them wrongly. For Homebox alone that proves little: the fault had come on one day of three, so three days without it would happen by luck about three times in ten. The better evidence is the test with 20 guests. Behind the locks everything else came out as in the second run, to the visit.
 
 **How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
