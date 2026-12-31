@@ -35,6 +35,13 @@ def watching(settings: dict[str, str], *, real: str, port: int, logs: Path) -> d
         "ADF_LOGGING__LABEL_DIR": str(logs), "NO_PROXY": "*", "no_proxy": "*"}
 
 
+def locked(settings: dict[str, str], folder: Path, *, real: str, live: str, port: int, logs: Path, may_see: str = "") -> dict[str, str]:
+    """As `watching`, and the holes that `lock` has closed are closed. Needs no copy of the site: `live` is read to see whose a thing is. `may_see`: roles that run the site, beside the usual ones."""
+    return watching(settings, real=real, port=port, logs=logs) | {k: v for k, v in settings.items() if k in ("ADF_DECOY__MEMBER_ROWS", "ADF_DECOY__KEY_FIELDS")} | {
+        "ADF_APPLICATION__LOCKS": str(folder / "locks.json"), "ADF_APPLICATION__LOCKS_PLAN": str(folder / "plan.json"), "ADF_APPLICATION__LOCKS_DATABASE": live} | (
+        {"ADF_DECOY__STAFF_WORDS": may_see} if may_see else {})
+
+
 def start_proxy(env: dict[str, str], host: str = "127.0.0.1", seconds: float = 40) -> subprocess.Popen:
     port = env["ADF_NETWORK__PROXY_PORT"]
     with socket.socket() as probe:              # or whoever has it now would be taken for our proxy
@@ -55,6 +62,17 @@ def start_proxy(env: dict[str, str], host: str = "127.0.0.1", seconds: float = 4
         proxy.kill()
         proxy.wait()
         raise
+
+
+@contextlib.contextmanager
+def behind_locks(settings: dict[str, str], folder: Path, *, real: str, live: str, logs: Path):
+    """Yields the address of the proxy."""
+    proxy = start_proxy(locked(settings, folder, real=real, live=live, port=(port := free_ports(1)[0]), logs=logs))
+    try:
+        yield f"http://127.0.0.1:{port}"
+    finally:
+        proxy.terminate()
+        proxy.wait(10)
 
 
 @contextlib.contextmanager

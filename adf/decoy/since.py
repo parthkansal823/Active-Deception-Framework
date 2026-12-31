@@ -53,6 +53,7 @@ class Since:
         self._db.execute("CREATE TABLE IF NOT EXISTS changes (n INTEGER PRIMARY KEY, what TEXT)")
         self._db.execute("CREATE TABLE IF NOT EXISTS signed_in (token TEXT, copy TEXT, who TEXT, theirs BLOB, at REAL, PRIMARY KEY (token, copy))")
         self._db.execute("DELETE FROM signed_in WHERE at < ?", (time.time() - _KEEP_TOKENS,))
+        self._db.execute("CREATE TABLE IF NOT EXISTS born (copy TEXT, id TEXT, theirs TEXT, PRIMARY KEY (copy, id))")
         #: Everybody a change can be about: people of the copied database, who joined, and visitors without an account.
         self._people = {own.ref: own for own in twin.people()}
         before = self._db.execute("SELECT n, what FROM changes ORDER BY n").fetchall()
@@ -89,6 +90,15 @@ class Since:
             self._db.executemany("INSERT OR REPLACE INTO signed_in VALUES (?,?,?,?,?)",
                                  [(_digest(real), copy, self._ref(own), _under(real, copy, theirs.encode()), time.time())
                                   for copy, pairs in tokens.items() for real, theirs in pairs.items()])
+
+    def note_born(self, rows: list[tuple[str, str, str]]) -> None:
+        """(copy, the application's identifier of a new row, that copy's), for adf/proxy/newborn.py."""
+        with self._lock:
+            self._db.executemany("INSERT OR IGNORE INTO born VALUES (?,?,?)", rows)
+
+    def born(self) -> list[tuple[str, str, str]]:
+        with self._lock:
+            return self._db.execute("SELECT copy, id, theirs FROM born ORDER BY rowid").fetchall()
 
     def _ref(self, own) -> str:
         if not own.ref:

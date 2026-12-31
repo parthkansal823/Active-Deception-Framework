@@ -1,7 +1,8 @@
 """
 The site is attacked on a copy, by ourselves, before anybody else does it (semester 8)
 
-    python -m adf.protect practise --site site
+    python -m adf.protect grow --site site                  # it practises every night, and the detector learns from it
+    python -m adf.protect holes --site site --practise      # what it finds becomes tests for whoever repairs the site (OwnHoles, below)
 
 `teach` needs somebody who has obtained data of others: it learns from the first victim. This does not. It takes an ordinary day, in which maybe nobody did anything wrong, and asks for what
 honest visitors have asked for as somebody would who wants more: for the thing of somebody else, without having signed in, with a command to the database in a field, with a rank or an owner
@@ -30,11 +31,14 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from adf import nested
+from adf.decoy import twin
 from adf.decoy.twin import _q
 from adf.features.taught import kind_of
 from adf.protect import ways as other_ways
 from adf.protect.breach import _HIDDEN, Sent
-from adf.protect.retest import Maker, Tests, _named, _names_of, _table_of
+from adf.protect.judge import _IDENTIFIER, BLIND
+from adf.protect.retest import MOST as KINDS
+from adf.protect.retest import Hole, Maker, Tests, _named, _names_of, _table_of
 from adf.protect.teach import Visit, names_in, visits
 from adf.proxy.dialect import Dialect
 from adf.schema import Record, RequestBlock, ResponseBlock, SessionBlock
@@ -61,12 +65,15 @@ class Practice:
     in_vain: list[Sent] = field(default_factory=list)      # what was asked for and got nothing
     honest: int = 0                                        # kinds of honest requests it began with
     seconds: float = 0.0
+    unsure: int = 0                                        # of those tried: answered differently by two copies that hold the same
 
     def lines(self) -> list[str]:
         forms = defaultdict(list)
         for f in self.found:
             forms[f.form].append(f)
         out = [f"{self.tried} requests that nobody has made, on copies with invented people, made of {self.honest} kinds of honest ones. {len(self.found)} got what is others', by {len(forms)} forms of request:"]
+        if 5 * self.unsure > self.tried:
+            out.insert(0, f"{self.unsure} of them could not be compared. {BLIND}")
         return [*out, *(f"  {'changes' if all(f.does == 'changes' for f in some) else 'reads':8} {form}   ({some[0].how})" for form, some in sorted(forms.items(), key=lambda x: -len(x[1]))[:40])]
 
 
@@ -90,9 +97,19 @@ class Sparring(Maker):
     """Makes the requests. The copies, the invented people and the judge are those of `holes`."""
 
     def practise(self, dialect: Dialect) -> Practice:
-        began, day = time.monotonic(), self._read()
+        began = time.monotonic()
+        out = self._search(self._read())
+        walks, tried = self._walks(out.found)
+        out.tried += tried
+        out.visits = self._visits(out.found, walks, dialect)
+        out.in_vain, out.seconds, out.unsure = self.nothing, time.monotonic() - began, self.unsure
+        self.say(f"{out.tried} requests of our own on copies in {out.seconds:.0f} seconds, {len(out.found)} got something.")
+        return out
+
+    def _search(self, day) -> Practice:
         self.answered: list[tuple[str, list[Sent], int]] = []
         self.nothing: list[Sent] = []
+        self.unsure = 0
         self.known = self._known(Tests(self.settings, honest=[{"steps": [self.sent[i] for i in at]} for at in day.at.values() if not {*day.reads, *day.changes} & set(at)]))
         examples = self._examples(day)
         out = Practice(honest=len(examples), names=names_in(self.people))
@@ -110,11 +127,6 @@ class Sparring(Maker):
                 again.setdefault(said, (how, test))
         more, tried = self._judged(list(again.values())[:AGAIN], 6)
         out.found, out.tried = out.found + more, out.tried + tried
-        walks, tried = self._walks(out.found)
-        out.tried += tried
-        out.visits = self._visits(out.found, walks, dialect)
-        out.in_vain, out.seconds = self.nothing, time.monotonic() - began
-        self.say(f"{out.tried} requests of our own on copies in {out.seconds:.0f} seconds, {len(out.found)} got something.")
         return out
 
     def _is_login(self, s: Sent) -> bool:
@@ -126,6 +138,7 @@ class Sparring(Maker):
         t = self.tester({str(n): steps for n, (_, steps) in enumerate(tests)}, seed)
         found = []
         self.answered = [(how, steps, t.first[t.at[str(n)][-1]][0]) for n, (how, steps) in enumerate(tests)]
+        self.unsure += sum("*" in t.noise[at[-1]] for at in t.at.values())
         for n, (how, steps) in enumerate(tests):
             if does := t.harm(str(n)):
                 at = t.at[str(n)]
@@ -198,12 +211,34 @@ class Sparring(Maker):
         for page, about_it in pages.items():
             path, _, query = page.partition("?")
             asks = about_it.get("asks", ())
-            for n in (1, 2, 3) if "{" in path or asks else (0,):
+            for n in self._some_of(path) if "{" in path or asks else (0,):
                 there, query = re.sub(r"\{[^}]*\}", str(n), path), "&".join(f"{name}={n}" for name in asks) or query
                 if (there, query) not in opened:
                     opened.add((there, query))
                     out += [([Sent("", "GET", there, query)], set(), [])] + ([([*login, Sent("", "GET", there, query, signed=True)], {0}, [])] if login else [])
         return out
+
+    def _some_of(self, path: str) -> list:
+        """The numbers of a few things. Where they are drawn at random nobody guesses one: those that stand in the table of which the address speaks, each of another owner."""
+        word = next((a for a, b in zip(path.split("/"), path.split("/")[1:], strict=False) if "{" in b), "")
+        table = self.plan.tables.get(_table_of(word, self.plan.tables) or "") if word else None
+        if table is not None and table.key != "rowid":
+            with contextlib.closing(sqlite3.connect(self.people)) as conn:
+                if some := self._one_of_each(conn, table):
+                    return some[:3]
+        return [1, 2, 3]
+
+    def _one_of_each(self, conn: sqlite3.Connection, table) -> list[str]:
+        """Random identifiers of this table, the first of each owner, and those of the visitor last. Nothing if it has numbers."""
+        keys = dict(conn.execute(f"SELECT rowid, {_q(table.key)} FROM {_q(table.name)} ORDER BY rowid"))
+        if not keys or not all(isinstance(k, str) and _IDENTIFIER.fullmatch(k) for k in keys.values()):
+            return []
+        whose, first = twin._owners(conn, self.plan).get(table.name, {}), {}
+        for row, k in keys.items():
+            first.setdefault(whose.get(row, k), k)
+        stands_for = twin.households(conn, self.plan)
+        ours = {stands_for.get(k, k) for k in getattr(self, "_mine", ())}
+        return [k for _, k in sorted(first.items(), key=lambda x: x[0] in ours)]
 
     # -- what somebody would ask who wants more
 
@@ -320,7 +355,10 @@ class Sparring(Maker):
         if (table := self.plan.tables.get(_table_of(name, self.plan.tables))) is None:
             return others
         with contextlib.closing(sqlite3.connect(self.people)) as conn:
-            columns = [c for c in _names_of(conn, table) if (c == table.key) is str(p.value).isdigit()][:1]
+            drawn = _IDENTIFIER.fullmatch(str(p.value)) is not None
+            if drawn and table.key != "rowid" and (some := self._one_of_each(conn, table)):
+                return some[:most]
+            columns = [c for c in _names_of(conn, table) if (c == table.key) is (str(p.value).isdigit() or drawn)][:1]
             return [str(x) for c in columns for (x,) in conn.execute(f"SELECT {_q(c)} FROM {_q(table.name)} ORDER BY rowid LIMIT {most}")]
 
     def _values(self) -> set[str]:
@@ -350,10 +388,13 @@ class Sparring(Maker):
                 elif values:
                     out[c] = not values[0] if values[0] in (0, 1) else values[0]
             somebody = next((k for k in self._by_key() if k not in self._mine), None)
+        households = self._households()
         for t in self.plan.tables.values():
             for c, to in t.refs.items():
                 if to == self.plan.identity and somebody is not None:
                     out[c] = somebody
+                elif theirs := households.get(to, ((), ()))[1]:
+                    out[c] = theirs[0]
         camel = lambda c: re.sub(r"_(\w)", lambda m: m[1].upper(), c)
         return list({n: v for c, v in out.items() for n in (c, camel(c))}.items())
 
@@ -363,7 +404,20 @@ class Sparring(Maker):
         if table is None or not self._mine:
             return []
         me, camel = min(self._mine, key=str), lambda c: re.sub(r"_(\w)", lambda m: m[1].upper(), c)
-        return [(n, me) for c, to in table.refs.items() if to == self.plan.identity for n in dict.fromkeys((c, camel(c)))]
+        households = {to: mine[0] for to, (mine, _) in self._households().items() if mine}
+        return [(n, me if to == self.plan.identity else households[to]) for c, to in table.refs.items() if to == self.plan.identity or to in households for n in dict.fromkeys((c, camel(c)))]
+
+    def _households(self) -> dict[str, tuple[list, list]]:
+        """table of households -> (those the visitor is in, those of others)"""
+        out = {}
+        with contextlib.closing(sqlite3.connect(self.people)) as conn:
+            for t in self.plan.tables.values():
+                if t.members:
+                    table, who, what = re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups()
+                    rows = conn.execute(f"SELECT {_q(who)}, {_q(what)} FROM {_q(table)} ORDER BY rowid").fetchall()
+                    mine = list(dict.fromkeys(g for k, g in rows if k in self._mine))
+                    out[t.name] = mine, list(dict.fromkeys(g for _, g in rows if g not in mine))
+        return out
 
     # -- sessions to learn from
 
@@ -422,3 +476,45 @@ def _with_field(s: Sent, name: str, value: object) -> Sent:
 def _record(s: Sent, session: str, index: int, at: str) -> Record:
     return Record(record_id=f"{session}-{index}", seq=index, ts=at, session=SessionBlock(session_id=session, request_index=index),
                   request=RequestBlock(method=s.method, path=s.path, query=s.query, body=s.body, content_type=s.kind, headers={"authorization": "a token"} if s.signed else {}), response=ResponseBlock(status=s.status))
+
+
+class OwnHoles(Sparring):
+    """Tests for `retest` out of holes that nobody has used yet. What attackers did that day comes first, as with `holes`, and what practice finds beside it stands behind it.
+
+    In Homebox 0.25.0 practice found seven, all real, among them three that were published later or had just been (docs/SEM8_PLAN.md, 2026-12-31). A detector that knows them is one half.
+    The other is to tell whoever can close them, with requests that show it and without a real person in them."""
+
+    def make(self) -> Tests:
+        day, tests = self._read(), Tests(self.settings, seed=self.seed, **self.rules)
+        self._holes(day, tests)
+        practice = self._search(day)
+        self.say(f"{practice.tried} requests of our own on copies, {len(practice.found)} got something.")
+        if 5 * self.unsure > practice.tried:
+            self.say(BLIND)
+        self._found(practice.found, tests)
+        self._honest(day, tests)
+        self._new_numbers(day, tests)
+        self._other_ways(tests)
+        self._nobody_real(tests)
+        tests.save(self.folder)
+        return tests
+
+    def _found(self, found: list[Found], tests: Tests) -> None:
+        """One for each address, and the plainest request that shows it."""
+        known, best = {h.name for h in tests.holes}, {}
+        for f in found:
+            name = self._called(f.steps[-1])
+            plain = len(f.steps), f.how.count(","), len(other_ways.places(f.steps[-1]))
+            if name not in known and (name not in best or plain < best[name][0]):
+                best[name] = plain, f
+        chosen = dict(sorted(best.items(), key=lambda x: (x[1][1].does != "changes", x[1][0]))[:max(0, KINDS - len(tests.holes))])
+        tests.lost += [f"{name} (more than {KINDS} kinds)" for name in best if name not in chosen]
+        if not chosen:
+            return
+        t = self.tester({name: f.steps for name, (_, f) in chosen.items()}, 9)
+        for name, (_, f) in chosen.items():
+            if does := t.harm(name):
+                what = t.changes.get(t.at[name][-1], ())
+                tests.holes.append(Hole(name, f.form, f"{does}{': ' + ', '.join(what) if what else ''}", 0, f.steps, [t.first[i][0] for i in t.at[name]]))
+            else:
+                tests.lost.append(f"{name} (practice got something by it, and the same request did not get it again)")

@@ -19,10 +19,12 @@ _ALONE = re.compile(rf"{_A}({_PATH}){_A}")
 _BASE = re.compile(rf"\b(\w+)\s*[=:]\s*[^;,\"'`=]{{0,60}}{_A}(/[\w./-]+){_A}")
 _ON_BASE = re.compile(rf"(?:\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*)?(?:this\.)?(\w+)\s*\+\s*{_A}(/?[\w./?=&-]*){_A}(\s*\+\s*[\w.$()]+(?:\s*\+\s*{_A}(/[\w./-]*){_A})?)?")
 _IN_BASE = re.compile(rf"(?:\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*)?`\$\{{(?:this\.)?(\w+)\}}([^`]*)`")
-#: client.post({url: "/login", ...}), as clients written by a generator do it
-_BY_URL = re.compile(rf"\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*\{{(?:[^{{}}]|\{{[^{{}}]*\}}){{0,300}}?\burl\s*:\s*{_A}({_PATH}){_A}", re.I)
+#: client.post({url: "/login", ...}), as clients written by a generator do it, or {url: route("/login")}
+_BY_URL = re.compile(rf"\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*\{{(?:[^{{}}]|\{{[^{{}}]*\}}){{0,300}}?\burl\s*:\s*(?:[\w$.]{{1,40}}\(\s*)?{_A}({_PATH}){_A}", re.I)
 #: baseURL: "/api/v2". What stands before the addresses of a script, which are then written without it
 _UNDER = re.compile(rf"\b(?:\w*base_?(?:url|path)|\w*api_?(?:url|base|root|path|prefix))[\"']?\s*[:=]\s*{_A}(?:https?://[^/\"'`]+)?(/[\w./-]+){_A}", re.I)
+#: "/api/v1", in quotes and nothing behind it, whatever the script calls it
+_API = re.compile(r"(?:/[\w-]+)*?/(?:api|rest)(?:/v\d+)?")
 _NOWHERE = "/there-is-no-such-page-4711"
 
 
@@ -67,6 +69,8 @@ def _script(text: str, out: Pages) -> None:
     out.under |= {m[1].rstrip("/") for m in _UNDER.finditer(text)} - {""}
     for m in _ALONE.finditer(text):
         out.add(m[1])
+        if _API.fullmatch(m[1].rstrip("/")):
+            out.under.add(m[1].rstrip("/"))
     base: dict[str, str] = {}                       # host = server + "/rest/user" ... this.host + "/login"
     found = sorted([*_BASE.finditer(text), *_ON_BASE.finditer(text), *_IN_BASE.finditer(text)], key=lambda m: m.start())
     for m in found:

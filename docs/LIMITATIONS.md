@@ -19,7 +19,8 @@ The semester 8 parts and their limits, the most serious first. Each is explained
 | Own view | Who owns which row stays true in the copy. So does a word several people share, unless `learn --mix` hands it round | **Much**, where a visitor knows who row 3 is |
 | Own view | 2% to 5% of honest answers are different: other people's addresses, and on memos a search in one's own notes by a tag | **Much** for a site in which people work on each other's data |
 | All results | Visitors and attackers are mostly ours, the applications are those it was repaired on, and no real person took part | **Much.** First-contact numbers stand beside the last ones |
-| `learn` | Two of four sites stopped it at first contact | **Much**: a fifth would find the next gap |
+| `learn` | Three of five sites stopped it at first contact. The fifth, Homebox, was tried when everything else was finished, and stopped it after 0.8 seconds | **Much**: a sixth would find the next gap |
+| Households | Whose things a group owns is found out by asking the application (`learn`). One member against another of the same group is not seen as harm. Whoever joins a group during the day was not in the morning's database | **Much** where a group is a whole company |
 | Changes tried first | A change takes 1.6 to 4.0 times as long. What leaves no row (a mail) and what has no owner (a price) is not seen | Depends on the site |
 | Containment | What left before the decision has left, and it needs a detector that works on that site | Why own view exists |
 | Second and taught detector | Later than the first, or blind to what this site has never seen | Both stand beside own view, not in its place |

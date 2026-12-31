@@ -18,6 +18,7 @@ psycopg[binary]==3.2.3          # PostgreSQL: realistic error text for SQL bait 
 
 # --- passwords of the protected site ---
 bcrypt==5.1.0                   # how most sites store them (memos, for one); without it nobody can sign in on the copies
+argon2-cffi==25.1.0             # and how newer ones do (Homebox)
 
 # --- config ---
 pyyaml==6.0.2

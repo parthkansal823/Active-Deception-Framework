@@ -110,6 +110,46 @@ One wrong repair forbids every search with "or" in it. The attack no longer work
 
 {{table:repairs}}
 
+## After a day on which nobody attacked {#sec:res-practise}
+
+A detector that learns from victims needs a victim. Here the day before was ordinary: honest visitors, and nobody who got anything. The site then attacked itself on its copies during the night (@sec:practise), and the detector learnt from that alone. Five new days were made on each application. Each was the teacher once, and the four others were the examination.
+
+**Table: What practising alone is worth** {tab:practised}
+
+{{table:practised}}
+
+![Attack sessions caught by a detector that has only practised](practised)
+**Figure: After a day without attacks.** Left the attack sessions caught, in the middle the harmful requests still answered (less is better), right the kinds of attack that were missing on a teaching day with attackers.
+
+**{{lesson("practice", "caught")}} of {{lesson("practice", "hostile")}} attack sessions were caught, and nobody had been attacked before.** As delivered the same detector caught {{lesson("second", "caught")}}. Honest visitors moved: {{lesson("practice", "moved")}} of {{lesson("practice", "honest")}}. A day with real attackers taught it hardly more ({{lesson("taught", "caught")}}).
+
+**The two complete each other.** When one kind of attack was missing on the teaching day, a detector taught by that day caught {{lesson("taught", "caught", "attack")}} of {{lesson("taught", "hostile", "attack")}} of them, and one that had also practised {{lesson("both", "caught", "attack")}}. That was the reason for building it: a new kind of attack was the one thing that yesterday could not teach.
+
+**What it does not know** are people it has never seen at work. Where a kind of honest visitor was missing on the teaching day, it moved {{lesson("practice", "moved", "honest")}} of {{lesson("practice", "honest", "honest")}}, all of them administrators, whose work is to open what belongs to others. `grow` takes the ranks from the database for this reason (@sec:grow).
+
+**Caught is not caught in time.** Of the harmful requests {{pct(lesson("practice", "answered"), lesson("practice", "harmful"), 0)}} were still answered, where the detector as delivered answered {{pct(lesson("second", "answered"), lesson("second", "harmful"), 0)}}. The first ones are answered before anything can be known about the one who asks. This is what own view is for.
+
+**Both together moved {{lesson("both", "moved")}} honest visitors of {{lesson("both", "honest")}}.** All of them were buyers in Juice Shop. This had not happened during development. The kept days show why. Those who buy open their basket, their address and their order: three things that are their own. On the teaching day the judge had called some of these requests "in vain", because nothing came back that had stood in the database *in the morning*: the address was a minute old. What is asked in vain teaches nothing, so no lesson had seen that buyers have three. With both lessons together, the third thing was the one too many.
+
+The judge now keeps in mind what a visitor has written down on that day. Judged again, the same five days have the same verdicts for all 555 visits, and "both" moves nobody of 1,296, for the price of 493 harmful requests answered instead of 432. That is a repair made with the answer in front of us, on the same days. The table shows what the reported run gave.
+
+## Five nights {#sec:res-grow}
+
+Here nobody teaches. Five days follow each other, and the site goes on by itself (`grow`, @sec:grow). The first day is quiet, and from the second on new kinds of attack come every day. A detector is marked on each day *before* it learns from it. Each application has {{len(read("grow_vampi")["seeds"])}} sets of new days, and the attacks come in {{read("grow_vampi")["orders"]}} different orders.
+
+**Table: Five days, one after the other** {tab:nights}
+
+{{table:nights}}
+
+![Caught on each of the days](nights)
+**Figure: Night after night.** Above all sessions that got something of others, below only those whose kind of attack was seen for the first time on that day. Nobody could have learnt the lower ones from a victim.
+
+**{{night("grows", "caught")}} of {{night("grows", "hostile")}} were caught, and {{night("grows", "moved")}} of {{night("grows", "honest")}} honest visitors moved.** The detector that never learns caught {{night("second", "caught")}}. Harmful requests that were still answered went down from {{pct(night("second", "answered"), night("second", "harmful"), 0)}} to {{pct(night("grows", "answered"), night("grows", "harmful"), 0)}}.
+
+**The difference is in the lower row.** Whoever learns only from victims needs one of each kind. On the first day of a kind such a detector caught {{pct(night("nightly", "new_caught"), night("nightly", "new"), 0)}}. The one that also attacks itself caught {{night("grows", "new_caught")}} of {{night("grows", "new")}}. All {{night("grows", "hostile") - night("grows", "caught")}} it missed are the same: visitors of memos who opened other people's files.
+
+**Remembering gained nothing here.** The detector that keeps earlier days in its memory did exactly what the one did that has only yesterday, in each of the three applications. Kinds of attack came back every day in this experiment, so there was nothing to forget. We keep the memory for sites where an attack stays away for weeks, and have not shown that it helps.
+
 ## Answer to RQ4
 
 **Nobody concerned was missing** among {{every("breach", lambda s: s.attack.people_in_truth)}} people in 54 attacks, and the judge named {{pct(every("judge", lambda s: s.of_these_named), every("judge", lambda s: s.obtained_others_data), 0)}} of the attackers without a rule about attacks. Both are bought with time and copies. And both are only as good as the log and the backup that the operator has.

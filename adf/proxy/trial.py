@@ -78,11 +78,12 @@ class Touch:
 
 def ways(plan: Plan) -> dict[str, tuple[str, str]]:
     """table -> (the column that leads towards its owner, the table it leads to). As twin._owners goes."""
-    out, waiting = {plan.identity: ("", "")}, [t for t in plan.tables.values() if t.personal and t.name != plan.identity]
+    shared = {t.name: ("", t.members) for t in plan.tables.values() if t.members}
+    out, waiting = {plan.identity: ("", ""), **shared}, [t for t in plan.tables.values() if t.personal and t.name != plan.identity and t.name not in shared]
     while ready := [t for t in waiting if any(to in out for to in t.refs.values())]:
         for t in ready:
             waiting.remove(t)
-            column = next((c for c, to in t.refs.items() if to == plan.identity), None) or next(c for c, to in t.refs.items() if to in out)
+            column = next((c for c, to in t.refs.items() if to == plan.identity), None) or next((c for c, to in t.refs.items() if to in shared), None) or next(c for c, to in t.refs.items() if to in out)
             out[t.name] = column, t.refs[column]
     return out
 
@@ -92,8 +93,10 @@ def _ranks(plan: Plan) -> list[str]:
     return [c for c in who.columns if c.lower() in _RANKS and c != who.key and c not in who.refs]
 
 
-def _pattern(words: str) -> re.Pattern:
-    return re.compile("|".join([_STAFF, *(re.escape(w.strip()) for w in words.split(",") if w.strip())]), re.I)
+def _pattern(words: str, plan: Plan) -> re.Pattern:
+    """`words` counts also where `learn` has found the role to be an ordinary one: the operator knows better."""
+    ordinary = "|".join(map(re.escape, plan.tables[plan.identity].ordinary))
+    return re.compile("|".join([*(re.escape(w.strip()) for w in words.split(",") if w.strip()), rf"(?!(?:{ordinary})$)(?:{_STAFF})" if ordinary else _STAFF]), re.I)
 
 
 def _says_staff(column: str, value: object, pattern: re.Pattern) -> bool:
@@ -102,7 +105,7 @@ def _says_staff(column: str, value: object, pattern: re.Pattern) -> bool:
 
 def staff_in(conn: sqlite3.Connection, plan: Plan, words: str = "") -> set:
     """The accounts that run the site: `is_admin` is set, or their role is called admin, staff, moderator or by one of these words."""
-    who, pattern = plan.tables[plan.identity], _pattern(words)
+    who, pattern = plan.tables[plan.identity], _pattern(words, plan)
     return {row[0] for c in _ranks(plan) for row in conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)}") if _says_staff(c, row[1], pattern)}
 
 
@@ -127,7 +130,7 @@ class Trial:
         self._kept: dict[str, list[str]] = {}       # table -> the columns that say whose a row is
         self._columns: dict[str, list[str]] = {}    # table -> those that hold something, and are not worked out
         self._install()
-        self._ranks, self._staff = _ranks(plan), _pattern(staff)
+        self._ranks, self._staff = _ranks(plan), _pattern(staff, plan)
         self._mark, self._sequence = 0, {}
         self.draws = False                          # a page was read of which each copy draws its own, such as a captcha: that is to stay as it is
         self.trusted = False                        # whoever makes this change has been let into what it touches
@@ -316,7 +319,8 @@ class Trial:
                 return None
             column, to = self._way[table]
             if not column:
-                return refs.get(self.plan.tables[table].key)
+                key = refs.get(self.plan.tables[table].key)
+                return self._first_of(to, key, before) if to else key
             key = refs.get(column)
             if key is None or to == self.plan.identity:
                 return key
@@ -331,6 +335,21 @@ class Trial:
             refs = dict(zip(columns, row, strict=True))
         return None
 
+    def _first_of(self, members: str, key: str | None, before: dict) -> str | None:
+        """Of a household the one who stands for all of them, as in twin._owners. `before`: those who were in it until this request."""
+        table, who, what = re.match(r"(\w+)\.(\w+)>(\w+)", members).groups()
+        row = self._db.execute(f"SELECT CAST({_q(who)} AS TEXT) FROM {_q(table)} WHERE CAST({_q(what)} AS TEXT) = ? ORDER BY rowid LIMIT 1", (key,)).fetchone()
+        return row[0] if row else before.get((table, "was in", key))
+
+    def _stand_for(self, keys: set[str]) -> set[str]:
+        """The ones who stand for the households of these people."""
+        out = set()
+        for table, who, what in (re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups() for t in self.plan.tables.values() if t.members):
+            for key in keys:
+                for (thing,) in self._db.execute(f"SELECT CAST({_q(what)} AS TEXT) FROM {_q(table)} WHERE CAST({_q(who)} AS TEXT) = ?", (key,)).fetchall():
+                    out.add(self._first_of(f"{table}.{who}>{what}", thing, {}))
+        return out - {None}
+
     def touched(self) -> list[Touch]:
         """What has been written down since `begin`."""
         read = lambda t, text: None if text is None else {c: v[1:] if v[:1] == "v" else None for c, v in zip(self._kept[t], text.split(_BETWEEN), strict=False)}
@@ -340,6 +359,8 @@ class Trial:
         for t, _, _, _, was, _ in rows:
             if was and t in self.plan.tables:
                 before.setdefault((t, was.get(self.plan.tables[t].key)), was)
+                for m in (m for m in (re.match(r"(\w+)\.(\w+)>(\w+)", x.members) for x in self.plan.tables.values()) if m and m[1] == t):
+                    before.setdefault((t, "was in", was.get(m[3])), was.get(m[2]))
         who, out = self.plan.tables[self.plan.identity], []
         for t, op, row, changed, was, now in rows:
             if op == "update" and not changed:
@@ -354,12 +375,19 @@ class Trial:
         notes = {k for own in through if (k := self._row(own)) is not None}
         touched = [x for x in touched if x.rank or x.op != "insert" or x.owner not in notes]
         mine = {k for own in accounts if (k := self._row(own)) is not None}
+        mine |= self._stand_for(mine)
         joined = {x.owner for x in touched if x.table == self.plan.identity and x.op == "insert"}      # what comes with a new account is that account's
         wrong = [x for x in touched if x.rank or x.owner is not None and x.owner not in mine | joined]
         wrong = [x for x in wrong if x.rank or not any(t == x.table and (page is None or page.fullmatch(path)) and (c is None or x.op == "update" and set(x.columns) <= self._declared(path, t) | {c})
                                                        for t, c, page in self._may)]
         # an account of another rank got it before this request, or it would be in `touched`
         return [] if wrong and any(map(self._staff_by, mine)) and not any(x.rank and x.owner in mine for x in wrong) else wrong
+
+    def only_theirs(self, touched: list[Touch], accounts: list[Own]) -> bool:
+        """Is every row of it in this visitor's name, and none nobody's? A code to set a new password may lie in a table that does not say whose it is."""
+        mine = {k for own in accounts if (k := self._row(own)) is not None}
+        mine |= self._stand_for(mine)
+        return bool(touched) and all(x.owner in mine and not x.rank for x in touched)
 
     def _declared(self, path: str, table: str) -> set[str]:
         """Columns of this table that everybody may change here, and the time of the change that comes with it."""

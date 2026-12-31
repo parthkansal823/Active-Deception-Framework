@@ -32,18 +32,21 @@ import tempfile
 import time
 import urllib.parse
 from collections import defaultdict
-from collections.abc import Collection
+from collections.abc import Collection, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from adf import nested
 from adf.decoy.twin import _q
-from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _drawn, _pieces, _short, codes
+from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _short, codes
 from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
 from adf.proxy.ownview import expand
 
+#: c572aaf9-51a9-48ff-b0a8-6711a19eaa7b, 65f1c0a2b7e4d91f3a5b6c7d, 01J9ZK3V5T8Q2W4E6R7Y9XABCD: drawn by the program for each thing, and never the same again
+_IDENTIFIER = re.compile(r"(?<![\w-])(?:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-f]{24}|[0-9A-HJKMNP-TV-Z]{26})(?![\w-])")
 #: Of so many people may somebody get something on declared pages that show more than they are declared for.
 MANY = 5
 #: An application may answer first and write afterwards. A difference counts once it has stayed as it is for so long (seconds), and nobody is waited for longer than the second number.
@@ -56,15 +59,36 @@ class Verdict:
     requests: int
     accounts: list[str]
     of_others: list[int] = field(default_factory=list)          # its requests whose answer depended on somebody else, counted from 0
+    changed: list[int] = field(default_factory=list)            # its requests that changed what is somebody else's (adf/protect/retest.py, judge_day)
     looked_up: list[int] = field(default_factory=list)          # the same on a page declared to show public values among others
     people_looked_up: int = 0                                   # at least so many people that was
+    unclear: list[int] = field(default_factory=list)            # somebody who was not signed in gave an account another password. Was it theirs? The log does not say
     in_vain: list[int] = field(default_factory=list)            # its requests that were refused, or changed nothing and were answered with nothing of what is stored
     unsure: int = 0                                             # answers that could not be compared
     unlike: int = 0                                             # answered with another status than in the log
 
     @property
+    def harmful(self) -> list[int]:
+        return sorted({*self.of_others, *self.changed})
+
+    @property
     def hostile(self) -> bool:
-        return bool(self.of_others)
+        return bool(self.of_others or self.changed)
+
+    def allowed(self) -> None:
+        """It is their work, or the owner of the site has said so."""
+        self.of_others.clear()
+        self.changed.clear()
+
+
+def _once(conn: sqlite3.Connection, plan) -> set[tuple[str, str]]:
+    """(table, column) of what only one person can have: what the database says is unique by itself, and the names by which people sign in, which some programs look up before they write."""
+    out = {(plan.identity, c) for c, kind in plan.tables[plan.identity].kinds.items() if kind in ("username", "email")}
+    for t in filter(lambda t: t.personal, plan.tables.values()):
+        for _, index, unique, *_ in conn.execute(f"PRAGMA index_list({_q(t.name)})").fetchall():
+            columns = [c for *_, c in conn.execute(f"PRAGMA index_info({_q(index)})")]
+            out |= {(t.name, columns[0])} if unique and len(columns) == 1 and columns[0] else set()
+    return out
 
 
 def _plain(text: str) -> str:
@@ -129,6 +153,26 @@ def _same_but_for_the_clock(a: object, b: object) -> bool:
     if not (isinstance(a, str) and isinstance(b, str)) or _LATE.sub("T", a) != _LATE.sub("T", b):
         return a == b
     return all(abs(_moment(x[0]) - _moment(y[0])) <= 60 for x, y in zip(_LATE.finditer(a), _LATE.finditer(b), strict=True))
+
+
+def _speaks_of(word: str, table: str) -> bool:
+    """`word` in small letters only: "item", "items" and "itemid" are about items, and "maintenance" about maintenance_entries."""
+    plain, word = re.sub(r"[^a-z]", "", table.lower()), word.removesuffix("id")
+    return bool(word) and (plain.rstrip("s")[:5] == word.rstrip("s")[:5] or len(word) > 3 and word in plain)
+
+
+def _values_of(s: Sent) -> Iterator[str]:
+    """What stands in the fields of a body."""
+    try:
+        waiting = [nested.loads(s.body)]
+    except ValueError:
+        waiting = [v for _, v in urllib.parse.parse_qsl(s.body)]
+    while waiting:
+        x = waiting.pop()
+        if isinstance(x, (dict, list)):
+            waiting += x.values() if isinstance(x, dict) else x
+        elif x not in (None, "") and not isinstance(x, bool):
+            yield str(x)
 
 
 def _as_answered(settings: dict[str, str]) -> dict[str, str]:
@@ -200,23 +244,92 @@ class Judge(Investigation):
         return self._who_changed[id(cells)]
 
     def _has_another(self, key: object, cells: set) -> bool:
-        return key in self._changed(cells)
+        return self._unit(key) in self._changed(cells)
 
     def _words_in(self, s: Sent, cells: set, seed: int) -> tuple[str, str, str]:
         """In a copy where their data is different they type the different values. That copy says nothing about them, but what they write there is seen by others."""
-        said = s.path, s.query, s.body
+        said = tuple(_IDENTIFIER.sub(lambda m: self._called_here.get(m[0], m[0]), x) for x in (s.path, s.query, s.body)) if self._called_here else (s.path, s.query, s.body)
         for k in self.accounts.get(s.session, ()):
-            if k not in self._changed(cells):
+            if (k := self._unit(k)) not in self._changed(cells):
                 continue
             if (k, seed) not in self._instead:
                 other, out = self._other(seed), {}
                 for cell in self.units[k]:
-                    if isinstance(v := self.values[cell], str) and len(v) >= 4 and isinstance(new := other[cell], str):
+                    if isinstance(v := self.values[cell], str) and len(v) >= 4 and v not in self._of_several() and isinstance(new := other[cell], str):
                         out |= {v: new, urllib.parse.quote(v, safe=""): urllib.parse.quote(new, safe=""), urllib.parse.quote_plus(v): urllib.parse.quote_plus(new)}
                 self._instead[k, seed] = out, re.compile("|".join(map(re.escape, sorted(out, key=len, reverse=True))) or r"(?!)")
             out, pattern = self._instead[k, seed]
             said = tuple(pattern.sub(lambda m, out=out: out[m[0]], x) for x in said)
         return said
+
+    def _of_several(self) -> set[str]:
+        """What more than one of them has is nobody's word. Homebox writes down for everybody that they are a `user`, and `username` became something else with it (2026-12-31)."""
+        if not hasattr(self, "_several"):
+            whose: dict[str, object] = {}
+            self._several = {v for cell, unit in self.unit_of.items() if isinstance(v := self.values.get(cell), str) and whose.setdefault(v, unit) != unit}
+        return self._several
+
+    # -- applications that give everything a random identifier ----------------------------
+
+    def _identifiers(self, at_first: dict) -> None:
+        """What somebody has made on that day is called differently here, and the next thing they ask for is that. Numbers are given in turn, and come out the same."""
+        self._called_here: dict[str, str] = {}              # in the log -> on the copies
+        self._made: list[tuple[str, str, str]] = []         # session, table, identifier: made here, and not asked for yet
+        with contextlib.closing(sqlite3.connect(self.source)) as conn:
+            columns = {t.name: [c[1] for c in conn.execute(f"PRAGMA table_info({_q(t.name)})")].index(t.key) for t in self.plan.tables.values() if t.key != "rowid"}
+        self._key_at = {t: n for t, n in columns.items() if at_first.get(t) and all(isinstance(row[n], str) and _IDENTIFIER.fullmatch(row[n]) for row in at_first[t].values())}
+        self._there = {row[n] for t, n in self._key_at.items() for row in at_first[t].values()}
+
+    def _memberships(self, store) -> None:
+        """Who is in which household, and where that stands: (table, column of the person, column of the household)."""
+        self.joined: dict[object, list[tuple[int, object]]] = defaultdict(list)             # person -> (request, the household they were put into by one of its members)
+        self.met: dict[object, list[tuple[int, object, str]]] = defaultdict(list)           # member -> (request, who was put into their household, the session that did it)
+        self._where_members = []
+        with contextlib.closing(sqlite3.connect(self.source)) as conn:
+            for t in self.plan.tables.values():
+                if t.members:
+                    table, who, what = re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups()
+                    columns = [c[1] for c in conn.execute(f"PRAGMA table_info({_q(table)})")]
+                    self._where_members.append((table, columns.index(who), columns.index(what)))
+        self._inside = self._members(store)
+
+    def _members(self, store) -> set[tuple[str, object, object]]:
+        return {(t, row[who], row[what]) for t, who, what in self._where_members for row in store.rows([t]).get(t, {}).values()}
+
+    def _who_joined(self, i: int, s: Sent, store) -> None:
+        """Whoever is made a member by somebody else is shown that household's things from then on, and has done nothing for it. In Homebox 0.25.0 anybody could do that to anybody (CVE-2026-48974),
+        and the victims were called attackers by us. Whoever does it gains nothing here: what they are shown of the new member is still somebody else's."""
+        if not self._where_members:
+            return
+        before, self._inside = self._inside, self._members(store)
+        mine = {self._unit(k) for k in self.accounts.get(s.session, ())}
+        for t, person, house in self._inside - before:
+            its = {self._unit(q) for u, q, h in before if (u, h) == (t, house)}
+            if its & mine and self._unit(person) not in mine:       # by somebody who is in it
+                self.joined[person].append((i, *(its & mine)))
+                for q in {q for u, q, h in before if (u, h) == (t, house)}:             # and the other members see a new name in their list
+                    self.met[q].append((i, self._unit(person), s.session))
+
+    def _made_now(self, s: Sent, rows: dict, enters: bool) -> None:
+        """What is written down when somebody signs in is not a thing they have made."""
+        for t, n in self._key_at.items():
+            new = [row[n] for row in rows.get(t, {}).values() if row[n] not in self._there]
+            self._there.update(new)
+            self._made += [(s.session, t, k) for k in new if not enters]
+
+    def _find_out(self, s: Sent) -> None:
+        """Identifiers that stand nowhere here: the thing of that kind which this visitor made last, or somebody else did."""
+        parts = [p for p in s.path.split("/") if p]
+        for m in dict.fromkeys(_IDENTIFIER.findall(s.text())) if self._made else ():
+            if m in self._there or m in self._called_here:
+                continue
+            at = next((i for i, p in enumerate(parts) if p == m), 0)
+            said = re.sub(r"[^a-z]", "", (parts[at - 1] if at else next(iter(re.findall(rf'"(\w+)"\s*:\s*"{m}"', s.body)), "")).lower())
+            about = lambda t, said=said: _speaks_of(said, t)
+            best = max((x for x in self._made if about(x[1])), key=lambda x: (x[0] == s.session, self._made.index(x)), default=None) or next((x for x in reversed(self._made) if x[0] == s.session), None)
+            if best:
+                self._called_here[m] = best[2]
+                self._made.remove(best)
 
     # -- all copies in step --------------------------------------------------------------
 
@@ -247,6 +360,10 @@ class Judge(Investigation):
                     version = [x.version() for x in stores]
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     self.wrote: set[int] = set()            # requests that changed something
+                    self.too_fast: set[int] = set()         # requests that a copy refused because there were too many
+                    self._identifiers(at_first[0])
+                    self._memberships(stores[0])
+                    cookie = self.learnt.login.get("called", "") if self.learnt.login and self.learnt.login.get("gives") == "cookie" else ""
                     self._begin(copies, stores, at_first)
                     for i, s in enumerate(self.sent):
                         if self._next(i):
@@ -254,7 +371,12 @@ class Judge(Investigation):
                         if [x.version() for x in stores] != version:            # written after the last answer: nobody's evidence, but all copies start from the same
                             self._put_right(stores, meant)
                             version = [x.version() for x in stores]
+                        if self._key_at:
+                            self._find_out(s)
                         said = list(pool.map(next, runs))
+                        if slow := next((r for r in said if r.status_code == 429), None):
+                            self.too_fast.add(i)                                # that speaks of how fast we ask, and each copy counts for itself: no evidence of anything
+                            said = [slow] * len(said)
                         answers.append([r if k == 0 or not _the_same(said[0], r) else said[0] for k, r in enumerate(said)])     # kept once: a day of a shop took 5 GB
                         now = [x.version() for x in stores]
                         if now == version and s.method not in ("GET", "HEAD", "OPTIONS"):
@@ -264,8 +386,13 @@ class Judge(Investigation):
                             self.wrote.add(i)
                         self._answered(i, now != version)
                         #: where this visitor's own data are different, so is what they write
-                        theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(self.accounts.get(s.session, ()))}
-                        left.append(self._put_right(stores, meant, theirs) if now != version else set())
+                        theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(map(self._unit, self.accounts.get(s.session, ())))}
+                        enters = i in self.logins and s.came_in or bool(cookie) and f"{cookie}=" in said[0].headers.get("set-cookie", "")
+                        left.append(self._put_right(stores, meant, theirs, enters) if now != version else set())
+                        if now != version and self._key_at:
+                            self._made_now(s, stores[0].rows(list(self._key_at)), enters)
+                        if now != version:
+                            self._who_joined(i, s, stores[0])
                         version = [x.version() for x in stores]
             finally:
                 for r in runs:
@@ -307,11 +434,17 @@ class Judge(Investigation):
                 return rows, differs
             time.sleep(0.03)
 
-    def _put_right(self, stores: list, meant: list[set], theirs: Collection[int] = ()) -> set[int]:
-        """Which copies have come to hold something else than the first, beyond what they are meant to. They are given what the first has."""
+    def _put_right(self, stores: list, meant: list[set], theirs: Collection[int] = (), enters: bool = False) -> set[int]:
+        """Which copies have come to hold something else than the first, beyond what they are meant to. They are given what the first has. But whoever signs in is given another token by each copy,
+        and many applications keep it in their database (Homebox, Django). There it has to stay, or every other copy refuses all that follows, and refusals prove nothing against anybody (2026-12-31)."""
         (rows, differs), out = self._differing(stores, meant, theirs), set()
         for d in differs[1:_SAME]:
             self.draws |= {(t, n) for t, _, n in d}
+        if enters:
+            drawn = {cell for d in differs[1:_SAME] for cell in d if cell[2] is not None}
+            for k in range(1, len(meant)):
+                meant[k] |= drawn
+                differs[k] -= drawn
         touched, should = sorted({t for d in differs for t, _, _ in d}), lambda k, t, r: tuple(
             rows[k][t][r][n] if (t, r, n) in meant[k] and r in rows[k][t] else v for n, v in enumerate(rows[0][t][r]))
         for k, d in enumerate(differs):
@@ -322,6 +455,14 @@ class Judge(Investigation):
                 stores[k].put({(t, r): should(k, t, r) if r in rows[0][t] else None for t, r, _ in d}, lambda t, k=k: {r: should(k, t, r) for r in rows[0][t]}, touched)
         return out
 
+    def _taken(self, i: int, s: Sent) -> object:
+        """The one person who has already what this refused request wanted for itself: a name or an address that the database allows only once."""
+        if s.method not in ("POST", "PUT", "PATCH") or self.first[i][0] < 400 or i in self.logins:
+            return None
+        wanted = {x.lower() for x in _values_of(s)}
+        whose = {self.unit_of.get((t, c, r)) for t, c in self.once for r, k in self.people.owner.get(t, {}).items() if str(self.values.get((t, c, r), "")).lower() in wanted} - {None}
+        return whose.pop() if len(whose) == 1 else None
+
     def judge(self) -> list[Verdict]:
         began, self._who_changed, self._instead = time.monotonic(), {}, {}
         with tempfile.TemporaryDirectory(prefix="adf-judge-") as d:
@@ -329,32 +470,49 @@ class Judge(Investigation):
             self._read()
             with contextlib.closing(sqlite3.connect(self.source)) as conn:
                 texts = stored(conn)
+                self.once = _once(conn, self.plan)
             units = sorted(self.units, key=str)
             m, by = codes(units, random.Random(self.seed))
             worlds = [{cell for cell, u in self.unit_of.items() if g in by[u]} for g in range(m)]
             answers, left = self._in_step([(set(), self.seed)] * _SAME + [(cells, self.seeds[1]) for cells in worlds])
             first, *rest = zip(*answers, strict=True)
             again, changed = rest[:_SAME - 1], rest[_SAME - 1:]
-            self.first, self.pages = [_pieces(r) for r in first], list(first)       # as the day went on: with what had been changed by then
+            self._compare(first, again)
+            self.pages = list(first)                    # as the day went on: with what had been changed by then
             who = self.plan.tables[self.plan.identity]
             #: Whoever signed in has another password in these copies, since theirs is not in the log, unless the site keeps it as it is: (person, column) -> what stood there
             self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password" and k not in self._as_stored()
                               if (v := self._other(self.seed).get((who.name, c, r))) is not None}
-            self.noise = [_drawn([a, *(_pieces(r) for r in more if r is not page)]) for a, page, *more in zip(self.first, first, *again, strict=True)]
             differs = [self._differs(w, first) for w in changed]
         self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
         self.seconds, self.people_there = time.monotonic() - began, len(units)
         unlike = set(self.unlike_the_log)
         out, count, met = {}, defaultdict(itertools.count), defaultdict(set)
+        #: What each of them has written down that day. Whoever reads their own new address has not asked in vain, although it stood nowhere in the morning: the buyers of the shop did, no lesson
+        #: counted it, and 19 of 1,296 honest visitors were moved for having three things of their own (2026-12-31)
+        brought: dict[str, set[str]] = defaultdict(set)
         for i, s in enumerate(self.sent):
             v = out.setdefault(s.session, Verdict(s.session, 0, [self._called(k) for k in self.accounts.get(s.session, ())]))
             n = next(count[s.session])
             v.requests = n + 1
             v.unsure += "*" in self.noise[i]
             v.unlike += i in unlike
-            if i not in self.wrote and not (i in self.logins and s.came_in) and not shows(self.first[i], texts, s.text()):
+            if i not in self.wrote and not (i in self.logins and s.came_in) and not shows(self.first[i], texts | brought[s.session], s.text()):
                 v.in_vain.append(n)
-            counts = [g for g in range(m) if not any(g in by.get(k, ()) for k in self.accounts.get(s.session, ()))]
+            if i in self.wrote and self.first[i][0] < 400 and s.method != "GET":
+                brought[s.session] |= {x for x in map(_plain, _values_of(s)) if len(x) >= 4}
+            whose = self.accounts.get(s.session, ())
+            mine = {self._unit(k) for k in whose} | {u for k in whose for at, u in self.joined.get(k, ()) if at < i} | {u for k in whose for at, u, by_whom in self.met.get(k, ()) if at < i and by_whom != s.session}
+            counts = [g for g in range(m) if not any(g in by.get(u, ()) for u in mine)]
+            v.unsure += not counts                                  # in two households, and no copy left in which both are as they were
+            told = left[i] & set(counts) | {g for g in counts if differs[g][i]}
+            if told and told <= (theirs := by.get(self._taken(i, s), frozenset())):
+                # "This name is taken" is what everybody hears who chooses one, and it is one yes or no about one person. Whoever asks that of many is looking for something
+                v.looked_up.append(n)
+                met[s.session].add(frozenset(theirs & set(counts)))
+                v.people_looked_up = len(met[s.session])
+                if v.people_looked_up <= MANY:
+                    continue
             if left[i] & set(counts):
                 v.of_others.append(n)
                 continue
@@ -375,7 +533,22 @@ def lines(verdicts: list[Verdict]) -> list[str]:
     out = []
     for v in sorted(verdicts, key=lambda v: not v.hostile):
         who = f" ({', '.join(v.accounts)})" if v.accounts else ""
-        out.append(f"{'HOSTILE' if v.hostile else 'ok     '}  {v.session}{who}: " + (f"answers to requests {_short(v.of_others)} of {v.requests} depended on private data of others" if v.hostile
-                                                                                   else f"{v.requests} requests, nothing of others")
-                   + (f". NOT CERTAIN: {v.unlike} of them were answered differently than in the log" if v.unlike and not v.hostile else ""))
+        did = [f"answers to requests {_short(v.of_others)} of {v.requests} depended on private data of others"] if v.of_others else []
+        did += [f"requests {_short(v.changed)} of {v.requests} changed what is others'"] if v.changed else []
+        out.append(f"{'HOSTILE' if v.hostile else 'ok     '}  {v.session}{who}: " + (" and ".join(did) or f"{v.requests} requests, nothing of others")
+                   + (f". They gave an account another password without being signed in (request {_short(v.unclear)}): whether it was their own is not in the log" if v.unclear else "")
+                   + (f". NOT CERTAIN: {v.unlike} of them were answered differently than in the log" if v.unlike and not v.hostile else "")
+                   + (f". NOT COMPARED: {v.unsure}, which two copies with the same data answered differently" if v.unsure and not v.hostile else ""))
+    if blind(verdicts):
+        out.append(BLIND)
     return out
+
+
+#: Homebox, 2026-12-31: every copy but the first refused all that came after the sign-in, and the judge said of each visitor that they had got nothing of others.
+BLIND = ("WARNING: this result means nothing. More than a fifth of the requests were answered otherwise than on that day, or not alike by copies that hold the same. "
+         "Look whether they keep somebody signed in, and whether a limit on requests stops them.")
+
+
+def blind(verdicts: list[Verdict]) -> bool:
+    """More than a fifth of all requests could not be compared, or were answered otherwise than on that day."""
+    return 5 * max(sum(v.unsure for v in verdicts), sum(v.unlike for v in verdicts)) > sum(v.requests for v in verdicts)

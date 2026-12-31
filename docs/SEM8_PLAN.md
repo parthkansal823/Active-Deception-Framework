@@ -1799,6 +1799,39 @@ So a fourth change: *somebody else's thing, with me written into it as its owner
 We had first taken the address for one that nobody knew, and tried the names of other tables in its place. That found nothing new on any of the three, and is no longer in the code.
 Reading the code again before any run showed three faults of `grow`: whoever comes in a thousand new forms could have pushed the attacks out of its memory; a first night without a better detector ended in an error; and administrators, whose work it is to see everybody, would have been moved on the next day. They are now known by the role the database gave them *in the morning*, and whoever has become one since the first night is not believed until a person says so.
 
+**The reported run** (2026-12-31, tag `sem8-eval-17`, new days 1_730_000 to 1_770_000, on which nothing had been run before; `data/eval/practise_*.json`, `data/eval/grow_*.json`). Each of the five days was the teacher once and the four others were the examination:
+
+| | As delivered, caught | Has only practised | Taught by the attackers of a day | Both | Harmful requests answered: as delivered, practised | Honest moved: practised, both |
+|---|---|---|---|---|---|---|
+| VAmPI | 180 of 480 | 480 | 480 | 480 | 1,644, 352 of 2,504 | 0, 0 of 660 |
+| memos | 0 of 420 | 396 | 420 | 420 | 7,992, 3,632 of 7,992 | 0, 0 of 1,020 |
+| Juice Shop | 420 of 660 | 660 | 660 | 660 | 1,088, 432 of 3,284 | 0, **19** of 1,296 |
+
+| A kind left out of the teaching day | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Honest, moved by the one that has practised | 0 of 165 | 15 of 255, all administrators | 0 of 324 |
+| Attack, caught when taught by the day | 105 of 120 | 60 of 105 | 150 of 165 |
+| Attack, caught when it has practised as well | 120 | 99 | 165 |
+
+Every goal of practising is met: at least 94% on each application, less than half of the harmful requests answered, nobody honest moved, 129 to 788 seconds for a night. In what is remembered after a night stands none of 705 real private values. (The word `admin`, an account of VAmPI, does, as the name of a field.)
+In a request to a copy one real address was used, which somebody had mistyped at the sign-in. It is not kept.
+
+**"Both" moved 19 honest buyers of Juice Shop, and it had moved nobody during development.** 19 of 1,296 is within the goal of 1 in 50, but the arm that knows more should not be the worse one. The reason, found on the kept days: buyers open their basket, their address and their order, three things that are their own. The judge had called the address "in vain", because it stood nowhere in the database *in the morning*, and what is asked in vain is no example. So nothing had taught that buyers have three.
+**Repaired after the run:** the judge keeps in mind what a visitor has written down that day (`brought` in `adf/protect/judge.py`). Judged again, the same days give the same verdict for each of 555 visits, and "both" moves 0 of 1,296, with 493 harmful requests answered instead of 432. These are the same days, so it is no new result.
+
+`grow`, over the same days in 20 orders of the attacks, from the second day on:
+
+| | Never learns | Learnt once | From each day alone | ... and remembers | ... and attacks itself |
+|---|---|---|---|---|---|
+| VAmPI, caught | 435 of 1,200 | 807 | 1,014 | 1,014 | **1,200** |
+| memos | 0 of 1,140 | 447 | 819 | 819 | **1,128** |
+| Juice Shop | 1,050 of 1,662 | 1,410 | 1,545 | 1,545 | **1,662** |
+| On the first day of their kind, all three | 600 of 1,560 | 792 | 936 | 936 | **1,548** |
+| Harmful requests answered | 28,751 of 36,343 | 20,278 | 13,428 | 13,428 | **7,686** |
+| Honest moved, of 14,880 | 0 | 0 | 0 | 0 | 0 |
+
+Every goal of growing is met too. **Remembering gained nothing:** in this experiment each kind of attack comes back every day, so there is nothing to forget. It stays in for attacks that stay away for longer, and that it helps there is not shown.
+
 ### Fixed in advance: the first contact with Homebox
 
 Written on 2026-12-31. Everything above was developed on VAmPI, Juice Shop, memos and a small clinic, and "new seeds" means new visitors on the same four. So one more application is met **once**, with the code of the tag `sem8-eval-17`, and nothing is changed for it before the numbers stand here.
@@ -1820,6 +1853,70 @@ What a day there looks like is written by us from its description of its own int
 | `holes` and `retest`: 0.25.0 still open, and the makers' own repair (0.26 or later) closed, for each hole that has a test | all |
 
 These goals are lower than those on the four we know, because we do not know what comes. Whatever comes out is reported, and what is then repaired for it is reported as repaired after the first contact.
+
+**What came out (2026-12-31, code of `sem8-eval-17`): it stopped with an error after 0.8 seconds.** The first goal is missed, and with it all the others, because nothing after `learn` can begin.
+`learn` was given the start command and a database with 12 people in 9 households, filled through Homebox's own interface, and no answers. It did not say what it did not understand. It ended in a Python error (`TypeError` in `adf/decoy/twin.py`, `person`).
+The reason: Homebox gives every row a random identifier (`id UUID NOT NULL`, stored as text), and the maker of invented people took a person's number for a whole number. All five applications we had met count their rows. Random identifiers are common in newer programs, so this gap is not a rare case.
+What follows was repaired **after** this contact, with Homebox in front of us, and says nothing about the next unknown application.
+
+| What it could not do | What it does now |
+|---|---|
+| People with a random identifier instead of a number | They get invented names like everybody else (`_places` in `adf/decoy/twin.py`) |
+| Passwords kept with Argon2: nobody could sign in on a copy | Known, with the package `argon2-cffi`. Checked with passwords Homebox had stored itself |
+| Addresses its script puts together (`prefix: "/api/v1"` in one place, `"/users/login"` in another) | Any `/api/v1` in quotes is tried as the beginning of the others |
+| **Things that belong to a household and not to a person** | See below |
+| What somebody makes during the day has another identifier on every copy, so nobody finds it again when the log is repeated | The next identifier in the log that stands nowhere is taken for the thing this visitor has just made (`_find_out` in `adf/protect/judge.py`) |
+| A price of 85317.0 in the database is 85317 in the answer, and was not turned back for its owner | It is |
+
+**The fourth is the one that matters, because it did not show.** With the first three repaired, `learn` said PASSED, and had declared everything a household owns to be the same for everybody: nothing of it would have been protected. A list of things refers to its household, and who is in the household stands in a third table. A course and its students look exactly the same in a database, and a course is for everybody.
+So the application is asked. Up to three people of different households open every page, and somebody who is not signed in does too. If members see these things and nobody else does, they are private to the members. On Homebox: 35 things of their own, none of others. On a small test site with teams *and* topics people follow, the teams are found private and the topics are not (`tests/test_teams.py`).
+Nothing is asked where no such table exists, and what `learn` finds out about VAmPI, memos and Juice Shop is letter for letter what it was.
+
+**Three more that did not show.** With all this repaired, the honest day was judged and nobody was named, and practice made 1,200 requests and none got anything. Both looked like good news and meant nothing.
+We asked the program itself, two people of two households on a copy of it, and four things were possible that practice had even tried. Between the request and the verdict stood three faults:
+
+| Fault | What followed |
+|---|---|
+| Homebox writes down for everybody who joins that they are an `owner`, of their household. Our list of words for staff has `owner` in it | 9 of 12 people counted as administrators, and administrators may change anything |
+| Homebox keeps who is signed in in its database. The judge gives all copies what the first one holds, the token too. So eight of nine copies refused everything after the sign-in | Refusals are alike, so nothing depended on anybody |
+| Homebox writes `user` beside every sign-in. The judge took it for that person's own word and put another one in its place, also inside of `username` | Nobody could sign in on those copies in which their own data are different |
+
+Now `learn` tells whether such a role opens anything, each copy keeps the tokens it has given, and a word that several people have belongs to nobody. A copy that answers 429 (too many requests) is no evidence either.
+**The judge had counted all along how many answers it could not compare, and printed it nowhere.** It does now, and if it is more than a fifth, it says that its result means nothing. In every judged run of VAmPI, memos and Juice Shop that number is 0 (of 1,523 requests in the reported ones), so none of the earlier results is touched.
+The small test site has all of this: teams, random identifiers, an owner of every team, sign-ins in its database. Practice finds its four holes, and nothing in the version without them.
+
+**What practice then found on Homebox 0.25.0 by itself** (739 seconds, 1,853 requests on copies, made out of 70 kinds of honest ones; written down on 2026-12-31 before we opened any of the published reports). It knew the start command, a database, and one day of honest visits. 147 requests got something, at nine addresses.
+Then we asked the program itself, with two people of two households on a copy of 0.25.0, and asked the same of the makers' later versions 0.26.2 and 0.27.1:
+
+| What practice said | On 0.25.0 itself | 0.26.2 and 0.27.1 |
+|---|---|---|
+| `POST /items/{id}/maintenance` changes what is others' | A stranger writes an entry into another household's item (201) | refused (404) |
+| `PUT /maintenance/{id}` changes | A stranger's words stand in the other household's entry (200) | refused |
+| `DELETE /maintenance/{id}` changes | The entry is gone (204) | refused |
+| `PUT /notifiers/{id}` changes | The other household's alarm has the stranger's name and is switched off (200) | refused |
+| `PUT /items/{id}` reads | Nothing is changed, but the answer is the other household's whole entry for that thing (200) | **still so in 0.26.2**, refused in 0.27.1 |
+| `PATCH /items/{id}` reads | Naming another household's place as the place of one's own thing shows its name and description (200) | refused |
+| `POST /items` reads | the same, with a new thing (201) | refused |
+| `GET /currencies` reads | **False alarm.** The program sends this list in another order each time | |
+| `PUT /users/self` reads | **Hardly a hole.** Whoever wants an address that somebody has is told that it is taken, as on every site | the same |
+
+**Seven of nine are real, and the makers have closed each of the seven.** Nobody told the tool that Homebox has holes, or where.
+
+Only then did we open the [published reports](https://github.com/sysadminsmedia/homebox/security/advisories):
+
+| Report | What it is | Found by practice? |
+|---|---|---|
+| CVE-2026-48975 | Anybody's maintenance entries can be changed and deleted | **Yes**, both |
+| CVE-2026-48976 | Anybody's notifier can be changed, and its address is shown | **Yes** |
+| GHSA-wxcf-4p4j-vhvg (17 October 2026) | `PUT` shows another household's thing. The report says since 0.26.0. In our run 0.25.0 does it too, at its older address | **Yes** |
+| CVE-2026-48974 | Anybody can be made a member of one's household, without being asked | No. Nobody added a member that day, and practice varies what honest visitors do |
+| CVE-2026-48826 | Any member may delete all that the household owns | No, for the same reason, and because it happens inside of one household |
+| GHSA-jm28-2xm3-m6m5 | A member may rename or delete the household and turn out its owner | No. For our tool a household is one person |
+| none that we found | A stranger writes maintenance entries into another household's thing; a place of another household is shown to whoever names it (two requests) | **Yes**, and closed in 0.26.2 |
+
+So practice found three of the five published ways to other households' data in 0.25.0, and two that no report names. The other reports are about other kinds of faults (scripts in uploads, requests to inner networks, limits), which it does not look for.
+
+The two others were faults of the judge, and they would have hurt honest people: whoever chose an address that somebody has was an attacker. Now a list that comes in another order on copies with the same data is compared by what is in it, and "this is taken" counts like a page on which one may look people up: up to five people are no attack.
 
 ## 7. Paper outline
 

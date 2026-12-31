@@ -99,8 +99,8 @@ class Lesson:
         return [*out, f"On sessions it had not learnt from: {caught}."]
 
 
-def verdicts_on(sent: Iterable[Sent], verdicts: Iterable[Verdict], which: str = "of_others") -> dict[str, set[str]]:
-    """Session -> the times of its requests that obtained data of others (or that were `in_vain`). A session nobody judged is not in it."""
+def verdicts_on(sent: Iterable[Sent], verdicts: Iterable[Verdict], which: str = "harmful") -> dict[str, set[str]]:
+    """Session -> the times of its requests that obtained or changed data of others (or that were `in_vain`). A session nobody judged is not in it."""
     by = defaultdict(list)
     for s in sent:
         by[s.session].append(s.at)

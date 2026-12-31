@@ -43,7 +43,7 @@ import httpx
 
 from adf.decoy import let_in, stored_password, twin
 from adf.decoy.credential import honey_password
-from adf.decoy.twin import Plan, _q
+from adf.decoy.twin import _q
 from adf.protect.learn import _JWT, _LATE, Browser, Learnt, People, make_twin
 from adf.protect.site import Copy, Site, free_ports
 
@@ -55,6 +55,7 @@ _ALONE = 10
 #: Copies with the same data. What differs between them says nothing about anybody.
 _SAME = 3
 _WORDS = re.compile(r"[^\w@.+/=-]+")
+_NTH = re.compile(r"\[(\d+)\]")
 #: Notes of the proxy on a request the application did not answer, or whose answer was not shown.
 _WITH_DECOY = ("b3_static", "b4_full", "b5_fixed")
 BY_LINK = "a link from another site"             # adf/proxy/proxy.py
@@ -169,7 +170,7 @@ def _pieces(r: httpx.Response) -> tuple[int, dict[str, list[str]]]:
 
 def _drawn(answers: list[tuple[int, dict]]) -> set[str]:
     """Fields that differ although everybody has the same data: each copy draws them for itself, a number or a time. In every entry of a list, not only where it was seen."""
-    return {"*" if at == "*" else re.sub(r"\[\d+\]", "[]", at) for b in answers[1:] for at, *_ in _where(answers[0], b)}
+    return {"*" if at == "*" else _NTH.sub("[]", at) for b in answers[1:] for at, *_ in _where(answers[0], b)}
 
 
 def _where(a: tuple[int, dict], b: tuple[int, dict]) -> set[tuple]:
@@ -177,6 +178,29 @@ def _where(a: tuple[int, dict], b: tuple[int, dict]) -> set[tuple]:
     if a[0] != b[0] or a[1].keys() != b[1].keys():
         return {("*",)}
     return {(at, k) for at, one in a[1].items() for k in (range(len(one)) if len(one) == len(b[1][at]) else ["*"]) if k == "*" or one[k] != b[1][at][k]}
+
+
+def _lists(there: dict[str, list[str]]) -> dict[str, dict[int, dict[str, list[str]]]]:
+    """Every list in an answer: where it stands -> number of the entry -> what is in it."""
+    out: dict = defaultdict(lambda: defaultdict(dict))
+    for at, words in there.items():
+        for m in _NTH.finditer(at):
+            out[at[:m.start()]][int(m[1])][at[m.end():]] = words
+    return out
+
+
+def _shuffled(answers: list[tuple[int, dict]]) -> set[str]:
+    """Lists that hold the same in every copy, each time in another order: a program that goes through a map does so (the currencies of Homebox). Such a list is compared by what is in it. Elsewhere
+    the order counts, since an injection can make it tell something."""
+    whole = [{at: [sorted(x[i].items()) for i in sorted(x)] for at, x in _lists(there).items()} for _, there in answers]
+    return {_NTH.sub("[]", at) for b in whole[1:] for at, x in whole[0].items() if at in b and x != b[at] and sorted(x) == sorted(b[at])}
+
+
+def _in_order(answer: tuple[int, dict], loose: set[str]) -> tuple[int, dict]:
+    if not loose:
+        return answer
+    place = {at: {i: n for n, i in enumerate(sorted(x, key=lambda i: sorted(x[i].items())))} for at, x in _lists(answer[1]).items() if _NTH.sub("[]", at) in loose}
+    return answer[0], {_NTH.sub(lambda m, at=at: f"[{place[at[:m.start()]][int(m[1])]}]" if at[:m.start()] in place else m[0], at): words for at, words in answer[1].items()}
 
 
 # -- telling many people apart with few copies -----------------------------------------
@@ -300,7 +324,7 @@ class Investigation:
                 self._investigate(report)
             else:                                   # nothing was answered, so nothing has left
                 report.complete = True
-            report.called = {k: self._called(k) for k in report.outside}
+            report.called = {k: self._all_of(k) for k in report.outside}
         report.copies, report.seconds = self.copies, time.monotonic() - began
         return report
 
@@ -318,6 +342,8 @@ class Investigation:
         self.people = People(self.source, self.plan, self.seed)
         login, who = self.learnt.login, self.plan.tables[self.plan.identity]
         with contextlib.closing(sqlite3.connect(self.source)) as conn:
+            #: person -> who stands for everybody of their household. What a family owns is nobody's secret from one of them
+            self.stands_for = twin.households(conn, self.plan)
             self.names = {key: [str(v) for v in values if v not in (None, "")] for key, *values in
                           conn.execute(f"SELECT {', '.join(map(_q, [who.key, *(c for c, k in who.kinds.items() if k in ('username', 'email'))]))} FROM {_q(who.name)}")}
             by_name = {n.lower(): k for k, names in self.names.items() for n in names}
@@ -339,11 +365,14 @@ class Investigation:
         secret = lambda v: isinstance(v, bytes) or str(v) not in known and not (len(str(v)) >= 5 and (str(v) in typed or str(v) in public))
         self.units: dict[object, set[Cell]] = defaultdict(set)
         for cell, v in values.items():
-            person = self.people.owner.get(cell[0], {}).get(cell[2])
-            if person not in self.own and secret(v):
+            person = self._unit(self.people.owner.get(cell[0], {}).get(cell[2]))
+            if person not in map(self._unit, self.own) and secret(v):
                 self.units[person if person is not None else f"rows of {cell[0]} that belong to nobody"].add(cell)
         self.unit_of = {cell: u for u, cells in self.units.items() for cell in cells}
         self.values = values
+
+    def _unit(self, person: object) -> object:
+        return self.stands_for.get(person, person)
 
     def _typed(self) -> str:
         return "\n".join(s.text() for s in self.sent)
@@ -373,6 +402,10 @@ class Investigation:
 
     def _called(self, key) -> str:
         return " / ".join(self.names.get(key) or [str(key)])
+
+    def _all_of(self, unit) -> str:
+        """Everybody of a household: what was read is no less the second one's than the first one's."""
+        return " and ".join([self._called(unit), *(self._called(k) for k, first in self.stands_for.items() if first == unit and k != unit)])
 
     def _public_text(self, conn: sqlite3.Connection) -> str:
         """What stands in the tables of nobody: a name in the description of an article is no secret."""
@@ -555,8 +588,7 @@ class Investigation:
         first, *again = (answers := self._worlds([(set(), self.seed)] * _SAME + [(everybody, s) for s in self.seeds]))[:_SAME]
         changed = answers[_SAME:]
         report.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
-        self.first = [_pieces(r) for r in first]
-        self.noise = [_drawn([a, *map(_pieces, more)]) for a, *more in zip(self.first, *again, strict=True)]
+        self._compare(first, again)
         report.unsteady = [i for i, n in enumerate(self.noise) if n]
         differs = {s: self._differs(w) for s, w in zip(self.seeds, changed, strict=True)}
         found = self._readable(first, changed, report)
@@ -600,11 +632,21 @@ class Investigation:
         worlds = self._worlds([(c, seed) for c in cells.values()])
         return {u: {i for i, x in enumerate(self._differs(w)) if x} for u, w in zip(cells, worlds, strict=True)}
 
+    def _compare(self, first: Iterable[httpx.Response], again: Iterable[Iterable[httpx.Response]]) -> None:
+        """What copies with the same data answered: the first of them, and in which places the others differ from it."""
+        self.first, self.noise, self.loose = [], [], []
+        for page, *more in zip(first, *again, strict=True):
+            same = [_pieces(page), *(_pieces(r) for r in more if r is not page)]
+            self.loose.append(loose := _shuffled(same))
+            same = [_in_order(a, loose) for a in same]
+            self.first.append(same[0])
+            self.noise.append(_drawn(same))
+
     def _differs(self, answers: list[httpx.Response], pages: Iterable[httpx.Response] = ()) -> list[set[tuple]]:
         """`pages`: those of the first copy. Whoever holds one answer for both has compared them already."""
         out = []
-        for a, r, noise, page in zip(self.first, answers, self.noise, pages or [None] * len(answers), strict=True):
-            out.append(set() if "*" in noise or r is page else {p for p in _where(a, _pieces(r)) if re.sub(r"\[\d+\]", "[]", p[0]) not in noise})
+        for a, r, noise, loose, page in zip(self.first, answers, self.noise, self.loose, pages or [None] * len(answers), strict=True):
+            out.append(set() if "*" in noise or r is page else {p for p in _where(a, _in_order(_pieces(r), loose)) if _NTH.sub("[]", p[0]) not in noise})
         return out
 
     def _readable(self, first, changed, report: Breach) -> dict[object, dict[str, list[int]]]:
@@ -639,7 +681,7 @@ class Investigation:
             for place, at in self.shared.get(u, {}).items():
                 if seen := theirs & set(at):
                     found[u][place] += seen
-        people = {u: Person(u, self._called(u), {p: sorted(set(at)) for p, at in found.get(u, {}).items()}, certain=u in sure) for u in sorted(sure | possible, key=str)}
+        people = {u: Person(u, self._all_of(u), {p: sorted(set(at)) for p, at in found.get(u, {}).items()}, certain=u in sure) for u in sorted(sure | possible, key=str)}
         if hidden := [p for p in people.values() if not p.plain]:
             cells = {c for p in hidden for c in self.units[p.key]}
             columns = sorted({f"{t}.{c}" for t, c, _ in cells})

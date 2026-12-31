@@ -44,9 +44,10 @@ import numpy as np
 from adf import nested
 from adf.features.taught import _SECRET, Taught, kind_of
 from adf.protect.breach import Sent, from_log
-from adf.protect.judge import Judge
 from adf.protect.learn import Learnt
+from adf.protect.lock import Locksmith, keep_locks
 from adf.protect.practise import Practice, Sparring
+from adf.protect.retest import judge_day
 from adf.protect.site import Site
 from adf.protect.teach import About, Lesson, Visit, about, first_moved, learn, read, save, site_dialect, verdicts_on, visits
 from adf.proxy.trial import staff_in
@@ -269,7 +270,7 @@ def begin(now: Site, folder: Path) -> None:
 
 
 def tonight(site: Site, now: Site, learnt: Learnt, folder: Path, logs: Iterable[Path], *, seed: int, settings: dict[str, str] | None = None, not_hostile: Iterable[str] = (), practise: bool = True,
-            staff_words: str = "", accept_staff: bool = False, say=print) -> Night | None:
+            staff_words: str = "", accept_staff: bool = False, may: str = "", locks: bool = False, say=print) -> Night | None:
     """One night, with everything it reads and writes. `site` has the data as they were when the log begins, `now` as they are."""
     folder.mkdir(parents=True, exist_ok=True)
     folder.chmod(0o700)
@@ -282,9 +283,10 @@ def tonight(site: Site, now: Site, learnt: Learnt, folder: Path, logs: Iterable[
             say("Nobody was there.")
             return None
         with ThreadPoolExecutor(2) as pool:
-            judge = Judge(site, learnt, sent, seed=seed, settings=settings)
+            judge = judge_day(site, learnt, sent, seed=seed, settings=settings, may=may, staff=staff_words)
             judging = pool.submit(judge.judge)
-            sparring = pool.submit(lambda: Sparring(site, learnt, everybody(), Path(d) / "practice", seed=seed + 1, settings=settings, not_hostile=not_hostile, say=say).practise(dialect)) if practise else None
+            partner = (Locksmith if locks else Sparring)(site, learnt, everybody(), Path(d) / "practice", seed=seed + 1, settings=settings, not_hostile=not_hostile, may=may, staff=staff_words, say=say)
+            sparring = pool.submit(lambda: partner.practise(dialect)) if practise else None
             verdicts, own = judging.result(), sparring.result() if sparring else Practice()
         site.snapshot(Path(d) / "then.sqlite")
         with contextlib.closing(sqlite3.connect(Path(d) / "then.sqlite")) as conn:
@@ -293,7 +295,7 @@ def tonight(site: Site, now: Site, learnt: Learnt, folder: Path, logs: Iterable[
         whose = {v.session: set(judge.accounts.get(v.session, ())) for v in verdicts}
         for v in verdicts:                                              # it is their work to see everybody
             if v.session in set(not_hostile) or whose[v.session] & (staff - new):
-                v.of_others.clear()
+                v.allowed()
         verdicts = [v for v in verdicts if not whose[v.session] & new]  # and from these nothing is learnt either way
         looked, vain = {(s.session, s.at) for s in sent}, verdicts_on(sent, verdicts, "in_vain")
         for r in records:                                               # what only the decoy answered is an example of nothing
@@ -305,6 +307,8 @@ def tonight(site: Site, now: Site, learnt: Learnt, folder: Path, logs: Iterable[
         out.practice = own.lines() if practise else []
         out.new_staff = len(new)
         put(out.lesson, folder / "taught.json")
+        if locks and practise:
+            out.practice += keep_locks(partner, folder).lines()
         memory.save(folder / "memory.json")
         if not now.server:
             _kept(Path(d) / "now.sqlite", folder / "then.sqlite")

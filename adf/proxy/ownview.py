@@ -87,6 +87,7 @@ from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
 from adf.proxy import graphql, multipart
 from adf.proxy.shared import Members, Shared
+from adf.proxy.newborn import Newborn
 from adf.proxy.trial import Trial
 
 _READS = {"GET", "HEAD", "OPTIONS"}
@@ -100,6 +101,14 @@ def _json(answer: httpx.Response | httpx.HTTPError):
         return answer.json() if "json" in answer.headers.get("content-type", "") else None
     except (ValueError, RecursionError):
         return None
+
+
+def _with_text(answer: httpx.Response, text: str, header=None) -> httpx.Response:
+    if text == answer.text and header is None:
+        return answer
+    headers = [(k, header(v) if header and k.lower() == "location" else v) for k, v in answer.headers.multi_items() if k.lower() not in ("content-length", "content-encoding", "transfer-encoding")]
+    content = answer.content if text == answer.text else text.encode(answer.charset_encoding or "utf-8", "replace")
+    return httpx.Response(answer.status_code, headers=headers, content=content, request=answer.request)
 
 
 def _said(wrong: list) -> str:
@@ -116,6 +125,15 @@ def _differing(twin, real, name: str = ""):
             yield from _differing(a, b, name)
     elif type(twin) is type(real) and twin != real and not isinstance(twin, (dict, list)):
         yield name, twin, real
+
+
+def _places(answer, at: tuple = ("",)) -> dict[tuple, object]:
+    """Where in an answer -> what stands there. The last part of a place is the name of the field."""
+    if isinstance(answer, dict):
+        return {k: v for name, x in answer.items() for k, v in _places(x, (*at, str(name))).items()}
+    if isinstance(answer, list):
+        return {k: v for n, x in enumerate(answer) for k, v in _places(x, (*at[:-1], str(n), at[-1])).items()}
+    return {at: answer}
 
 
 def expand(pages: str) -> list[str]:
@@ -158,6 +176,8 @@ class OwnView:
             self._copies["trial"] = self.tried_on = tried
             self.trial = Trial(str(get("trial_database", "") or ""), proxy.twin.plan, str(get("live_database", "") or ""), may=str(get("may_change", "") or ""), members=str(get("member_rows", "") or ""),
                                staff=str(get("staff_words", "") or ""))
+        #: Sessions that lie in the database come to the trial copy with everything else it takes over, so there the application's own token is good. Signed ones do not. Found out at the first refusal.
+        self.same_tokens = False
         self.seconds = float(get("public_seconds", 300))
         self._shows: dict[str, set[str]] = {}               # page -> the fields that are public, none named: all
         for page in expand(str(get("public_pages", "") or "")):
@@ -183,6 +203,8 @@ class OwnView:
         self.names, self.outside = _list(str(get("name_pages", "") or "")), _list(str(get("outside_pages", "") or ""))
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
         self.since = Since(proxy.twin.folder, proxy.twin)
+        self.born = Newborn(proxy.twin.folder / "twin.sqlite", proxy.twin.plan, self.since.note_born, self.since.born())
+        self._called = {upstream: copy for copy, upstream in reversed(self._copies.items())}        # "view" if it is the decoy as well
         # found now and once, by the account and not by its name: somebody could call themselves so later
         named = _list(str(get("assistants", "") or ""))
         self.assistants = {own.ref for own in proxy.twin.people() if not own.names.keys().isdisjoint(named) and own.ref}
@@ -222,7 +244,11 @@ class OwnView:
 
     def speaker(self, request: Request, state) -> Own | None:
         """Whose is what this request types: of the account signed in last, or of the person an assistant asks for, if that is somebody."""
-        return state.served if self.proxy.sessions.customer(request) else state.accounts[-1] if state.accounts else None
+        if self.proxy.sessions.customer(request):
+            return state.served
+        # Signed out, and somebody else sits at the same browser: who joined then was taken for the one before, who got their name and password (Homebox, 2026-12-31)
+        signed_out = self.proxy.sessions.app_cookie and not self.proxy.sessions.carried(request) and not self.keys_in(request)
+        return state.accounts[-1] if state.accounts and not signed_out else None
 
     def _with_the_rights_of(self, request: Request, state, accounts: list[Own]) -> tuple[list[Own], list[Own]]:
         """(whose things may be changed, through whose account). An assistant may do for a person what that person may do."""
@@ -329,7 +355,8 @@ class OwnView:
             if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired):
                 async with self._alone():
                     return await self._paired(request, body, state)
-            return await p._forward(request, body, self.upstream, state), ""
+            answer = await p._forward(request, body, self.upstream, state)
+            return await self._explained(request, body, state, answer) if self.born.needed else answer, ""
         if p.closed and time.monotonic() < p._decoy_down_until:     # reading goes on asking the twin, and opens this again
             raise httpx.ConnectError("the twin did not answer a moment ago and would miss this change, so nobody makes it")
         if p.dialect.login_path and path == p.dialect.login_path:
@@ -341,6 +368,27 @@ class OwnView:
                 return await self._sign_in(request, body, state, own)
         async with self._alone():
             return await self._change(request, body, state, text or request.url.query)
+
+    async def _explained(self, request: Request, body: bytes, state, answer: httpx.Response) -> httpx.Response:
+        """A new row that came with something else, a household with its first member, has identifiers here that the application does not know. It is asked for the same page,
+        by the visitor's own session and only in words that cannot be an attack. Nobody is shown what it says: the two pages are laid side by side, and tell which is which."""
+        p = self.proxy
+        if not (request.method == "GET" and state.accounts and answer.status_code == 200 and _json(answer) is not None and self.born.may_ask(request.url.path, request.url.query)):
+            return answer
+        if not (strange := await asyncio.to_thread(self.born.strange, answer.text)):
+            return answer
+        others = [u for u in dict.fromkeys((p.target_upstream, p.decoy_upstream)) if u != self.upstream]
+        got = await asyncio.gather(*(p._forward(request, body, u, state) for u in others), return_exceptions=True)
+        real = got[0]
+        if not isinstance(real, httpx.Response) or real.status_code != 200 or _json(real) is None:
+            self.born.in_vain(strange)
+            return answer
+        for upstream, other in ((self.upstream, answer), *zip(others[1:], got[1:], strict=True)):
+            if isinstance(other, httpx.Response) and _json(other) is not None:
+                await asyncio.to_thread(self.born.note, self._called[upstream], _json(other), _json(real))
+        text = self.born.for_visitor(self._called[self.upstream], answer.text)
+        self.born.in_vain({x for x in strange if x in text})
+        return _with_text(answer, text)
 
     def _alone(self) -> contextlib.AbstractAsyncContextManager:
         """With a trial copy one change is made after the other, or what one visitor touched would be held against another."""
@@ -363,7 +411,13 @@ class OwnView:
             await asyncio.to_thread(trial.wait)
             return trial.not_theirs(await asyncio.to_thread(trial.touched), accounts, path, through)
         answer = await ask()
+        if answer.status_code in (401, 403) and not self.same_tokens and state.twin_tokens.get(self.tried_on) and not await asyncio.to_thread(trial.touched):
+            self.same_tokens, before = True, answer
+            answer = await ask()
+            if answer.status_code in (401, 403):
+                self.same_tokens, answer = False, before
         wrong = await looked_at()
+        request.state.adf_only_theirs = not wrong and self.born.needed and trial.only_theirs(await asyncio.to_thread(trial.touched), accounts)
         if wrong and self.holds:
             await asyncio.to_thread(trial.take_back)
             if trial.let_in(wrong, accounts):
@@ -463,7 +517,7 @@ class OwnView:
                 request.state.adf_taken = taken
             else:
                 refused = set()
-        given = refused | {(name, v) for v, (_, name) in state.paired_on.items()}
+        given = refused | {(name, v) for v, (_, name) in state.paired_on.items()} | ({(n, v) for n, v in _fields(text) if self.born.explains(v)} if self.born.needed else set())
         new, answers = p.twin.learn(account or state.own, text, given), []
         real, twin = await self._everywhere(request, body, state, answers, first, tried)
         too_late = await self._settle(real, request, state, [*state.accounts, *state.made], what)
@@ -488,6 +542,8 @@ class OwnView:
                     if name.lower() in self.keys:
                         keys.append(true)
                         p.twin.can_enter(account or named or new, true)
+            if by_twin and account is not None and getattr(request.state, "adf_only_theirs", False):
+                self._codes(account, answers, agreed)
             files = {_sha(b): _sha(a) for (_, a), (_, b) in self.files(request, body, state).items() if a}
             await asyncio.to_thread(self.since.note, account or state.own, account or named, new, by_twin=by_twin, drawn=agreed, keys=tuple(keys), files=files)
             if joins and by_twin and p.sessions.issued(real.headers.get_list("set-cookie"), real.content):
@@ -499,6 +555,14 @@ class OwnView:
             touched = {request.url.path, *above, *(page for value, (page, _) in state.paired_on.items() if value in text)}
             if touched & self._open:
                 await self._read([page for page in self.pages if page in touched])
+            if self.born.needed:
+                for upstream, other in answers[1:]:
+                    if isinstance(other, httpx.Response) and other.status_code < 400 and upstream != self.tried_on:         # the trial copy takes over the application's
+                        await asyncio.to_thread(self.born.note, self._called[upstream], _json(other), _json(real))
+                        await asyncio.to_thread(self.born.note_address, self._called[upstream], other.headers.get("location", ""), real.headers.get("location", ""))
+                if by_twin:
+                    twin = _with_text(twin, self.born.for_visitor(self._called[self.upstream], twin.text), lambda v: self.born.for_visitor(self._called[self.upstream], v))
+                    answers[1:] = [(u, _with_text(other, self.born.for_visitor(self._called[u], other.text)) if isinstance(other, httpx.Response) else other) for u, other in answers[1:]]
         if isinstance(twin, httpx.HTTPError):
             if p.closed:
                 return httpx.Response(real.status_code, json={}), "decoy unreachable: closed. The change is made, its answer is not shown"
@@ -517,6 +581,20 @@ class OwnView:
             return twin, ""
         return (httpx.Response(real.status_code, json={}),
                 f"the copies disagree: {real.status_code} real, {twin.status_code} twin" + (f". {too_late}" if too_late else ""))
+
+    def _codes(self, account: Own, answers: list, agreed: dict) -> None:
+        """A code that was drawn just now for this visitor, such as an invitation. See adf/proxy/newborn.py, at the end of its first lines."""
+        said = {u: _places(_json(a)) for u, a in answers}
+        real, tried = said[self.proxy.target_upstream], said.get(self.tried_on, {})
+        for place, true in real.items():
+            theirs = said[self.upstream].get(place)
+            if not self.born.is_code(place[-1], true, theirs) or not self.born.is_code(place[-1], true, tried.get(place)):
+                continue
+            self.proxy.twin._pair(account, true, theirs)
+            agreed[theirs] = true
+            for upstream, copy in self._called.items():
+                if upstream != self.tried_on and self.born.is_code(place[-1], true, other := said.get(upstream, {}).get(place)):
+                    self.born.note_code(copy, true, other)
 
     async def _settle(self, real, request: Request, state, accounts: list[Own], what: str) -> str:
         """What the application has not made is not made in the trial copy either. Returns a remark if the copy has touched something of others only now: the application has done it too."""

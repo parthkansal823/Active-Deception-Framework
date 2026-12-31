@@ -14,7 +14,7 @@
 | `grow` | log | a detector that has learnt from the day and from attacking the site on copies, and what it remembers | no |
 | `day` | log, backup | one page of all that | no |
 | `trace` | a file, log, backup | whose data it is, and who had it | no |
-| `holes` | log, backup | tests made of the attacks, with invented people only | no |
+| `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
 **Table: Options of `serve`** {tab:options}

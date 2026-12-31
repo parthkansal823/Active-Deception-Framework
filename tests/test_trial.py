@@ -4,6 +4,7 @@ Changes are tried on a copy first (adf/proxy/trial.py): is it seen whose rows a 
 
 from __future__ import annotations
 
+import contextlib
 import shutil
 import sqlite3
 
@@ -152,6 +153,20 @@ def test_somebody_who_joined_later_is_known_by_name(site):
     new = _of(name="new")
     assert site("INSERT INTO notes (user_id, body) VALUES (5, 'mine')", new) == ([], True)
     assert site("UPDATE notes SET body = 'x' WHERE id = 1", new)[0]
+
+
+@pytest.mark.parametrize("sql, theirs", [("INSERT INTO notes (user_id, body) VALUES (2, 'mine')", True), ("INSERT INTO notes (user_id, body) VALUES (3, 'bens')", False), ("SELECT 1", False),
+                                         ("INSERT INTO prices VALUES (2, 1.0)", False), ("INSERT INTO notes (user_id, body) VALUES (2, 'mine'); INSERT INTO prices VALUES (2, 1.0)", False)])
+def test_a_code_is_told_only_if_every_row_is_theirs_and_none_nobodys(tmp_path, sql, theirs):
+    """A code to set a new password may stand in a table that does not say for whom it is. Told to whoever asked, it opens somebody else's account."""
+    for name in ("copy", "live"):
+        with contextlib.closing(sqlite3.connect(tmp_path / f"{name}.sqlite")) as conn:
+            conn.executescript(SCHEMA)
+    trial = Trial(str(tmp_path / "copy.sqlite"), _plan(), str(tmp_path / "live.sqlite"))
+    trial.begin()
+    with contextlib.closing(sqlite3.connect(tmp_path / "copy.sqlite")) as conn:
+        conn.executescript(sql)
+    assert trial.only_theirs(trial.touched(), [ANA]) is theirs
 
 
 def test_what_a_person_has_declared(site):

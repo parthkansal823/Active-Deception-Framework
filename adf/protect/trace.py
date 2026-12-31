@@ -153,6 +153,7 @@ class Known:
     called: dict
     files: dict[str, Piece] = field(default_factory=dict)       # what somebody has uploaded, by its hash
     open: dict[str, set[Piece]] = field(default_factory=dict)   # what one page or another shows to everybody. No secret, but own view invents it everywhere else
+    stands_for: dict = field(default_factory=dict)              # person -> the one of their household to whom its things are counted
 
     @property
     def called_so(self) -> set[str]:
@@ -170,9 +171,9 @@ class Known:
         open_ = defaultdict(set)
         for (t, c, row), v in x.values.items():
             if (t, c, row) not in x.unit_of and x.plan.tables[t].kinds[c] != "path" and not isinstance(v, bytes) and (who := x.people.owner.get(t, {}).get(row)) is not None:
-                open_[str(v)].add((who, f"{t}.{c}"))
+                open_[str(v)].add((x._unit(who), f"{t}.{c}"))
         return cls({v: whose for v, whose in of.items() if whose}, {k: x._called(k) for k in {k for whose in of.values() for k, _ in whose} | x.names.keys()},
-                   {_sha(content): (x.unit_of[c], f"{c[0]}.{c[1]}") for content, c in x.people.files.items() if c in x.unit_of}, dict(open_))
+                   {_sha(content): (x.unit_of[c], f"{c[0]}.{c[1]}") for content, c in x.people.files.items() if c in x.unit_of}, dict(open_), x.stands_for)
 
 
 def _finder(of: dict[str, set[Piece]]) -> Callable[[str], list[set[Piece]]]:
@@ -311,7 +312,7 @@ def visitors(site: Site, learnt: Learnt, sent: list[Sent], known: Known, *, seed
         seen = {p for whose in _values_in(said, stood) for p in whose}
         got = {p for x in b.people for c in x.plain if (p := (x.key, c)) in seen or p not in of_text or guarded}        # what was invented for this place has nothing to do with what stands there
         got |= {p for x in b.people for c, at in [*x.hidden_in.items(), *b.more.items()] for p in [(x.key, c)] if not guarded or p not in public or any(not real_there(by[v.session][i].path, p) for i in at)} | {(k, c) for k, columns in b.outside.items() for c in columns}
-        own = {k for k, name in known.called.items() if name in b.own}
+        own = {known.stands_for.get(k, k) for k, name in known.called.items() if name in b.own}
         all_of = own | {p.key for p in b.people if p.hidden and not p.hidden_in}
         out.append(Visitor(v.session, by[v.session][0].at, by[v.session][-1].at, v.accounts, got, all_of, own, guarded))
     return out, len(hostile) - len(found)

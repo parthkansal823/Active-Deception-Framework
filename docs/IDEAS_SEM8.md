@@ -276,7 +276,8 @@ Goals, first contact and the reported run are in [SEM8_PLAN.md](SEM8_PLAN.md), r
 The judge needs no attacker, only requests. So at night the system makes them itself, on copies with invented people, out of what honest visitors asked that day, and what gets something teaches the detector before anybody has come. It marks itself before it learns, remembers shapes of visits with nobody in them, forgets holes that have been closed, and keeps the old detector if the new one is no better.
 Goals and runs are in [SEM8_PLAN.md](SEM8_PLAN.md), related work in [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.
 
-*What it makes possible, and is not built:* everything `practise` finds is a hole that nobody has used yet. With `holes` it could become a test, with 5c a repair, and `retest` could say whether the repair holds. Then a site would find, prove and close its holes with a person only at the end, who says yes.
+*What it makes possible, built on 2026-12-31 as well:* everything `practise` finds is a hole that nobody has used yet. `holes --practise` makes a test of each, and `retest` says whether a repair holds. In Homebox, met last, it named seven, all real, three of them in published reports ([SEM8_PLAN.md](SEM8_PLAN.md)).
+*Not built:* the step between, where a language model writes the repair (5c) and is sent back until the test holds. Then a site would find, prove and close its holes with a person only at the end, who says yes.
 
 ### Evidence from outside
 

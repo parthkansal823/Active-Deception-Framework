@@ -11,6 +11,8 @@ Protect a website with own view, without describing it first.
 `day` does these three for a whole log and writes one page about it.
 `grow` lets it learn by itself, every night: it attacks the site on copies, so nobody has to be attacked first. `serve --grow 24` does it while it serves.
 `holes` makes tests out of what attackers did, with invented people in them. `retest` tries a repaired version of the application with them.
+`holes --practise` does not wait for an attacker: it looks for holes on copies of the site, out of what honest visitors asked, and makes the same tests of what it finds.
+`lock` closes what practice finds: from then on the proxy asks whose a thing is, where the program forgets to. `serve --only-locks` needs no copy of the site.
 `trace` takes a file that was found somewhere and says which visitor had what is in it.
 `watch` stands in front of the real one, changes nothing and writes everything down for these.
 `serve` stands in front of the real one and protects it. The folder of the site holds real private data while it serves: protect it like the database.
@@ -35,17 +37,20 @@ from adf.protect.breach import caught, from_log, investigate
 from adf.protect.check import Trial
 from adf.protect.day import MOST, look, page
 from adf.protect.grow import begin, begun, put, tonight
-from adf.protect.judge import Judge, lines
+from adf.protect.judge import lines
 from adf.protect.learn import Learner, Learnt, make_twin
+from adf.protect.lock import Locksmith, keep_locks
 from adf.protect.mix import choose
-from adf.protect.retest import Maker
+from adf.protect.practise import OwnHoles
+from adf.protect.retest import Maker, judge_day
 from adf.protect.retest import retest as try_again
-from adf.protect.serve import protected, start_proxy, watching
+from adf.protect.serve import locked, protected, start_proxy, watching
 from adf.protect.site import Site
 from adf.protect.teach import Lesson, about_sites, read, save, site_dialect, verdicts_on, visits
 from adf.protect.teach import teach as learn_from
 from adf.protect.trace import Known, read_leak, remember, settle, there_for
 from adf.protect.trace import look as look_into
+from adf.proxy.locks import save as save_locks
 
 
 def logs_of(args) -> list[Path]:
@@ -123,7 +128,57 @@ def check(args, site: Site | None = None, learnt: Learnt | None = None, folder: 
     return 0 if report.passed else 1
 
 
+def lock(args) -> int:
+    """Attack the site on copies, and close what has an owner. 0: all that was found is closed. 1: something is still open."""
+    folder = Path(args.site)
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if args.database:
+        site.database = args.database
+    if site.server:
+        raise SystemExit("The site can be attacked on a copy only if it keeps its data in SQLite.")
+    if not (sent := from_log(logs_of(args), everybody=True)):
+        raise SystemExit("The log has no request in it that was answered by the site itself. Practice begins with what honest visitors ask: python -m adf.protect watch")
+    with tempfile.TemporaryDirectory(prefix="adf-lock-") as d:
+        smith = Locksmith(site, learnt, sent, Path(d) / "practice", seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words, not_hostile=args.not_hostile, say=print)
+        smith.make_locks()
+        out = keep_locks(smith, folder)
+    print("\n".join(out.lines()))
+    if out.locks:
+        print(f"Next: python -m adf.protect serve --site {folder} --only-locks --application http://... --port 8080. A proxy that is running reads them by itself.")
+    return int(bool(out.open))
+
+
+def serve_locked(args) -> int:
+    """One proxy, and nothing else. What the application says goes out as it is, but for the holes that are closed."""
+    folder = Path(args.site)
+    if not (folder / "locks.json").exists() and not args.grow:
+        raise SystemExit("There are no locks yet: python -m adf.protect lock --site " + str(folder))
+    if args.taught or args.try_changes or args.for_whom:
+        raise SystemExit("--only-locks shows everybody the application itself, without a detector and without copies. Leave --taught, --try-changes and --for-whom out, or leave --only-locks out")
+    site, learnt = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json")
+    if not (folder / "locks.json").exists():
+        save_locks([], folder / "locks.json")
+    if not (folder / "plan.json").exists():
+        with tempfile.TemporaryDirectory(prefix="adf-serve-") as d:
+            site.snapshot(Path(d) / "now.sqlite")
+            make_twin(Path(d) / "now.sqlite", Path(d) / "twin", 1, learnt.kinds())[0].save(folder / "plan.json")
+    (folder / "logs").mkdir(exist_ok=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    proxy = start_proxy(locked(learnt.finish(), folder, real=args.application, live=site.database, port=args.port, logs=folder / "logs", may_see=args.staff_words), args.host)
+    more = [*(["--staff-words", args.staff_words] if args.staff_words else []), *(["--may-change", args.may_change] if args.may_change else []), "--locks"]
+    try:
+        print(f"Locked: http://127.0.0.1:{args.port}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
+        with contextlib.suppress(KeyboardInterrupt), growing(folder, args.grow, *more):
+            return proxy.wait() or 1
+    finally:
+        proxy.terminate()
+        proxy.wait(10)
+    return 0
+
+
 def serve(args) -> int:
+    if args.only_locks:
+        return serve_locked(args)
     if bool(args.for_whom) != bool(args.assistant):
         raise SystemExit("--for-whom and --assistant belong together: the header, and the account that may use it")
     folder = Path(args.site)
@@ -146,7 +201,7 @@ def serve(args) -> int:
                    try_changes=args.try_changes, **taught, **({"ADF_DECOY__MAY_CHANGE": args.may_change} if args.may_change else {}),
                    **({"ADF_DECOY__STAFF_WORDS": args.staff_words} if args.staff_words else {}), **({"ADF_SESSION__FOR_WHOM_HEADER": args.for_whom, "ADF_DECOY__ASSISTANTS": args.assistant} if args.for_whom else {})) as address:
         print(f"Protected: {address}. Everybody must come in here, and nobody at {args.application} directly. Ctrl+C ends it.", flush=True)
-        with contextlib.suppress(KeyboardInterrupt), growing(folder, args.grow, *(["--staff-words", args.staff_words] if args.staff_words else [])):
+        with contextlib.suppress(KeyboardInterrupt), growing(folder, args.grow, *(["--staff-words", args.staff_words] if args.staff_words else []), *(["--may-change", args.may_change] if args.may_change else [])):
             while not (gone := [name for name, p in parts.items() if p.poll() is not None]):
                 time.sleep(0.5)
             print(f"{' and '.join(gone)} has stopped, so nothing is shown any more. Start `serve` again.", file=sys.stderr, flush=True)
@@ -186,7 +241,7 @@ def grow(args) -> int:
         site = replace(now, database=args.database or str(then)) if args.database or then.exists() and not now.server else now
         try:
             found = tonight(site, now, learnt, folder, there() if args.every else logs_of(args), seed=secrets.randbelow(2**31), not_hostile=args.not_hostile, practise=not (args.without_practice or now.server),
-                            staff_words=args.staff_words, accept_staff=args.new_staff_is_right, say=lambda x: print(x, flush=True))
+                            staff_words=args.staff_words, may=args.may_change, accept_staff=args.new_staff_is_right, locks=args.locks, say=lambda x: print(x, flush=True))
         except Exception as e:                          # the next night is another one
             if not args.every:
                 raise
@@ -231,10 +286,11 @@ def judge(args) -> int:
     if not sent:
         print("The log has no request in it that was answered by the site itself.")
         return 0
-    j = Judge(site, learnt, sent, seed=secrets.randbelow(2**31))
+    j = judge_day(site, learnt, sent, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words)
     verdicts = j.judge()
     print("\n".join(lines(verdicts)))
     print(f"\n{len(sent)} requests of {len(verdicts)} sessions, made again on {j.copies} copies in {j.seconds:.0f} seconds. {len(j.unlike_the_log)} were answered with another status than in the log.\n"
+          + (f"{len(j.too_fast)} were refused by a copy because there were too many (429). They prove nothing: if the application has a switch for this limit, turn it off in the start command.\n" if j.too_fast else "") +
           "Not seen: attacks that obtained nothing, and pages everybody may open. Staff who may see everybody are named too. Whose data it was: `breach --session`.")
     return 1 if any(v.hostile for v in verdicts) else 0
 
@@ -249,10 +305,10 @@ def teach(args) -> int:
     if not (sent := from_log(logs, everybody=True)):
         print("The log has no request in it that was answered.")
         return 1
-    verdicts = Judge(site, learnt, sent, seed=secrets.randbelow(2**31)).judge()
+    verdicts = judge_day(site, learnt, sent, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words).judge()
     for v in verdicts:
         if v.session in args.not_hostile:           # staff, for example, whose work it is to see everybody
-            v.of_others.clear()
+            v.allowed()
     lesson = learn_from(visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish()), verdicts_on(sent, verdicts, "in_vain")), about_sites(learnt, site, now))
     print("\n".join([*lines([v for v in verdicts if v.hostile]), "", *lesson.lines()]))
     if not any(lesson.weights):
@@ -269,7 +325,7 @@ def day(args) -> int:
     site, learnt, now = Site.load(folder / "site.json"), Learnt.load(folder / "learnt.json"), Site.load(folder / "site.json")
     if args.database:
         site.database = args.database
-    found = look(site, learnt, logs_of(args), seed=secrets.randbelow(2**31), known=about_sites(learnt, site, now), not_hostile=args.not_hostile, most=args.most)
+    found = look(site, learnt, logs_of(args), seed=secrets.randbelow(2**31), known=about_sites(learnt, site, now), not_hostile=args.not_hostile, most=args.most, may=args.may_change, staff=args.staff_words)
     with open(args.out, "w", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:         # it names people
         f.write(page(found))
     if found.lesson and any(found.lesson.weights):
@@ -292,12 +348,12 @@ def holes(args) -> int:
     if not (sent := from_log(logs_of(args), everybody=True)):
         print("The log has no request in it that was answered by the site itself.")
         return 0
-    tests = Maker(site, learnt, sent, out, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words, not_hostile=args.not_hostile, say=print).make()
+    tests = (OwnHoles if args.practise else Maker)(site, learnt, sent, out, seed=secrets.randbelow(2**31), may=args.may_change, staff=args.staff_words, not_hostile=args.not_hostile, say=print).make()
     for n, h in enumerate(tests.holes, 1):
-        print(f"  {n}. {h.name}  ({h.does_it()}; {h.visits} visit{'s' * (h.visits > 1)}; {len(h.steps)} request{'s' * (len(h.steps) > 1)}, and {len(h.ways)} other ways to ask)")
+        print(f"  {n}. {h.name}  ({h.does_it()}; {h.used()}; {len(h.steps)} request{'s' * (len(h.steps) > 1)}, and {len(h.ways)} other ways to ask)")
     print("\n".join(f"  NO TEST: {x}" for x in tests.lost))
     if tests.holes:
-        print(f"Written to {out}. All people in it are invented, and what the attacker typed stands there as they typed it. Next, with the repaired version:\n  python -m adf.protect retest --holes {out} --start '...'")
+        print(f"Written to {out}. All people in it are invented, and what {'an' if args.practise else 'the'} attacker typed stands there as they typed it. Next, with the repaired version:\n  python -m adf.protect retest --holes {out} --start '...'")
     return 0
 
 
@@ -360,6 +416,7 @@ def main() -> int:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--taught", action="store_true", help="with what `teach` has learnt from the judge")
     p.add_argument("--grow", type=float, default=0, metavar="HOURS", help="with what it teaches itself, and it goes on learning so often: 24. Nobody has to do anything")
+    p.add_argument("--only-locks", action="store_true", help="without copies of the site: only the holes that `lock` has closed are closed, and everything else is as the application says. With --grow it looks for new ones every night")
     p.add_argument("--try-changes", choices=["hold", "watch"], default="", help="carry out every change on a further copy first. `hold`: the application only hears of it if it touches nothing of others. "
                    "`watch`: it always does, and the log says what would have been held. SQLite only")
     p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
@@ -368,6 +425,14 @@ def main() -> int:
                    "It then gets the real data of that person only. Needs --assistant")
     p.add_argument("--assistant", default="", metavar="NAME", help="with --for-whom: the account that program signs in with")
     p.set_defaults(do=serve)
+    p = todo.add_parser("lock", help="attack the site on copies with what honest visitors asked, and close each hole that has an owner, until somebody repairs the program")
+    p.add_argument("--site", default="site")
+    p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
+    p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session that was allowed to see what it saw")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="roles whose work it is to see and change what is others', beside admin, staff, moderator and the like: accounting, nurse")
+    p.set_defaults(do=lock)
     p = todo.add_parser("watch", help="stand in front of the real application, change nothing and write everything down. The harmless way to begin")
     p.add_argument("--site", default="site")
     p.add_argument("--application", required=True, help="where the real one listens")
@@ -388,21 +453,27 @@ def main() -> int:
     p.add_argument("--site", default="site")
     p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
     p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="roles whose work it is to see and change what is others', beside admin, staff, moderator and the like: accounting, nurse")
     p.set_defaults(do=judge)
     p = todo.add_parser("teach", help="let the detector learn from the judge what is dangerous on this site. It never catches less than before")
     p.add_argument("--site", default="site")
     p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
     p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as it is now")
     p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session the judge names and that was allowed to see what it saw")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="roles whose work it is to see and change what is others', beside admin, staff, moderator and the like: accounting, nurse")
     p.set_defaults(do=teach)
     p = todo.add_parser("grow", help="let the detector learn by itself: attack the site on copies, judge the day, remember what was learnt, and keep the better detector")
     p.add_argument("--site", default="site")
     p.add_argument("--log", action="append", default=[], help="the proxy's log. May be given several times. Default: all in the site's folder")
     p.add_argument("--database", default="", help="the data as it was when the log begins, from a backup. Default: as after the last night, or as it is now")
     p.add_argument("--every", type=float, default=0, metavar="HOURS", help="do not end, and do it again after so many hours. Default: one night, for example from cron")
+    p.add_argument("--locks", action="store_true", help="and make a lock for each hole that practice finds, as `lock` does")
     p.add_argument("--without-practice", action="store_true", help="learn from the visitors only")
     p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session that was allowed to see what it saw")
     p.add_argument("--staff-words", default="", help="roles whose work it is to see everybody, beside admin, staff, moderator and the like: accounting, nurse")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
     p.add_argument("--new-staff-is-right", action="store_true", help="whoever runs the site by now is allowed to")
     p.set_defaults(do=grow)
     p = todo.add_parser("day", help="what happened? judge, breach and teach in one go, and one page to read")
@@ -412,6 +483,8 @@ def main() -> int:
     p.add_argument("--not-hostile", action="append", default=[], metavar="SESSION", help="a session that was allowed to see what it saw")
     p.add_argument("--most", type=int, default=MOST, help="so many visitors get a breach report, those who got most first")
     p.add_argument("--out", default="today.html")
+    p.add_argument("--may-change", default="", help="what everybody may change of others all the same: message, user.password@/reset")
+    p.add_argument("--staff-words", default="", help="roles whose work it is to see and change what is others', beside admin, staff, moderator and the like: accounting, nurse")
     p.set_defaults(do=day)
     p = todo.add_parser("holes", help="make tests out of what attackers did, with invented people in them, for whoever repairs the site")
     p.add_argument("--site", default="site")
@@ -422,6 +495,7 @@ def main() -> int:
     p.add_argument("--staff-words", default="", help="roles that may change what is others', beside admin, staff, moderator and the like")
     p.add_argument("--out", default="", help="a folder. Default: holes, in the site's folder")
     p.add_argument("--again", action="store_true", help="replace earlier tests")
+    p.add_argument("--practise", action="store_true", help="look for holes that nobody has used yet as well: copies of the site are attacked, which takes some minutes")
     p.set_defaults(do=holes)
     p = todo.add_parser("retest", help="is the hole closed in this version, also for those who ask in another way, and does everything else still work?")
     p.add_argument("--holes", default="site/holes", help="the folder `holes` has written")

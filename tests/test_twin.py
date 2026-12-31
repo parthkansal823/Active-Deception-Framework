@@ -14,6 +14,7 @@ import contextlib
 import hashlib
 import json
 import random
+import re
 import sqlite3
 from pathlib import Path
 
@@ -567,3 +568,27 @@ def test_a_number_that_names_a_row_stays_and_one_that_names_a_person_elsewhere_d
     assert kinds["default_list_id"] == "keep" == plan.tables["marks"].kinds["entity_id"] == plan.tables["lists"].kinds["position"]
     assert kinds["tax_id"] == "number", "no row has that number: it says something about the person"
     assert kinds["email_reminders_enabled"] == "keep", "yes or no, whatever it is called"
+
+
+def test_an_address_stands_for_an_address():
+    """A sentence in its place was refused by an application that looks at what is typed (Homebox, 2026-12-31)."""
+    from adf.decoy.twin import _Faker
+    said = _Faker(7, "clinic.example", {}).other("text", "https://hooks.example.com/T01/xYz9?to=me%20too", None, 0, 0)
+    assert re.fullmatch(r"https://[a-z]{5}\.[a-z]{7}\.com/[A-Z]\d\d/[a-z][A-Z][a-z]\d\?to=[a-z]{2}%20[a-z]{3}", said) and "hooks" not in said and "xYz9" not in said
+    assert _Faker(7, "clinic.example", {}).other("text", "generic://127.0.0.1:9/alarm-94", None, 0, 0).startswith("generic://127.0.0.1:9/")
+
+
+def test_two_names_of_one_person_stay_two_in_all_tables(tmp_path):
+    """`Asha` and `Asha's phone` had one invented name, and Asha was called after her phone."""
+    with contextlib.closing(sqlite3.connect(tmp_path / "a.db")) as conn:
+        conn.executescript("""CREATE TABLE alarms (id INTEGER PRIMARY KEY, name TEXT, user_id INTEGER REFERENCES users(id));
+            CREATE TABLE groups (id INTEGER PRIMARY KEY, label TEXT);
+            CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, password TEXT, group_id INTEGER REFERENCES groups(id));
+            INSERT INTO groups VALUES (1, 'x');
+            INSERT INTO users VALUES (1, 'Asha Verma', 'a@mail.test', 'pw-one-1', 1), (2, 'Bilal Rahman', 'b@mail.test', 'pw-two-2', 1);
+            INSERT INTO alarms VALUES (1, 'Asha''s phone', 1), (2, 'Bilal''s phone', 2);""")
+        assert twin.read_plan(conn).tables["users"].kinds["name"] == "name", "two people of one group, and still each has a name"
+    twin.build_twin(tmp_path / "a.db", tmp_path / "t.db", seed=4)
+    with contextlib.closing(sqlite3.connect(tmp_path / "t.db")) as conn:
+        names = [n for (n,) in conn.execute("SELECT name FROM users UNION ALL SELECT name FROM alarms")]
+    assert len(set(names)) == 4 and not any(x in " ".join(names) for x in ("Asha", "Bilal"))

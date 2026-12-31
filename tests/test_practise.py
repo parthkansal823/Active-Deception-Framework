@@ -85,9 +85,11 @@ def test_a_limit_cuts_off_the_last_of_many_and_no_page():
 def test_somebody_else_s_row_is_tried_with_me_as_its_owner():
     from types import SimpleNamespace as N
     plan = N(identity="Users", tables={"Users": N(refs={}), "Addresses": N(refs={"user_id": "Users", "city_id": "Cities"}), "Cities": N(refs={})})
-    me = N(plan=plan, _mine={7})
+    me = N(plan=plan, _mine={7}, _households=lambda: {})
     assert Sparring._owner_in(me, Sent("", "GET", "/api/Addresses/3"), "Addresses") == [("user_id", 7), ("userId", 7)]
     assert Sparring._owner_in(me, Sent("", "GET", "/api/cities/3"), "cities") == [] == Sparring._owner_in(N(plan=plan, _mine=set()), Sent("", "GET", "/api/Addresses/3"), "Addresses")
+    ours = N(plan=plan, _mine={7}, _households=lambda: {"Cities": ([5], [6])})
+    assert Sparring._owner_in(ours, Sent("", "GET", "/api/Addresses/3"), "Addresses") == [("user_id", 7), ("userId", 7), ("city_id", 5), ("cityId", 5)], "and the household I am in"
 
 
 def test_what_was_made_of_a_visitor_who_is_left_out_is_left_out_too():

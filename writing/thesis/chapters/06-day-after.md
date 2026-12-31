@@ -113,6 +113,8 @@ Fuzzers for access control ask for other people's things too [@dharmaadi2025bacf
 
 The sessions that got something stand beside the honest ones of the day, and the lesson is that of @sec:teach with the same limits: nobody cleared would have been moved, and nothing the second detector catches is lost.
 
+**What practice finds is also a hole that nobody has used yet.** `holes --practise` makes tests of it, as @sec:retest does of real attacks: the plainest request that shows the hole, with invented people, and the other ways to ask for the same. So whoever repairs the site need not wait for the first victim either, and `retest` says when it is done. On an application whose makers had not told us of any hole it found seven (@sec:res-fifth).
+
 ## Night after night {#sec:grow}
 
 `grow` puts the parts of this chapter together, and leaves out the person.

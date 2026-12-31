@@ -183,6 +183,10 @@ class Copy:
         try:
             self._ready()
             with self.look() as conn:
+                there = {t for (t,) in conn.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")}
+                if gone := sorted({t for t, about in plan.tables.items() if about.personal} - there):
+                    raise RuntimeError(f"this version keeps its data in other tables ({', '.join(gone[:4])} {'are' if len(gone) > 1 else 'is'} gone since it has started), so what is known of the old ones does not "
+                                       "fit it. Learn it anew, and look for its holes there: `learn`, then `holes --practise`")
                 anew = rows(conn, plan) != rows(database, plan)
             if anew and self.name:
                 raise RuntimeError("the application changes its data whenever it starts, and that is provided for with SQLite only")

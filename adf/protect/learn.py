@@ -150,6 +150,7 @@ class People:
         try:
             owners = twin._owners(conn, plan)
             self.owner = {t: {r: p for r, p in rows.items()} for t, rows in owners.items()}
+            self.stands_for = twin.households(conn, plan)
             for t in plan.tables.values():
                 self._table(conn, t)
             who = plan.tables[plan.identity]
@@ -235,37 +236,50 @@ def _listed(r: httpx.Response, most: int = 40) -> list[str]:
     return [str(v) for x in rows[:12] for v in x.values() if isinstance(v, (str, int)) and not isinstance(v, bool) and 0 < len(str(v)) <= 60 and "/" not in str(v)][:most]
 
 
+class _Again(Exception):
+    """Something was understood that changes how the copies are to be made."""
+
+
 class Learner:
     def __init__(self, site: Site, *, seed: int, overrides: dict[str, str] | None = None, access_log: str = "", say=print) -> None:
         self.site, self.seed, self.log, self.say, self.out = site, seed, access_log, say, Learnt(overrides=dict(overrides or {}))
         self._program: str | None = None
 
     def learn(self) -> Learnt:
-        started = time.monotonic()
+        started, known = time.monotonic(), []
         with tempfile.TemporaryDirectory(prefix="adf-learn-") as d:
             folder = Path(d)
             self.site.snapshot(folder / "now.sqlite")
             self.folder = folder
-            self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
-            self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
-            self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value and v not in _THIS_COMPUTER
-                         and any(self.people.kind(f"{t}.{c}") not in ("text", "path", "mixed") or len(v) >= 12 for t, c, _ in places)}
-            self.real_pattern = _any_of(self.real)
-            if len(self.people.everybody) < 2:
-                raise RuntimeError("the database has fewer than two ordinary accounts: nothing can be learnt about who sees whose data")
-            self._about_the_tables()
-            copies: list[Copy] = []
-            try:
-                with ThreadPoolExecutor(2) as pool:
-                    for job in [pool.submit(Copy, self.site, folder / "t" / "twin.sqlite", self.plan, port) for port in free_ports(2)]:
-                        copies.append(job.result())
-                self.a, self.b = copies
-                self._run()
-            finally:
-                for c in copies:
-                    c.stop()
+            while True:
+                try:
+                    self._once(folder)
+                    break
+                except _Again as understood:
+                    known += understood.args
+                    self.out = Learnt(overrides=self.out.overrides, said=list(known))
         self.out.said.append(f"This took {time.monotonic() - started:.0f} seconds.")
         return self.out
+
+    def _once(self, folder: Path) -> None:
+        self.plan, self.out.overrides = make_twin(folder / "now.sqlite", folder / "t", self.seed, self.out.overrides)
+        self.people = People(folder / "t" / "twin.sqlite", self.plan, self.seed)
+        self.real = {v: places for v, places in People(folder / "now.sqlite", self.plan, self.seed).of_value.items() if v not in self.people.of_value and v not in _THIS_COMPUTER
+                     and any(self.people.kind(f"{t}.{c}") not in ("text", "path", "mixed") or len(v) >= 12 for t, c, _ in places)}
+        self.real_pattern = _any_of(self.real)
+        if len(self.people.everybody) < 2:
+            raise RuntimeError("the database has fewer than two ordinary accounts: nothing can be learnt about who sees whose data")
+        self._about_the_tables()
+        copies: list[Copy] = []
+        try:
+            with ThreadPoolExecutor(2) as pool:
+                for job in [pool.submit(Copy, self.site, folder / "t" / "twin.sqlite", self.plan, port) for port in free_ports(2)]:
+                    copies.append(job.result())
+            self.a, self.b = copies
+            self._run()
+        finally:
+            for c in copies:
+                c.stop()
 
     def _about_the_tables(self) -> None:
         self.out.said += [f"People are in the table `{self.plan.identity}`, {len(self.people.everybody)} ordinary ones.",
@@ -281,6 +295,7 @@ class Learner:
         if not self._sign_in():
             self.out.missing.append("How to sign in. Without it nobody would see their own data: give it by hand (ADF_APPLICATION__LOGIN_PATH and USERNAME_FIELD).")
             return
+        self._households()
         self._held_by_one()
         self._visit()
         self._who_is_let_in()
@@ -290,6 +305,68 @@ class Learner:
         self._keys()
         self._joining()
         self._questions_by_post()
+
+    # -- things that belong to a household, a team or a company -------------------
+
+    def _households(self) -> None:
+        """A list of things may belong to a family and not to a person: they refer to the family, and who is in it stands in a third table. A course and its students look just the same. So the
+        application is asked: if members are shown these things, and nobody else is, they are private to the members (Homebox, 2026-12-31)."""
+        with self.a.look() as conn:
+            maybe = [t for t in twin.memberships(self.plan.tables, self.plan.identity) if t not in self.out.overrides and not self.plan.tables[t].personal]
+            for name in maybe:
+                kinds = self.out.overrides | {name: "household"}
+                plan = twin.read_plan(conn, overrides=kinds)
+                new = {t.name for t in plan.tables.values() if t.personal and not self.plan.tables[t.name].personal}
+                about, rule = People(self.folder / "t" / "twin.sqlite", plan, self.seed), let_in.rules(plan.tables[name].members, plan)
+                ask: list[SimpleRow] = []
+                mine: dict[object, set] = {}
+                for p in [self.one, self.two, *self.people.everybody]:
+                    things = let_in.things(conn, plan, rule[0], p.key)
+                    if things and len(ask) < 3 and not any(things & x for x in mine.values()):
+                        ask.append(p)
+                        mine[p.key] = things
+                if len(ask) < 2:
+                    continue
+                stranger = self._shown(Browser(self.a.url), about, new)
+                opened = {p.key: {(t, r) for (t, _), rows in let_in.rows(conn, plan, rule, p.key).items() for r in rows} for p in ask}
+                seen = {p.key: self._shown(self.signed_in(self.a, p), about, new) for p in ask}
+                theirs, others = [len(seen[k] & opened[k]) for k in seen], sum(len(seen[k] - opened[k]) for k in seen)
+                where = plan.tables[name].members.partition(".")[0]
+                if stranger or others:
+                    self.out.said.append(f"The rows of `{name}`, and what belongs to them, are shown to people who do not stand in `{where}` too: {len(stranger) + others} of them. They are taken for the same for everybody.")
+                else:
+                    ordinary = self._ordinary(conn, plan, name, [p.key for p in ask]) if all(theirs) else []
+                    self.out.overrides = kinds | ({f"{plan.identity}:ordinary": ", ".join(ordinary)} if ordinary else {})
+                    raise _Again(f"What belongs to a row of `{name}` is private to those who stand in `{where}`: " + (
+                        f"{len(ask)} people were shown {sum(theirs)} things of their own and none of others." if all(theirs) else "nobody was shown any of it, so it is kept back to be safe."),
+                        *(f"The role `{r}` sounds like somebody who runs the site. Here it is a place in a row of `{name}`: those who have it were shown nothing of others." for r in ordinary))
+
+    def _ordinary(self, conn: sqlite3.Connection, plan: twin.Plan, name: str, asked: list) -> list[str]:
+        """Roles called like those of the site's staff that somebody in most households has, and that did not show those we asked anything of others."""
+        from adf.proxy.trial import _FLAGS, _pattern, _ranks, _says_staff
+        who = plan.tables[plan.identity]
+        table, person, thing = re.match(r"(\w+)\.(\w+)>(\w+)", plan.tables[name].members).groups()
+        where = dict(conn.execute(f"SELECT {_q(person)}, {_q(thing)} FROM {_q(table)}").fetchall())
+        out = []
+        for c in (c for c in _ranks(plan) if c.lower() not in _FLAGS):
+            role = {k: str(v) for k, v in conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)}") if v not in (None, "")}
+            for r in sorted({role[k] for k in asked if k in role and _says_staff(c, role[k], _pattern("", plan))}):
+                if 2 * len({where[k] for k, v in role.items() if v == r and k in where}) > len(set(where.values())):
+                    out.append(r)
+        return out
+
+    def _shown(self, browser: Browser, about: People, tables: set[str]) -> set[tuple[str, int]]:
+        """The rows of these tables that this visitor sees when they open every page, and of every list the things in it."""
+        out: set[tuple[str, int]] = set()
+        for form in sorted(self.pages):
+            if (self.pages[form].methods and "GET" not in self.pages[form].methods) or _DANGEROUS.search(form) or form.count("{id}") > 1:
+                continue
+            above = form.partition("/{id}")[0]
+            listed = [form] if "{id}" not in form else [form.replace("{id}", urllib.parse.quote(x, safe="@")) for x in (_listed(browser("GET", above), 12) if above in self.pages and not _DANGEROUS.search(above) else ())]
+            for path in listed:
+                with contextlib.suppress(httpx.HTTPError):
+                    out |= {(place.partition(".")[0], r) for place, rows in about.seen_in(browser("GET", path)).items() if place.partition(".")[0] in tables for r in rows}
+        return out
 
     # -- signing in --------------------------------------------------------------
 
@@ -523,7 +600,10 @@ class Learner:
                     if to == me and thing in tables and thing != me:
                         ways.setdefault(thing, []).append((t.name, who, what))
         with self.a.look() as conn:
-            for thing, rules in sorted(ways.items()):
+            if known := [t.members for t in tables.values() if t.members]:              # a household: that has been found out already
+                self.out.settings["ADF_DECOY__MEMBER_ROWS"] = ", ".join(known)
+                self._open(conn, let_in.rules(", ".join(known), self.plan))
+            for thing, rules in sorted((thing, rules) for thing, rules in ways.items() if not tables[thing].members):
                 key = dict(conn.execute(f"SELECT {_q(tables[thing].key)}, rowid FROM {_q(thing)}"))
                 public = {r for by in self.shown.values() for place, rows in by.get("nobody", {}).items() if place.startswith(thing + ".") for r in rows}
                 others = lambda rows, p: {r for r in rows if self.people.whose(thing, r) not in (None, p.key)} - public
@@ -548,15 +628,18 @@ class Learner:
                 if all(seen.get(p.key, set()) <= set().union(*(let[rule][p.key] for rule in good)) for p in asked):
                     self.out.settings["ADF_DECOY__MEMBER_ROWS"] = ", ".join(filter(None, (self.out.settings.get("ADF_DECOY__MEMBER_ROWS", ""), names)))
                     self.out.said.append(f"Whoever stands in {' or '.join(f'`{r[0]}`' for r in good)} has been let into a row of `{thing}`, and sees it and what is in it. The site shows them just these.")
-                    for p in (self.one, self.two):
-                        for (table, column), rows in let_in.rows(conn, self.plan, good, p.key).items():
-                            self.let_in.setdefault(f"{table}.{column}", set()).update(rows)
+                    self._open(conn, good)
                 else:
                     self.unclear.append((names, thing, sorted(forms)))
         for table, _, what in self.untried:
             self.out.said.append(f"Nobody has been let into anything by `{table}` yet, so what they would see could not be tried. It is kept back: learn again when the table is in use.")
         for names, thing, forms in self.unclear:
             self._ask([names], f"People who stand in {names.split('.')[0]} see rows of `{thing}`, but they see others as well. Do they see the first because they have been let in there?", forms)
+
+    def _open(self, conn: sqlite3.Connection, rules: list[tuple[str, str, str]]) -> None:
+        for p in (self.one, self.two):
+            for (table, column), rows in let_in.rows(conn, self.plan, rules, p.key).items():
+                self.let_in.setdefault(f"{table}.{column}", set()).update(rows)
 
     def _what_is_public(self) -> None:
         rules: dict[str, list[str]] = {}

@@ -67,8 +67,10 @@ class Tester(Judge):
         super().__init__(site, learnt, sent, seed=seed, settings=settings, **more)
         self.apart, self._rules, self._trial = apart, (may, settings.get("ADF_DECOY__MEMBER_ROWS", ""), staff), None
         self.changes: dict[int, list[str]] = {}                 # request -> what it has changed that is somebody else's
+        self.whose: dict[int, set[tuple[str | None, str]]] = {} # the same, with the account it belonged to
         self.does: dict[int, list[str]] = {}                    # request -> all it has changed
         self.new: dict[int, list[tuple[str, int]]] = {}         # request -> the rows it has added: table, number
+        self.resets: set[int] = set()                           # requests by which somebody who was not signed in gave one account another password, and changed nothing else
 
     def _begin(self, copies: list[Copy], stores: list, at_first: list[dict]) -> None:
         self._stores, self._at_first, self._theirs = stores, at_first, defaultdict(list)
@@ -77,8 +79,14 @@ class Tester(Judge):
             self._trial = Trial(str(copies[1].database), self.plan, str(copies[0].database), may=may, members=members, staff=staff)
         self._clean = [x.version() for x in stores]
 
+    def _who_joined(self, i: int, s: Sent, store) -> None:
+        if not self.apart:                                      # each test begins on a fresh database, and nobody has been made a member of anything
+            super()._who_joined(i, s, store)
+
     def _next(self, i: int) -> bool:
         cleared = self._trial is not None and self._trial.forget()
+        if self.apart and i and self._test_of(self.sent[i]) != self._test_of(self.sent[i - 1]):
+            self._called_here, self._made = {}, []              # what the test before has made is gone, and this one makes its own
         if not (self.apart and i and self._test_of(self.sent[i]) != self._test_of(self.sent[i - 1])) or [x.version() for x in self._stores] == self._clean:
             return cleared
         for store, first in zip(self._stores, self._at_first, strict=True):
@@ -109,9 +117,24 @@ class Tester(Judge):
                     own = Own()
                     own.ref = f"p{x.owner}"
                     self._theirs[s.session].append(own)
-            wrong = self._trial.not_theirs(touched, self._theirs[s.session], s.path)
-            if wrong and not self._trial.let_in(wrong, self._theirs[s.session]):
+            theirs = self._theirs[s.session]
+            if not theirs and not self.apart:                   # they never signed in here, and came with their key
+                for key in self.accounts.get(s.session, ()):
+                    theirs = [*theirs, own := Own()]
+                    own.ref = f"p{key}"
+            wrong = self._trial.not_theirs(touched, theirs, s.path)
+            if wrong and not self.apart and not theirs and self._new_password(wrong):
+                self.resets.add(i)
+                return
+            if wrong and not self._trial.let_in(wrong, theirs):
                 self.changes[i] = sorted({str(x) for x in wrong})
+                self.whose[i] = {(x.owner, str(x)) for x in wrong}
+
+    def _new_password(self, wrong: list) -> bool:
+        who = self.plan.tables[self.plan.identity]
+        secret = {c for c, k in who.kinds.items() if k == "password"}
+        return all(x.table == who.name and x.op == "update" and not x.rank and secret & set(x.columns) and all(c in secret or re.search(r"updated|modified|changed", c, re.I) for c in x.columns) for x in wrong) \
+            and len({x.row for x in wrong}) == 1
 
     def _token_of(self, url: str, key: object, cells: set, seed: int, s: Sent) -> str:
         token = super()._token_of(url, key, cells, seed, s)
@@ -128,10 +151,22 @@ class Tester(Judge):
             by[s.session].append(i)
             self.at[self._test_of(s)].append(i)
         self.reads = {by[v.session][n] for v in self.verdicts for n in v.of_others}
+        for v in self.verdicts:
+            v.changed = [n for n, i in enumerate(by[v.session]) if i in self.changes]
+            v.unclear = [n for n, i in enumerate(by[v.session]) if i in self.resets]
+            v.in_vain = sorted({*v.in_vain, *v.unclear})        # and so it is no example of what honest people do either
         return self.verdicts
 
     def _test_of(self, s: Sent) -> str:
         return s.session.rpartition("|")[0] if self.apart else s.session
+
+    def altered(self, session: str) -> dict[str, set[str]]:
+        """Person -> what of theirs this visitor has changed."""
+        called, out = {str(k): self._all_of(k) for k in self.names}, defaultdict(set)
+        for i in self.at[session]:
+            for owner, what in self.whose.get(i, ()):
+                out[called.get(owner, str(owner))].add(what)
+        return dict(out)
 
     def harm(self, test: str, n: int = -1) -> str:
         """What the request (the last one) of this test did with what is others': reads, changes, or nothing."""
@@ -147,6 +182,13 @@ class Tester(Judge):
             out.append({"status": status, "drawn": sorted(noise), "does": self.does.get(i, []) if self._trial else None, "says": {} if "*" in noise else {
                 at: hashlib.sha256("\x1f".join(words).encode()).hexdigest()[:8] for at, words in there.items() if re.sub(r"\[\d+\]", "[]", at) not in noise}})
         return out
+
+
+def judge_day(site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, settings: dict[str, str] | None = None, may: str = "", staff: str = "", **more) -> Tester:
+    """The judge of a whole day who also says who has changed what is others'. `Judge` alone looks at answers only. On Homebox (2026-12-31) three kinds of attackers wrote into other people's
+    things and deleted them, were shown nothing, and were cleared. For `teach` they were even examples of honest people."""
+    settings = _as_answered(learnt.finish()) if settings is None else settings
+    return Tester(site, learnt, sent, seed=seed, settings=settings, apart=False, may=may or settings.get("ADF_DECOY__MAY_CHANGE", ""), staff=staff or settings.get("ADF_DECOY__STAFF_WORDS", ""), **more)
 
 
 # -- nobody real ------------------------------------------------------------------------------------------
@@ -224,11 +266,14 @@ class Hole:
     name: str
     form: str                       # the form of the request, as adf/features/taught.py writes it
     does: str                       # reads, or changes and what
-    visits: int                     # so many visits of the log have used it
+    visits: int                     # so many visits of the log have used it. None: our own practice has found it
     steps: list[Sent]
     status: list[int]
     ways: list[Way] = field(default_factory=list)
     through: bool = False           # the attacker had to come in by another hole, a command where one signs in: closed with that one, or by itself
+
+    def used(self) -> str:
+        return f"{self.visits} visit{'s' * (self.visits > 1)}" if self.visits else "found by practice, used by nobody yet"
 
     def does_it(self) -> str:
         does, _, what = self.does.partition(": ")
@@ -499,7 +544,7 @@ class Maker:
         columns: dict[str, list[tuple[str, str, dict]]] = defaultdict(list)                   # value -> where it stands: table, column, owners of the rows
         rows_of: dict[tuple[str, str], list[tuple[str, object]]] = {}
         with contextlib.closing(sqlite3.connect(self.people)) as conn:
-            owners = twin._owners(conn, self.plan)
+            owners, stands_for = twin._owners(conn, self.plan), twin.households(conn, self.plan)
             ranks = [c for c in who.columns if c.lower() in ("role", "admin", "is_admin", "is_staff", "status")]
             people = conn.execute(f"SELECT {_q(login['column'])}{''.join(', ' + _q(c) for c in ranks)} FROM {_q(who.name)} ORDER BY rowid").fetchall() if login else []
             often = Counter(row[1:] for row in people)
@@ -516,7 +561,8 @@ class Maker:
                 return ([str(int(value) + d) for d in (1, 2, -1)], []) if value.isdigit() and int(value) > 1 else ([], [])
             owner = next((o for v, o in there[2] if v == value), None)
             theirs = [v for v, o in there[2] if o != owner]
-            mine = [v for v, o in there[2] if o in self._mine]
+            ours = {stands_for.get(k, k) for k in self._mine}
+            mine = [v for v, o in there[2] if o in self._mine or o in ours]
             return [v for v in theirs if v not in mine][:most], mine
 
         def owner(s: Sent, value: str, signed: Sent) -> Sent | None:
@@ -704,7 +750,7 @@ class Report:
         for n, r in enumerate(self.results, 1):
             old = sum(w.worked for w in r.hole.ways)
             word = "STILL OPEN" if r.as_used else "NOT CLOSED" if r.open else "UNKNOWN" if r.unlike else "closed"
-            out.append(f"{word:10}  {n}. {r.hole.name}  ({r.hole.does_it()}; {r.hole.visits} visit{'s' * (r.hole.visits > 1)}, {len(r.hole.steps)} request{'s' * (len(r.hole.steps) > 1)})")
+            out.append(f"{word:10}  {n}. {r.hole.name}  ({r.hole.does_it()}; {r.hole.used()}, {len(r.hole.steps)} request{'s' * (len(r.hole.steps) > 1)})")
             if r.as_used:
                 out.append(f"            the request that was used still {r.as_used} what is others': {_one_line(r.hole.steps[-1])}")
                 out += ["            They come in by another hole, a command where one signs in. Nobody who signs in as people do gets anything here."] if r.hole.through else []

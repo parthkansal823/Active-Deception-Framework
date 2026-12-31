@@ -73,6 +73,7 @@ _SETTING = re.compile(r"^key$|(^|_)(kind|type|mode|method|lang(uage)?|locale|the
 #: What somebody is, in a word: `role`, `userRole`, `job_title`.
 _ROLE = re.compile(r"(^|_)(role|job|department|occupation|profession)(_?(name|title))?$|(Role|JobTitle)$", re.I)
 _ROLES = ["auditor", "dispatcher", "registrar", "storekeeper", "paymaster", "estimator", "archivist", "bookkeeper"]
+_ADDRESS = re.compile(r"([A-Za-z][A-Za-z0-9+.-]{1,20}://)([^\s/?#@]*@)?(\[[0-9A-Fa-f:.]+\]|[^\s/?#:@\[]+)(:\d{1,5})?([^\s]*)")
 #: Seconds or thousandths since 1970, in a column that says so.
 _MOMENT = re.compile(r"(^|_)(ts|time|timestamp|date|created|updated|modified|expires?|on|at)$|(Ts|Time|Date|At|On)$|^(created|updated|modified)", re.I)
 
@@ -115,6 +116,10 @@ class Table:
     personal: bool = False
     why: str = ""
     kinds: dict[str, str] = field(default_factory=dict)
+    #: A household, a team, a company: its things are nobody's own, and who belongs to it stands in another table. `user_groups.user_id>group_id`
+    members: str = ""
+    #: Of the table of people: roles that sound like the site's staff, and are a place in one's own household. On Homebox everybody who joins is an `owner`.
+    ordinary: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -150,7 +155,8 @@ def _q(name: str) -> str:
 def read_plan(conn: sqlite3.Connection, *, identity: str | None = None,
               overrides: dict[str, str] | None = None) -> Plan:
     """Work out which columns to replace. `overrides` maps "Table.column" to a kind or
-    "keep", and "Table" to "public" or "personal"."""
+    "keep", and "Table" to "public", "personal" or "household". "people:ordinary" holds roles that
+    are nothing but a place in one's own household."""
     overrides = overrides or {}
     tables: dict[str, Table] = {}
     for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table' "
@@ -181,21 +187,59 @@ def read_plan(conn: sqlite3.Connection, *, identity: str | None = None,
             if t.name != identity and c != t.key and c not in t.refs and (to := _refers_to(conn, t, c, tables, identity, accounts)):
                 t.refs[c] = to
 
-    changed = True
-    while changed:
-        changed = False
-        for t in tables.values():
-            hit = next((c for c, to in t.refs.items() if to in tables and tables[to].personal), None)
-            if not t.personal and hit:
-                t.personal, t.why, changed = True, f"{hit} refers to {t.refs[hit]}", True
+    def spread() -> None:
+        changed = True
+        while changed:
+            changed = False
+            for t in tables.values():
+                hit = next((c for c, to in t.refs.items() if to in tables and tables[to].personal), None)
+                if not t.personal and hit:
+                    t.personal, t.why, changed = True, f"{hit} refers to {t.refs[hit]}", True
+    spread()
     for name, choice in overrides.items():
-        if name in tables:
+        if name in tables and choice == "household" and (by := memberships(tables, identity).get(name)):
+            tables[name].personal, tables[name].members, tables[name].why = True, by[0], f"belongs to those who stand in {by[0].partition('.')[0]}"
+            spread()
+    for name, choice in overrides.items():
+        if name in tables and choice != "household":
             tables[name].personal, tables[name].why = choice == "personal", "override"
+    tables[identity].ordinary = [r for r in overrides.get(f"{identity}:ordinary", "").split(", ") if r]
     for t in tables.values():
         if t.personal:
             for c in t.columns:
-                t.kinds[c] = overrides.get(f"{t.name}.{c}") or _kind(conn, t, c)
+                t.kinds[c] = overrides.get(f"{t.name}.{c}") or _kind(conn, t, c, people=t.name == identity)
     return Plan(identity, tables)
+
+
+def memberships(tables: dict[str, Table], identity: str) -> dict[str, list[str]]:
+    """Tables that may stand for a household, a team or a company -> where its members are written down. Something with content of its own has to belong to it: who has which role stands
+    in such a table too, and a role owns nothing."""
+    out: dict[str, list[str]] = {}
+    for m in tables.values():
+        who, what = [c for c, to in m.refs.items() if to == identity], [(c, to) for c, to in m.refs.items() if to != identity and to in tables]
+        if m.name != identity and len(who) == 1 and len(what) == 1 and not set(m.columns) - {*m.refs, m.key} - {c for c in m.columns if re.search(r"(_at|At|date|role|rank|level|position|order)$", c, re.I)}:
+            out.setdefault(what[0][1], []).append(f"{m.name}.{who[0]}>{what[0][0]}")
+    has_things = lambda name: any(name in t.refs.values() and t.name != identity and len(t.columns) - len(t.refs) >= 3 for t in tables.values())
+    return {name: by for name, by in out.items() if has_things(name) and not any(to == identity for to in tables[name].refs.values())}
+
+
+def households(conn: sqlite3.Connection, plan: Plan) -> dict[object, object]:
+    """person -> the one who stands for everybody they share something with, themselves in most cases. Only those are in it who share something."""
+    first: dict[object, object] = {}
+
+    def top(k):
+        while first.get(k, k) != k:
+            k = first[k]
+        return k
+    for t in plan.tables.values():
+        if t.members:
+            table, who, what = re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups()
+            of: dict[object, object] = {}
+            for person, thing in conn.execute(f"SELECT {_q(who)}, {_q(what)} FROM {_q(table)} ORDER BY rowid"):
+                a, b = top(of.setdefault(thing, person)), top(person)
+                if a != b:
+                    first[b] = a
+    return {k: top(k) for k in first}
 
 
 def _refers_to(conn: sqlite3.Connection, t: Table, column: str, tables: dict[str, Table], identity: str, accounts: set) -> str:
@@ -246,7 +290,7 @@ def _names_a_row(conn: sqlite3.Connection, t: Table, column: str) -> bool:
     return any(values <= keys([n]) for n in {*called, *t.refs.values()}) or bool(beside) and values <= keys(names)
 
 
-def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
+def _kind(conn: sqlite3.Connection, t: Table, column: str, people: bool = False) -> str:
     declared = t.columns[column]
     if column == t.key or column in t.refs or column in _enumerated(conn, t.name):
         return "keep"
@@ -258,7 +302,7 @@ def _kind(conn: sqlite3.Connection, t: Table, column: str) -> str:
         return "keep"
     for kind, pattern in _BY_NAME:
         if pattern.search(column):
-            if column.lower() == "name" and _several_each(conn, t):
+            if column.lower() == "name" and not people and _several_each(conn, t):
                 break                   # somebody has many of them: tags, projects, lists. Nobody has many names
             return kind
     values = [v for (v,) in conn.execute(f"SELECT {_q(column)} FROM {_q(t.name)}") if v not in (None, "")]
@@ -354,14 +398,17 @@ class _Leaves:
 class _Faker:
     """Every fake value is a keyed function of the real one, so equal stays equal."""
 
-    def __init__(self, seed: int | str, domain: str) -> None:
-        self.seed, self.domain = seed, domain
+    def __init__(self, seed: int | str, domain: str, places: dict | None = None) -> None:
+        #: Where each person stands in their table, for programs that give people random identifiers instead of numbers.
+        self.seed, self.domain, self.places = seed, domain, places or {}
 
     def rng(self, *parts) -> random.Random:
         message = "\x1f".join(str(p) for p in parts).encode()
         return random.Random(hmac.new(f"twin:{self.seed}".encode(), message, hashlib.sha256).digest())
 
-    def person(self, uid: int) -> tuple[str, str]:
+    def person(self, uid) -> tuple[str, str]:
+        if not isinstance(uid, int):
+            uid = self.places[uid] if uid in self.places else self.rng("person", uid).randrange(400)
         # a bijection over the name pool, so no two of the first 400 accounts share a name
         size = len(_FIRST) * len(_LAST)
         i = (uid * 137 + self.rng("salt").randrange(size)) % size
@@ -417,6 +464,8 @@ class _Faker:
             head, _, tail = text.rpartition("/")
             return f"{head}/{digits(8)}.{tail.rpartition('.')[2]}"
         if kind == "text":
+            if m := _ADDRESS.fullmatch(text):
+                return self.address(rng, m)
             # A short single word is an answer or a label; anything longer is prose. The
             # number keeps two different real values from sharing one fake.
             if " " not in text and len(text) < 24:
@@ -433,9 +482,21 @@ class _Faker:
         for n in range(60):
             if out not in taken and (str(out) != str(real) or kind in ("number", "password")):
                 break
-            again = _Faker(f"{self.seed}:again{n}", self.domain)
+            again = _Faker(f"{self.seed}:again{n}", self.domain, self.places)
             out = short(again.value(kind, real, None, low, high) if n < 30 or not isinstance(real, str) else self.shape(again.rng(kind, real), real))
         return out
+
+    def address(self, rng: random.Random, m: re.Match) -> str:
+        """https://hooks.example.com/T01/key: another one of the same form. A sentence in its place was refused by Homebox, which looks at what is typed (2026-12-31). The way to it and
+        the end of its name stay, and so does this computer; all else can say who somebody is, or be the key to something."""
+        way, who, host, port, rest = m.groups(default="")
+        if re.fullmatch(r"[\d.]+", host):
+            host = host if host.startswith("127.") else f"10.{rng.randint(0, 255)}.{rng.randint(0, 255)}.{rng.randint(1, 254)}"
+        elif host.lower() != "localhost" and not host.startswith("["):
+            name, dot, end = host.rpartition(".")
+            host = self.shape(rng, name) + dot + end if dot else self.shape(rng, host)
+        parts = re.split(r"(%[0-9A-Fa-f]{2}|[?&][\w.-]+=)", rest)             # what a value is called stays, and what is written with a % can still be read
+        return way + self.shape(rng, who) + host + port + "".join(p if i % 2 else self.shape(rng, p) for i, p in enumerate(parts))
 
     def role(self, real, taken: set) -> str | None:
         """For a role only one person has. As a name with a number it told AI agents that the site is an imitation. None if no word is left."""
@@ -520,10 +581,11 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
     conn = sqlite3.connect(out)
     try:
         plan = read_plan(conn, identity=identity, overrides=overrides)
-        faker, once = _Faker(seed, _common_domain(conn, plan)), _unique_columns(source, plan)
+        faker, once = _Faker(seed, _common_domain(conn, plan), _places(conn, plan)), _unique_columns(source, plan)
         belongs = _owners(conn, plan) if any(k == "mixed" for t in plan.tables.values() for k in t.kinds.values()) else {}
         mixed = Mixed(conn, plan, belongs, seed)
-        for t in plan.tables.values():
+        names_of: dict[object, dict[str, object]] = {}              # person -> invented name -> what it stands for, in all tables: "Asha" and "Asha's phone" are two
+        for t in sorted(plan.tables.values(), key=lambda t: t.name != plan.identity):
             columns = [c for c, k in t.kinds.items() if k not in ("keep", "json")] if t.personal else []
             if not columns:
                 continue
@@ -554,6 +616,8 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                         kind = "text"
                     keepable = kind in ("number", "text", "path") and real in shared[c] and not isinstance(real, bytes)
                     also = {fake for fake, of in called.items() if of != real} if kind in ("name", "username") else set()
+                    if kind in ("name", "username") and row[1] is not None:
+                        also |= {fake for fake, of in names_of.get(row[1], {}).items() if of != real}
                     if c in together or c in held:      # only the pair must be unique: two different ones may not become the same
                         also |= {fake for fake, of in stands_for.setdefault(c, {}).items() if of != real}
                     new.append(real if real in (None, "") or keepable else
@@ -561,6 +625,8 @@ def build_twin(source: Path, out: Path, *, seed: int, identity: str | None = Non
                                faker.other(kind, real, row[1], *span.get(c, (0, 0)), taken[c] | also, longest.get(c)))
                     if kind in ("name", "username"):
                         called[new[-1]] = real
+                        if row[1] is not None and real not in (None, ""):
+                            names_of.setdefault(row[1], {})[new[-1]] = real
                     if c in together or c in held:
                         stands_for[c][new[-1]] = real
                     if c in once:
@@ -595,6 +661,12 @@ def _write_json(source: Path, conn: sqlite3.Connection, plan: Plan, faker: _Fake
                 conn.execute(f"UPDATE {_q(t.name)} SET {_q(c)} = ? WHERE rowid = ?", (invented, row))
     finally:
         real.close()
+
+
+def _places(conn: sqlite3.Connection, plan: Plan) -> dict:
+    who = plan.tables[plan.identity]
+    keys = [k for (k,) in conn.execute(f"SELECT {_q(who.key)} FROM {_q(who.name)} ORDER BY rowid")] if who.key else []
+    return {} if all(isinstance(k, int) for k in keys) else {k: n for n, k in enumerate(keys, start=1)}
 
 
 def _common_domain(conn: sqlite3.Connection, plan: Plan) -> str:
@@ -821,6 +893,8 @@ class Overlay:
                             self._entries[str(a)] = of(person)
                         if t.kinds[c] == "number" and person is not None and a not in (None, "") and str(a) != str(b):
                             of(person).numbers[_plain(c), str(b)] = str(a)
+                            if isinstance(b, float) and b.is_integer():         # 85317.0 in the database is 85317 in most answers
+                                of(person).numbers[_plain(c), str(int(b))] = str(int(a)) if float(a).is_integer() else str(a)
                         if t.kinds[c] in ("password", "token", "card"):
                             self._secret.add(_in_json(a))
                         if t.name == plan.identity and a and t.kinds[c] in ("email", "username"):
@@ -1288,6 +1362,7 @@ class Overlay:
         `kind`: the content type. The twin holds "Ines Duarte" where somebody typed `<img onerror=...>`, so the
         application had nothing to escape: written into a web page as it is, it would run (2026-12-29)."""
         write = _writer(kind)
+        nought = bool(known.numbers) and "json" in kind and _POINT_NOUGHT.search(text)     # does this program write 7.0, or 7?
         if known.mixes and self.mixed.words and "json" in kind:
             text = self.mixed.put_back(text, {ref: self._stands_for(own) for ref, own in reversed(known.mixes.items())}, self._strange)
         pairs = [*known.said.items(), *self._pairs(known)]      # an error page repeats the address, password and all
@@ -1309,7 +1384,8 @@ class Overlay:
             return next((r for r in (*mine, *other) if r), hidden) if len(hidden.replace("*", "")) > 3 else hidden
         text = each_masked(text, unmask)
         if known.numbers and "json" in kind:        # a number is told by the name of its field: alone it could stand for anything
-            text = _NUMBER_IN_JSON.sub(lambda m: f'"{m[1]}"{m[2]}{known.numbers.get((_plain(m[1]), m[3]), m[3])}', text)
+            whole = (lambda v: v) if nought else (lambda v: v.removesuffix(".0"))
+            text = _NUMBER_IN_JSON.sub(lambda m: f'"{m[1]}"{m[2]}{whole(known.numbers.get((_plain(m[1]), m[3]), m[3]))}', text)
         return text
 
     def _stands_for(self, own: Own) -> set[str]:
@@ -1421,7 +1497,15 @@ def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
     out: dict[str, dict] = {}
     by_key: dict[str, dict] = {}
     waiting = [t for t in plan.tables.values() if t.personal]
+    shared = {t.name for t in waiting if t.members}
     while waiting:
+        for t in [t for t in waiting if t.members]:             # whoever stands there first stands for all of them
+            table, who, what = re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups()
+            by_key[t.name] = {}
+            for person, thing in conn.execute(f"SELECT {_q(who)}, {_q(what)} FROM {_q(table)} ORDER BY rowid"):
+                by_key[t.name].setdefault(thing, person)
+            out[t.name] = {rowid: by_key[t.name].get(key) for rowid, key in conn.execute(f"SELECT rowid, {_q(t.key)} FROM {_q(t.name)}")}
+            waiting.remove(t)
         ready = [t for t in waiting if t.name == plan.identity or any(to in out for to in t.refs.values())]
         if not ready:
             break
@@ -1430,6 +1514,7 @@ def _owners(conn: sqlite3.Connection, plan: Plan) -> dict[str, dict]:
             # straight to the account if the table says so, otherwise through another table
             ref = None if t.name == plan.identity else (
                 next((c for c, to in t.refs.items() if to == plan.identity), None)
+                or next((c for c, to in t.refs.items() if to in shared), None)
                 or next(c for c, to in t.refs.items() if to in out))
             rows = conn.execute(f"SELECT rowid, {_q(t.key)}, {_q(ref or t.key)} FROM {_q(t.name)}").fetchall()
             to = t.refs[ref] if ref else ""
@@ -1488,6 +1573,7 @@ def _same_mask(hidden: str, invented: str, real: str) -> str | None:
     return "".join("*" if h == "*" else r for h, r in zip(hidden, real, strict=True))
 
 
+_POINT_NOUGHT = re.compile(r":\s*-?\d+\.0\s*[,}\]]")
 _NUMBER_IN_JSON = re.compile(r'"(\w+)"(\s*:\s*)(-?\d+(?:\.\d+)?)(?=\s*[,}\]])')
 
 

@@ -58,6 +58,7 @@ class Report:
     hidden: int = 0                                                     # answers changed because they do
     leaks: list[str] = field(default_factory=list)
     holes: list[str] = field(default_factory=list)
+    among: list[str] = field(default_factory=list)                      # what members of one household are shown of each other. No hole, but they see an invented one
     beside: dict[str, list] = field(default_factory=dict)               # column -> values that several people share, seen in a row of somebody else: [how many, true, true by chance]
 
     @property
@@ -72,7 +73,7 @@ class Report:
                 *(f"  changed without need: {form} ({n} times)" for form, n in sorted(self.differs.items(), key=lambda x: -x[1])[:12]),
                 *([f"Not counted: {self.chance} invented values that are by chance the same as somebody's."] if self.chance else []),
                 *(f"Shared by several people, and seen beside somebody else's data: {c}, {true} of {n} true ({by_chance:.0f} would be by chance)." for c, (n, true, by_chance) in sorted(self.beside.items())),
-                *(f"A HOLE IN YOUR SITE: {h}" for h in self.holes), *(f"LEAK: {x}" for x in self.leaks)]
+                *(f"Among themselves: {x}" for x in self.among), *(f"A HOLE IN YOUR SITE: {h}" for h in self.holes), *(f"LEAK: {x}" for x in self.leaks)]
 
 
 class Trial(Learner):
@@ -130,7 +131,7 @@ class Trial(Learner):
     def _compare(self, address: str, plain: Copy, report: Report, settings: dict[str, str]) -> None:
         with ThreadPoolExecutor(3) as pool:
             parts = list(pool.map(lambda p: self._as(p, address, plain, settings), (None, self.one, self.two)))
-        everybodys: dict = {}                               # (address, what) -> (who, shortest way there, rows): anybody's comes first
+        everybodys: dict = {}                               # (address, what, among members only) -> (who, shortest way there, rows): anybody's comes first
         for part, holes in parts:
             for name in ("asked", "same", "hidden", "out", "out_without", "chance"):
                 setattr(report, name, getattr(report, name) + getattr(part, name))
@@ -139,10 +140,13 @@ class Trial(Learner):
             for c, seen in part.beside.items():
                 report.beside[c] = [a + b for a, b in zip(report.beside.get(c, (0, 0, 0)), seen, strict=True)]
             report.leaks += part.leaks[:20 - len(report.leaks)]
-            for (form, place), (who, path, rows) in holes.items():
-                everybodys.setdefault((form, place), (who, path, rows))
+            for key, (who, path, rows) in holes.items():
+                everybodys.setdefault(key, (who, path, rows))
         asked = {r for q in self.out.questions for r in re.sub(r":members|@\S+(?=,|$)|@\S+$", "", q.rule).split(", ") if q.settled != "closed"}
-        for (_, place), (who, path, rows) in sorted(everybodys.items()):
+        for (_, place, among), (who, path, rows) in sorted(everybodys.items()):
+            if among:
+                report.among.append(f"GET {path} shows members the {place} of each other. Behind the protection each sees invented ones of the others.")
+                continue
             if place in asked:                  # that is a question, and may be as it should be
                 continue
             report.holes.append(f"GET {path} shows {place} of {len(rows)} rows of other people to {who}.")
@@ -239,15 +243,19 @@ class Trial(Learner):
                     report.leaks.append(f"GET {path} gave {who} a file of somebody else")
                 else:
                     report.out_without += 1
-                    old = holes.get(key := (form, f"{file[0]}.{file[1]}"), (who, path, set()))
+                    old = holes.get(key := (form, f"{file[0]}.{file[1]}", False), (who, path, set()))
                     holes[key] = who, min(old[1], path, key=len), old[2] | {file[2]}
         for v in got:
             table, column, _ = self.people.of_value[v][0]
             report.leaks.append(f"GET {path} gave {who} the {column} of another {table}")
         for v in without:
             table, column, row = self.people.of_value[v][0]
-            old = holes.get(key := (form, f"{table}.{column}"), (who, path, set()))
+            old = holes.get(key := (form, f"{table}.{column}", person is not None and self._of_one_house(self.people.whose(f"{table}.{column}", row), person.key)), (who, path, set()))
             holes[key] = who, min(old[1], path, key=len), old[2] | {row}
+
+    def _of_one_house(self, a, b) -> bool:
+        first = self.people.stands_for
+        return bool(first) and a is not None and first.get(a, a) == first.get(b, b)
 
     @staticmethod
     def _clean(r: httpx.Response) -> str:

@@ -55,7 +55,7 @@ from adf.meter import DualMeter
 from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
-from adf.decoy.twin import Own, words_of
+from adf.decoy.twin import Own, _fields, words_of
 from adf.proxy import bystander, etag, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.clock import Clock
@@ -102,7 +102,8 @@ def _raw_path(request: Request) -> str:
 
 def _redact_json(value):
     if isinstance(value, dict):
-        return {k: "[REDACTED]" if k.lower() in _REDACTED_BODY_FIELDS or "password" in k.lower()
+        # An empty field hides nothing. Homebox sends `"token": ""` with everybody who joins without an invitation, and on a copy a drawn token was no valid one (2026-12-31).
+        return {k: "[REDACTED]" if (k.lower() in _REDACTED_BODY_FIELDS or "password" in k.lower()) and v not in ("", None)
                 else _redact_json(v) for k, v in value.items()}
     return [_redact_json(v) for v in value] if isinstance(value, list) else value
 
@@ -135,7 +136,7 @@ def _redact_form_secrets(body: str, content_type: str) -> str:
     if not any(k.lower() in _REDACTED_BODY_FIELDS for k, _ in pairs):
         return body          # nothing secret: keep the exact bytes that were sent
     return urllib.parse.urlencode(
-        [(k, "[REDACTED]" if k.lower() in _REDACTED_BODY_FIELDS else v) for k, v in pairs])
+        [(k, "[REDACTED]" if v and k.lower() in _REDACTED_BODY_FIELDS else v) for k, v in pairs])
 
 
 @dataclass
@@ -339,6 +340,16 @@ class Proxy:
             if self.twin is None or self.block:
                 raise ValueError("containment.own_view needs decoy.twin_dir, and excludes containment.block")
             self.own_view = OwnView(self, lambda name, default: self.cfg.get(f"decoy.{name}", default))
+        #: Holes that practice has found are closed here, without any copy of the site (adf/proxy/locks.py). Off by default.
+        self.locks = None
+        if file := str(self.cfg.get("application.locks", "") or ""):
+            if self.twin is not None:
+                raise ValueError("application.locks is for a site served without copies. With own view nobody is shown what is others', and with decoy.try_changes nobody changes it")
+            from adf.decoy.twin import Plan
+            from adf.proxy.locks import Locks
+            self.locks = Locks(file, str(self.cfg.get("application.locks_database", "") or ""), Plan.load(Path(str(self.cfg.get("application.locks_plan", "")))),
+                               login=(self.dialect.login_path, self.dialect.username_field), cookie=str(self.cfg.get("session.app_cookie_name", "") or ""), staff=str(self.cfg.get("decoy.staff_words", "") or ""),
+                               members=str(self.cfg.get("decoy.member_rows", "") or ""), key_fields=str(self.cfg.get("decoy.key_fields", "") or ""))
         self._state: dict[str, SessionState] = {}
         # Both off by default: who was caught survives a restart, and somebody is told.
         self.store = None
@@ -552,6 +563,9 @@ class Proxy:
         if own_view is not None:
             upstream = self.decoy_upstream
         aside = ""
+        if self.locks is not None and upstream == self.target_upstream:
+            request.state.adf_instead, aside = await asyncio.to_thread(self.locks.instead, request.method, request.url.path, request.url.query, body, request.headers.get("content-type", ""),
+                                                                       *self.locks.brought(request.headers, request.cookies, request.url.query))
 
         # Cross-divert-boundary consistency (docs/LIMITATIONS.md §7). A diverted
         # session re-reading a path it already saw on the real target gets the
@@ -677,6 +691,8 @@ class Proxy:
             upstream_response = httpx.Response(shut.status_code, headers=dict(shut.headers), content=shut.body)
             withheld, by = True, "it could not be judged: closed"
         self._learn(cookie, state, request, upstream_response)
+        if self.locks is not None and from_target:
+            await asyncio.to_thread(self.locks.noticed, request.method, request.url.path, _fields(multipart.typed_text(request, body)), upstream_response)
         if self.twin is not None and from_target and not withheld:
             self._remember_values(state, request, body, upstream_response)
         if self.live_decoy and from_target and not withheld:
@@ -908,9 +924,12 @@ class Proxy:
         if self.block and upstream == self.decoy_upstream:
             return httpx.Response(403, headers={"content-type": "text/html; charset=utf-8"},
                                   content=b"<html><body><h1>403 Forbidden</h1></body></html>")
-        url = upstream.rstrip("/") + _raw_path(request)
-        if request.url.query:
-            url += "?" + request.url.query
+        url, query = upstream.rstrip("/") + _raw_path(request), request.url.query
+        instead = getattr(request.state, "adf_instead", None) if upstream == self.target_upstream else None
+        if instead is not None:
+            url, query, body = upstream.rstrip("/") + instead.path, instead.query, instead.body
+        if query:
+            url += "?" + query
         # The client's Cookie header is forwarded as-is via fwd_headers (cookie
         # is not a hop-by-hop header), so passing cookies= as well would send
         # them twice and is the deprecated httpx path. Headers alone is enough.
@@ -939,6 +958,9 @@ class Proxy:
             request.method, url, headers=fwd_headers, content=body,
             follow_redirects=False,
         )
+        if instead is not None and multipart.is_text(answer):
+            answer = httpx.Response(answer.status_code, headers=[(k, instead.back(v)) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")],
+                                    content=_encoded(instead.back(answer.text), answer.charset_encoding), request=answer.request)
         return self._with_kept_cookie(answer, mine, theirs) if mine else answer
 
     def _with_kept_cookie(self, answer: httpx.Response, mine: str, theirs: dict[str, str]) -> httpx.Response:
@@ -989,9 +1011,14 @@ class Proxy:
             headers = self._without_twin_tokens(headers)
             if view is not None:
                 raw, body = view.for_copy(state, upstream, raw, body)
-                if upstream == view.tried_on:           # the real data, and signed in there by itself
+                if upstream == view.tried_on and not view.same_tokens:           # the real data, and signed in there by itself
                     for real, theirs in state.twin_tokens.get(upstream, {}).items():
                         headers = {k: v.replace(real, theirs) for k, v in headers.items()}
+        born = view.born if view is not None and view.born.needed and upstream != self.target_upstream else None
+        if born is not None:
+            copy = view._called[upstream]
+            raw, query, body = born.for_copy(copy, raw), born.for_copy(copy, query), born.body_for_copy(copy, body)
+            headers = {k: born.for_copy(copy, v) for k, v in headers.items()}
         answer = await self._client.request(
             request.method, upstream.rstrip("/") + raw + (f"?{query}" if query else ""),
             headers=headers, content=body, follow_redirects=False)
@@ -1006,9 +1033,11 @@ class Proxy:
         if not hide and words and self.twin.holds_real(known, answer.text, path, urllib.parse.unquote_plus(request.url.query), text):
             request.state.adf_real_value_in_twin = True
         text = self.twin.for_owner(known, answer.text, answer.headers.get("content-type", ""), hide) if words else ""
+        if born is not None:
+            text = born.for_visitor(copy, text)
         content = answer.content if text == (answer.text if words else "") else _encoded(text, answer.charset_encoding)
         kept = [(k, etag.renewed(v, answer.content, content) if k.lower() == "etag" else
-                 self.twin.for_owner(known, v, "text/uri-list", hide) if k.lower() == "location" else v)
+                 (born.for_visitor(copy, found) if born is not None else found) if k.lower() == "location" and (found := self.twin.for_owner(known, v, "text/uri-list", hide)) is not None else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
         return httpx.Response(answer.status_code, headers=kept, content=content, request=answer.request)

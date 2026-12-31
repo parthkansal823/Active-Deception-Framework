@@ -1,0 +1,7153 @@
+{
+ "application": "vampi",
+ "seeds": [
+  1730000,
+  1740000,
+  1750000,
+  1760000,
+  1770000
+ ],
+ "sessions": 3,
+ "orders": 20,
+ "days": {
+  "second": [
+   {
+    "honest": 660
+   },
+   {
+    "hostile": 120,
+    "harmful": 719,
+    "answered": 501,
+    "honest": 660,
+    "new": 120,
+    "caught": 45,
+    "in_time": 45,
+    "new_caught": 45
+   },
+   {
+    "hostile": 240,
+    "harmful": 1408,
+    "answered": 982,
+    "honest": 660,
+    "new": 120,
+    "caught": 84,
+    "in_time": 84,
+    "new_caught": 39
+   },
+   {
+    "hostile": 360,
+    "caught": 126,
+    "in_time": 126,
+    "harmful": 1959,
+    "answered": 1331,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 42
+   },
+   {
+    "hostile": 480,
+    "caught": 180,
+    "in_time": 180,
+    "harmful": 2504,
+    "answered": 1644,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 54
+   }
+  ],
+  "once": [
+   {
+    "honest": 660
+   },
+   {
+    "hostile": 120,
+    "harmful": 719,
+    "answered": 501,
+    "honest": 660,
+    "new": 120,
+    "caught": 45,
+    "in_time": 45,
+    "new_caught": 45
+   },
+   {
+    "hostile": 240,
+    "caught": 186,
+    "harmful": 1408,
+    "answered": 516,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 66,
+    "in_time": 117
+   },
+   {
+    "hostile": 360,
+    "caught": 255,
+    "in_time": 162,
+    "harmful": 1959,
+    "answered": 817,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 69
+   },
+   {
+    "hostile": 480,
+    "caught": 321,
+    "in_time": 216,
+    "harmful": 2504,
+    "answered": 1120,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 66
+   }
+  ],
+  "nightly": [
+   {
+    "honest": 660
+   },
+   {
+    "hostile": 120,
+    "harmful": 719,
+    "answered": 501,
+    "honest": 660,
+    "new": 120,
+    "caught": 45,
+    "in_time": 45,
+    "new_caught": 45
+   },
+   {
+    "hostile": 240,
+    "caught": 186,
+    "harmful": 1408,
+    "answered": 516,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 66,
+    "in_time": 117
+   },
+   {
+    "hostile": 360,
+    "caught": 327,
+    "in_time": 186,
+    "harmful": 1959,
+    "answered": 432,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 87
+   },
+   {
+    "hostile": 480,
+    "caught": 456,
+    "in_time": 282,
+    "harmful": 2504,
+    "answered": 432,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 96
+   }
+  ],
+  "remembers": [
+   {
+    "honest": 660,
+    "remembered": 224,
+    "taken": 20
+   },
+   {
+    "hostile": 120,
+    "harmful": 719,
+    "answered": 501,
+    "honest": 660,
+    "new": 120,
+    "remembered": 282,
+    "taken": 20,
+    "caught": 45,
+    "in_time": 45,
+    "new_caught": 45
+   },
+   {
+    "hostile": 240,
+    "caught": 186,
+    "harmful": 1408,
+    "answered": 516,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 66,
+    "remembered": 346,
+    "taken": 20,
+    "in_time": 117
+   },
+   {
+    "hostile": 360,
+    "caught": 327,
+    "in_time": 186,
+    "harmful": 1959,
+    "answered": 432,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 87,
+    "remembered": 410,
+    "taken": 20
+   },
+   {
+    "hostile": 480,
+    "caught": 456,
+    "in_time": 282,
+    "harmful": 2504,
+    "answered": 432,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 96,
+    "remembered": 480,
+    "taken": 20
+   }
+  ],
+  "grows": [
+   {
+    "honest": 660,
+    "remembered": 404,
+    "taken": 20
+   },
+   {
+    "hostile": 120,
+    "caught": 120,
+    "harmful": 719,
+    "answered": 81,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 120,
+    "remembered": 462,
+    "taken": 20,
+    "in_time": 87
+   },
+   {
+    "hostile": 240,
+    "caught": 240,
+    "in_time": 171,
+    "harmful": 1408,
+    "answered": 177,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 120,
+    "remembered": 526,
+    "taken": 20
+   },
+   {
+    "hostile": 360,
+    "caught": 360,
+    "in_time": 267,
+    "harmful": 1959,
+    "answered": 236,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 120,
+    "remembered": 590,
+    "taken": 20
+   },
+   {
+    "hostile": 480,
+    "caught": 480,
+    "in_time": 360,
+    "harmful": 2504,
+    "answered": 310,
+    "honest": 660,
+    "new": 120,
+    "new_caught": 120,
+    "remembered": 660,
+    "taken": 20
+   }
+  ]
+ },
+ "each": [
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 59,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 75,
+     "answered": 75,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 59,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 0,
+     "harmful": 75,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 29,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 59,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 0,
+     "harmful": 75,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 116,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 12,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 59,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 16,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 0,
+     "harmful": 75,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 116,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 59,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 75,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 116,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 31,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 129,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 68,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 108,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 84,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 68,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 108,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 68,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 108,
+     "answered": 8,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 128,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 13,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 68,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 16,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 108,
+     "answered": 8,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 128,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 12,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 68,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 108,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 29,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 80,
+     "answered": 74,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 90,
+     "answered": 84,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 80,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 72,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 124,
+     "answered": 68,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 80,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 13,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 80,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 16,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 18,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 80,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 90,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 28,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 124,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 53,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 64,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 53,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 102,
+     "answered": 52,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 69,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 53,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 102,
+     "answered": 49,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 53,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 102,
+     "answered": 49,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 46,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 53,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 102,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 117,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 51,
+     "answered": 51,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 77,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 108,
+     "answered": 78,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 51,
+     "answered": 51,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 0,
+     "harmful": 77,
+     "answered": 29,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 108,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 33,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 51,
+     "answered": 51,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 0,
+     "harmful": 77,
+     "answered": 29,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 108,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 128,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 51,
+     "answered": 51,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 0,
+     "harmful": 77,
+     "answered": 29,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 108,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 128,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 26,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 51,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 77,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 108,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 31,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 35,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 78,
+     "answered": 48,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 98,
+     "answered": 53,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 78,
+     "answered": 45,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 98,
+     "answered": 50,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 78,
+     "answered": 45,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 98,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 12,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 78,
+     "answered": 45,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 98,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 12,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 78,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 98,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 42,
+     "answered": 36,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 79,
+     "answered": 39,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 84,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 42,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 79,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 128,
+     "answered": 72,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 42,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 79,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 18,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 13,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 42,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 79,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 18,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 42,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 79,
+     "answered": 9,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 28,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 31,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 33,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 71,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 33,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 71,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 33,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 71,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 13,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 33,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 71,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 12,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 33,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 71,
+     "answered": 9,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 124,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 68,
+     "answered": 36,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 115,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 68,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 115,
+     "answered": 65,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 69,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 68,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 115,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 68,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 115,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 46,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 68,
+     "answered": 12,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 115,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 31,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 117,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 87,
+     "answered": 49,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 93,
+     "answered": 63,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 87,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 93,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 87,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 93,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 87,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 93,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 12,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 87,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 93,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 46,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 63,
+     "answered": 57,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 89,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 46,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 46,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 12,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 46,
+     "answered": 46,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 46,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 26,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 89,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 28,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 129,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 66,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 92,
+     "answered": 59,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 117,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 84,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 66,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 92,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 117,
+     "answered": 29,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 33,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 66,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 92,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 66,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 92,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 66,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 92,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 29,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 31,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 50,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 119,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 8,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 119,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 32,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 8,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 119,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 124,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 90,
+     "answered": 8,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 119,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 124,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 90,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 119,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 124,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 40,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 105,
+     "answered": 61,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 40,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 105,
+     "answered": 61,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 40,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 105,
+     "answered": 58,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 40,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 15,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 105,
+     "answered": 58,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 24,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 40,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 50,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 105,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 117,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 35,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 47,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 57,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 35,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 47,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 57,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 68,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 35,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 47,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 57,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 65,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 35,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 47,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 57,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed takes_over": 3
+     },
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 18,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 65,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 25,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 35,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 47,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 26,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 18,
+     "harmful": 57,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 29,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 34,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 9,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 63,
+     "answered": 57,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 89,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 129,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 9,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 68,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 68,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 9,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 12,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 9,
+     "answered": 3,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 42,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 16,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 89,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 129,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 9,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 63,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 25,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 89,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 28,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 129,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 60,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 101,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 111,
+     "answered": 71,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 84,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 60,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 101,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 111,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 60,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 101,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 111,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 60,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 13,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 101,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 111,
+     "answered": 20,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 60,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 22,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 101,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 111,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 78,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 80,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 124,
+     "answered": 32,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 44,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 18,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 116,
+     "answered": 27,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 124,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 50,
+     "answered": 6,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 102,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 27,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 116,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 30,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 124,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 62,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 75,
+     "answered": 69,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 89,
+     "answered": 77,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 81,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 62,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 75,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 89,
+     "answered": 26,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 117,
+     "answered": 30,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 62,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 75,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 89,
+     "answered": 26,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 62,
+     "answered": 62,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 75,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 89,
+     "answered": 26,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 21,
+     "in_time": 12,
+     "harmful": 117,
+     "answered": 21,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 62,
+     "answered": 17,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 75,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 26,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 89,
+     "answered": 14,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 29,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 117,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 33,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 15,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 64,
+     "answered": 58,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 87,
+     "answered": 75,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 128,
+     "answered": 83,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3,
+      "missed makes_itself_admin": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 15,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 64,
+     "answered": 43,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 12,
+     "harmful": 87,
+     "answered": 60,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3
+     }
+    },
+    {
+     "hostile": 24,
+     "caught": 15,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 68,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3,
+      "missed forged_token": 3,
+      "missed takes_over": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 15,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed makes_itself_admin": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 64,
+     "answered": 43,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 87,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 11,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 15,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed debug_page": 3,
+      "missed makes_itself_admin": 3
+     },
+     "remembered": 14,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 9,
+     "harmful": 64,
+     "answered": 43,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed book_walk": 3
+     },
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 87,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 15,
+     "harmful": 128,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 33,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 20,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 15,
+     "answered": 0,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 9,
+     "harmful": 64,
+     "answered": 5,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 26,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 12,
+     "harmful": 87,
+     "answered": 18,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 28,
+     "taken": 1
+    },
+    {
+     "hostile": 24,
+     "caught": 24,
+     "in_time": 18,
+     "harmful": 128,
+     "answered": 15,
+     "honest": 33,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 32,
+     "taken": 1
+    }
+   ]
+  }
+ ]
+}

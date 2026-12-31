@@ -2400,3 +2400,21 @@ The paper that had to be read first (Adams, multi-execution for agents) came fro
 - **Half of the memory is for those that got something.** Otherwise an attacker with many new forms could push the others out.
 - **Staff are known by the role they had in the morning, and new staff are not believed.** Administrators see what is others', so the judge would have made attackers of them. *Rejected:* the role in the evening, because writing a role into one's own account is one of the attacks. *What it costs:* a real new administrator has to be confirmed once.
 - **The new file is taken while the proxy runs.** Restarting it would forget who is signed in as whom.
+
+## 2026-12-31 (evening): an application nobody had tried, Homebox
+
+The program as it was tagged (`sem8-eval-17`) stopped with an error after 0.8 seconds. What we did about it is in docs/SEM8_PLAN.md; these are the choices.
+
+- **Whether a group is private is asked of the application, not read from its tables.** People, a table of groups and a third table between them can be a family and its things or a course and its students, and the tables look the same.
+  *Rejected:* to go by names (`household`, `team`, `tenant`), since the next application has another word; to take every group as private, since a list of articles by topic would then be invented for everybody.
+- **Of a household the first member stands for all of them.** Everything else in the program knows persons only: whose row it is, who is named in a report, whose change it was. *Rejected:* a household as a new kind of owner, which would have touched every one of these places and every earlier measurement.
+  *What it costs:* what one member does to another inside their household is not seen as harm. The report names all members.
+- **An identifier in the log that exists nowhere is taken for what the same visitor has just made.** Every copy draws its own identifiers. *Rejected:* to give the application the same random numbers again, which needs a change in the application or its libraries.
+  *What it costs:* if somebody makes two things of a kind and then asks for one, the last one is taken.
+- **Practice is told which identifiers exist.** Nobody guesses a random identifier, so an attacker needs to have seen it somewhere. We attack as if they had, because a hole that needs a leaked identifier is still a hole, and all published ones of this kind are described like that.
+- *Lesson:* the error was the harmless part. After three repairs `learn` said PASSED and would have protected nothing that a household owns. A check that compares what is private with what gets out says nothing about what was wrongly taken to be public. For every table of groups the report now says what was found, and on how many rows.
+- *Lesson:* a practice run in which nothing is found is worth nothing by itself. The first one on Homebox ran with visitors who had lost their sign-in, and its zero looked like any other. Since then every such run is also made on a small site with two known holes (`tests/teams_app.py`).
+- **Whoever signs in keeps on each copy the token that copy gave.** All copies are made equal after every request, so that the answer to a riddle is right in all of them or in none. A sign-in is the exception. *Rejected:* to leave everything alone that a copy draws for itself, because of those riddles.
+- **A role that sounds like staff is believed to be staff unless `learn` has seen otherwise.** It has to be found in most households, and people who have it have to be shown nothing of others. *Rejected:* to take `owner` from the list, since on other sites it is the one who runs it. The operator's own word (`--staff-words`) counts more than ours.
+- **The judge says when it could compare too little.** *Lesson:* the number was there from the first version. A number nobody prints is a number nobody has.
+

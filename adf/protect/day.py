@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from adf.protect.breach import Breach, Sent, caught, from_log, investigate
-from adf.protect.judge import Judge, Verdict
+from adf.protect.judge import Verdict
+from adf.protect.retest import judge_day
 from adf.protect.learn import Learnt
 from adf.protect.site import Site
 from adf.protect.teach import About, Lesson, Visit, first_moved, read, site_dialect, teach, verdicts_on, visits
@@ -31,6 +32,7 @@ class Case:
     sent: list[Sent]
     breach: Breach | None               # None: not looked at, there were too many
     detector: str                       # what the detector had made of them
+    altered: dict[str, set[str]] = field(default_factory=dict)      # person -> what of theirs they have changed
 
 
 @dataclass
@@ -51,6 +53,9 @@ class Day:
         """Person -> what of theirs -> the sessions that got it."""
         out: dict = defaultdict(lambda: defaultdict(set))
         for c in self.cases:
+            for who, what in c.altered.items():
+                for x in what:
+                    out[who][f"changed: {x}"].add(c.verdict.session)
             if c.breach:
                 for p in c.breach.people:
                     for what in [*p.plain, *(p.hidden_in or ["something"] if p.hidden else []), *(f"possibly {x}" for x in c.breach.more)]:
@@ -69,25 +74,25 @@ def _seen_by_detector(v: Visit | None) -> str:
     return "would have moved them" if first_moved(v, None, None) is not None else "had not noticed them"
 
 
-def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: About, not_hostile: Iterable[str] = (), most: int = MOST) -> Day:
+def look(site: Site, learnt: Learnt, logs: Iterable[Path], *, seed: int, known: About, not_hostile: Iterable[str] = (), most: int = MOST, may: str = "", staff: str = "") -> Day:
     logs = list(logs)
     sent = from_log(logs, everybody=True)
     if not sent:
         return Day(0, 0, "", "", own_view=bool(learnt.settings), caught=caught(logs))
-    judge = Judge(site, learnt, sent, seed=seed)
+    judge = judge_day(site, learnt, sent, seed=seed, may=may, staff=staff)
     verdicts = judge.judge()
     for v in verdicts:
         if v.session in set(not_hostile):
-            v.of_others.clear()
+            v.allowed()
     by = defaultdict(list)
     for s in sent:
         by[s.session].append(s)
     seen = visits(read(logs), verdicts_on(sent, verdicts), site_dialect(learnt.finish()), verdicts_on(sent, verdicts, "in_vain"))
     of = {v.session: v for v in seen}
-    hostile = sorted((v for v in verdicts if v.hostile), key=lambda v: -len(v.of_others))
+    hostile = sorted((v for v in verdicts if v.hostile), key=lambda v: -len(v.harmful))
     with ThreadPoolExecutor(2) as pool:                 # each of them has copies of its own
         found = list(pool.map(lambda x: investigate(site, learnt, by[x[1].session], seed=seed + 1 + x[0]), enumerate(hostile[:most])))
-    cases = [Case(v, by[v.session], found[n] if n < len(found) else None, _seen_by_detector(of.get(v.session))) for n, v in enumerate(hostile)]
+    cases = [Case(v, by[v.session], found[n] if n < len(found) else None, _seen_by_detector(of.get(v.session)), judge.altered(v.session)) for n, v in enumerate(hostile)]
     return Day(len(sent), len(verdicts), sent[0].at, max(s.at for s in sent), cases, teach(seen, known), len(judge.unlike_the_log), judge.seconds + sum(b.seconds for b in found), bool(learnt.settings), caught(logs))
 
 
@@ -126,7 +131,7 @@ def _ask(s: Sent) -> str:
 
 
 def _case(c: Case, number: int) -> str:
-    v, b, got = c.verdict, c.breach, set(c.verdict.of_others)
+    v, b, got = c.verdict, c.breach, set(c.verdict.harmful)
     how = [f"signed in as {_e(', '.join(v.accounts))}" if v.accounts else "never signed in"]
     if b and b.posed_as:
         how.append(f"acted as {_e(', '.join(b.posed_as))} without that password being typed")
@@ -134,14 +139,17 @@ def _case(c: Case, number: int) -> str:
         whose = '<p class="bad">Not looked into: there were more of them than --most allows. Whose data it was: <code>breach --session</code>.</p>'
     else:
         people = {p.key for p in b.people} | b.outside.keys()
-        whose = f"<p>Data of <strong>{len(people)}</strong> of {b.everybody} people.</p>"
+        whose = f"<p>Data of <strong>{len(people)}</strong> of {b.everybody} people.</p>" if people or not c.altered else ""
         if not b.complete:
             whose += '<p class="bad">Not complete: answers depended on more people than could be named. Treat everybody as concerned.</p>'
         if b.unlike_the_log:
             whose += f'<p class="soft">{len(b.unlike_the_log)} answers came out differently than in the log, and nothing is certain about these.</p>'
+    if c.altered:
+        whose += f"<p>Changed what belongs to <strong>{_e(', '.join(sorted(c.altered)))}</strong>.</p>"
+    did = " or ".join([*(["gave them data of others"] if v.of_others or not v.changed else []), *(["changed what is others'"] if v.changed else [])])
     asks = "".join(f'<li{" class=got" if n in got else ""}>{n + 1}. {_ask(s)}</li>' for n, s in enumerate(c.sent[:300]))
     return (f'<section class="case"><h3>Visitor {number}</h3><p class="soft">Session <code>{_e(v.session)}</code>, {_e(c.sent[0].at[:19].replace("T", " "))}, {"; ".join(how)}. '
-            f'The detector {_e(c.detector)}.</p>{whose}<details><summary>{len(got)} of {len(c.sent)} requests gave them data of others</summary><ol class="asks">{asks}</ol></details></section>')
+            f'The detector {_e(c.detector)}.</p>{whose}<details><summary>{len(got)} of {len(c.sent)} requests {did}</summary><ol class="asks">{asks}</ol></details></section>')
 
 
 def page(day: Day) -> str:
@@ -151,7 +159,8 @@ def page(day: Day) -> str:
     elif not n:
         head, first = "Nobody got private data of anybody else", ""
     else:
-        head = f"{n} visitor{'s' if n > 1 else ''} got private data of {len(people)} {'people' if len(people) != 1 else 'person'}"
+        got, changed = any(c.verdict.of_others for c in day.cases), any(c.verdict.changed for c in day.cases)
+        head = f"{n} visitor{'s' if n > 1 else ''} {' or '.join([*(['got'] if got or not changed else []), *(['changed'] if changed else [])])} private data of {len(people)} {'people' if len(people) != 1 else 'person'}"
         first = "<p>Look at each visitor first: somebody whose work it is to see others' data is named here too, and can be excused with <code>--not-hostile</code>. Then tell the people in the table.</p>"
         if day.own_view:
             first += ('<p class="good">If the site was served with own view at the time, what these visitors saw was invented, and this page says what would have left without it. '
