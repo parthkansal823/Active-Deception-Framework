@@ -93,7 +93,8 @@ class Client:
         if method in ("POST", "PUT") and not rest.endswith("maintenance"):
             if not hasattr(self, "types"):
                 self.types = {t["isLocation"]: t["id"] for t in self.http.get(API + "/entity-types").raise_for_status().json()}
-            body["entityTypeId"] = self.types[what == "locations"]
+            if (what == "locations") in self.types:         # right after 0.25 a new household has no type for things yet, and one that is not named is made
+                body["entityTypeId"] = self.types[what == "locations"]
         return new, kw | ({"json": body} if "json" in kw else {})
 
     def enter(self, email: str, password: str) -> httpx.Response:

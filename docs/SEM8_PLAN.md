@@ -1944,6 +1944,9 @@ let it `learn`, practise on a quiet day and write the tests from that, and hold 
 | Holes that the commit does not touch: still open with it | all |
 | Honest requests answered as before | all |
 
+*Settled before that run, on a development seed.* Built from their source, both versions have no web pages, only the interface (the pages are built apart from it). Both got the same empty front page. `learn` reads in the pages how one signs in, found none and said so: "NOT FOUND: How to sign in".
+It is given three lines of an access log instead, as any running site has one. This is help that `learn` did not need on the released versions. `tools/homebox_eval.py` had to learn that a new household has no type for things yet in this version.
+
 **Which files a run is made from (2026-12-31).** The repair of the judge came while `practise_eval` and `grow_eval` were running from `sem8-eval-19`. They were not stopped: their judge is the one before the repair, and the three kept days that were judged again with the new one gave the same verdict for every visit.
 What had not begun is made from the new tag `sem8-eval-20` (whole suite: 1,452 passed): `retest_eval` on its fresh seed 1 720 000, the repairs a language model writes (1 710 000), and the makers' repair of Homebox above.
 
