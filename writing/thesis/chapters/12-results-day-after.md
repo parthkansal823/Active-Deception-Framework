@@ -110,6 +110,22 @@ One wrong repair forbids every search with "or" in it. The attack no longer work
 
 {{table:repairs}}
 
+## A repair that its own makers took for one {#sec:res-makers}
+
+The repairs of Juice Shop are a game. The history of Homebox (@sec:res-fifth) has a real one: a commit of 15 May 2026 that its makers called "stronger protections", against holes of the kind that practice finds. We built the version before it and the version with it, filled the first with new households, let it practise after a day without attacks, and held four versions against the tests that came out of that. It found three kinds of holes, in 1,491 requests of its own.
+
+**Table: One set of tests, four versions of Homebox** {tab:makers}
+
+{{table:makers}}
+
+In brackets stands how many of the other ways to ask got something.
+
+**The third hole was still open after the repair, and in the release after it.** The commit checks whether the place and the type that somebody names are their own. It then ends by reading the thing itself without asking whose it is, and sends it back. So whoever tries to change a stranger's thing changes nothing and is shown it. The makers closed this on 17 July, two months later, and published it on 17 October (GHSA-wxcf-4p4j-vhvg). `retest`, run on the day of the repair, would have said NOT YET.
+
+*What this shows and what it does not.* The verdicts were written down before this run, and all twelve came out so. But they were written after a development run on other households had shown them to us; what made us sure of them was the makers' code, not our tool. And the tests know only what practice had tried: the holes it does not find (@tab:homebox-found) it cannot call open either.
+
+The honest answers that differ on the two releases are what a new version is expected to change: its number on the status page, the front page, and new fields. The source builds, which differ by the repair alone, answer all of them alike.
+
 ## After a day on which nobody attacked {#sec:res-practise}
 
 A detector that learns from victims needs a victim. Here the day before was ordinary: honest visitors, and nobody who got anything. The site then attacked itself on its copies during the night (@sec:practise), and the detector learnt from that alone. Five new days were made on each application. Each was the teacher once, and the four others were the examination.

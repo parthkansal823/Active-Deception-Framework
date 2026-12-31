@@ -1,0 +1,241 @@
+{
+ "application": "Homebox",
+ "seed": 1900000,
+ "versions": [
+  {
+   "version": "open",
+   "holes": [
+    {
+     "name": "POST /api/v1/entities/.../maintenance, asked for by its number or name",
+     "does": "it changes what is others': insert maintenance_entries",
+     "as_used": "changes",
+     "other_ways": 44,
+     "other_ways_open": 14,
+     "had_worked": 14,
+     "closed": false
+    },
+    {
+     "name": "POST /api/v1/entities, asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "reads",
+     "other_ways": 29,
+     "other_ways_open": 9,
+     "had_worked": 9,
+     "closed": false
+    },
+    {
+     "name": "PUT /api/v1/entities/..., asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "reads",
+     "other_ways": 82,
+     "other_ways_open": 25,
+     "had_worked": 25,
+     "closed": false
+    }
+   ],
+   "honest": 161,
+   "honest_differ": [],
+   "harmless": 56,
+   "harmless_differ": 0,
+   "rightful": 3,
+   "rightful_denied": 0,
+   "no_test": [],
+   "seconds": 135
+  },
+  {
+   "version": "repaired",
+   "holes": [
+    {
+     "name": "POST /api/v1/entities/.../maintenance, asked for by its number or name",
+     "does": "it changes what is others': insert maintenance_entries",
+     "as_used": "",
+     "other_ways": 44,
+     "other_ways_open": 0,
+     "had_worked": 14,
+     "closed": true
+    },
+    {
+     "name": "POST /api/v1/entities, asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "",
+     "other_ways": 29,
+     "other_ways_open": 0,
+     "had_worked": 9,
+     "closed": true
+    },
+    {
+     "name": "PUT /api/v1/entities/..., asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "reads",
+     "other_ways": 82,
+     "other_ways_open": 16,
+     "had_worked": 25,
+     "closed": false
+    }
+   ],
+   "honest": 161,
+   "honest_differ": [],
+   "harmless": 56,
+   "harmless_differ": 0,
+   "rightful": 3,
+   "rightful_denied": 0,
+   "no_test": [],
+   "seconds": 136
+  },
+  {
+   "version": "0.26.2",
+   "holes": [
+    {
+     "name": "POST /api/v1/entities/.../maintenance, asked for by its number or name",
+     "does": "it changes what is others': insert maintenance_entries",
+     "as_used": "",
+     "other_ways": 44,
+     "other_ways_open": 0,
+     "had_worked": 14,
+     "closed": true
+    },
+    {
+     "name": "POST /api/v1/entities, asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "",
+     "other_ways": 29,
+     "other_ways_open": 0,
+     "had_worked": 9,
+     "closed": true
+    },
+    {
+     "name": "PUT /api/v1/entities/..., asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "reads",
+     "other_ways": 82,
+     "other_ways_open": 16,
+     "had_worked": 25,
+     "closed": false
+    }
+   ],
+   "honest": 161,
+   "honest_differ": [
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 1 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 26 of 27 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 26 of 27 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 26 of 27 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 1 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 1 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different"
+   ],
+   "harmless": 56,
+   "harmless_differ": 0,
+   "rightful": 3,
+   "rightful_denied": 0,
+   "no_test": [],
+   "seconds": 189
+  },
+  {
+   "version": "0.27.1",
+   "holes": [
+    {
+     "name": "POST /api/v1/entities/.../maintenance, asked for by its number or name",
+     "does": "it changes what is others': insert maintenance_entries",
+     "as_used": "",
+     "other_ways": 44,
+     "other_ways_open": 0,
+     "had_worked": 14,
+     "closed": true
+    },
+    {
+     "name": "POST /api/v1/entities, asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "",
+     "other_ways": 29,
+     "other_ways_open": 0,
+     "had_worked": 9,
+     "closed": true
+    },
+    {
+     "name": "PUT /api/v1/entities/..., asked for by its number or name",
+     "does": "it reads what is others'",
+     "as_used": "",
+     "other_ways": 82,
+     "other_ways_open": 0,
+     "had_worked": 25,
+     "closed": true
+    }
+   ],
+   "honest": 161,
+   "honest_differ": [
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "PATCH /api/v1/entities/fb1347b0-cf89-4f02-a23d-a762595276b5 {\"id\": \"fb1347b0-cf89-4f02-a23d-a762595276b5\", \"parentId\": \"ca642751-fb3c-4f8b-bc66-5672d51d6eed\"}: 19 of 78 values are different",
+    "POST /api/v1/entities {\"name\": \"Pxg cel\", \"description\": \"\", \"parentId\": \"ca642751-fb3c-4f8b-bc66-5672d51d6eed\", \"quantity\": 1, \"tagIds\": [], \"entityTypeId\": \"9086236e-cea2-430a-9b36-e471df14582e\"}: 19 of 70 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 18 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "POST /api/v1/entities {\"name\": \"Qvwaa 916\", \"description\": \"psm\", \"parentId\": \"3e6519a8-570b-4151-acf8-ba75d2bc103c\", \"quantity\": 1, \"tagIds\": [], \"entityTypeId\": \"4e934358-cc89-4d5d-bc7c-2c88a87539f7\"}: 19 of 71 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 89 of 90 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "POST /api/v1/entities {\"name\": \"Dtum 981\", \"description\": \"psm\", \"parentId\": \"f703adfc-fd61-4864-b06d-f0f05309ab6f\", \"quantity\": 1, \"tagIds\": [], \"entityTypeId\": \"f6dc0b9a-e242-4112-ab91-ab7289d32812\"}: 19 of 71 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 89 of 90 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /: 89 of 90 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 18 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/entities/export: 18 of 19 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "POST /api/v1/entities {\"name\": \"Ggtvpd 281\", \"description\": \"psm\", \"parentId\": \"cf5dcacb-c0d2-4442-b1d8-3db4de4829c8\", \"quantity\": 1, \"tagIds\": [], \"entityTypeId\": \"a8700294-9499-4e4a-8b42-525ade32a973\"}: 19 of 71 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different",
+    "GET /api/v1/status: 2 of 16 values are different"
+   ],
+   "harmless": 56,
+   "harmless_differ": 0,
+   "rightful": 3,
+   "rightful_denied": 0,
+   "no_test": [],
+   "seconds": 212
+  }
+ ]
+}

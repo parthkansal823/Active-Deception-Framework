@@ -1981,6 +1981,9 @@ The two releases keep their data in the tables of this version, so they can be j
 
 Honest requests: all as before with the commit. On the two releases some are otherwise (a number of the version, a new front page, new fields), and are listed. The run: `homebox_eval fill`, `learn`, `homebox_eval repairs` with four `--version`.
 
+**The reported run** (2026-12-31, files of `sem8-eval-21`, new households from seed 1 900 000, `data/eval/homebox_repairs.json`). Practice made 1,491 requests, 117 of them got something, and found the same three holes. **All twelve verdicts are the ones in the table above.** The third hole answered the request as it was used, and 16 of 82 other ways to ask (25 before), on the version with the commit and on 0.26.2 alike; none on 0.27.1.
+Honest requests: 161 of 161 as before on both source builds, 127 on 0.26.2, 122 on 0.27.1. The differences are the number of the version on the status page (28), the front page (3), the export (3), and on 0.27.1 new fields in five answers about things. No harmless text (56) and no request of an owner (3) is refused on any. All goals are met. From fill to the last version it took 27 minutes, and one version 2 to 4.
+
 **Which files a run is made from (2026-12-31).** The repair of the judge came while `practise_eval` and `grow_eval` were running from `sem8-eval-19`. They were not stopped: their judge is the one before the repair, and the three kept days that were judged again with the new one gave the same verdict for every visit.
 What had not begun is made from the new tag `sem8-eval-20` (whole suite: 1,452 passed): `retest_eval` on its fresh seed 1 720 000, the repairs a language model writes (1 710 000), and the makers' repair of Homebox above.
 

@@ -251,6 +251,16 @@ def table_guarded_still() -> Rows:
     return rows
 
 
+def table_makers() -> Rows:
+    """One hole a row, one version of Homebox a column: what `retest` said, and how many of all the other ways to ask got something."""
+    versions = read("homebox_repairs")["versions"]
+    said = lambda h: "closed" if h["closed"] else f"**open** ({h['other_ways_open']} of {h['other_ways']})"
+    names = ("`POST /entities/{id}/maintenance`: writes into another household's list of repairs", "`POST /entities`: a new thing that names a place or type of others", "`PUT /entities/{id}`: is shown a thing of others")
+    rows = [["Hole found by practice", "Before", "With their repair (15 May)", "Release 0.26.2", "Release 0.27.1"]]
+    rows += [[name, *(said(v["holes"][i]) for v in versions)] for i, name in enumerate(names)]
+    return [*rows, ["Honest answers that differ", *(f"{len(v['honest_differ'])} of {v['honest']}" for v in versions)]]
+
+
 def table_nights() -> Rows:
     names = {"second": "Never learns", "once": "Learnt once", "nightly": "Learns from each day alone", "remembers": "... and remembers", "grows": "**... and attacks itself (`grow`)**"}
     rows = [["Application", "Detector", "Caught, days 2 to 5", "Caught on the first day of their kind", "Harmful requests answered", "Honest moved"]]
