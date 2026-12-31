@@ -2329,7 +2329,7 @@ a form (`adf/decoy/since.py`). Both are repaired, and the run is made again from
 - **One reading for everybody.** A body that is oddly written is now written anew at the door, in the usual way (`adf/bodies.py`). Detector, locks, copy and application then read the same bytes. An ordinary body is not touched.
 - The second detector had been given the first 8,192 letters only, as the first one was in semester 7. It now reads everything. The first one is frozen and stays as it was, and the 4 that are left are its own.
 - **One value could stop the look at the whole request**: a percent sign written over and over (`%2525...`, five hundred times).
-- **Others could keep the proxy busy**: a URL with some thousand `#` in it took 4.7 seconds, in which nobody else was answered.
+- **Others could keep the proxy busy**: a URL with 15,000 `#` in it took 4.7 seconds while the computer had other work too (1.5 seconds in the reported run, where it had none). Nobody else was answered in that time.
 - Own view let none of them in at any time. It does not depend on recognising an attack.
 
 **A switch that came out of T2 and of this** (`application.sql_anywhere`, off; called `all` in the tables, with the other three on). It looks for SQL where a name belongs (`sort=name AND (SELECT ...)`), in names of fields, and for a second statement without a semicolon. On X, which has been read, it is right for 147 of the 162 lines (91 of 100). *That is an improvement and no evidence.*
@@ -2345,6 +2345,50 @@ a form (`adf/decoy/since.py`). Both are repaired, and the run is made again from
 | S3 | Site Y: every visit that `all` moves and `patient` does not is read by hand: 0 harmless |
 
 The version before (`sem8-eval-26`) is asked the same, without a goal.
+
+**Results (tag `sem8-eval-27`, 2027-01-01; `data/eval/hidden.json`, `hidden_before.json`, `foreign_inputs_again.json`).**
+
+| | Goal | Result |
+|---|---|---|
+| H1 | `second`, `every field`: 0 ways get in | **reached**: 0 of 40 ways, 0 of 160 injections, for both. Before: 7 ways (28 injections) and 5 ways (20) |
+| H2 | own view: 0 | **reached**: 0 of 160, and 0 before |
+| H3 | no request busy for more than 0.5 s | **reached**: 0.08 s at most, 0.12 s with an injection. Before: 1.5 s |
+| H4 | ordinary requests 8 of 8 | **reached** |
+| S1 | `sql_anywhere` clearly more than `every field` | **reached**: 1,154 of 1,670 against 1,048. Counted by file, 64% against 50%. `first` still finds most, 1,459 |
+| S2 | harmless: at most one more than `second` | **reached**: 7 of 213, the same seven in number. `first` 23 |
+
+The first detector lets 4 of the 40 ways in (13 of 160 injections), before it was 10 (37). It is frozen and sees 8,192 letters. **One way worked only because of us:** a body with two media types, the first of them a picture. Juice Shop counts the first and does not read it. The old proxy had kept only the last of two headers with one name, so behind it the shop did read it. An attack that a site
+would have ignored was carried out through its protection (4 of 4 past every detector, and past own view 0). Now it is not.
+
+**T1 for site Y (read after `sem8-eval-27` had been tagged): missed, and clearly.** Of the 2,644 visits that `wider` moves, 100 were drawn by lot and read: 64 are attacks and 36 are harmless. By this sample 13 of 1,000 visits are moved for nothing (95% interval 10 to 17), and the goal was 1.
+
+- 29 are search engines. One of the sites had been broken into years ago and filled with pages that sell pills. The pages are gone, and the links to them are still in every search engine: `/2018/03/06/...`, `/2017/12/10/...`. Different days, so different numbers, so somebody going through numbers.
+- 5 are people at a page whose pictures are gone (`/uploads/2019/10/...`, `/uploads/2020/06/...`), and 2 are browsers at one of those links.
+- It is the same fault as in the shop, one step further. There one dead link was already two numbers. Here two dead links are two numbers, though nothing about the two addresses is alike.
+
+**A fourth repair, `application.same_address` (off).** Somebody goes through numbers only if nothing else changes in the path: `/orders/7`, `/orders/8`. With it and all others the detector is called `careful` in the tables. It was made after reading Y, so what it does there is an improvement and no evidence. It has a price: whoever adds another word to each address (`/orders/7/a`, `/orders/8/b`) is not counted, if the site answers
+such addresses at all.
+
+### Fixed in advance: a system in which real people sign in
+
+*Written on 2027-01-01, before the file was downloaded. What is said of it is from its README.*
+
+**Why.** The shop and the two public sites are read by guests. Nobody has a name there. What this project protects is a system in which people have accounts, records and roles, and none of our numbers about false alarms comes from one with real people in it.
+
+**The data.** The access log of the student information system of Charles University in Prague, May to November 2018, made anonymous and published by the university (Zenodo 3241445, CC BY 4.0). Students enrol for exams in it, teachers write marks, and nearly every address has a number in it. For most lines it says which user it was, as a number that means nothing outside. The log has no answers and no labels.
+
+**How it is read.** May 1 is for making the reader work. The report is on June (exams) and October (the term has begun), whole months. If one of them has more than 50 million lines, seven days of it are drawn by lot (seed 1990000) and read whole. A visitor is an address with a browser and, where the line has one, a user: that is what a cookie would say.
+Tools that ask every minute are visitors as well.
+
+| | Goal |
+|---|---|
+| U1 | `careful`: visits moved that are read as harmless or unclear: at most 1 in 1,000 (100 by lot if there are more) |
+| U2 | How many are moved by each of the others, `first` too. No goal |
+| U3 | Known injections put into visits that were not moved: `careful` moves at least 99 of 100 |
+| U4 | Six numbers gone through and refused, put into the same visits: `careful` moves at least 95 of 100. This is what `same_address` could have broken |
+| U5 | Lines that can be read: at least 999 of 1,000 |
+
+Expected to be difficult: U1, if a page of the system was broken on one of these days. The file is treated as the other logs are: it stays in `data/real/`, users and addresses become a keyed hash whose key is thrown away, and nothing is quoted from which a person could be known.
 
 **People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
 
