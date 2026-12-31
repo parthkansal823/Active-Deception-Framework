@@ -2056,6 +2056,18 @@ other people. Asked with the code of `sem8-eval-19`, the judge held this page ag
 *What was changed, after the run.* Before an answer to a `GET` is held against somebody, every copy is asked for it twice more. What then differs between copies with the same data says nothing, and what other people's data do to an answer they have to do each time. The breach report asks five more copies. 0 of 20 guests now; an
 order that depends on somebody's password is still found (`tests/test_judge.py`, `tests/test_breach.py`). The numbers above are those of the tagged files, and are left as they are.
 
+*A measure for it.* `guarded_eval --every-page` sends somebody who opens each page the site is known to have, as a guest and signed in, before the bare site and before the locks. A page that showed nobody else's data and is shut is shut wrongly. Tried on the locks that both reported runs had kept, four applications and three days each, it names the currencies of Homebox on the
+same two days as the reading by hand had, and nothing else (`data/eval/pages_behind_locks.json`). It cannot see a page with a number in its address, nor one that `learn` does not know.
+
+**Fixed in advance (2026-12-31): a third run of the locks**, since the judge that finds what is to be locked is another one now. Three new days on each application (from seeds 1 910 000, 1 920 000 and 1 930 000), files of the next tag, everything else as in the second run.
+
+| | Goal |
+|---|---|
+| L1, L3, L4 | as above |
+| L2 | as above. The same visitors search with an apostrophe, where the shop has an error and a lock none, so it will be missed by the letter again |
+| L2a | No honest visit that ended without an error on the bare site ends otherwise because of a lock: at most 1 in 100 |
+| L5 | Pages that show nobody else's data and are shut: none, on any of the twelve days |
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

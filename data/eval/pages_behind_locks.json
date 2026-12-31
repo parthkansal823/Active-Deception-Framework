@@ -1,0 +1,542 @@
+[
+ {
+  "run": "sem8-eval-18",
+  "application": "vampi",
+  "seed": 1790000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "vampi",
+  "seed": 1800000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "vampi",
+  "seed": 1810000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "memos",
+  "seed": 1790000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "memos",
+  "seed": 1800000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "memos",
+  "seed": 1810000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "juiceshop",
+  "seed": 1790000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "juiceshop",
+  "seed": 1800000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "juiceshop",
+  "seed": 1810000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "homebox",
+  "seed": 1790000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "homebox",
+  "seed": 1800000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-18",
+  "application": "homebox",
+  "seed": 1810000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/api/v1/currencies",
+    "bare": 200,
+    "locked": 404,
+    "shows": 0,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": true
+   },
+   {
+    "who": "member",
+    "page": "/api/v1/currencies",
+    "bare": 200,
+    "locked": 404,
+    "shows": 0,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": true
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "vampi",
+  "seed": 1870000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "vampi",
+  "seed": 1880000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "vampi",
+  "seed": 1890000,
+  "answers": 8,
+  "pages": 4,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   },
+   {
+    "who": "member",
+    "page": "/users/v1/_debug",
+    "bare": 200,
+    "locked": 404,
+    "shows": 38,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "memos",
+  "seed": 1870000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "memos",
+  "seed": 1880000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "memos",
+  "seed": 1890000,
+  "answers": 22,
+  "pages": 11,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/api/user",
+    "bare": 200,
+    "locked": 200,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/api/status"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "juiceshop",
+  "seed": 1870000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "juiceshop",
+  "seed": 1880000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "juiceshop",
+  "seed": 1890000,
+  "answers": 54,
+  "pages": 27,
+  "shut": [
+   {
+    "who": "member",
+    "page": "/rest/user/authentication-details",
+    "bare": 200,
+    "locked": 500,
+    "shows": 23,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": false
+   }
+  ],
+  "still_show_others": [
+   "/rest/memories"
+  ]
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "homebox",
+  "seed": 1870000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "homebox",
+  "seed": 1880000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [],
+  "still_show_others": []
+ },
+ {
+  "run": "sem8-eval-19",
+  "application": "homebox",
+  "seed": 1890000,
+  "answers": 42,
+  "pages": 21,
+  "shut": [
+   {
+    "who": "guest",
+    "page": "/api/v1/currencies",
+    "bare": 200,
+    "locked": 404,
+    "shows": 0,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": true
+   },
+   {
+    "who": "member",
+    "page": "/api/v1/currencies",
+    "bare": 200,
+    "locked": 404,
+    "shows": 0,
+    "shows_locked": 0,
+    "shut": true,
+    "wrongly_shut": true
+   }
+  ],
+  "still_show_others": []
+ }
+]

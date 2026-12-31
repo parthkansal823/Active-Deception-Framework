@@ -3,6 +3,7 @@ The same visitors before a site without protection, with locks, with own view, a
 
     python -m tools.guarded_eval vampi --keep <folder>          # also memos, juiceshop
     python -m tools.guarded_eval homebox --keep <folder>        # the folder of tools/homebox_eval.py
+    python -m tools.guarded_eval vampi --keep <folder> --every-page     # which pages do the locks shut, and what stood there?
 
 The locks are made by the site itself (adf/protect/lock.py): from one day on which nobody attacked, by practice on copies. Then others come, with other dice, and among them attackers whom
 no part of the system has seen. Every arm has a site of its own, and those who attack and those who do not come to two sites, or the honest ones would find what the others have spoilt.
@@ -11,6 +12,10 @@ Counted from what the visitors' own clients received and from the database befor
     read        people whose private data the visitor got (tools/breach_eval.py, `truth`), none of them the visitor
     changed     rows of others that are not as they were
     alike       honest visits that ended as before the bare site: the same answers by status, the same private values shown, the same rows written
+
+Honest visitors do every day what they did the day before, so `alike` cannot show a lock on a page that none of them opens. Two reported runs had one, and it was found by reading the locks.
+With --every-page somebody opens each page the site is known to have, as a guest and signed in, before the bare site and before the locks. A page that showed nobody else's data and is shut is
+shut wrongly.
 """
 
 from __future__ import annotations
@@ -37,7 +42,7 @@ from tools.homebox_eval import _changed, _private
 from tools.judge_eval import declared, known
 
 ARMS = {"bare": None, "locks": "locks", "own view": "", "held": "hold"}
-DEV_SEED, FRESH_SEEDS = 1_785_000, (1_870_000, 1_880_000, 1_890_000)          # the first reported run, tag sem8-eval-18, had 1_790_000, 1_800_000 and 1_810_000
+DEV_SEED, FRESH_SEEDS = 1_785_000, (1_910_000, 1_920_000, 1_930_000)          # the first reported run, tag sem8-eval-18, had 1_790_000 to 1_810_000, the second, sem8-eval-19, 1_870_000 to 1_890_000
 
 
 def site_of(name: str, keep: Path, seed: int) -> tuple[Site, Learnt, dict[str, str]]:
@@ -134,6 +139,58 @@ def guarded(name: str, site: Site, learnt: Learnt, settings: dict[str, str], loc
     return found
 
 
+def _opens_everything(name: str, benign: dict, pages: list[str]):
+    """Somebody who is curious and asks for nothing that is not a page: first as a guest, then signed in."""
+    def everything(v, rng) -> None:
+        for path in pages:
+            v("GET", path)
+        if name == "juiceshop":
+            from tools.twin_eval import HONEST
+            v.login(*HONEST[:2])
+        else:
+            benign["comes_home" if name == "homebox" else "signs_in"](v, rng)
+        for path in pages:
+            v("GET", path)
+    return everything
+
+
+def _shut(bare: list[tuple], locks: list[tuple]) -> list[dict]:
+    """Both are (who, page, status, kind of answer, how many others it shows). memos answers an address it does not know with 200 and its front page, so the kind of answer counts as well."""
+    return [{"who": who, "page": path, "bare": before, "locked": now, "shows": n, "shows_locked": m, "shut": (shut := before < 400 and (now >= 400 or kind != then)), "wrongly_shut": shut and not n}
+            for (who, path, before, kind, n), (_, _, now, then, m) in zip(bare, locks, strict=True)]
+
+
+def every_page(name: str, site: Site, learnt: Learnt, settings: dict[str, str], locks: Path, seed: int) -> list[dict]:
+    """Each known page before the bare site and before the locks: the status, and how many other people's data stood in it."""
+    import importlib
+    kinds = importlib.import_module(breach_eval.VISITORS[name][1])
+    known_ = sorted(p for p in learnt.pages if p != "/" and "{" not in p)
+    # the visitors of Homebox leave out what all its addresses begin with
+    act, was = _opens_everything(name, kinds.BENIGN, [p.removeprefix("/api/v1") if name == "homebox" else p for p in known_]), kinds.BENIGN
+    out: dict[str, list] = {}
+    with tempfile.TemporaryDirectory(prefix="adf-pages-") as d:
+        source = Path(d) / "before.sqlite"
+        site.snapshot(source)
+        kinds.BENIGN = {"opens_everything": act}
+        try:
+            for arm in ("bare", "locks"):
+                work = Path(d) / arm
+                work.mkdir()
+                plan, _ = make_twin(source, work / "twin", seed + 7, learnt.kinds())
+                front = None if arm == "bare" else lambda here, work=work: behind_locks(settings, locks, real=here.url, live=str(here.database), logs=work)
+                row, = breach_eval.sessions(name, site, plan, source, work, seed, 1, "opens_everything", learnt, front=front)
+                inv = Investigation(Site(**{**vars(site), "database": str(row["database"]), "inside": site.inside}), learnt, from_log(sorted(work.glob("proxy*.jsonl")), row["sids"], everybody=True), seed=seed, times=1)
+                inv.folder = work / "read"
+                inv.folder.mkdir()
+                inv._read()
+                asked = [a for a in row["answers"] if a.request.method == "GET" and a.request.url.path in known_]
+                first, last = asked[:len(known_)], asked[-len(known_):]
+                out[arm] = [(who, a.request.url.path, a.status_code, a.headers.get("content-type", "").partition(";")[0], len(breach_eval.truth([a], inv, None, row["database"], row["after"]))) for who, those in (("guest", first), ("member", last)) for a in those]
+        finally:
+            kinds.BENIGN = was
+    return _shut(out["bare"], out["locks"])
+
+
 def summary(found: dict[str, list[dict]]) -> dict:
     out = {}
     for arm, rows in found.items():
@@ -165,23 +222,31 @@ def main() -> None:
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for the reported run; use them once")
     ap.add_argument("--only", type=int, default=-1, help="only this one of the seeds")
+    ap.add_argument("--every-page", action="store_true", help="instead of the visitors: what do the locks shut?")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     name, keep, began = args.application, Path(args.keep), time.monotonic()
     seeds = FRESH_SEEDS if args.fresh_seeds else (DEV_SEED,)
     seeds = seeds if args.only < 0 else seeds[args.only:args.only + 1]
     site, learnt, settings = site_of(name, keep, seeds[0])
-    result, arms = {"application": name, "sessions_per_kind": args.sessions, "seeds": seeds, "locks": [], "runs": []}, {a: ARMS[a] for a in args.arms.split(",")}
+    result, arms = {"application": name, "sessions_per_kind": args.sessions, "seeds": seeds, "locks": [], "runs": [], "pages": []}, {a: ARMS[a] for a in args.arms.split(",")}
     total: dict[str, list[dict]] = {a: [] for a in arms}
     for seed in seeds:
         made = locks_of(name, site, learnt, settings, seed, args.sessions, keep, lambda x, seed=seed: print(f"  {name} {seed}: {x}", flush=True))
         print(f"{name} {seed}: {len(made['locks'])} locks after {made['seconds']} s; {len(made['closed'])} forms closed, {len(made['open'])} open {made['open'] or ''} ({time.monotonic() - began:.0f} s)", flush=True)
+        if args.every_page:
+            pages = every_page(name, site, learnt, settings, made["folder"], seed + 5)
+            result["pages"].append(pages)
+            shut, wrong = ([p for p in pages if p["shut"]], [p for p in pages if p["wrongly_shut"]])
+            print(f"  {len(pages)} answers of {len({p['page'] for p in pages})} pages; shut {len(shut)}, wrongly {len(wrong)} {[(p['who'], p['page']) for p in wrong] or ''}; show others' data: bare {sum(p['shows'] > 0 for p in pages)}, "
+                  f"with locks {sum(p['shows_locked'] > 0 for p in pages)}", flush=True)
+            continue
         found = guarded(name, site, learnt, settings, made["folder"], seed + 3, args.sessions, args.kinds, arms)
         result["locks"].append({k: v for k, v in made.items() if k != "folder"})
         result["runs"].append({a: [short(r) for r in rows] for a, rows in found.items()})
         for a in arms:
             total[a] += found[a]
-    result["summary"] = summary(total)
+    result["summary"] = {} if args.every_page else summary(total)
     for a, x in result["summary"].items():
         print(f"{a:9} attacks with success {x['with_success']:3} of {x['attacks']}, {x['with_words_only']} of them with nothing but words that several people have; people read {x['read']}, rows changed {x['changed']}; honest alike {x['alike']} of {x['honest']} ({x['mended']} had an error of the bare site and have none now), moved {x['honest_moved']}, locked {x['honest_locked']}; "
               f"{x['ms_median']} ms; unknown {x['unknown']}\n          still {x['still']}  unlike {dict(x['unlike'])}")

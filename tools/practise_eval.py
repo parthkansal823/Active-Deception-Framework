@@ -57,10 +57,29 @@ def _page(path: str, names: set[str]) -> str:
 
 
 def without(own: list, kind: list, others: list, names: set[str], learnt_pages) -> list:
-    """The practice of a day on which nobody of this kind came. Every attempt is made of an honest request, so those made of a page that only they had asked for would not exist."""
+    """The practice of a day on which nobody of this kind came. Every attempt is made of an honest request, so those made of a page that only they had asked for would not exist.
+    It cannot see that an attempt was made of *their* request to a page that others open too: in the run of sem8-eval-19 a program that writes notes was "left out", and what practice had made of
+    its own note counted against it. Where somebody is moved who had been left out, `--truly-without` says whether that is so."""
     pages = lambda some: {_page(r.request.path, names) for v in some for r in v.records}
     theirs, there = pages(kind) - pages(others), {_page(p.partition("?")[0], names) for p in learnt_pages}
     return [v for v in own if not any((at := _page(r.request.path, names)) in theirs and not (r.request.method == "GET" and at in there) for r in v.records)]
+
+
+def truly_without(name: str, site, learnt, seeds, many: int, kind: str, file, keep: Path) -> list[dict]:
+    """Practice made again on each day from which everybody of this kind had been taken out before, and those of this kind who come on the next day."""
+    second, out = dialect_of(learnt.settings, "second"), []
+    days = [day(name, site, learnt, seed, many, "", file(seed, many)) for seed in seeds]
+    for a, d in enumerate(days):
+        gone, n = {s for s, x in d["who"].items() if x[1] == kind}, days[(a + 1) % len(days)]
+        left = d | {"records": [r for r in d["records"] if r.session.session_id not in gone], "who": {s: x for s, x in d["who"].items() if s not in gone}} | {k: {s: x for s, x in d[k].items() if s not in gone} for k in ("harmful", "in_vain")}
+        p = practised(name, site, learnt, left, seeds[a] + 7, keep / f"{name}-{seeds[a]}-without-{kind}.json", lambda x, seed=seeds[a]: print(f"  {name} {seed}: {x}", flush=True))
+        honest = [v for v in visits(left["records"], left["harmful"], second, left["in_vain"]) if left["who"][v.session][0] == "benign"]
+        lesson = learn([*honest, *visits(p["records"], p["harmful"], second)], replace(left["about"], names=left["about"].names | set(p["names"])))
+        after = visits(n["records"], n["harmful"], second, n["in_vain"])
+        theirs, every = (count(after, n["who"], lambda v, x=lesson: first_moved(v, *x), only)["counts"] for only in (kind, ""))
+        out.append({"day": seeds[a], "sessions_taken_out": len(gone), "moved": theirs["moved"], "honest": theirs["honest"], "caught": every["caught"], "hostile": every["hostile"]})
+        print(f"  {name} {seeds[a]}: without {kind}: moved {theirs['moved']} of {theirs['honest']} of them on the next day; caught {every['caught']} of {every['hostile']}", flush=True)
+    return out
 
 
 def main() -> None:
@@ -72,6 +91,7 @@ def main() -> None:
     ap.add_argument("--keep", required=True)
     ap.add_argument("--only", type=int, default=-1, help="let this one of the days teach and stop")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--truly-without", default="", metavar="KIND", help="only this: practise again on days on which nobody of this kind came")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     name, keep, began = args.application, Path(args.keep), time.monotonic()
@@ -81,6 +101,11 @@ def main() -> None:
     if args.only >= 0:
         seed = seeds[args.only]
         practised(name, site, learnt, day(name, site, learnt, seed, args.sessions, "", file(seed, args.sessions)), seed + 7, file(seed, "practice"), lambda x: print(f"  {name} {seed}: {x}", flush=True))
+        return
+    if args.truly_without:
+        out = truly_without(name, site, learnt, seeds, args.sessions, args.truly_without, file, keep)
+        if args.out:
+            Path(args.out).write_text(json.dumps({"application": name, "without": args.truly_without, "days": out}, indent=1) + "\n", encoding="utf-8")
         return
     again = [sys.executable, "-u", "-m", "tools.practise_eval", name, "--keep", str(keep), "--sessions", str(args.sessions), "--days", str(args.days), *(["--fresh-seeds"] if args.fresh_seeds else [])]
     with ThreadPoolExecutor(args.jobs) as pool:

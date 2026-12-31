@@ -138,7 +138,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -213,6 +213,11 @@ def named_at_homebox(honest_ones: bool, which: int) -> int:
     """The judge on the day with published attacks: `which` 0 for how many it named, 1 for how many there were."""
     attacks_ = {"changes_repairs", "deletes_repairs", "takes_alarms", "reads_by_saving", "forces_in", "writes_to_others", "names_places"}
     return sum(v[which] for k, v in read("homebox")["judge"].items() if (k not in attacks_) == honest_ones)
+
+
+def pages_shut(wrongly: bool) -> int:
+    """Days, of both reported runs, on which a lock shut a page: any, or one that showed nobody else's data."""
+    return sum(any(p["wrongly_shut"] or not wrongly for p in x["shut"]) for x in read("pages_behind_locks"))
 
 
 def slower(which) -> str:

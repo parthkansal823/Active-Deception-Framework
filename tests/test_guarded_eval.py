@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("argon2")
 
-from tools.guarded_eval import ARMS, DEV_SEED, FRESH_SEEDS, _has_read, _without_clock, summary
+from tools.guarded_eval import ARMS, DEV_SEED, FRESH_SEEDS, _has_read, _opens_everything, _shut, _without_clock, summary
 
 
 def _visit(stream: str, kind: str, **more) -> dict:
@@ -49,3 +49,19 @@ def test_a_clock_in_the_name_of_a_picture_makes_no_difference():
 
 def test_the_seeds_of_the_reported_run_are_not_used_before_it():
     assert DEV_SEED not in FRESH_SEEDS and all(abs(DEV_SEED - s) > 1000 for s in FRESH_SEEDS) and list(ARMS)[0] == "bare"
+
+
+def test_a_page_that_is_nobodys_data_and_is_shut_is_shut_wrongly():
+    """In each of the first two reported runs a lock shut the currencies of Homebox, and no visitor of ours opened them (2026-12-31)."""
+    js, page = "application/json", "text/html"
+    bare = [("guest", "/currencies", 200, js, 0), ("member", "/members", 200, js, 12), ("member", "/all", 200, js, 3), ("guest", "/me", 401, js, 0), ("member", "/tags", 200, js, 0)]
+    locks = [("guest", "/currencies", 404, js, 0), ("member", "/members", 200, page, 0), ("member", "/all", 200, js, 3), ("guest", "/me", 401, js, 0), ("member", "/tags", 200, js, 0)]
+    out = _shut(bare, locks)
+    assert [x["page"] for x in out if x["shut"]] == ["/currencies", "/members"], "memos answers what it does not know with 200 and its front page"
+    assert [x["page"] for x in out if x["wrongly_shut"]] == ["/currencies"]
+
+
+def test_whoever_opens_everything_does_it_as_a_guest_and_signed_in():
+    asked = []
+    _opens_everything("vampi", {"signs_in": lambda v, rng: asked.append("signs in")}, ["/a", "/b"])(lambda method, path: asked.append(f"{method} {path}"), None)
+    assert asked == ["GET /a", "GET /b", "signs in", "GET /a", "GET /b"]

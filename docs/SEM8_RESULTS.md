@@ -770,6 +770,8 @@ The same run counted five blind attacks on Juice Shop as successful that had bee
 
 **What neither run could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the runs, whose numbers stay as they are.
 
+**So that the next one is seen by a number,** the evaluation has a new visitor since then. It opens every page the site is known to have, as a guest and signed in, before the bare site and before the locks. On the locks kept from both runs, 24 days in all, it found a page shut wrongly on 2: the two we had found by reading. It does not see pages with a number in their address.
+
 **How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
 ### 13.6 PostgreSQL and MariaDB
