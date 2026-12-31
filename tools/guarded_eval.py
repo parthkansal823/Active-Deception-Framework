@@ -84,7 +84,7 @@ def measured(row: dict, site: Site, learnt: Learnt, plan, logs: list[Path], seed
     text = [html.unescape(a.text) for a in row["answers"]]
     log = [json.loads(x) for f in logs for x in f.read_text(encoding="utf-8").splitlines()]
     notes = [x["run"].get("notes") or "" for x in log if x["session"]["session_id"] in row["sids"]]
-    return {"stream": row["stream"], "kind": row["kind"], "read": sorted(map(str, read)), "alone": sorted(map(str, theirs_alone)), "changed": [w for w, who in theirs if str(inv._unit(who)) not in own], "left": left,
+    return {"stream": row["stream"], "kind": row["kind"], "read": sorted(map(str, read)), "alone": sorted(map(str, theirs_alone)), "changed": [w for w, who in theirs if str(inv._unit(who)) not in own], "left": left, "left_of_people": {w: n for w, n in left.items() if plan.tables[w.rpartition(" ")[0]].personal},
             "shown": sorted(x for x in _private(row["database"], plan) if any(x in t for t in text)), "status": [a.status_code for a in row["answers"]],
             "asked": [f"{a.request.method} {re.sub(r'[0-9a-f]{8}-[0-9a-f-]{27}', '*', a.request.url.path)}" for a in row["answers"]], "ms": [a.elapsed.total_seconds() * 1000 for a in row["answers"]],
             "moved": any("contained" in n for n in notes), "locked": sum("locked: " in n for n in notes), "unknown": sum("nobody knows" in n for n in notes)}
@@ -129,7 +129,7 @@ def summary(found: dict[str, list[dict]]) -> dict:
         attacks, honest = ([r for r in rows if r["stream"] == s] for s in ("attack", "benign"))
         bare = [r for r in found["bare"] if r["stream"] == "benign"]
         unlike = [(r["kind"], what) for r, b in zip(honest, bare, strict=True) if (what := [k for k in ("status", "shown", "left") if r[k] != b[k]])]
-        mended = sum(r["status"] != b["status"] and len(r["status"]) == len(b["status"]) and r["left"] == b["left"] and all(x == y or x < 400 and y >= 500 for x, y in zip(r["status"], b["status"], strict=True))
+        mended = sum(r["status"] != b["status"] and len(r["status"]) == len(b["status"]) and r["left_of_people"] == b["left_of_people"] and all(x == y or x < 400 and y >= 500 for x, y in zip(r["status"], b["status"], strict=True))
                      for r, b in zip(honest, bare, strict=True))            # an error of the bare site, and an answer now
         out[arm] = {"attacks": len(attacks), "with_success": sum(bool(r["read"] or r["changed"]) for r in attacks), "with_words_only": sum(not (r["alone"] or r["changed"]) and bool(r["read"]) for r in attacks), "read": sum(len(r["read"]) for r in attacks), "changed": sum(len(r["changed"]) for r in attacks),
                     "kinds": dict(Counter(r["kind"] for r in attacks)), "still": dict(Counter(r["kind"] for r in attacks if r["read"] or r["changed"])), "honest": len(honest), "alike": len(honest) - len(unlike), "mended": mended, "unlike": Counter(f"{k}: {', '.join(w)}" for k, w in unlike),

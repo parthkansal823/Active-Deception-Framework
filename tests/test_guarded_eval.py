@@ -10,7 +10,7 @@ from tools.guarded_eval import ARMS, DEV_SEED, FRESH_SEEDS, summary
 
 
 def _visit(stream: str, kind: str, **more) -> dict:
-    return {"stream": stream, "kind": kind, "read": [], "alone": [], "changed": [], "left": {}, "shown": [], "status": [200], "asked": ["GET /"], "ms": [10.0], "moved": False, "locked": 0, "unknown": 0} | more
+    return {"stream": stream, "kind": kind, "read": [], "alone": [], "changed": [], "left": {}, "left_of_people": {}, "shown": [], "status": [200], "asked": ["GET /"], "ms": [10.0], "moved": False, "locked": 0, "unknown": 0} | more
 
 
 def test_an_attack_counts_by_what_it_got_and_an_honest_visit_by_how_it_ended():
@@ -30,8 +30,9 @@ def test_words_that_several_people_have_are_counted_and_named_apart():
 
 
 def test_an_error_that_a_lock_has_mended_is_otherwise_and_is_said():
-    bare, now = _visit("benign", "apostrophe", status=[200, 500]), _visit("benign", "apostrophe", status=[200, 200], locked=1)
-    out = summary({"bare": [bare, bare, bare], "locks": [now, _visit("benign", "apostrophe", status=[404, 200]), bare]})["locks"]
+    bare, now = _visit("benign", "apostrophe", status=[200, 500], left={"Challenges changed": 1}), _visit("benign", "apostrophe", status=[200, 200], locked=1)
+    lost = _visit("benign", "apostrophe", status=[404, 200])
+    out = summary({"bare": [bare, bare, bare], "locks": [now, lost, bare]})["locks"]
     assert (out["alike"], out["mended"]) == (1, 1)
 
 

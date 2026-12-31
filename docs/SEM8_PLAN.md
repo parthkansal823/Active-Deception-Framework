@@ -1964,7 +1964,7 @@ The reported run is made from the files of the tag `sem8-eval-18` and nothing el
 
 **One thing is known before the run:** an honest search with an apostrophe ends in an error on the bare Juice Shop, and in an answer with the lock. By the letter of L2 such a visit ends otherwise because of a lock, and it is counted so. How many of these visits had an error before and an answer now is said beside it.
 
-On these used-up days locks now close all forms of request that practice had found on Juice Shop (54), VAmPI (5) and Homebox (20), and 37 of 38 on memos. The one left is asked with that person's own key.
+**What these used-up days gave in the end** (one or two visits of each kind; with success on the bare site, and with locks): VAmPI 16 and 0 of 16, memos 14 and 4 of 14, Juice Shop 12 and 1 of 12, Homebox 14 and 2 of 14. What is left: a page of memos and one of Juice Shop that show everybody to everybody and that honest visitors open, the names of files on memos, whose list nobody had opened, and being made a member of a household by force.
 
 ## 7. Paper outline
 
