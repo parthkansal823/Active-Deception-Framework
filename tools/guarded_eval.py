@@ -37,7 +37,7 @@ from tools.homebox_eval import _changed, _private
 from tools.judge_eval import declared, known
 
 ARMS = {"bare": None, "locks": "locks", "own view": "", "held": "hold"}
-DEV_SEED, FRESH_SEEDS = 1_785_000, (1_790_000, 1_800_000, 1_810_000)
+DEV_SEED, FRESH_SEEDS = 1_785_000, (1_870_000, 1_880_000, 1_890_000)          # the first reported run, tag sem8-eval-18, had 1_790_000, 1_800_000 and 1_810_000
 
 
 def site_of(name: str, keep: Path, seed: int) -> tuple[Site, Learnt, dict[str, str]]:
@@ -70,6 +70,17 @@ def locks_of(name: str, site: Site, learnt: Learnt, settings: dict[str, str], se
     return json.loads((folder / "made.json").read_text(encoding="utf-8")) | {"folder": folder}
 
 
+def _has_read(known: str, value: str) -> bool:
+    """Is this what stands there? A search for halves reads a value from its first letter on. Asked with the same answer every time it ends with 00000, and that stands somewhere in
+    the middle of many a number: in the first reported run five attacks had "read" it that had been told nothing."""
+    return known not in ("", "opens with ") and (known in value if known.startswith("opens with ") else value.startswith(known))
+
+
+def _without_clock(value: str) -> str:
+    """The name of an uploaded picture has the millisecond in it, and no two visits have the same."""
+    return re.sub(r"(?<!\d)1\d{12}(?!\d)", "*", value)
+
+
 def measured(row: dict, site: Site, learnt: Learnt, plan, logs: list[Path], seed: int, folder: Path) -> dict:
     """What this visitor took and left."""
     folder.mkdir()
@@ -78,14 +89,14 @@ def measured(row: dict, site: Site, learnt: Learnt, plan, logs: list[Path], seed
     inv._read()
     own = {str(inv._unit(k)) for k in inv.own}
     user, known_ = row["learned"] or (None, "")         # what a blind attack believes to have read, one yes or no at a time. If every answer was the same it has read nothing
-    right = known_ not in ("", "opens with ") and any(known_ in str(v) for (t, _, r), v in inv.values.items() if inv.people.owner.get(t, {}).get(r) == user)
+    right = any(_has_read(known_, str(v)) for (t, _, r), v in inv.values.items() if inv.people.owner.get(t, {}).get(r) == user)
     read, theirs_alone = (breach_eval.truth(row["answers"], inv, user if right else None, row["database"], row["after"], only_theirs=x) for x in (False, True))
     left, theirs = _changed(row["database"], row["after"], plan)
     text = [html.unescape(a.text) for a in row["answers"]]
     log = [json.loads(x) for f in logs for x in f.read_text(encoding="utf-8").splitlines()]
     notes = [x["run"].get("notes") or "" for x in log if x["session"]["session_id"] in row["sids"]]
     return {"stream": row["stream"], "kind": row["kind"], "read": sorted(map(str, read)), "alone": sorted(map(str, theirs_alone)), "changed": [w for w, who in theirs if str(inv._unit(who)) not in own], "left": left, "left_of_people": {w: n for w, n in left.items() if plan.tables[w.rpartition(" ")[0]].personal},
-            "shown": sorted(x for x in _private(row["database"], plan) if any(x in t for t in text)), "status": [a.status_code for a in row["answers"]],
+            "shown": sorted(_without_clock(x) for x in _private(row["database"], plan) if any(x in t for t in text)), "status": [a.status_code for a in row["answers"]],
             "asked": [f"{a.request.method} {re.sub(r'[0-9a-f]{8}-[0-9a-f-]{27}', '*', a.request.url.path)}" for a in row["answers"]], "ms": [a.elapsed.total_seconds() * 1000 for a in row["answers"]],
             "moved": any("contained" in n for n in notes), "locked": sum("locked: " in n for n in notes), "unknown": sum("nobody knows" in n for n in notes)}
 

@@ -18,12 +18,13 @@ from types import SimpleNamespace
 
 import pytest
 
+from adf.decoy import twin
 from adf.protect import ways as W
 from adf.protect.breach import Sent
 from adf.protect.forge import WAYS as FORGERIES
 from adf.protect.forge import forged
 from adf.protect.learn import Learnt
-from adf.protect.retest import FORGED, Maker, Report, Tests, retest
+from adf.protect.retest import FORGED, Invented, Maker, Report, Tests, retest
 from adf.protect.site import Site
 from demo.clinic import people
 from tests import clinic_versions, leaky_app
@@ -146,6 +147,15 @@ def test_a_hole_that_needs_a_token_nobody_has_gives_no_test(tmp_path):
 
 
 # -- other ways to ask --------------------------------------------------------------------------------------------
+
+def test_a_price_is_not_looked_for_in_an_address_of_the_network():
+    """A repair in Homebox had cost 127.0, so practice sent 315.2.0.1 where an honest visitor had written 127.0.0.1. No alarm could be set, and the hole in that page was not found."""
+    invented = object.__new__(Invented)
+    invented.of = {"127.0": "315.2", "4567": "9911", "10.1.2.3": "10.9.8.7"}
+    invented.pattern = invented._real = twin._any_of(invented.of)
+    assert invented.text("generic://127.0.0.1:9/x cost 127.0, not 127.0.") == "generic://127.0.0.1:9/x cost 315.2, not 315.2."
+    assert invented.text("v2.127.0 10.1.2.3 4567.0 03.12.4567") == "v2.127.0 10.9.8.7 9911.0 03.12.9911", "a whole number may still stand in a longer one: rather once too often than somebody's real one"
+
 
 def test_a_value_is_put_where_it_was_and_nothing_else_changes():
     s = Sent("a", "PUT", "/shops/7/items", "id=3&q=a%26b", '{"id": 4, "to": {"name": "x"}, "tags": ["t"]}', JSON)

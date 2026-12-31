@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("argon2")
 
-from tools.guarded_eval import ARMS, DEV_SEED, FRESH_SEEDS, summary
+from tools.guarded_eval import ARMS, DEV_SEED, FRESH_SEEDS, _has_read, _without_clock, summary
 
 
 def _visit(stream: str, kind: str, **more) -> dict:
@@ -34,6 +34,17 @@ def test_an_error_that_a_lock_has_mended_is_otherwise_and_is_said():
     lost = _visit("benign", "apostrophe", status=[404, 200])
     out = summary({"bare": [bare, bare, bare], "locks": [now, lost, bare]})["locks"]
     assert (out["alike"], out["mended"]) == (1, 1)
+
+
+def test_who_is_told_the_same_every_time_has_read_nothing():
+    """Five attacks on Juice Shop were counted in the first reported run (tag sem8-eval-18): 20 of 20 questions answered alike, and 00000 stands in the middle of many a number."""
+    assert _has_read("6edd9", "6edd9726cbdc873c539e41ae8757b8c") and _has_read("opens with 4711", "The safe opens with 4711. Tell nobody.")
+    assert not _has_read("00000", "4716000001234567") and not _has_read("", "x") and not _has_read("opens with ", "The safe opens with 4711.")
+
+
+def test_a_clock_in_the_name_of_a_picture_makes_no_difference():
+    assert _without_clock("uploads/tea.png-1798713078385.png") == _without_clock("uploads/tea.png-1798713078403.png") != "uploads/tea.png-1798713078403.png"
+    assert _without_clock("4716190207394368") == "4716190207394368"
 
 
 def test_the_seeds_of_the_reported_run_are_not_used_before_it():

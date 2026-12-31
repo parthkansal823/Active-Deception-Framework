@@ -1,7 +1,7 @@
 # Introduction
 
 > **Chapter Overview**
-> This chapter tells the story of one request: an injection that was recognised with a probability of 0.99999 and answered all the same. From it follow the six research questions of the thesis, the statements that would make each of them fail, and the plan of the chapters.
+> This chapter tells the story of one request: an injection that was recognised with a probability of 0.99999 and answered all the same. From it follow the seven research questions of the thesis, the statements that would make each of them fail, and the plan of the chapters.
 
 ## A correct detection that did not help {#sec:story}
 
@@ -31,7 +31,7 @@ So two things have to be asked of a defence that are not asked by its recall. *W
 
 ## Research questions {#sec:questions}
 
-![Six questions, the part of the system that answers each, and the evidence](dia-questions)
+![Seven questions, the part of the system that answers each, and the evidence](dia-questions)
 **Figure: From questions to parts to evidence.** Each question has one part of the system and one experiment. A question without an experiment would be an opinion.
 
 **Table: The research questions, and what would count as failure** {tab:questions}
@@ -44,8 +44,9 @@ So two things have to be asked of a defence that are not asked by its recall. *W
 | RQ4 | Whose data had left, and who was it? | Everybody concerned is named, and nobody without reason | one person is missing |
 | RQ5 | What about requests that change something? | No row of somebody else is changed, and no honest change is stopped | one published attack still works, or one honest change is held |
 | RQ6 | Does this fit a site that nobody prepared it for? | A program finds the settings, and what it cannot decide it hides | an unknown site leaks, or cannot be set up |
+| RQ7 | Can a site find its own holes before an attacker does, and close them? | An attack that works on a copy gets nothing from the site, and no honest visit is stopped | half of the attacks still work, or more than 1 in 100 honest visits ends otherwise |
 
-RQ1 and RQ2 are the subject of our second paper. RQ3 to RQ6 came up while we worked: each time the answer to one question left something open that could be measured.
+RQ1 and RQ2 are the subject of our second paper. RQ3 to RQ7 came up while we worked: each time the answer to one question left something open that could be measured.
 
 ## What is ours and what is not {#sec:notours}
 
@@ -64,6 +65,7 @@ Answering an attacker from a copy is an old idea. Shadow honeypots did it in 200
 | 5 | Three final runs, each on unused seeds; faults found, repaired, both results kept | One clock, second detector, limits of the first |
 | 6 | What can be done when nothing is urgent | Breach report, judge, teaching, trace |
 | 7 | Changes, databases other than SQLite, an assistant for customers | Trial copy, PostgreSQL and MariaDB, `--for-whom` |
+| 8 | The site attacks itself, on copies; a fifth application whose holes others had published | Nights, tests of repairs, locks |
 
 ## Plan of the thesis
 

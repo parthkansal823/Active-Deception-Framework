@@ -1966,6 +1966,37 @@ The reported run is made from the files of the tag `sem8-eval-18` and nothing el
 
 **What these used-up days gave in the end** (one or two visits of each kind; with success on the bare site, and with locks): VAmPI 16 and 0 of 16, memos 14 and 4 of 14, Juice Shop 12 and 1 of 12, Homebox 14 and 2 of 14. What is left: a page of memos and one of Juice Shop that show everybody to everybody and that honest visitors open, the names of files on memos, whose list nobody had opened, and being made a member of a household by force.
 
+**The first reported run** (2026-12-31, files of `sem8-eval-18`, results in `data/eval/guarded_first/`). 306 attack visits, all with success on the bare sites; 585 honest visits.
+
+| | VAmPI | memos | Juice Shop | Homebox | Together |
+|---|---|---|---|---|---|
+| Attack visits with success, locks | 0 of 72 | 18 of 63 | 14 of 108 | 15 of 63 | 47 of 306 |
+| Own view | 9 | 45 | 59 | 62 | 175 |
+| Own view, changes tried first | 0 | 45 | 59 | 18 | 122 |
+| ... of those, nothing but words several people have | 0 | 45 | 50 | 18 | 113 |
+| Honest visits as before, locks | 117 of 117 | 144 of 144 | 208 of 225 | 99 of 99 | 568 of 585 |
+| Own view, changes tried first | 117 | 126 | 195 | 80 | 518 |
+| Median answer, bare and with locks (ms) | 12.6, 16.1 | 11.9, 14.7 | 19.9, 21.9 | 14.9, 17.5 | |
+
+- **L1 met** on each: 72 of 72, 45 of 63, 94 of 108 and 48 of 63 stopped.
+- **L2 not met by the letter:** 17 of 585 honest visits (2.9%) ended otherwise, all on Juice Shop. Nine are the search with an apostrophe, known before: an error without the lock, an answer with it. Eight showed the
+  same picture under another name, because the shop writes the millisecond into the name of a picture that a visitor uploads, and the visits to two sites are not made in the same millisecond. No lock was met in these eight.
+- **L3 met:** 2.0 to 3.5 ms longer.
+- **L4, what still succeeds:** memos `addresses` (9; the page of a member is shown to everybody, and honest visitors open it) and `files` (9; the names of files, not what is in them). Juice Shop `quiet_reader` (9; the photo wall shows everybody who
+  posted) and `blind` and `blind_login` (5 of 18; see below: told nothing). Homebox `forces_in` (9; a page that no honest visitor of that day used, so practice never came there) and `takes_alarms` (6 of 9; see below).
+
+**Two faults this run has shown, and one new run because of them.**
+
+| What was seen | Why | What was changed |
+|---|---|---|
+| Homebox: the hole in changing an alarm was found on one day of three | A repair in the database had cost 127.0. Practice puts invented values for real ones, and so 127.0.0.1 in the honest request became 315.2.0.1. Homebox refused it, and practice took the page for one that nobody can use | `adf/protect/retest.py`: a number with a point in it is not looked for inside a longer one |
+| Juice Shop: five blind attacks counted as successful though all 20 of their questions had met a lock and had the same answer | Asked with one answer only, a search for halves ends with `00000`. The measurement looked for that anywhere in the data of that person, and it stands in the middle of a long number | `tools/guarded_eval.py`: what is read from its first letter on must stand at the beginning |
+| Juice Shop: eight honest visits "otherwise" | The millisecond in the name of a picture | `tools/guarded_eval.py`: compared without it |
+
+The first is a repair of the system, made with the result in front of us. So the run is made again as a whole, on all four applications, from the files of the tag `sem8-eval-19`, on seeds nobody has used (1 870 000, 1 880 000, 1 890 000) and
+with new households in Homebox (1 895 000). The goals stay as they are, L2 too: the search with the apostrophe goes on counting against it. **Both runs are reported**, the first with the numbers above. The new households also serve the measurement of judge and
+detector on a day with published attacks (`homebox_eval trial`), which had not been made yet. `practise_eval`, `grow_eval` and `retest_eval` are made again from the same files, since practice has changed.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

@@ -145,7 +145,7 @@ The limits are stated with the same care. What had left before a decision stays 
 # INTRODUCTION
 
 > **Chapter Overview**
-> This chapter tells the story of one request: an injection that was recognised with a probability of 0.99999 and answered all the same. From it follow the six research questions of the thesis, the statements that would make each of them fail, and the plan of the chapters.
+> This chapter tells the story of one request: an injection that was recognised with a probability of 0.99999 and answered all the same. From it follow the seven research questions of the thesis, the statements that would make each of them fail, and the plan of the chapters.
 
 ## 1.1 A correct detection that did not help
 
@@ -175,21 +175,22 @@ So two things have to be asked of a defence that are not asked by its recall. *W
 
 ## 1.3 Research questions
 
-![Six questions, the part of the system that answers each, and the evidence](figures/dia-questions.png)
+![Seven questions, the part of the system that answers each, and the evidence](figures/dia-questions.png)
 **Figure 3: From questions to parts to evidence.** Each question has one part of the system and one experiment. A question without an experiment would be an opinion.
 
 **Table 1: The research questions, and what would count as failure**
 
 |  | Question | Statement that is tested | It fails if |
-|-----|--------------------------------------------|--------------------------------------------|-------------------------------------|
+|-----|--------------------------------------------|--------------------------------------------|-------------------------------------------|
 | RQ1 | What private data leaves before, at and after the decision, and does containment stop the last two? | No private fact of others leaves at or after the decision | one caught session still receives one |
 | RQ2 | Can the deciding request be contained without changing what the detector decides? | The same sessions are caught at the same request, with and without | one pair of sessions differs |
 | RQ3 | Can the data be protected when nobody is caught, and at what cost for honest visitors? | An answer does not depend on others' private data | two databases give two different answers |
 | RQ4 | Whose data had left, and who was it? | Everybody concerned is named, and nobody without reason | one person is missing |
 | RQ5 | What about requests that change something? | No row of somebody else is changed, and no honest change is stopped | one published attack still works, or one honest change is held |
 | RQ6 | Does this fit a site that nobody prepared it for? | A program finds the settings, and what it cannot decide it hides | an unknown site leaks, or cannot be set up |
+| RQ7 | Can a site find its own holes before an attacker does, and close them? | An attack that works on a copy gets nothing from the site, and no honest visit is stopped | half of the attacks still work, or more than 1 in 100 honest visits ends otherwise |
 
-RQ1 and RQ2 are the subject of our second paper. RQ3 to RQ6 came up while we worked: each time the answer to one question left something open that could be measured.
+RQ1 and RQ2 are the subject of our second paper. RQ3 to RQ7 came up while we worked: each time the answer to one question left something open that could be measured.
 
 ## 1.4 What is ours and what is not
 
@@ -208,6 +209,7 @@ Answering an attacker from a copy is an old idea. Shadow honeypots did it in 200
 | 5 | Three final runs, each on unused seeds; faults found, repaired, both results kept | One clock, second detector, limits of the first |
 | 6 | What can be done when nothing is urgent | Breach report, judge, teaching, trace |
 | 7 | Changes, databases other than SQLite, an assistant for customers | Trial copy, PostgreSQL and MariaDB, `--for-whom` |
+| 8 | The site attacks itself, on copies; a fifth application whose holes others had published | Nights, tests of repairs, locks |
 
 ## 1.6 Plan of the thesis
 
@@ -1897,7 +1899,9 @@ We began with a detector that was right and too late. The request that proved an
 
 **Fourth**, a change can be judged by its effect if a copy is asked first. So can a repair. Trying repairs that others had written, and that nobody had run, showed that a word about a repair is worth little: the makers' own was wrong for 4 of 18, and three repaired shops told the attacker that the attack had been detected while they carried it out.
 
-What connects the four is a question that we would put to any system that reports a recall: **what did the attacker have when you caught them, and what did those have whom you did not catch?**
+**Fifth**, nobody has to be the first victim. Asking a copy for what is somebody else's, in every way we know, finds holes before an attacker does. They teach the detector, they become tests for whoever repairs the site, and until then a lock closes them. On an application whose makers had not told us of any hole this found seven, two of which stand in no report. It also showed where detection ends: there the attack was one ordinary request, and no detector of ours saw it. Asking whose a thing is did.
+
+What connects the five is a question that we would put to any system that reports a recall: **what did the attacker have when you caught them, and what did those have whom you did not catch?**
 
 ## 15.2 What comes next
 
@@ -1907,7 +1911,7 @@ What connects the four is a question that we would put to any system that report
 |----|--------------------------------------------|--------------------------------------------|--------------------------|
 | 1 | AI agents on seeds kept aside, on both applications, five arms | The numbers of Section 10.8 and Section 11.5 are from development | Written down and tagged; needs a GPU |
 | 2 | A larger language model as a second judge | Ours had 9 billion parameters | Notebook ready |
-| 3 | A fifth and sixth application, nobody of us having seen them | First contact is the only honest test of RQ6 | Open |
+| 3 | A sixth application, nobody of us having seen it | First contact is the only honest test of RQ6, and the fifth stopped the program | Open |
 | 4 | Repairs written by a language model, tried with `retest` and written again until they hold | The test of Section 6.6 needs no person to judge, so it can say "not yet" by itself | Open |
 | 5 | Real traffic, with `watch` first | No generator has the tail of real people | Needs an operator who agrees |
 | 6 | A study with people as attackers | "Is it believed?" was asked of models only | Needs time and consent |

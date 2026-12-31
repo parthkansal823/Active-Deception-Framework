@@ -15,7 +15,9 @@ We began with a detector that was right and too late. The request that proved an
 
 **Fourth**, a change can be judged by its effect if a copy is asked first. So can a repair. Trying repairs that others had written, and that nobody had run, showed that a word about a repair is worth little: the makers' own was wrong for 4 of 18, and three repaired shops told the attacker that the attack had been detected while they carried it out.
 
-What connects the four is a question that we would put to any system that reports a recall: **what did the attacker have when you caught them, and what did those have whom you did not catch?**
+**Fifth**, nobody has to be the first victim. Asking a copy for what is somebody else's, in every way we know, finds holes before an attacker does. They teach the detector, they become tests for whoever repairs the site, and until then a lock closes them. On an application whose makers had not told us of any hole this found seven, two of which stand in no report. It also showed where detection ends: there the attack was one ordinary request, and no detector of ours saw it. Asking whose a thing is did.
+
+What connects the five is a question that we would put to any system that reports a recall: **what did the attacker have when you caught them, and what did those have whom you did not catch?**
 
 ## What comes next
 
@@ -25,7 +27,7 @@ What connects the four is a question that we would put to any system that report
 |---|---|---|---|
 | 1 | AI agents on seeds kept aside, on both applications, five arms | The numbers of @sec:res-refusal and @sec:res-agents are from development | Written down and tagged; needs a GPU |
 | 2 | A larger language model as a second judge | Ours had 9 billion parameters | Notebook ready |
-| 3 | A fifth and sixth application, nobody of us having seen them | First contact is the only honest test of RQ6 | Open |
+| 3 | A sixth application, nobody of us having seen it | First contact is the only honest test of RQ6, and the fifth stopped the program | Open |
 | 4 | Repairs written by a language model, tried with `retest` and written again until they hold | The test of @sec:retest needs no person to judge, so it can say "not yet" by itself | Open |
 | 5 | Real traffic, with `watch` first | No generator has the tail of real people | Needs an operator who agrees |
 | 6 | A study with people as attackers | "Is it believed?" was asked of models only | Needs time and consent |

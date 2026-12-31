@@ -127,7 +127,8 @@ def questions() -> Diagram:
     d = Diagram("Questions, parts, evidence")
     rows = (("RQ1  What leaves, and when?", "Leak measure at the\nattacker's end", "portal and Juice Shop,\n5 arms"), ("RQ2  Does containing change\na decision?", "Rules 1 and 2,\nProposition 1", "8,000 paired sessions,\ntwo detectors"),
             ("RQ3  Must somebody be caught?", "Own view,\nPropositions 2 and 3", "four applications,\ntwo worlds"), ("RQ4  Whose data had left,\nand who was it?", "Breach report, judge,\nProposition 4", "162 sessions,\nthree applications"),
-            ("RQ5  What about changes?", "Trial copy,\nProposition 5", "BAC-BENCH,\n20 published attacks"), ("RQ6  Does it fit a site nobody\nprepared it for?", "learn, check, serve", "Vikunja; PostgreSQL;\nMariaDB"))
+            ("RQ5  What about changes?", "Trial copy,\nProposition 5", "BAC-BENCH,\n20 published attacks"), ("RQ6  Does it fit a site nobody\nprepared it for?", "learn, check, serve", "Vikunja; PostgreSQL;\nMariaDB; Homebox"),
+            ("RQ7  Can it find its own holes,\nand close them?", "Practice, nights,\nlocks", "15 days on three applications,\n12 on four"))
     for x, head in ((40, "Question"), (360, "Part of the system"), (650, "Evidence")):
         d.node(f"h{x}", head, style=HEAD, w=250 if x == 40 else 230, h=40, x=x, y=40)
     for i, (q, part, proof) in enumerate(rows):

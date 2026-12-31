@@ -193,6 +193,12 @@ def judge_day(site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, settin
 
 # -- nobody real ------------------------------------------------------------------------------------------
 
+def _itself(said: str, m: re.Match) -> bool:
+    """Does the value stand here, or only its digits? A repair that cost 127.0 is not in 127.0.0.1. With 315.2.0.1 in its place no alarm could be set in Homebox,
+    practice took the page for one that nobody can use, and its hole stayed open on two days of three (2026-12-31)."""
+    return not ("." in m[0] and re.fullmatch(r"[\d.]+", m[0]) and (re.search(r"\d\.$", said[:m.start()]) or re.match(r"\.\d", said[m.end():])))
+
+
 class Invented:
     """Requests as the invented people would have made them."""
 
@@ -215,7 +221,7 @@ class Invented:
         self.pattern, self._real = twin._any_of(self.of), twin._any_of(self.private)
 
     def text(self, said: str) -> str:
-        return self.pattern.sub(lambda m: self.of[m[0]], said)
+        return self.pattern.sub(lambda m: self.of[m[0]] if _itself(said, m) else m[0], said)
 
     def request(self, s: Sent) -> Sent:
         if "multipart/" in s.kind:
@@ -249,7 +255,7 @@ class Invented:
     def named_in(self, steps: Iterable[Sent]) -> set[str]:
         """Real values that still stand in these requests. A field may be called like somebody: `admin`."""
         typed = lambda s: [str(p.value) for p in other_ways.places(s)] + [s.claims, *s.cookies.values()] + ([s.body] if "multipart/" in s.kind else [])
-        return {m for s in steps for text in typed(s) for m in self._real.findall(text)}
+        return {m[0] for s in steps for text in typed(s) for m in self._real.finditer(text) if _itself(text, m)}
 
 
 # -- what a test is ------------------------------------------------------------------------------------------
