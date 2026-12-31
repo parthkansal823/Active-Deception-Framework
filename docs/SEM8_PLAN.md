@@ -352,6 +352,21 @@ tagged code and the repaired one make the same copies of the last three, row by 
 1. Closest papers: review written ([LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md)). Left:
    the team reads the papers listed in its section 10. PARALLAX and SunDEW are done (SunDEW describes the
    problem of the signed-in visitor and leaves it open); next Gingerbread House.
+   *Written anew on 2026-12-31, after reading what the reviewers of the first paper had said.* No number changed; what is said first, and how, did.
+
+   | What they missed in the first paper | Where this one answers |
+   |---|---|
+   | The gap is not clear | Table I: what the closest systems leave open. Six questions, each with its answer beside it |
+   | One application | Five, four of them not ours, two in real use |
+   | Attackers are simulated | Twenty published exploits with their own tests of honest use, run as they are (Section VI-D), and 1,670 injections others collected. **Still true for the rest, and said in the abstract** |
+   | The threat model is not justified | A reason for each assumption |
+   | Adaptive attackers | Section VI-E: an attacker who knows the design, against the detector, the decoy, own view |
+   | A share of 60% attackers is unrealistic | Attackers and honest visitors are counted apart, so no number depends on the mixture |
+   | The conclusion is too broad | It names generated traffic and five small applications |
+   | Not enough detail to repeat it | The paper has a gap for where code and results can be had. **The team decides** |
+   | No people, no real attackers | **Not answered.** It stands under limitations |
+
+   Still open: the agents' table and seven sentences beside it (GPU), where the code can be had, the use of AI tools, thanks.
 2. Reported run for RQ1 and RQ2, now with a **blocking** arm (`containment.block`: 403 instead
    of the decoy). It protects the same data, so what deception adds must show in what the
    attacker does next: run it with the AI agents too (`--arms block`).
@@ -1770,7 +1785,10 @@ The proxy takes the new file while it runs. Off by default.
 
 What was changed on the way, in this order. *Filters by column, two values of one row, the list above a thing* (memos: 18 of 126 before, all after). *Who goes through the numbers asks for those that do not exist, too* (Juice Shop: 42 of 66 before, 60 after).
 *When there are more than 1,500 attempts, each example gives its first ones first.* The shop's 18 that are still missed change `/api/Addresss/1`. The address was among the examples, but the shop makes about 5,000 attempts, and those on pages nobody had opened stood behind the limit.
-We had first taken it for an address that nobody knew, and tried the names of other tables in its place. That found nothing new on any of the three, and is no longer in the code.
+That found 76 kinds of request that get something, and 12 before, among them changing somebody's basket and paying with their address. The 18 were still missed: this attacker writes *themselves* into somebody else's row as its owner, and then reads it.
+So a fourth change: *somebody else's thing, with me written into it as its owner.* And because finding more also took longer (17 to 21 minutes, three sites at a time), 1,200 attempts are made now, and 400 more with what got something.
+**One measure was wrong and was corrected before the reported run.** A kind of honest visitor that is left out of the teaching day was left out of the lesson only. The practice still held the attacks made of that visitor's own requests, which would not exist if nobody of this kind had come, and 12 honest complaints were moved for it. These attacks are now left out as well (`without` in `tools/practise_eval.py`).
+We had first taken the address for one that nobody knew, and tried the names of other tables in its place. That found nothing new on any of the three, and is no longer in the code.
 Reading the code again before any run showed three faults of `grow`: whoever comes in a thousand new forms could have pushed the attacks out of its memory; a first night without a better detector ended in an error; and administrators, whose work it is to see everybody, would have been moved on the next day. They are now known by the role the database gave them *in the morning*, and whoever has become one since the first night is not believed until a person says so.
 
 ### Fixed in advance: the first contact with Homebox

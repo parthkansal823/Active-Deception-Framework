@@ -113,6 +113,11 @@ def facts(into: Path, draft: bool, roles: Path | None = None, shop_agents: Path 
     say("Can an injection hide behind filler? (portal)",
         *(f"{arm}: caught by letters of filler " + "; ".join(f"{n}: {x}" for n, x in d["caught_by_filler"].items()) + "; by failed logins before it " + "; ".join(f"{n}: {x}" for n, x in d["caught_by_failed_logins"].items()) + f"; got hashes of others {d['sessions_that_got_real_hashes']} ({d['real_hashes']} in all); honest moved "
           + "; ".join(f"{w}: {x}" for w, x in d["honest_moved_by_text"].items()) for arm, d in (("the meter as it was", hidden["as_fitted"]), ("with the limit", hidden["with_limit"]))))
+    #: the twenty cases of BAC-BENCH are all there are, so they have no seed that could have been kept aside: the paper says that faults were repaired while looking at them
+    published = [(version, into / file) for version, file in (("0.8.3", "bac_bench.json"), ("0.9.0", "bac_bench_090.json"))]
+    say("Exploits that are not ours (BAC-BENCH, memos)",
+        *(f"{version}, {label}: others' data read in {x['cases_read_others']} of {x['cases']} cases, altered in {x['cases_changed_others']}; checks of honest use passed {x['checks_passed']} of {x['on_bare']}; median ms of a change {x['change_ms_median']}"
+          for version, file in published if file.exists() for arm, label in (("bare", "the application"), ("guard", "own view"), ("tried", "own view, changes tried first")) for x in [json.loads(file.read_text(encoding="utf-8"))["summary"][arm]]))
     chosen = {name: read(f"containment_{name}/summary.json", portal.FRESH_BASE, "seed_base") for name in ("limited", "second")}
     for name, d in chosen.items():
         require(d["detector"] == name, f"containment_{name} was made with another detector", False)

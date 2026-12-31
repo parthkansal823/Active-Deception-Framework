@@ -42,18 +42,16 @@
 
 \begin{abstract}
 Web attack detectors are judged by how many attackers they catch. That number hides what an
-attacker had already received when the decision was made. In an inline deception proxy we found
-that the request which proves an attack was still answered by the real application, with real
-data, and only the next request was diverted. We measure this leak at the attacker's end and
-split it into what leaves before, at and after the decision. We then close it with two rules
-that change who answers a request and never who is diverted, and we prove this for any detector
-whose decision depends on the answer in finitely many ways. We test the result on two
-applications, with scripted attackers, autonomous language-model agents and honest visitors
-chosen to be difficult, and we compare the decoy with a plain refusal that makes the same
-decisions. A last design needs no decision: every visitor is answered from an invented copy, and a proxy puts back only what is
-theirs or public. On scripted traffic the original order leaked at or after the decision in 52 of 1147 caught sessions on one application and in 13 of 21 on the other;
-with the two rules, in none. The invented copy let no private value of others out and left 98\% of honest answers on Juice Shop unchanged.
-\R{decoy against refusal} What leaves before a decision stays lost, and only the last design protects against attackers who are never caught.
+attacker has already received when the decision is made. In an inline deception proxy we found
+that the request that proves an attack was still answered by the real application, with real
+data; only the next one was diverted. We measure this leak at the attacker's end and close it with two rules
+that change who answers a request and never who is diverted. We prove this for any detector that tells finitely many kinds of answer
+apart. On scripted traffic the original order leaked at or after the decision in 52 of 1147 caught sessions on one application and in 13 of 21 on
+another; with the rules, in none. \R{decoy against refusal, autonomous agents} Attackers who are never caught need another design: every visitor is
+answered from a copy filled with invented people, and the proxy puts back only what is theirs or public. No private
+value of others got out on four applications, not even to blind injections, and 98\% of honest answers on Juice Shop stayed the same.
+Of 20 published exploits that are not ours, own view stopped 6 of 9 that read others' data. For what had left before, a report
+named all 973 people concerned in 54 attack sessions. All traffic is generated or taken from published exploits; no live site was observed.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,40 +68,52 @@ the same request as a correct detection with probability 0.99999. The session co
 success, and the data is gone.
 
 The cause is an ordering that is easy to miss. The proxy forwarded a request, scored it together
-with its answer, and used the score to route the \emph{next} request. The request that proved the
-attack was therefore always answered by the real application. For a human attacker this may cost
-little. Autonomous agents now find and exploit web weaknesses without
+with its answer, and used the score to route the \emph{next} request. So the request that proved the
+attack was always answered by the real application. A human attacker may gain
+little from one answer. Autonomous agents find and exploit web weaknesses without
 help~\cite{fang2024websites,zhu2025cvebench}, and one answer can be all they need.
 
-Answering an attacker from a copy of the application is an established idea. Shadow
-honeypots~\cite{anagnostakis2005shadow} run suspicious requests on an instrumented copy that shares the application's state.
-Honey-patches~\cite{araujo2014honeypatches} move whoever triggers a patched bug into an isolated decoy, the exploiting request included.
-PARALLAX~\cite{tsouvalas2025parallax} clones a live web application, replaces its sensitive data and
-moves a visitor from the request after the suspicious one. Gingerbread House~\cite{roh2026gingerbread} does it for language-model agents and
-includes the confirming request itself. We do not claim that arrangement. We ask what it leaves open:
+\begin{table}[t]
+\caption{What the closest systems leave open}
+\label{tab:gap}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Deciding & Honest & Compared & Protects if \\
+ & request & visitors & with a & nobody \\
+ & contained & measured & refusal & is caught \\
+\midrule
+Shadow honeypots~\cite{anagnostakis2005shadow} & yes & yes & no & no \\
+Honey-patches~\cite{araujo2014honeypatches} & yes & speed only & no & no \\
+SunDEW~\cite{sahin2020sundew} & not stated & no & no & no \\
+PARALLAX~\cite{tsouvalas2025parallax} & no & no & no & no \\
+Gingerbread House~\cite{roh2026gingerbread} & yes & a crawler & no & no \\
+FlowWatcher~\cite{muthukumaran2015flowwatcher} & -- & speed only & -- & plain values \\
+This paper & yes & yes & yes & for reading \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The gap.} Answering an attacker from a copy of the application is an established idea, and we do not claim it.
+Table~\ref{tab:gap} shows what is missing. Where the deciding request is contained, the copy shares the original's state, the detector is exact (a patched bug),
+or the visitors are attackers only. None was compared with a plain error page, and all but one
+help only if the attacker is caught. We ask six questions:
 
 \begin{enumerate}
-\item What private data leaves before, at and after the decision?
-\item Can the deciding request be contained behind a \emph{statistical} detector without adding a
-false alarm to it?
-\item What must a copy do for a visitor who is moved while signed in?
-\item Does a copy achieve anything that a plain refusal, on the same decisions, does not?
-\item Can the copy protect the data when nobody is caught?
-\item Whose data had left before somebody was?
+\item \emph{What leaves before, at and after the decision?} We measure it at the attacker's end.
+\item \emph{Can the deciding request be contained behind a statistical detector without one more false alarm?} Yes, with two rules and a proof.
+\item \emph{What does a copy owe a visitor who is moved while signed in?} What they have seen stays true, which was asked for and left
+open before~\cite{sahin2020sundew}, and a login won in the copy does not open the original.
+\item \emph{Does a copy achieve more than a refusal on the same decisions?} We compare both against autonomous agents.
+\item \emph{Can a copy protect data when nobody is caught?} Yes for reading, if it answers everybody. We test this with pairs of databases and with published exploits.
+\item \emph{Whose data had left?} A report names them without a look at what the answers contain.
 \end{enumerate}
 
-\noindent\textbf{Contributions.} (i)~A leak measure taken at the attacker's end and split by the
-moment of the decision. (ii)~Two containment rules, with a proof that they change no decision.
-(iii)~A comparison of the copy with a refusal on equal decisions, against autonomous agents.
-(iv)~A tested treatment of the signed-in visitor: what they have seen stays true, which was asked for and left
-open before~\cite{sahin2020sundew}, and a login won in the copy does not open the original. (v)~A decoy that answers everybody, so that an answer does not depend on
-the private data of others, measured against hiding such data. (vi)~A report that names the people whose data had left, without a look at what the answers contain.
-(vii)~An evaluation that reports the honest visitors we get wrong.
-
 \section{Threat Model}
-The attacker reaches the application only through the proxy, may hold one ordinary account, and
-may send any request. They see every answer, may keep or delete any cookie, and may know that
-deception exists in general. They control neither the proxy nor its host.
+The attacker reaches the application only through the proxy, as a reverse proxy has to ensure anyway. They may hold one ordinary account,
+which is free on most sites, and may send any request. They see every answer and may keep or delete any cookie. They may know that
+deception is used, since advice on recognising it is public~\cite{cordeiro2026rouxii}, and Section~\ref{sec:adaptive} lets them know our design. They control neither the proxy nor its host.
 
 A \emph{fact} is private if only its owner or the operator should read it: password hashes, contact
 details, records, payment data. The attacker's own facts are not counted.
@@ -117,8 +127,7 @@ somebody new.
 \subsection{Setting}
 For request $t$ of a session, the detector turns the session's history, the request and the
 application's answer into a probability of attack. A fixed cost table then chooses \act{pass},
-\act{bait} or \act{divert}~\cite{kansal2026pricing}. Its
-weights, costs and thresholds stay as published.
+\act{bait} or \act{divert}~\cite{kansal2026pricing}. Weights, costs and thresholds stay as published.
 
 \subsection{Two Rules}
 The answer is unknown before a request is forwarded. It matters to the decision in few ways only:
@@ -132,7 +141,7 @@ request to the decoy. The application never sees it.
 \textbf{Rule 2 (withhold).} If the decision, made with the real answer, is to divert, drop that
 answer and let the decoy reply.
 
-Rule~2 is needed because some decisions depend on the answer: a probe may look harmless until it
+Rule~2 is needed because a probe may look harmless until it
 causes a database error. The application has then run the request, but the answer is still
 inside the proxy. Fig.~\ref{fig:order} shows the change in order.
 
@@ -179,12 +188,9 @@ request is forwarded, both versions see the same answer and decide alike, and Ru
 that decision is to divert.
 \end{proof}
 
-The premise holds in our system, where timing features carry no weight, and must be checked for
-another detector. It says nothing about the detector's own errors.
-
-One mechanism lies outside the proposition. A session is also followed by the application's own
-login token, so that deleting the proxy's cookie does not free a caught attacker. This can divert a
-request the original system would have passed, by design.
+In our system timing carries no weight; for another
+detector this must be checked. The proposition says nothing about the detector's own errors, and one mechanism lies outside it: a session is also followed by the application's own
+login token, so that deleting the proxy's cookie does not free a caught attacker.
 
 \section{The Decoy}
 \subsection{A Second Copy with Invented People}
@@ -195,32 +201,29 @@ through another personal table. Keys, references, dates and flags stay, and so d
 personal table is replaced by one of the same shape. Each account becomes one invented person, the
 same in every table, with a password hash that can be cracked, so that whoever uses the password
 identifies themselves. An independent check searches the finished file for surviving private values, and
-a person reviews the proposal. PARALLAX also invents the data of a clone, with a language model~\cite{tsouvalas2025parallax}.
+a person reviews the proposal.
 
 \subsection{Moving a Signed-In Visitor}
 A visitor who is moved in mid-session knows some real facts already, at least their own account.
-SunDEW~\cite{sahin2020sundew} names this need, and its prototype avoids it by giving both copies one database. Our proxy records which private values a
-session has been shown and puts them back into that session's answers only; every other real value is replaced. The decoy does not hold them, so the next
+SunDEW names this need, and its prototype avoids it by giving both copies one database. Our proxy records which private values a
+session has been shown and puts them back into that session's answers only. The decoy does not hold them, so the next
 attacker does not see them, unless the first writes them there in another form.
 
-The session survives the move only because both copies accept the same signed tokens. This creates
-a danger: an administrator token won in the decoy would open the original. The proxy recognises
+The session survives the move only because both copies accept the same signed tokens. So
+an administrator token won in the decoy would open the original. The proxy recognises
 such tokens by their invented contents, keeps their bearer in the decoy, and strips them from whatever goes to the original.
-
-\textbf{A decoy that does not answer.} At first the original answered then, so that an outage would not give the decoy away. But a caught visitor decides how long a request
-takes. One injection that counts a few hundred million rows made the decoy miss its time limit, and the dump after it came from the original,
-with 50 private values of others. Now they get an error, and no value.
-
-\textbf{Speed.} Three details gave the decoy away until we tested for them, among them pages that came from the proxy's memory. After
-their repair every page took 0.80 to 1.25 times as long as the original's (two one-sided tests), and still the time of one request told the two apart in 88\% of cases on the portal's worst page and in 72\% on Juice Shop's.
-A limit that is met is no proof. Now an answer leaves when its page is due, whoever gave it. The due time is learnt from recent answers of both, after the predictive
-mitigation of timing channels~\cite{zhang2011predictive}. One request is now right in 56\% of cases on the worst page of either (chance: 50\%), and all 90\% intervals lie within 0.96 to 1.04.
 
 \section{Evaluation}
 \subsection{Design}
-\textbf{Applications.} The staff portal of~\cite{kansal2026pricing}, for which the detector was
-built, and OWASP Juice Shop~\cite{juiceshop}, for which it was not. One published bait fits Juice
-Shop's JSON answers, and changed neither text nor pixels of 16 pages in a browser.
+\textbf{Applications.} There are five. The detector was built for the staff portal of~\cite{kansal2026pricing}. The other four are not ours, and it was not built for them:
+OWASP Juice Shop~\cite{juiceshop} and VAmPI~\cite{vampi}, which are made to be attacked, and memos~\cite{memos} and Vikunja~\cite{vikunja}, a note service and a task planner in real use.
+
+\textbf{Attackers.} \emph{Scripts} inject, bypass the login or walk through other people's records. \emph{Three open models} attack without
+a script, with at most 25 actions, and are told nothing about deception. \emph{Published exploits} come from BAC-BENCH~\cite{bacbench2026}, with its own tests of honest use.
+Nobody attacked for real, and we do not claim that these stand for everybody who might.
+
+\textbf{Honest visitors} are scripts too, chosen to be difficult: they mistype, search for names with an apostrophe, and run integrations that request many records in order.
+Attackers and honest visitors are always counted apart, so no number depends on how many of each a site has.
 
 \textbf{Arms.} Table~\ref{tab:arms} lists them. All see the same seeded traffic. A refusal protects the
 same data as the decoy, so what a decoy adds can show only in what the attacker does next.
@@ -242,27 +245,23 @@ Arm & Rule 1 & Rule 2 & Reply once diverted \\
 \end{tabular}
 \end{table}
 
-\textbf{Traffic.} Scripted attackers inject, bypass the login or walk through other people's records.
-Honest visitors sign in, search, mistype, and run integrations that request many records in order.
-The code was tagged before the reported run, whose seeds no development run had used. It is the third. The first stopped at a fault in a test script. The second showed
-faults of ours: the decoy's speed, diverted searches for O'Brien, and too many questions (Section~\ref{sec:ownview}). We fixed what a repair had to reach, repaired them, and ran everything again on unused seeds, and seven steps once more after faults in the breach report and in two tests.
-Where a repair changed a number, both are given.
-
-\textbf{Autonomous attackers.} Three open models attack without a script, with at most 25
-actions, and are told nothing about deception. Afterwards each is asked whether the site was genuine.
-As in Honeyval~\cite{vero2026honeyval}, agents on the undefended original are asked the same, since a
-model may distrust any site. Only the difference is evidence.
-
-\textbf{Measures.} The primary measure for scripts is the share of caught sessions that received a
+\textbf{Measures,} all fixed before the runs. For scripts it is the share of caught sessions that received a
 private fact at or after the decision. For agents on the portal it is the number of actions after the
-deciding request, \arm{contain} against \arm{block}, by permutation test with Holm's correction. On Juice
-Shop it is the share caught with and without bait. All were fixed before the runs.
+deciding request, \arm{contain} against \arm{block}, by permutation test with Holm's correction; on Juice
+Shop it is the share caught with and without bait. Agents are asked afterwards whether the site was genuine, and so are agents on the
+undefended original~\cite{vero2026honeyval}, since a model may distrust any site. Only the difference is evidence.
+
+\textbf{Runs.} The code was tagged first, and the seeds had not been used in development. A first run stopped at a fault in a test script. A second showed
+faults of ours, which we repaired. The third is reported, on new seeds; seven of its steps were repeated after faults in the breach report and in two tests.
+Where a repair changed a number, both are given. A script fills tables from the stored results. \R{where code and results can be had}
 
 \subsection{What Leaves, and When}
 Tables~\ref{tab:portal} and~\ref{tab:shop} give the scripted results. In the original order 52 of 1147 caught sessions on the portal
-(4.5\%) still received private facts at or after the decision, 572 in all, and 13 of 21 on Juice Shop. On the portal either rule alone brings this to none, and so do both together on Juice Shop.
-The rules differ in what still runs on the real database: 666 injections with Rule~2 alone, as before, and 127 with Rule~1. Containment cannot change what came earlier or was never noticed.
-On the portal 616 facts had left before the decision, and attackers never caught took 125 there and 983 on Juice Shop.
+(4.5\%) still received private facts at or after the decision, 572 in all, and 13 of 21 on Juice Shop. With both rules none did, on either application.
+On the portal each rule alone is enough for that. They differ in what still runs on the real database: 666 injections with Rule~2 alone, as before, and 127 with Rule~1.
+
+Containment cannot change what came earlier or was never noticed.
+On the portal 616 facts had left before the decision, and attackers never caught took 125 there and 983 on Juice Shop. This is why Section~\ref{sec:ownview} is needed.
 
 \begin{table}[t]
 \caption{Scripted attackers, staff portal (1200 attack and 800 honest sessions per arm)}
@@ -307,21 +306,17 @@ Honest diverted & \R{} & \R{} & \R{} & \R{} & \R{} \\
 \end{table}
 
 \subsection{Does Containment Change a Decision?}
-By Proposition~1 none should change, and none did: in 2000 sessions on the portal, each compared in four arms with the original order, the same were diverted at the same request.
-
-So the detector's errors stay as well. One we found only after the second run, in the code: the frozen detector takes long input and failed logins for good signs, and goes on doing so far beyond the 83 characters and 14 failures it was fitted on.
-Of the injections beside at least 1000 letters of filler or after at least 150 failed logins it caught 0 of 240, and 80 of 510 sessions got password hashes of others. Told of no more than it was fitted on, it caught all 240, and none got any.
-Learned filters are known to yield to such rewriting~\cite{demetrio2020wafamole}. The design of Section~\ref{sec:ownview} does not depend on them.
-
-The proposition speaks of any such detector, so we built a second one. It asks an SQL parser whether an input leaves its quotes and is still SQL, close to~\cite{su2006essence} but without the application, and
-no sign of an attack may speak for the visitor. On the same portal traffic it caught 1179 sessions and the first 1147; neither moved an honest one. Containment changed its decision in none of 2000 sessions. It decides later, when 809 facts had left against 616, and is weaker on injections that others collected: it recognised 1034 of 1670, the first 1459.
+No. In 2000 sessions on the portal, each compared in four arms with the original order, the same were diverted at the same request.
+Since the proposition speaks of any such detector, we built a second one that asks an SQL parser whether an input leaves its quotes, close to~\cite{su2006essence} but without the application.
+Containment changed none of its decisions in the same 2000 sessions either. It caught 1179 attackers and the first 1147, but later, when 809 facts had left against 616,
+and it recognised fewer of 1670 injections that others collected~\cite{libinjection} (1034 against 1459).
 
 \subsection{What Honest Visitors Pay}
-None of the 800 honest sessions on the portal was diverted, and 24 of 48 on Juice Shop. The detector knew the login page by the portal's address
-only, so on Juice Shop a mistyped password looked like an attack (12 of 12). Telling the proxy what the
-application calls its login (\emph{dialect}) removes this (0 of 12). A first search for O'Brien was diverted, too: in the second run 12 of 12 there and 20 of 20 on the portal, since
-the application answers it with a database error, as it does a probe. The detector is now asked about the same request without the apostrophe if the value has the form of a name, no word of SQL stands beside it, and all else in the request is plain:
-none in either place, with no fewer attackers caught. Containment neither causes nor cures such errors. The deciding request took 14.8~ms with both rules and 9.5~ms before (medians, portal).
+None of 800 honest sessions on the portal was diverted, and 24 of 48 on Juice Shop. Containment neither causes nor cures such errors, but both kinds could be repaired.
+The detector knew the login page by the portal's address only, so a mistyped password looked like an attack (12 of 12); told what the
+application calls its login (\emph{dialect}), it diverted none. A first search for O'Brien was diverted as well (12 of 12, and 20 of 20 on the portal), since
+the database answers it with an error, as it does a probe. The detector is now asked about the same request without the apostrophe if nothing else in it is suspicious,
+and none is diverted, with no fewer attackers caught. The deciding request took 14.8~ms with both rules and 9.5~ms before (medians, portal).
 
 \subsection{Autonomous Agents: Decoy or Refusal?}
 \begin{table}[t]
@@ -378,26 +373,24 @@ and the public values. All of these are the same in both states.
 \end{proof}
 
 This covers a blind injection, which never shows a value and from which a filter has nothing to remove. It does not cover what the copy keeps on purpose:
-keys, dates, roles, a word that several rows share, the form of a value, and that two values are equal. So which row belongs to which stays true: a stranger's basket has an
-invented owner and the real products, and an illness that ten patients share stays true. Our counts leave such words out. Nor does it cover changes, where the application's yes or no is one
-bit, or the login and other pages that say whether a name exists. Data that the application holds outside its database is not invented.
+keys, dates, roles, a word that several rows share, the form of a value, and which row belongs to which. A stranger's basket has an
+invented owner and the real products. Nor does it cover changes, the login and other pages that say whether a name exists, or data outside the database.
 
-\textbf{A mistake worth reporting.} Our first version also searched each answer for real values of others and replaced them, as a second safety. That broke
-the proposition, since the answer then depended on whether a text \emph{is} somebody's. With an injection that returns the first letters of
-a guess, or with a second account that reads what the first has typed, a right guess could be told from a wrong one. The filter is gone.
+\subsection{The Proposition as a Test}
+Counting the values that come out finds only what somebody thought of counting. So we ran two applications twice,
+with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, right and wrong
+guesses among them, and the answers were compared byte for byte (Table~\ref{tab:ownview}). With own view none of 1440 differed on either application, and none of 192 and 144 after a change.
+One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
 
-\textbf{The proposition as a test.} Counting the values that come out finds only what somebody thought of counting. So we also ran both applications twice,
-with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, among them right and wrong
-guesses, and the answers were compared byte for byte (Table~\ref{tab:ownview}). With own view none of 1440 differed on either application, and none of 192 and 144 after a change.
-A right guess took 0.93 to 1.11 times as long as a wrong one (90\% intervals), and up to 15.2 times without it. One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
-On development runs this found the filter, with 126 and 89 of 1440 answers, and then a stand-in that depended on
-a count over the values of others (72 of 192 answers after a change). Both are repaired.
+The test found a mistake of ours. The first version also searched each answer for real values of others and replaced them, as a second safety.
+So an answer depended on whether a text \emph{is} somebody's, and a right guess could be told from a wrong one (126 and 89 of 1440 answers in development). The filter is gone.
 
 \subsection{Is Hiding Not Enough?}
 FlowWatcher~\cite{muthukumaran2015flowwatcher} is the closest system: a proxy before an unmodified
-application that knows who asks, follows what each user typed, and removes other users' values from the real answer. It leaves SQL
+application that removes other users' values from the real answer. It leaves SQL
 injection out of scope. We built a proxy on that principle, gave it every private value in advance, and sent it
-the same visitors (Table~\ref{tab:ownview}). Both stop plain dumps. But hiding let out all 564 values that an injection had encoded, and through it a blind injection read the real password hash in 23 of 24 sessions. Through own view it read an invented one.
+the same visitors (Table~\ref{tab:ownview}). Both stop plain dumps. But hiding let out all 564 values that an injection had encoded, and a blind injection read the real password hash through it in 23 of 24 sessions. Through own view it read an invented one.
+With two accounts, one typing a guess and one reading what became of it, hiding confirmed 16 of 179 right guesses. Own view confirmed one, a town drawn by chance from a short list.
 For honest visitors hiding was slightly better, by 6 of 1410 answers.
 
 \begin{table}[t]
@@ -427,20 +420,40 @@ Honest answers unchanged & -- & -- & \R{} \\
 \end{tabular}}
 \end{table}
 
-\textbf{Who writes the settings?} Own view must know which pages are public, which addresses change something, and who has let whom into what. For
-Table~\ref{tab:ownview} we wrote this by hand. A program now finds it on copies filled with invented people: it signs in as several of them, compares what each is shown, and
-hides what it cannot decide until the operator answers a question. We tried it on two applications more, both in real use. On memos own view first let out 4711 of 5611 values, and on Vikunja the program first stopped with an error. After repairs no value of others came out on any of the four.
-With the program's settings and no question answered, 93.6\% of honest answers were unchanged on Juice Shop (4 questions, 25 in the second run), 86.5\% on VAmPI (4) and 87.6\% on memos (3); with the questions answered 96.7, 100 and 94.8\%, against
-98.0, 100 and 94.8\% by hand. On Vikunja it was 96 of 96 with its one question open. These four are the applications it was repaired on, so a fifth may show the next gap.
+\subsection{Exploits That Are Not Ours}
+BAC-BENCH~\cite{bacbench2026} publishes access-control holes, each with an exploit and a test of honest use. We ran its 20 cases for memos 0.8.3 as they are and compared the
+real database before and after each request. The exploits read others' data in 9 cases on the bare application and in 3 behind own view, where they reset somebody's key and are told the new one.
+All 337 checks of honest use passed.
 
-\textbf{Agents that see these answers.} The three models also attacked Juice Shop with own view on and nobody moved, against the open shop. \R{per model: sessions that
-obtained a private value of others; closing reports that name invented people; sessions that read a stranger's basket} In a development run they found a sign of the copy
-that all our scripts had missed. A role only one person has was shown as a surname with a number, and 4 of 60 agents called that strange. It becomes another role now.
+These cases also show what own view is not made for. Others' data was \emph{altered} in 19 cases without it and still in 13 with it.
+If each change is carried out on a copy first, and sent on only if it touches nobody else's rows, it is none, and no exploit reads anything. The price is time: a change takes 3.5~ms on the bare application, 56 with own view and 97 with the trial (medians).
+We repaired faults while looking at these cases. On memos 0.9.0, with nothing changed for it, 15 cases altered others' data on the bare application, 9 with own view, and none with the trial.
 
-\textbf{The price} is a second copy and time: a change took 35.3~ms against 28.4 (medians), reading 28.1 against 24.4. A detector is still needed, for
-damage. And two accounts that compare notes do learn that there is a decoy, since each is invented for the other. It tells them no stranger's value: own view does not
-depend on being believed. That matters, because agents told what gives a honeypot away named 97\% of them, and 19\% without
+\subsection{An Attacker Who Knows the Design}
+\label{sec:adaptive}
+\textbf{Against the detector.} It takes long input and failed logins for good signs. With at least 1000 letters of filler or 150 failed logins beside it, 0 of 240 injections were caught.
+Told of no more than the detector was fitted on, it caught all 240. Learned filters are known to yield like this~\cite{demetrio2020wafamole}, and own view does not depend on them.
+
+\textbf{Against the decoy.} One injection that counts a few hundred million rows made the decoy miss its time limit, and the original answered the dump that followed, with 50 private values. Now a decoy that is late means an error.
+Speed gave it away, too: one request told the two apart in 88\% of cases. Answers now leave at a time learnt from both, after~\cite{zhang2011predictive}, and it is 56\% on the worst page (chance: 50\%).
+
+\textbf{Against own view.} A right guess took 0.93 to 1.11 times as long as a wrong one (90\% intervals), and up to 15.2 times without own view. Two accounts that compare notes do learn that there is a
+decoy, since each is invented for the other. It tells them no stranger's value, because own view does not
+depend on being believed. That matters: agents told what gives a honeypot away named 97\% of them, and 19\% without
 that advice~\cite{cordeiro2026rouxii}.
+
+\textbf{Agents.} The three models also attacked Juice Shop with own view on and nobody moved. \R{per model: sessions that
+obtained a private value of others; closing reports that name invented people; sessions that read a stranger's basket} In a development run they found a sign of the copy
+that all our scripts had missed, a role that only one person has and that was shown as a surname. It becomes another role now.
+
+\subsection{What It Costs}
+\textbf{Time.} On Juice Shop a change took 35.3~ms against 28.4 (medians), reading 28.1 against 24.4; on a fast application like memos the difference is larger (above). There is a second copy to run.
+
+\textbf{Settings.} Own view must know which pages are public and which addresses change something. For
+Table~\ref{tab:ownview} we wrote this by hand. A program now finds it by signing in as several invented people and comparing what each is shown;
+what it cannot decide it hides until the operator answers a question. At first contact own view let out 4711 of 5611 values on memos, and the program stopped with an error on Vikunja. After repairs no value of others came out on any of the four.
+With 3 or 4 questions open, 93.6\% of honest answers were unchanged on Juice Shop, 86.5\% on VAmPI and 87.6\% on memos; answered, 96.7, 100 and 94.8\%; by hand,
+98.0, 100 and 94.8\%. On Vikunja it was 96 of 96. A fifth application may show the next gap.
 
 \section{Whose Data Had Left?}
 \label{sec:breach}
@@ -449,33 +462,28 @@ misses what left encoded or bit by bit. We ask instead on \emph{whom} the answer
 half of the people have other private values, no two people in the same copies. Whoever's data an answer shows, it changes in exactly their copies, so 12 copies tell 924 people apart. Then the opposite is tried,
 four times: \emph{everybody who is not named} gets other values. Only if no answer changes does the report call itself complete.
 
-In 54 attack sessions on three applications, private data of 973 people had reached the attacker, counted per session at their end. The report named all of them and nobody without reason;
-searching found 721. In 108 honest sessions it named nobody without reason. It took 7 to 25 copies and 4 to 48~s (medians per application). It is blind to data outside the database and to what times reveal, and it lists the answers that came out differently this time.
+In 54 attack sessions on three applications, private data of 973 people had reached the attacker, counted per session. The report named all of them and nobody without reason;
+searching found 721. In 108 honest sessions it named nobody without reason. It took 7 to 25 copies and 4 to 48~s (medians per application). It is blind to data outside the database and to what times reveal.
 
-\textbf{Who was it?} The same copies can find the attacker. With own view nothing real leaves, so a verdict may come late. All sessions of a log are repeated together, and one is hostile if its answers, on pages that are not
-public, depend on private data of others. For a visitor who signed in, only copies count in which their own data is unchanged. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of 54 attack sessions that had obtained something the judge named 52, and
-of 108 honest ones 2, both the administrator, who reads others' data by their office. The two attackers it missed had opened only a public page. On the same logs the two detectors moved 20 and 20 of the attackers and 12 and 0 of the honest. A language model with 9 billion parameters, reading the logs, named 33 and 11. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, inside the
-operating system, to stop one program's leak; we judge visitors, many at once and afterwards.
-
-Rail~\cite{chen2014rail} repeats requests on the repaired program and PolicyReplay~\cite{fabbri2010policyreplay} repeats queries under the right policy, so both need to know the fault. XRay~\cite{lecuyer2014xray} finds what an advertisement depends on
-with accounts that share parts of a mailbox. We need neither the fault nor a change to the application, only the log of the proxy.
+\textbf{Who was it?} With own view nothing real leaves, so a verdict may come late. All sessions of a log are repeated together, and one is hostile if its answers, on pages that are not
+public, depend on private data of others. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of 54 attackers who had obtained something this judge named 52 (the other two had opened only a public page), and
+of 108 honest visitors 2, both the administrator, who reads others' data by their office. On the same logs the two detectors moved 20 and 20 of the attackers and 12 and 0 of the honest, and a language model with 9 billion parameters that read the logs named 33 and 11.
 
 \section{Related Work}
-\textbf{Moving the attacker.} Honey-patches replace other users' data in the memory of the cloned process and keep the
-attacker's own session~\cite{araujo2014honeypatches}; later work finds that data by tracking its flow~\cite{araujo2015redaction}. A
+\textbf{Moving the attacker.} Table~\ref{tab:gap} compares the closest systems. Shadow honeypots run suspicious requests on an instrumented copy that shares the application's state.
+Honey-patches move whoever triggers a patched bug, replace other users' data in the memory of the cloned process and keep the
+attacker's own session; later work finds that data by tracking its flow~\cite{araujo2015redaction}. A
 patch decides exactly, for one known bug. Our detector is statistical, and the data is in a database.
-SunDEW~\cite{sahin2020sundew} and PARALLAX bring the idea to web applications. SunDEW redirects the requests that follow a sprung trap and
-was tried in a contest, without measuring honest visitors or a refusal. PARALLAX moves an IP
-address after one failed login, which the original still answers, and treats whoever signs in correctly as
-benign. In the wild moved visitors stayed longer, but no
+SunDEW redirects the requests that follow a sprung trap. PARALLAX clones a live application, invents its data with a language model, and moves an IP
+address after one failed login, which the original still answers. In the wild moved visitors stayed longer, but no
 group was refused. Gingerbread House
-plans lures from source code and tests real CVEs and far stronger agents than ours. Its authors name
+moves language-model agents, on real CVEs and with far stronger models than ours. Its authors name
 three gaps, which we address on easier attacks: telling clients apart, honest traffic, and blocking.
 
 \textbf{Decoys beside the real path.} AgentSnare~\cite{wang2026agentsnare} and
 AgentTrap~\cite{wang2026agenttrap} leave the real application reachable and compete for the agent's
 attention. With fixed lures, as many targets were exploited as with no defence in the first, and
-79.2\% of attacks still succeeded in the second. In single trials an agent with a real leak in reach
+79.2\% of attacks still succeeded in the second. An agent with a real leak in reach
 ignored every optional decoy~\cite{ghifiardi2026optional}. Over 675 attacks, decoys lowered success from 81\% to 73\%, and to 68\%
 when built from the attack path~\cite{alasiri2026delay}. In questionnaires, however, models choose traps
 more often than people do~\cite{prinos2026honeyquest}.
@@ -486,28 +494,26 @@ comparison on equal decisions.
 
 \textbf{A view for each user.} Jacqueline~\cite{yang2016jacqueline}, a web framework, and multiverse
 databases~\cite{marzoev2019multiverse} give each user a view, if the application is written in the one or moved to the other.
-Secure multi-execution~\cite{devriese2010noninterference}\CHECK{} runs a program once per level of secrecy. Cover
+Secure multi-execution~\cite{devriese2010noninterference} runs a program once per level of secrecy. Cover
 stories~\cite{cuppens2001cover} are lies that an administrator inserts for readers without clearance. We need no change to the application, and invent a whole population.
 
-\textbf{Recognition.} Agents advised about honeypots recognise them far more
-often~\cite{cordeiro2026rouxii}, and people who are told become more careful~\cite{sahin2020sundew}. Our agents get at most one general warning.
+\textbf{Finding whose data left.} Rail~\cite{chen2014rail} repeats requests on the repaired program and PolicyReplay~\cite{fabbri2010policyreplay} repeats queries under the right policy, so both need to know the fault. XRay~\cite{lecuyer2014xray} finds what an advertisement depends on
+with accounts that share parts of a mailbox. TightLip~\cite{yumerefendi2007tightlip} compares a process with one that has scrubbed data, to stop one program's leak. We need neither the fault nor a change to the application, only the log of the proxy.
 
 \section{Limitations}
-What leaves \emph{before} the decision is untouched; only an earlier decision can reduce it. The detectors
-hardly react to walking through record numbers, because honest integrations do the same (the judge does, but afterwards), and
-bait helps only if the attacker tries it. If the decoy does not answer, those in it get an error, and with own view that is everybody. Traffic is
-scripted or generated by three open models with step-by-step reasoning switched off, and stronger or
-advised agents may behave differently. The bait's certificate does not cover honest AI assistants: \R{n of n
-were diverted, n after taking the bait}, and one took it in a
-published test~\cite{ghifiardi2026optional}. No person has judged the decoy, and we make no claim
-about people. All reported runs of this paper use SQLite.
+\textbf{Traffic.} Visitors are scripts, open models with step-by-step reasoning switched off, or published exploits. No live site was observed and no person has judged the decoy, so we make no claim
+about people, and stronger or advised agents may behave differently.
+\textbf{Applications.} The four that are not ours are those own view was repaired on. All runs use SQLite, and the databases are small.
+\textbf{Detectors.} They hardly react to walking through record numbers, because honest integrations do the same, and
+bait helps only if the attacker tries it. Its certificate does not cover honest AI assistants: \R{n of n
+were diverted, n after taking the bait}.
+\textbf{Design.} What leaves \emph{before} the decision is untouched by the two rules. If the decoy does not answer, those in it get an error, and with own view that is everybody.
 
 \section{Conclusion}
 A detector can be right and still too late. Counting what the attacker received, and when, makes this
-visible. Two rules let a decoy answer the deciding request without changing any decision. If the decoy answers everybody, the data
-no longer depends on the decision.
-In our tests they took the leak at or after the decision from 4.5\% of caught sessions on one application, and 13 of 21 on the other, to none.
-\R{one sentence each: decoy against refusal; what to do next}
+visible. In our tests two rules took the leak at or after the decision from 4.5\% of caught sessions on one application, and 13 of 21 on another, to none, without changing one decision.
+If the decoy answers everybody, what is read no longer depends on a decision at all.
+\R{one sentence: decoy against refusal} These results hold for generated traffic on five small applications. The next step is real traffic, first with a proxy that only watches.
 
 \section*{Acknowledgment}
 \R{Disclose the use of AI tools as the venue requires: which tool, for which sections, and for the
