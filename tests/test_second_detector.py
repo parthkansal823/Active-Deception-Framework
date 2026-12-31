@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -117,6 +118,35 @@ def test_json_is_read_as_values_even_if_nobody_knows_where_people_log_in():
     for dialect in (Dialect(second=True), Dialect(second=True, login_path="/signin")):
         assert dialect.extractor().observe(dialect.for_meter(record))["mal_error_ratio"] == 0.0
     assert Dialect(within=True).for_meter(record).request.body == record.request.body, "the first detector sees what it always saw"
+
+
+@pytest.mark.parametrize("typed", ["'||DBMS_PIPE.RECEIVE_MESSAGE(CHR(98)||CHR(98),15)||'", "0'XOR(if(now()=sysdate(),sleep(15),0))XOR'Z", "if(now()=sysdate(),sleep(15),0)", "1 waitfor delay '0:0:15' -- ",
+                                   "0\"XOR(if(now()=sysdate(),sleep(15),0))XOR\"Z", "updatexml(1,concat(0x7e,user()),1)"])
+def test_four_ways_of_writing_it_that_a_real_server_got(typed):
+    assert not injects(typed) and injects(typed, True)
+
+
+@pytest.mark.parametrize("typed", ["if (you) can, call me", "sleep (8 hours) is good", "update.me (please)", "Please waitfor delay '0:0:5' in SQL", "\"NAND\" xor \"NOR\"", "Rock 'n' Roll xor 'Jazz'", "admin!@#",
+                                   "benchmark (2019) results", "5' or 6' tall", "O'Brien xor O'Neill"])
+def test_and_that_nobody_writes_by_chance(typed):
+    assert not injects(typed, True)
+
+
+def test_every_field_means_names_and_the_whole_login_form_but_the_password():
+    bad = "-1' OR 5*5=25 -- "
+    asked = {"in a name": urllib.parse.urlencode({"log": "admin", "pwd": "x", bad: ""}), "in another field": urllib.parse.urlencode({"log": "admin", "pwd": "x", "redirect_to": bad}),
+             "in the password": urllib.parse.urlencode({"log": "admin", "pwd": bad}), "nowhere": urllib.parse.urlencode({"log": "admin", "pwd": "it's 1!", "redirect_to": "/me"})}
+    seen = {}
+    for every_field in (False, True):
+        dialect = Dialect("/wp-login.php", "log", names=True, second=True, every_field=every_field)
+        for where, body in asked.items():
+            record = dialect.for_meter(_record("/wp-login.php", method="POST", body=body))
+            seen[every_field, where] = dialect.extractor().observe(record)["mal_db_keyword_hits"]
+    assert not any(seen[False, where] for where in asked)
+    assert [seen[True, where] for where in asked] == [1, 1, 0, 0]
+    body = json.dumps({"log": "admin", "pwd": bad, "device": {"name": bad}})
+    dialect = Dialect("/signin", "log", second=True, every_field=True)
+    assert dialect.extractor().observe(dialect.for_meter(_record("/signin", method="POST", body=body, content_type="application/json")))["mal_db_keyword_hits"] == 1
 
 
 def test_the_features_keep_their_names_and_the_dialect_keeps_the_values_apart():

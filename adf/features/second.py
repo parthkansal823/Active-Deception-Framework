@@ -15,6 +15,9 @@ The features carry the names of the first detector's, so that everything around 
 With `dead_links` a refusal counts once. On a real shop (tools/real_log_eval.py) one product that was no longer there, /product/25837/53118/, was two numbers and so already somebody going through
 numbers, and so were a picture that is gone and a product that is gone. So one request is one try, only tries at the same kind of address count together, and a gateway that got no answer has refused nobody.
 
+With `every_field` it looks where attackers on a real server had put their injections and it had not: into the names of fields, and into the fields of the log-in form that are neither the name
+nor the password (the dialect hands them over). And it knows four more ways of writing one (`wide` in adf/meter/sql_shape.py).
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
@@ -36,20 +39,21 @@ _CODES = _AUTH_PATHS - {"/login"}
 _DOWN = {502, 503, 504}
 
 
-def typed_values(record: Record) -> list[str]:
+def typed_values(record: Record, names: bool = False) -> list[str]:
     ask = record.request
-    out = [v for values in ask.query_params.values() for v in values]
+    out = [v for values in ask.query_params.values() for v in values] + (list(ask.query_params) if names else [])
     if ask.body and ask.path not in _AUTH_PATHS:
         if BETWEEN in ask.body or "form-urlencoded" not in ask.content_type.lower():
             out += ask.body.split(BETWEEN)
         else:
-            out += [v for _, v in urllib.parse.parse_qsl(ask.body, keep_blank_values=True)]
+            out += [x for field in urllib.parse.parse_qsl(ask.body, keep_blank_values=True) for x in (field if names else field[1:])]
     return out + [part for part in urllib.parse.unquote(ask.path).split("/") if part]
 
 
 class SecondExtractor(SessionFeatureExtractor):
-    def __init__(self, dead_links: bool = False) -> None:
+    def __init__(self, dead_links: bool = False, every_field: bool = False) -> None:
         super().__init__()
+        self._every_field = every_field
         self._injected = False
         self._probed = 0
         self._refused: set[str] = set()
@@ -63,7 +67,7 @@ class SecondExtractor(SessionFeatureExtractor):
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
         typed = typed_values(record)
-        now = any(map(injects, typed))
+        now = any(injects(v, self._every_field) for v in (typed_values(record, names=True) if self._every_field else typed))
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))

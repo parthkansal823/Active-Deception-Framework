@@ -98,6 +98,8 @@ application:
   meter: "first"
   # true: for the second detector one refused request is one try at a number, and only tries at the same kind of address count together (adf/features/second.py). A real shop has many dead links
   dead_links: false
+  # true: the second detector also looks at the names of fields and at the whole log-in form but the password, and knows four more ways of writing an injection. A real server got all of them
+  every_field: false
   taught: ""
   # look so often (seconds) whether that file is a new one, and go on with it. 0: read it once, at the start. `python -m adf.protect serve --taught` looks, because `grow` writes one every night
   taught_again_seconds: 0

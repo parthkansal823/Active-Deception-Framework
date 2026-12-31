@@ -34,7 +34,7 @@ def test_who_would_have_been_moved(log):
     got = real.listen(log, 0, 1, "rest", 1)
     assert got["count"]["cannot be read"] == 1 and got["count"]["no request in it"] == 1 and got["count"]["lines"] == 11
     assert got["visits"]["a browser", "visits"] == 3 and got["visits"]["a browser", "requests"] == 8 and got["visits"]["says it is a robot", "visits"] == 1
-    assert [got["visits"]["a browser", k] for k in ("second", "repaired", "first")] == [2, 1, 2], "a dead link with two numbers moves with the second detector, not with the repaired one, and any error with the first"
+    assert [got["visits"]["a browser", k] for k in ("second", "repaired", "wider", "first")] == [2, 1, 1, 2], "a dead link with two numbers moves with the second detector, not with the repaired one, and any error with the first"
     attack = next(m for m in got["moved"] if "repaired" in m["moved_by"])
     assert attack["moved_by"]["repaired"] == 1 and "OR" in attack["asked"][0][0] and got["longest"]["a browser"] == 4
 
@@ -65,8 +65,9 @@ def test_what_a_rule_set_had_stopped(tmp_path):
                 f"Content-Type: application/x-www-form-urlencoded\n\n--{n:08x}-C--\n{body}\n--{n:08x}-F--\nHTTP/1.1 403 Forbidden\n\n--{n:08x}-H--\nMessage: Warning. [id \"{rule}\"]\n\n--{n:08x}-Z--\n\n")
     at = tmp_path / "owasp.zip"
     with zipfile.ZipFile(at, "w") as z:
-        z.writestr("28-Jul-2025/a.log", entry(1, "GET /?id=1%27%20UNION%20SELECT%201,2--%20-", 942100) + entry(2, "POST /wp-login.php", 942100, "log=admin&pwd=a%27b%21") + entry(3, "GET /.env", 930130))
+        z.writestr("28-Jul-2025/a.log", entry(1, "GET /?id=1%27%20UNION%20SELECT%201,2--%20-", 942100) + entry(2, "POST /wp-login.php", 942100, "log=admin&pwd=a%27b%21") + entry(3, "GET /.env", 930130)
+                   + entry(4, "POST /form", 942100, "a=1%27%20OR%205=5--%20-").replace("-C--", "-I--"))
         z.writestr("01-Aug-2025/a.log", entry(1, "GET /seen", 930130))
     count, missed = real.recognised(at, "rest")
-    assert count["entries"] == 3 and count["stopped by a rule against SQL injection"] == 2 and count["... and an injection for the second detector"] == 1
+    assert count["entries"] == 4 and count["stopped by a rule against SQL injection"] == 3 and count["... and an injection for the second detector"] == 2, "a form sent in parts is under I"
     assert [m["asked"] for m in missed] == ["POST /wp-login.php"] and "198.51" not in json.dumps(missed) and real.recognised(at, "first")[0]["entries"] == 1

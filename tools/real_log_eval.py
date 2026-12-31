@@ -61,7 +61,8 @@ GONE = 499
 #: Days of the audit log that were opened while this was made: the first one, and the one its archive begins with. They are not reported.
 SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `repaired` is the second one with application.dead_links, which the first day of the shop led to
-METERS = {"second": SECOND, "repaired": SECOND, "first": "data/models/meter.json"}
+#: `wider` has application.every_field as well, which the audit log led to
+METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
@@ -109,7 +110,8 @@ class Listening:
 
     def __init__(self) -> None:
         self.meters = {k: DualMeter.load(at).malice for k, at in METERS.items()}
-        self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True), "first": Dialect(names=True, within=True)}
+        self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True),
+                         "wider": Dialect(names=True, second=True, dead_links=True, every_field=True), "first": Dialect(names=True, within=True)}
         self.limit = limit()
 
     def hear(self, v: Visit, r: Record) -> None:
@@ -228,6 +230,8 @@ def stopped(file: Path, days: str) -> Iterator[tuple[str, str, Record | None, st
                 r = record_of(head.rstrip("\r"), int(status[1]) if status else 0, sent.get("user-agent", ""))
                 if r:
                     r.request.body, r.request.content_type = parts.get("C", "").rstrip("\r\n"), sent.get("content-type", "")
+                    if not r.request.body and parts.get("I", "").strip():       # a form sent in parts, without its files, is written down like this and not as C
+                        r.request.body, r.request.content_type = parts["I"].rstrip("\r\n"), "application/x-www-form-urlencoded"
                     r.request.headers = {k: v for k, v in sent.items() if k in ("cookie", "referer", "user-agent")}
                 address = (re.match(r"\[[^\]]+\] \S+ (\S+)", parts.get("A", "")) or ["", ""])[1]
                 yield name.split("/")[0], address, r, " ".join(dict.fromkeys(re.findall(r'\[id "(\d+)"\]', parts.get("H", ""))))
@@ -235,18 +239,20 @@ def stopped(file: Path, days: str) -> Iterator[tuple[str, str, Record | None, st
 
 
 def recognised(file: Path, days: str) -> tuple[dict, list[dict]]:
-    dialect, count, missed = Dialect("/wp-login.php", "log", names=True, second=True), Counter(), []         # WordPress
+    dialect, wider = (Dialect("/wp-login.php", "log", names=True, second=True, every_field=x) for x in (False, True))          # WordPress
+    count, missed = Counter(), []
     for day, _, r, rules in stopped(file, days):
         count["entries"] += 1
         if r is None:
             count["no request in it"] += 1
             continue
-        seen = any(map(injects, typed_values(dialect.for_meter(r))))
+        seen, now = any(map(injects, typed_values(dialect.for_meter(r)))), any(injects(v, True) for v in typed_values(wider.for_meter(r), names=True))
         sql = any(x.startswith("942") for x in rules.split())
         count["stopped by a rule against SQL injection" if sql else "stopped by other rules"] += 1
         count["... and an injection for the second detector" if sql else "... and an injection for the second detector (other rules)"] += seen
-        if seen != sql:
-            missed.append({"day": day, "rules": rules, "ours": seen, "asked": f"{r.request.method} {r.request.path}" + (f"?{r.request.query}" if r.request.query else ""), "body": r.request.body[:1500], **r.request.headers})
+        count["... and with every field looked at" if sql else "... and with every field looked at (other rules)"] += now
+        if now != sql:
+            missed.append({"day": day, "rules": rules, "ours": seen, "every_field": now, "asked": f"{r.request.method} {r.request.path}" + (f"?{r.request.query}" if r.request.query else ""), "body": r.request.body[:1500], **r.request.headers})
     return dict(count), missed
 
 

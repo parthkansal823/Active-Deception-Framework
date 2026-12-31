@@ -29,6 +29,10 @@ from adf.proxy import multipart, names
 from adf.schema import Record
 
 
+#: A field that is a password by its name.
+_SECRET = re.compile(r"pass|pwd", re.I)
+
+
 @dataclass(frozen=True)
 class Dialect:
     login_path: str = ""
@@ -41,11 +45,12 @@ class Dialect:
     within: bool = False
     second: bool = False                    # the second detector (adf/features/second.py)
     taught: Taught | None = None            # and what the judge taught it about this site (adf/features/taught.py)
+    every_field: bool = False               # it looks at the names of fields and at the whole log-in form but the password, and knows more ways of writing SQL
     dead_links: bool = False                # the second detector takes a refusal for one try, whatever numbers the address has (adf/features/second.py)
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return TaughtExtractor(self.dead_links) if self.taught else SecondExtractor(self.dead_links) if self.second else _Within() if self.within else SessionFeatureExtractor()
+        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
@@ -89,10 +94,23 @@ class Dialect:
             # The portal's login cannot be injected, so the meter ignores its body. This
             # one may be: the account name stays in view as a parameter, and only the
             # password, which is supposed to look odd, does not.
-            out.request.query_params = {**record.request.query_params, "username": [name]}
+            others = self._other_fields(record.request.body, is_json) if self.second and self.every_field else {}
+            out.request.query_params = {**record.request.query_params, **others, "username": [name]}
         elif record.request.body:
             # the values, as for a query string, without JSON's own quotes and braces
             out.request.body = (BETWEEN if self.second else " ").join(_strings(record.request.body))
+        return out
+
+    def _other_fields(self, body: str, is_json: bool) -> dict[str, list[str]]:
+        """What the log-in form has besides the name and the password. A password is supposed to look odd."""
+        try:
+            fields = [(k, x) for k, v in nested.loads(body).items() for x in _strings(json.dumps(v))] if is_json else urllib.parse.parse_qsl(body, keep_blank_values=True)
+        except (ValueError, AttributeError):
+            return {}
+        out: dict[str, list[str]] = {}
+        for name, value in fields:
+            if name != self.username_field and not _SECRET.search(name):
+                out.setdefault(name, []).append(value)
         return out
 
     def _username(self, body: str, is_json: bool) -> str:

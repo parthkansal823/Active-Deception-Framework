@@ -42,6 +42,11 @@ _WORDS = [(re.compile(a, re.I | re.S), b) for a, b in (
     (r"\bfrom\s+(-?\d+)\s+for\s+(-?\d+)", r", \1, \2"), (r"\bfrom\s+(-?\d+)\s*\)", r", \1)"), (r"\blimit\s+(\d+)\s*,\s*(\d+)", r"limit \1"),
     (r"!\s*(?=[\d(])", " not "), (r"~\s*(?=[(\w])", "~"))]
 
+#: Seen on a real server (tools/real_log_eval.py) and not understood until then, looked for with `wide`: a function of a package (DBMS_PIPE.RECEIVE_MESSAGE), XOR next to a quote,
+#: a second statement without a semicolon, which SQL Server takes, and a value that is nothing but a call. The calls are named, since "call(me)" is English as well as SQL.
+_WIDE = [(re.compile(a, re.I), b) for a, b in ((r"\b[a-z_]\w*\.([a-z_]\w*)\s*(?=\()", r"\1"), (r"(?<=[\s)'\"])xor(?=[\s('\"])", " or "), (r"(?<=[\w)'\"])\s+(?=waitfor\s+(?:delay|time)\b)", "; "))]
+_CALL_FIRST = re.compile(r"\s*(?:if|sleep|benchmark|pg_sleep|updatexml|extractvalue)\s*\(", re.I)
+
 _mine = threading.local()
 
 
@@ -98,7 +103,7 @@ def _leaves(value: str, quote: str) -> int:
     return -1
 
 
-def _statements(value: str):
+def _statements(value: str, wide: bool = False):
     """The value in the places it may have been meant for."""
     deep = min(value.count(")"), 3)
     for quote in ("'", '"'):
@@ -109,7 +114,7 @@ def _statements(value: str):
         for k in range(deep, -1, -1):
             for before, after in ((quote, quote), (quote + "%", "%" + quote)):
                 yield value[max(at, 0) + 1:] + quote, f"SELECT a FROM t WHERE {'(' * k}a = {before}{value}{after}{')' * k}"
-    if _NUMBER_FIRST.match(value) and not _SMALL_TALK.fullmatch(said := _REMARK.sub("", value)):
+    if (_NUMBER_FIRST.match(value) or wide and _CALL_FIRST.match(value)) and not _SMALL_TALK.fullmatch(said := _REMARK.sub("", value)):
         for k in range(deep, -1, -1):
             yield said, f"SELECT a FROM t WHERE {'(' * k}a = {value}{')' * k}"
         yield said, f"SELECT a FROM t ORDER BY {value}"
@@ -121,15 +126,21 @@ def breaks(value: str) -> bool:
 
 
 @functools.lru_cache(4096)
-def injects(value: str) -> bool:
+def injects(value: str, wide: bool = False) -> bool:
     """Does it leave the place it was typed into, and is what comes out still SQL?"""
     if len(value) < 3 or not (_HAS_QUOTE.search(value) or _DOES.search(value) or "%" in value):
         return False
     if len(value) > _LONG and len(value := _shorter(value)) > 25 * _LONG:
         value = value[:25 * _LONG]
-    for text in dict.fromkeys((value, _plain_sql(value))):
-        for rest, statement in _statements(text):
+    texts = [value, _plain_sql(value)]
+    if wide:
+        plainer = value
+        for pattern, instead in _WIDE:
+            plainer = pattern.sub(instead, plainer)
+        texts.append(_plain_sql(plainer))
+    for text in dict.fromkeys(texts):
+        for rest, statement in _statements(text, wide):
             first, more, second = _bare(rest).partition(";")
             if (_VERB.match(second) if more else _DOES.search(first)) and _is_sql(statement):
                 return True
-    return "%" in value and (again := urllib.parse.unquote(value)) != value and injects(again)
+    return "%" in value and (again := urllib.parse.unquote(value)) != value and injects(again, wide)
