@@ -148,6 +148,12 @@ def test_without_the_package_for_the_passwords_there_is_no_report(site, tmp_path
         _of(Site(**{**vars(site), "database": str(database)}), _asks("hours"))
 
 
+def test_a_list_in_one_of_two_orders_names_nobody(site):
+    """By chance three copies said the same and the others did not, and the report would have named people who had nothing to do with it."""
+    report = _of(site, *(Sent("a", "GET", "/money", status=200) for _ in range(12)))
+    assert not report.people and not report.outside and report.complete
+
+
 def test_an_honest_visitor_has_nobodys_data(site):
     report = _of(site, _asks("team"), _signs_in("farouk"), ME, Sent("s", "GET", "/riddle", status=200), Sent("s", "GET", "/riddle", status=200))
     assert not report.people and not report.outside and report.complete and report.own == ["farouk / farouk@clinic.example"]

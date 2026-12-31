@@ -172,6 +172,9 @@ class Handler(BaseHTTPRequestHandler):
             if at.path == "/riddle":            # every copy draws its own
                 a, b = random.sample(range(1, 40), 2)
                 return self.answer(200, {"riddle": f"{a}+{b}", "answer": str(a + b)})
+            if at.path == "/money":             # sorted by name, and two have the same: which of them comes first is chance
+                two = random.sample(["XCG", "ANG"], 2)
+                return self.answer(200, [{"code": c, "name": n} for c, n in (("INR", "Indian rupee"), *((c, "Guilder") for c in two), ("USD", "US dollar"))])
             if at.path == "/me" and (name := self.who()):
                 return self.answer(200, dict(zip(("name", "email", "phone", "diagnosis"), db.execute(
                     "SELECT username, email, phone, diagnosis FROM users JOIN visits ON user_id = users.id WHERE username = ?", (name,)).fetchone(), strict=True)))

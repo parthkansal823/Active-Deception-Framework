@@ -54,6 +54,9 @@ _HIDDEN = re.compile(r"\[REDACTED\]|%5BREDACTED%5D", re.I)
 _ALONE = 10
 #: Copies with the same data. What differs between them says nothing about anybody.
 _SAME = 3
+#: So many more are asked if an answer differs with other data. Homebox sorts its currencies by name, and two have the same: their order is drawn each time. Three copies said the same by chance,
+#: the others did not, and practice called the page a hole (2026-12-31).
+_MORE_OF_THE_SAME = 5
 _WORDS = re.compile(r"[^\w@.+/=-]+")
 _NTH = re.compile(r"\[(\d+)\]")
 #: Notes of the proxy on a request the application did not answer, or whose answer was not shown.
@@ -196,11 +199,24 @@ def _shuffled(answers: list[tuple[int, dict]]) -> set[str]:
     return {_NTH.sub("[]", at) for b in whole[1:] for at, x in whole[0].items() if at in b and x != b[at] and sorted(x) == sorted(b[at])}
 
 
+def _steady(answers: list[httpx.Response]) -> tuple[tuple[int, dict], set[str], set[str]]:
+    """What copies with the same data answered to one request: the first of them, where the others differ from it, and the lists that come in any order."""
+    same = [_pieces(answers[0]), *(_pieces(r) for r in answers[1:] if r is not answers[0])]
+    loose = _shuffled(same)
+    same = [_in_order(a, loose) for a in same]
+    return same[0], _drawn(same), loose
+
+
 def _in_order(answer: tuple[int, dict], loose: set[str]) -> tuple[int, dict]:
     if not loose:
         return answer
     place = {at: {i: n for n, i in enumerate(sorted(x, key=lambda i: sorted(x[i].items())))} for at, x in _lists(answer[1]).items() if _NTH.sub("[]", at) in loose}
     return answer[0], {_NTH.sub(lambda m, at=at: f"[{place[at[:m.start()]][int(m[1])]}]" if at[:m.start()] in place else m[0], at): words for at, words in answer[1].items()}
+
+
+def _otherwise(first: tuple[int, dict], r: httpx.Response, noise: set[str], loose: set[str]) -> set[tuple]:
+    """Where this answer differs from the first one, beyond what differs by itself."""
+    return set() if "*" in noise else {p for p in _where(first, _in_order(_pieces(r), loose)) if _NTH.sub("[]", p[0]) not in noise}
 
 
 # -- telling many people apart with few copies -----------------------------------------
@@ -546,10 +562,13 @@ class Investigation:
             path = urllib.parse.quote(where, safe="%/:@!$&'()*+,;=~-._[]|^{}`\\\"<>") + ("?" + query if query else "")
             for secret in secrets:
                 put = lambda m, secret=secret: _written(secret, m[0], s.kind)
-                try:
-                    r = b(s.method, path, content=_HIDDEN.sub(put, body).encode() if body else None, headers={"Content-Type": s.kind} if s.kind else {})
-                except httpx.HTTPError as e:
-                    r = httpx.Response(599, text=type(e).__name__)
+
+                def ask(b=b, s=s, path=path, body=body, put=put) -> httpx.Response:
+                    try:
+                        return b(s.method, path, content=_HIDDEN.sub(put, body).encode() if body else None, headers={"Content-Type": s.kind} if s.kind else {})
+                    except httpx.HTTPError as e:
+                        return httpx.Response(599, text=type(e).__name__)
+                r = ask()
                 if worked := r.status_code < 400 and (i not in self.logins or login["gives"] not in ("jwt", "field") or bool(self._token_in(r))):
                     break
             for name in theirs.keys() & b.cookies.keys():
@@ -560,7 +579,13 @@ class Investigation:
                 tokens[s.session] = self._token_in(r) or token
             elif r.status_code < 400 and s.method != "GET" and _HIDDEN.search(s.body) and account.get(s.session) is not None:
                 changed.add(account[s.session])
-            yield r
+            once_more = yield r
+            while once_more:                    # the very same, and afterwards this visitor has what they had after the first time
+                after = b.cookies, b.token
+                b.cookies, b.token = theirs | jar, token if s.signed else ""
+                r = ask()
+                b.cookies, b.token = after
+                once_more = yield r
         for b in browsers.values():
             b.close()
 
@@ -589,6 +614,8 @@ class Investigation:
         changed = answers[_SAME:]
         report.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
         self._compare(first, again)
+        if any(any(self._differs(w)) for w in changed):
+            self._compare(first, [*again, *self._worlds([(set(), self.seed)] * _MORE_OF_THE_SAME)])
         report.unsteady = [i for i, n in enumerate(self.noise) if n]
         differs = {s: self._differs(w) for s, w in zip(self.seeds, changed, strict=True)}
         found = self._readable(first, changed, report)
@@ -632,21 +659,18 @@ class Investigation:
         worlds = self._worlds([(c, seed) for c in cells.values()])
         return {u: {i for i, x in enumerate(self._differs(w)) if x} for u, w in zip(cells, worlds, strict=True)}
 
-    def _compare(self, first: Iterable[httpx.Response], again: Iterable[Iterable[httpx.Response]]) -> None:
-        """What copies with the same data answered: the first of them, and in which places the others differ from it."""
+    def _compare(self, first: Iterable[httpx.Response], again: Iterable[Iterable[httpx.Response]], later: dict[int, list[httpx.Response]] | None = None) -> None:
+        """What copies with the same data answered: the first of them, and in which places the others differ from it. `later`: request -> what they said when they were asked again."""
         self.first, self.noise, self.loose = [], [], []
-        for page, *more in zip(first, *again, strict=True):
-            same = [_pieces(page), *(_pieces(r) for r in more if r is not page)]
-            self.loose.append(loose := _shuffled(same))
-            same = [_in_order(a, loose) for a in same]
-            self.first.append(same[0])
-            self.noise.append(_drawn(same))
+        for i, pages in enumerate(zip(first, *again, strict=True)):
+            there, noise, loose = _steady([*pages, *(later or {}).get(i, ())])
+            self.first.append(there), self.noise.append(noise), self.loose.append(loose)
 
     def _differs(self, answers: list[httpx.Response], pages: Iterable[httpx.Response] = ()) -> list[set[tuple]]:
         """`pages`: those of the first copy. Whoever holds one answer for both has compared them already."""
         out = []
         for a, r, noise, loose, page in zip(self.first, answers, self.noise, self.loose, pages or [None] * len(answers), strict=True):
-            out.append(set() if "*" in noise or r is page else {p for p in _where(a, _in_order(_pieces(r), loose)) if _NTH.sub("[]", p[0]) not in noise})
+            out.append(set() if r is page else _otherwise(a, r, noise, loose))
         return out
 
     def _readable(self, first, changed, report: Breach) -> dict[object, dict[str, list[int]]]:

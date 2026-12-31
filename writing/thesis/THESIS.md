@@ -76,11 +76,13 @@ The use of AI tools for text and code has to be declared here in the form the de
 
 Web attack detectors are judged by how many attackers they catch. That number hides what an attacker already had when they were caught. In our own system of semester 7 the request that proved an attack was still answered by the real application, and only the next one was sent to a decoy. A single injection returned every password hash while the log recorded a correct detection.
 
-This thesis measures that leak at the attacker's end and closes it in three steps. First, two rules let the decoy answer the deciding request itself. They change who answers and never who is caught, for any detector that uses the answer in finitely many ways; we prove this and compare 8,000 pairs of sessions without finding one difference. In the original order 52 of 1,147 caught sessions on one application and 13 of 21 on another still received private data; with the rules, none did.
+This thesis measures that leak at the attacker's end and closes it in four steps. First, two rules let the decoy answer the deciding request itself. They change who answers and never who is caught, for any detector that uses the answer in finitely many ways; we prove this and compare 8,000 pairs of sessions without finding one difference. In the original order 52 of 1,147 caught sessions on one application and 13 of 21 on another still received private data; with the rules, none did.
 
 Second, *own view* needs nobody to be caught. Every visitor is answered from a copy of the application in which everybody is invented, and a proxy puts back what is the visitor's own or public. The answer then does not depend on other people's private data, whatever the request contains. On three applications 21,717 private values of others came out without a defence and none with it. A program finds the settings for a site by trying it, with at most 4 questions to the operator.
 
 Third, the time that own view wins is used. A report repeats a session on copies in which half of the people have other data and names whose data had left (973 people, none missing). A judge names the visitors whose answers depended on others' data (52 of 54 attack sessions, 2 of 108 honest ones), teaches the detector its site, and tells from which visitor a found file can come. An attack also becomes a test of its own repair, with invented people only. At its first contact with 18 repairs by the makers of another application this test refused all 13 wrong ones, and also the 5 right ones: two of those were broken indeed, and three were our fault. Changes are tried on a further copy first: of 20 published attacks on a real application, 19 changed other people's data on the bare site and 0 with this.
+
+Fourth, nobody has to be the first victim. At night the site attacks copies of itself, with invented people, and a judge says which attempts got something. A detector that has only practised in this way caught 1,536 of 1,560 attack sessions, against 600 as delivered. What is found is closed by *locks* in front of the site until somebody repairs the program: of 306 attack visits that succeed on four bare applications, 36 still do. On an application whose makers had published its holes, practice found three of the five that lie in its scope, and two that stand in no report.
 
 The limits are stated with the same care. What had left before a decision stays lost without own view. All visitors were written by us or were language models. The copy keeps what several people share and which row belongs to whom. A change takes up to four times as long, and the applications are those on which the system was repaired.
 
@@ -936,7 +938,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,446 tests and passes. It runs in eleven parts at the same time in about six minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,449 tests and passes. It runs in eleven parts at the same time in about six minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -1698,7 +1700,9 @@ A household cannot be told from a course and its students by looking at the tabl
 
 All seven are real. Two more had been named that were none, both through faults of the judge that are repaired; the next run named exactly these seven, and on 0.27.1 none. **Three published ones it did not find:** being made a member by force, deleting a whole inventory, and putting out the owner. No honest visitor did anything like it that day, and practice only varies what somebody has done.
 
-**The detector is of no use there.** It caught 0 of 35 attackers, also after practising. One request changes an entry of another household, and that request looks like the honest one beside it. There is no behaviour to see. That is why locks (Section 6.9) do not ask how somebody behaves but whose a thing is.
+**Measured again** on new households, with the program as it was then tagged. Practice made 1,831 requests and named the same seven, and beside them the list of currencies, which is no hole (Section 13.5). On the makers' version 0.27.1 it made 1,200 and named 0. On a day with the published attacks the judge named 35 of 35 attack visits and 0 of 55 honest ones.
+
+**The detector is of no use there.** It caught 0 of 35 attack visits, and 0 after practising. The goal was half of them. One request changes an entry of another household, and that request looks like the honest one beside it. There is no behaviour to see. That is why locks (Section 6.9) do not ask how somebody behaves but whose a thing is.
 
 ## 13.5 What a lock is worth
 
@@ -1781,6 +1785,8 @@ There were two runs. The first showed a fault in practice itself, which is told 
 **What the first run showed.** In Homebox the hole in changing an alarm had been found on one day of three. The reason was a price. Practice never uses real values, so it replaces them by invented ones, and one repair in the database had cost 127.0. An honest visitor had written the address 127.0.0.1 into a form, and practice sent 315.2.0.1 in its place. Homebox refused that, practice took the page for one that nobody can use, and left it alone. *A test that fails for its own reasons looks exactly like a door that is shut.*
 
 The same run counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. Both runs are kept.
+
+**What neither run could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the runs, whose numbers stay as they are.
 
 **How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
@@ -1887,7 +1893,7 @@ Most of what is good in the design came from something that failed. The table li
 **Table 52: A register of faults**
 
 | What happened | How it was noticed | What it changed |
-|--------------------------------------------|----------------------------|--------------------------------------------|
+|--------------------------------------------|-----------------------------|--------------------------------------------|
 | The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
 | Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
 | VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
@@ -1918,11 +1924,12 @@ Most of what is good in the design came from something that failed. The table li
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
+| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
 
 ![How the faults of the register were noticed](figures/faults.png)
 **Figure 59: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
 
-Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, twice. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
+Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, three times. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
 
 ## 14.4 What it costs
 

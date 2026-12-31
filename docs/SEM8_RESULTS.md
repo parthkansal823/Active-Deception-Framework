@@ -682,7 +682,9 @@ A household cannot be told from a course and its students by looking at the tabl
 
 All seven are real. Two more had been named that were none, both through faults of the judge that are repaired; the next run named exactly these seven, and on 0.27.1 none. **Three published ones it did not find:** being made a member by force, deleting a whole inventory, and putting out the owner. No honest visitor did anything like it that day, and practice only varies what somebody has done.
 
-**The detector is of no use there.** It caught 0 of 35 attackers, also after practising. One request changes an entry of another household, and that request looks like the honest one beside it. There is no behaviour to see. That is why locks (Section 6.9) do not ask how somebody behaves but whose a thing is.
+**Measured again** on new households, with the program as it was then tagged. Practice made 1,831 requests and named the same seven, and beside them the list of currencies, which is no hole (Section 13.5). On the makers' version 0.27.1 it made 1,200 and named 0. On a day with the published attacks the judge named 35 of 35 attack visits and 0 of 55 honest ones.
+
+**The detector is of no use there.** It caught 0 of 35 attack visits, and 0 after practising. The goal was half of them. One request changes an entry of another household, and that request looks like the honest one beside it. There is no behaviour to see. That is why locks (Section 6.9) do not ask how somebody behaves but whose a thing is.
 
 ### 13.5 What a lock is worth
 
@@ -765,6 +767,8 @@ There were two runs. The first showed a fault in practice itself, which is told 
 **What the first run showed.** In Homebox the hole in changing an alarm had been found on one day of three. The reason was a price. Practice never uses real values, so it replaces them by invented ones, and one repair in the database had cost 127.0. An honest visitor had written the address 127.0.0.1 into a form, and practice sent 315.2.0.1 in its place. Homebox refused that, practice took the page for one that nobody can use, and left it alone. *A test that fails for its own reasons looks exactly like a door that is shut.*
 
 The same run counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. Both runs are kept.
+
+**What neither run could show.** A measure sees only what its visitors do. So we looked at every lock that shuts a whole page, on all days of both runs. All but one are right. The wrong one shut the list of currencies in Homebox, which is nobody's data, on one day of three in each run. No visitor of ours opens that page, and a real one would have found it gone. The reason is small: Homebox sorts the list by name, and two currencies have the same one, so their order is drawn anew each time. Three copies with the same data agreed by chance, others did not, and the judge took chance for dependence. It did so for 5 of 20 guests who had only opened that page. *Being accused by a judge that is wrong once in four times is worse than any attack we stopped.* Now a page is asked for again on every copy before it is held against anybody: 0 of 20, and an order that does depend on a password is still found. This was repaired after the runs, whose numbers stay as they are.
 
 **How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
@@ -869,7 +873,7 @@ Most of what is good in the design came from something that failed. The table li
 **Table 52: A register of faults**
 
 | What happened | How it was noticed | What it changed |
-|--------------------------------------------|----------------------------|--------------------------------------------|
+|--------------------------------------------|-----------------------------|--------------------------------------------|
 | The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
 | Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
 | VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
@@ -900,11 +904,12 @@ Most of what is good in the design came from something that failed. The table li
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
+| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
 
 ![How the faults of the register were noticed](../writing/thesis/figures/faults.png)
 **Figure 59: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
 
-Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, twice. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
+Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, three times. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
 
 ### 14.4 What it costs
 

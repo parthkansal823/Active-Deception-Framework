@@ -85,11 +85,12 @@ Most of what is good in the design came from something that failed. The table li
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
+| A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
 
 ![How the faults of the register were noticed](faults)
 **Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
 
-Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, twice. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
+Three things repeat in this table. *A second application* finds what no test on the first one shows. *Looking at the output* found what counting could not, three times. And *more protection* was a hole in one case, where a filter was added because it could do no harm.
 
 ## What it costs
 

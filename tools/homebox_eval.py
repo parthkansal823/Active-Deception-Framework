@@ -490,11 +490,11 @@ def main() -> None:
     trial = day(folder, seed + 20, 5, "", folder / "trial.json")
     from dataclasses import replace
     lesson = learn([*visits(quiet["records"], quiet["harmful"], second, quiet["in_vain"]), *visits(p["records"], p["harmful"], second)], replace(quiet["about"], names=quiet["about"].names | set(p["names"])))
-    seen, out = visits(trial["records"], trial["harmful"], second, trial["in_vain"]), {}
+    seen, out = visits(trial["records"], trial["harmful"], second, trial["in_vain"]), {"arms": {}}
     for arm, by in (("second", (None, None)), ("practice", lesson)):
         c = count(seen, trial["who"], lambda v, by=by: first_moved(v, *by))
-        out[arm] = {**c["counts"], "kinds": dict(c["kinds"])}
-        print(f"{arm:9}", out[arm])
+        out["arms"][arm] = {**c["counts"], "kinds": dict(c["kinds"])}       # beside "practice", what it found: one had the other's name, and the file had lost it
+        print(f"{arm:9}", out["arms"][arm])
     named = {s for s, x in trial["harmful"].items() if x}
     out["judge"] = {k: [sum(s in named for s, w in trial["who"].items() if w[1] == k), sum(w[1] == k for w in trial["who"].values())] for k in [*ATTACKS, *BENIGN]}
     print("named by the judge, of so many:", out["judge"])

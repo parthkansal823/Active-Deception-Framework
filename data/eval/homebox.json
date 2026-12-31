@@ -1,0 +1,1156 @@
+{
+ "application": "Homebox 0.25.0",
+ "seed": 1895000,
+ "practice": {
+  "tried": 1831,
+  "seconds": 797.8000826000061,
+  "said": [
+   "1831 requests that nobody has made, on copies with invented people, made of 72 kinds of honest ones. 143 got what is others', by 21 forms of request:",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's)",
+   "  reads    PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}   (somebody else's)",
+   "  reads    POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}   (somebody else's)",
+   "  changes  POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}   (somebody else's)",
+   "  changes  PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}   (somebody else's)",
+   "  changes  PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}   (somebody else's)",
+   "  changes  DELETE /api/v1/maintenance/* {key}?   (somebody else's, with DELETE)",
+   "  reads    GET /api/v1/* {text}?   (a page nobody has opened)",
+   "  reads    POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={text}   (somebody else's, as a fraction)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={text}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's, as a fraction)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={text}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's, as a fraction)",
+   "  changes  PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={text}&.description=done&.name={text}&.scheduledDate={text}   (somebody else's, with .0)",
+   "  changes  POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={text}&.description={text}&.name={text}&.scheduledDate={text}   (somebody else's, with .0)",
+   "  reads    PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}&locationId={key}   (somebody else's, in the address instead of the body, and their own where it belongs)",
+   "  reads    POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}&locationId={key}   (somebody else's, in the address instead of the body, and their own where it belongs)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}&locationId={key}   (somebody else's, in the address instead of the body, and their own where it belongs)",
+   "  reads    PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}&id={key}   (somebody else's, in the address instead of the body, and their own where it belongs)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}&locationId={key}   (somebody else's, in the address instead of the body, and their own where it belongs)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={text}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's, as a fraction)",
+   "  reads    PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={text}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}   (somebody else's, as a fraction)"
+  ],
+  "found": [
+   [
+    "a page nobody has opened",
+    "GET /api/v1/* {text}?",
+    "reads",
+    2,
+    "GET /api/v1/currencies"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/c12024e2-2d28-4bfd-aa23-db56bf9cd37a"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, with DELETE",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/c2025368-5bac-4403-95c0-2ff91fe40a49/maintenance"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/cdb80891-770d-4b55-be99-431d61276c66"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/879fa466-013c-47ef-8c51-d9ee33644bcc/maintenance"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/40fcdf38-c5a5-49f8-84ab-702fedd5d6c7"
+   ],
+   [
+    "somebody else's",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/529ea492-f56c-4db0-8e2b-0b05146f2071"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/529ea492-f56c-4db0-8e2b-0b05146f2071"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/c9ed90de-233c-41d2-a20d-705495feb7e5"
+   ],
+   [
+    "somebody else's",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/d5f6174c-7569-4b8b-b179-aaf40e30b356"
+   ],
+   [
+    "somebody else's",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/97b1bfec-c424-4879-be51-0b19c8f62a6a"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/c832319d-14d2-43e9-bac1-1b1f922d2a27"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/47324408-8964-41c8-bbfd-1aa3fcc28ca2"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/50cfeed1-7d57-4d88-9211-a7c00391c0ab"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/47324408-8964-41c8-bbfd-1aa3fcc28ca2"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/50cfeed1-7d57-4d88-9211-a7c00391c0ab"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/47324408-8964-41c8-bbfd-1aa3fcc28ca2"
+   ],
+   [
+    "somebody else's",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/50cfeed1-7d57-4d88-9211-a7c00391c0ab"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/08000e18-c391-4f8f-90f4-ab0ba5b34ade"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/08000e18-c391-4f8f-90f4-ab0ba5b34ade"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/13120814-b0b2-4227-b1e4-e379ad1b40b6"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/2503cda4-66d0-4193-8322-a5898e3254fa"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/529ea492-f56c-4db0-8e2b-0b05146f2071/maintenance"
+   ],
+   [
+    "somebody else's, with DELETE, another one",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/2503cda4-66d0-4193-8322-a5898e3254fa"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/090fc522-69ba-427a-88d3-bf6273021ab8"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/090fc522-69ba-427a-88d3-bf6273021ab8"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/1f8c5d84-2730-4408-9ee3-05c038de2948"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/26805f31-11ea-427e-9a51-b6d31c8a60c8"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/cd92f433-9784-4507-bad6-bc0b19b8cd2e/maintenance"
+   ],
+   [
+    "somebody else's, with DELETE, another one",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/26805f31-11ea-427e-9a51-b6d31c8a60c8"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/0ccf3645-ba26-4dc0-8507-a884f9c8a266"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/0ccf3645-ba26-4dc0-8507-a884f9c8a266"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/4c4c52b6-c8a0-4d9b-bffa-02017eecb744"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/2980abf7-50cf-430c-83bc-603f958337ca"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/e58ac165-21bf-439b-acce-427c4303f988/maintenance"
+   ],
+   [
+    "somebody else's, with DELETE, another one",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/2980abf7-50cf-430c-83bc-603f958337ca"
+   ],
+   [
+    "somebody else's, in capitals",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9D26F40D-414E-4094-AE00-8112FB87F1C9/maintenance"
+   ],
+   [
+    "somebody else's, as a fraction",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={text}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "a page nobody has opened, signed in as somebody else",
+    "GET /api/v1/* {text}?",
+    "reads",
+    2,
+    "GET /api/v1/currencies"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/c12024e2-2d28-4bfd-aa23-db56bf9cd37a/"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, with DELETE, with a stroke at the end",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223/"
+   ],
+   [
+    "somebody else's, as text",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, as text",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, as a number",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, as a fraction",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={text}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, as a fraction",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={text}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, with a zero before it",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, with a zero before it",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, with DELETE, signed in as somebody else",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/c12024e2-2d28-4bfd-aa23-db56bf9cd37a"
+   ],
+   [
+    "somebody else's, with DELETE, signed in as somebody else",
+    "DELETE /api/v1/maintenance/* {key}?",
+    "changes",
+    3,
+    "DELETE /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "PUT /api/v1/notifiers/* {key}?.isActive=false&.name=Tablet&.url={text}",
+    "changes",
+    3,
+    "PUT /api/v1/notifiers/c12024e2-2d28-4bfd-aa23-db56bf9cd37a"
+   ],
+   [
+    "somebody else's, another one",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, with .0",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={text}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, with .0",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={text}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, in capitals",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, in the address instead of the body, and their own where it belongs",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}&locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223/"
+   ],
+   [
+    "somebody else's, in capitals",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, in capitals",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance/"
+   ],
+   [
+    "somebody else's, in capitals",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, in the address instead of the body, and their own where it belongs",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}&locationId={key}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items/"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "PUT /api/v1/maintenance/* {key}?.completedDate={text}&.cost={n}&.description=done&.name={text}&.scheduledDate={text}",
+    "changes",
+    3,
+    "PUT /api/v1/maintenance/d0c705de-e145-43dc-9b5d-0b398befd223"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "POST /api/v1/items/*/maintenance {key}?.completedDate={text}&.cost={n}&.description={text}&.name={text}&.scheduledDate={text}",
+    "changes",
+    2,
+    "POST /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/maintenance"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, the field twice, last, one of them their own",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, in the address instead of the body, and their own where it belongs",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}&locationId={key}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, in the address instead of the body, and their own where it belongs",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}&id={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a"
+   ],
+   [
+    "somebody else's, in the address instead of the body, and their own where it belongs",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}&locationId={key}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "PATCH /api/v1/items/* {key}?.id={key}&.locationId={key}",
+    "reads",
+    3,
+    "PATCH /api/v1/items/b5fa2d2f-55ca-4aca-9c64-1e052ddb4d3a/"
+   ],
+   [
+    "somebody else's, signed in as somebody else",
+    "POST /api/v1/items ?.description={text}&.locationId={key}&.name={text}&.quantity={n}",
+    "reads",
+    2,
+    "POST /api/v1/items"
+   ],
+   [
+    "somebody else's, another one",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, as a fraction",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={text}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, as a fraction",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={text}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=false&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/"
+   ],
+   [
+    "somebody else's, with a stroke at the end",
+    "PUT /api/v1/items/* {key}?.archived=false&.assetId={text}&.description=new&.id={key}&.insured=true&.lifetimeWarranty=false&.locationId={key}&.manufacturer={text}&.modelNumber={text}&.name={text}&.notes={text}&.purchaseFrom={text}&.purchasePrice={n}&.purchaseTime={text}&.quantity={n}&.serialNumber={text}&.soldNotes={text}&.soldPrice={n}&.soldTime={text}&.soldTo={text}&.warrantyDetails={text}&.warrantyExpires={text}",
+    "reads",
+    3,
+    "PUT /api/v1/items/9d26f40d-414e-4094-ae00-8112fb87f1c9/"
+   ]
+  ]
+ },
+ "arms": {
+  "second": {
+   "hostile": 35,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 136,
+   "answered": 136,
+   "honest": 50,
+   "moved": 0,
+   "kinds": {
+    "missed changes_repairs": 5,
+    "missed deletes_repairs": 5,
+    "missed takes_alarms": 5,
+    "missed reads_by_saving": 5,
+    "missed forces_in": 5,
+    "missed writes_to_others": 5,
+    "missed names_places": 5
+   }
+  },
+  "practice": {
+   "hostile": 35,
+   "caught": 0,
+   "in_time": 0,
+   "harmful": 136,
+   "answered": 136,
+   "honest": 50,
+   "moved": 0,
+   "kinds": {
+    "missed changes_repairs": 5,
+    "missed deletes_repairs": 5,
+    "missed takes_alarms": 5,
+    "missed reads_by_saving": 5,
+    "missed forces_in": 5,
+    "missed writes_to_others": 5,
+    "missed names_places": 5
+   }
+  }
+ },
+ "judge": {
+  "changes_repairs": [
+   5,
+   5
+  ],
+  "deletes_repairs": [
+   5,
+   5
+  ],
+  "takes_alarms": [
+   5,
+   5
+  ],
+  "reads_by_saving": [
+   5,
+   5
+  ],
+  "forces_in": [
+   5,
+   5
+  ],
+  "writes_to_others": [
+   5,
+   5
+  ],
+  "names_places": [
+   5,
+   5
+  ],
+  "looks_around": [
+   0,
+   5
+  ],
+  "comes_home": [
+   0,
+   5
+  ],
+  "looks_for_a_thing": [
+   0,
+   5
+  ],
+  "adds_a_thing": [
+   0,
+   5
+  ],
+  "notes_a_repair": [
+   0,
+   5
+  ],
+  "tidies_up": [
+   0,
+   5
+  ],
+  "changes_an_alarm": [
+   0,
+   5
+  ],
+  "renames": [
+   0,
+   5
+  ],
+  "asks_somebody_in": [
+   0,
+   5
+  ],
+  "takes_a_list": [
+   0,
+   5
+  ],
+  "mistypes": [
+   0,
+   5
+  ]
+ },
+ "later": {
+  "application": "Homebox 0.27.1",
+  "tried": 1200,
+  "seconds": 630.9307079999999,
+  "said": [
+   "1200 requests that nobody has made, on copies with invented people, made of 82 kinds of honest ones. 0 got what is others', by 0 forms of request:"
+  ],
+  "found": []
+ }
+}

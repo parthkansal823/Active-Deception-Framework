@@ -61,6 +61,19 @@ def test_everybody_in_one_log_is_judged_by_what_they_obtained(site):
     assert out["hex"].of_others == [1] and out["own"].accounts == ["farouk / farouk@clinic.example"]
 
 
+def test_a_list_in_one_of_two_orders_makes_nobody_an_attacker(site):
+    """Homebox sorts its currencies by name, and two have the same one. In one case of four three copies with the same data agreed by chance and the others did not: five of twenty guests who opened
+    that page were called hostile, and practice took it for a hole that a lock has to close (2026-12-31)."""
+    out = _judged(site, *(Sent(f"guest{n}", "GET", "/money", status=200) for n in range(24)), _asks("dump", "zz' UNION SELECT id, email FROM users ORDER BY 2--"),
+                  _asks("order", "' ORDER BY (SELECT password FROM users WHERE users.id = pages.id)--"))
+    assert {s for s, v in out.items() if v.hostile} == {"dump", "order"}, "an order that depends on somebody's password still counts"
+
+
+def test_asked_again_a_visitor_goes_on_as_if_nothing_had_been(site):
+    out = _judged(site, _signs_in("own", "farouk"), _asks("own", "zz' UNION SELECT id, email FROM users--"), _me("own"), _asks("own", "hours"))
+    assert out["own"].of_others == [1] and not out["own"].unlike
+
+
 def test_an_application_that_writes_after_it_has_answered_makes_nobody_an_attacker(site):
     """Juice Shop does. On a busy machine one copy had not written yet when all of them were compared, and an honest visitor was called hostile."""
     later = lambda n: Sent("honest", "POST", "/pages/later", body=json.dumps({"title": f"hours of day {n}"}), kind="application/json", status=200)

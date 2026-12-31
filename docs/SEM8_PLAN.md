@@ -1918,6 +1918,19 @@ So practice found three of the five published ways to other households' data in 
 
 The two others were faults of the judge, and they would have hurt honest people: whoever chose an address that somebody has was an attacker. Now a list that comes in another order on copies with the same data is compared by what is in it, and "this is taken" counts like a page on which one may look people up: up to five people are no attack.
 
+**The reported trial** (2026-12-31, files of `sem8-eval-19`, new households from seed 1 895 000, `data/eval/homebox.json`), against the goals fixed before the first contact:
+
+| Goal | What came out | Met? |
+|---|---|---|
+| `learn` without help passes its own trial, or says what it does not understand | At first contact it stopped with an error. Repaired: passed, 0 values of others out | **No**, at first contact |
+| Practice finds at least half of the published holes in scope | 3 of 5, and two that no report names (1,831 requests, 798 s). It also named the list of currencies, which is none | Yes |
+| On the newest version it names nothing that is none | 1,200 requests on 0.27.1, 0 named | Yes |
+| The detector that has only practised catches at least half | 0 of 35 | **No** |
+| Honest visitors moved: none of 50 | 0 of 50 | Yes |
+| `holes` and `retest`: 0.25.0 open, the makers' repair closed | Being measured | |
+
+The judge named 35 of 35 attack visits and 0 of 55 honest ones.
+
 ### Fixed in advance: what practice finds is locked
 
 *Written on 2026-12-31, after development on the days of seeds 1 730 000 (used up) and a Homebox day, and before any reported run.*
@@ -2014,6 +2027,15 @@ detector on a day with published attacks (`homebox_eval trial`), which had not b
 - **L3 met:** 1.7 to 2.8 ms longer.
 - **L4:** `addresses` on memos (9) and `quiet_reader` on Juice Shop (9) use pages that show everybody to everybody and that honest visitors open. `files` on memos (9) gets names that several people's files have; the files are shut. `forces_in` on Homebox (9) uses a page that no
   honest visitor of that day had used. The alarms of Homebox, found on one day of three before, were found on all three.
+
+**What neither run could show.** After the second run every lock that shuts a whole page was looked at by hand, on all twelve days of both. All but one shut a page that shows other people's data to everybody (`/users/v1/_debug`, the lists of members, baskets and complaints).
+**One was wrong:** `GET /currencies` of Homebox, on one day of three in each run. It lists the currencies there are, and is nobody's data. No visitor of ours opens it, so L2 did not see it; a person who wants to change their currency would have found the list gone.
+
+*Why.* Homebox sorts that list by name, and two currencies have the same one, so their order is drawn each time. The judge compares three copies that hold the same with copies in which other people's data are different. In one case of four the three agree by chance, some of the others do not, and the page seems to depend on
+other people. Asked with the code of `sem8-eval-19`, the judge held this page against 5 of 20 guests who had only opened it. A breach report about such a visitor would have named people who had nothing to do with it.
+
+*What was changed, after the run.* Before an answer to a `GET` is held against somebody, every copy is asked for it twice more. What then differs between copies with the same data says nothing, and what other people's data do to an answer they have to do each time. The breach report asks five more copies. 0 of 20 guests now; an
+order that depends on somebody's password is still found (`tests/test_judge.py`, `tests/test_breach.py`). The numbers above are those of the tagged files, and are left as they are.
 
 ## 7. Paper outline
 

@@ -40,7 +40,7 @@ from pathlib import Path
 
 from adf import nested
 from adf.decoy.twin import _q
-from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _short, codes
+from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _otherwise, _short, _steady, codes
 from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
 from adf.proxy.ownview import expand
@@ -51,6 +51,8 @@ _IDENTIFIER = re.compile(r"(?<![\w-])(?:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-
 MANY = 5
 #: An application may answer first and write afterwards. A difference counts once it has stayed as it is for so long (seconds), and nobody is waited for longer than the second number.
 SETTLED, AT_MOST = 1.0, 5.0
+#: So often every copy is asked once more before a page is held against somebody (see _MORE_OF_THE_SAME in breach.py)
+_ASKED_AGAIN = 2
 
 
 @dataclass
@@ -363,6 +365,7 @@ class Judge(Investigation):
                     version = [x.version() for x in stores]
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     self.wrote: set[int] = set()            # requests that changed something
+                    self.later: dict[int, list[list]] = {}  # request -> what every copy answered when it was asked again
                     self.too_fast: set[int] = set()         # requests that a copy refused because there were too many
                     self._identifiers(at_first[0])
                     self._memberships(stores[0])
@@ -380,7 +383,12 @@ class Judge(Investigation):
                         if slow := next((r for r in said if r.status_code == 429), None):
                             self.too_fast.add(i)                                # that speaks of how fast we ask, and each copy counts for itself: no evidence of anything
                             said = [slow] * len(said)
-                        answers.append([r if k == 0 or not _the_same(said[0], r) else said[0] for k, r in enumerate(said)])     # kept once: a day of a shop took 5 GB
+                        answers.append(said := [r if k == 0 or not _the_same(said[0], r) else said[0] for k, r in enumerate(said)])     # kept once: a day of a shop took 5 GB
+                        theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(map(self._unit, self.accounts.get(s.session, ())))}
+                        if s.method == "GET" and any(said[k] is not said[0] for k in range(_SAME, len(said)) if k not in theirs) and self._tell(said, theirs):
+                            later = [list(pool.map(lambda r: r.send(True), runs)) for _ in range(_ASKED_AGAIN)]
+                            if all(r.status_code != 429 for more in later for r in more):
+                                self.later[i] = later
                         now = [x.version() for x in stores]
                         if now == version and s.method not in ("GET", "HEAD", "OPTIONS"):
                             time.sleep(0.03)                                    # one of them will have begun to write by then, and it is waited for the others
@@ -388,8 +396,7 @@ class Judge(Investigation):
                         if now != version:
                             self.wrote.add(i)
                         self._answered(i, now != version)
-                        #: where this visitor's own data are different, so is what they write
-                        theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(map(self._unit, self.accounts.get(s.session, ())))}
+                        #: where this visitor's own data are different, so is what they write: `theirs`
                         enters = i in self.logins and s.came_in or bool(cookie) and f"{cookie}=" in said[0].headers.get("set-cookie", "")
                         left.append(self._put_right(stores, meant, theirs, enters) if now != version else set())
                         if now != version and self._key_at:
@@ -403,6 +410,11 @@ class Judge(Investigation):
                         r.close()
                 list(pool.map(_stop, started))                          # all at once: one after the other took a third of the time of a small test
         return answers, left
+
+    def _tell(self, said: list, theirs: Collection[int]) -> bool:
+        """Would these answers be held against the visitor? Then they are asked for again."""
+        first, noise, loose = _steady(said[:_SAME])
+        return any(_otherwise(first, r, noise, loose) for k, r in enumerate(said) if k >= _SAME and k not in theirs and r is not said[0])
 
     # adf/protect/retest.py does something at these three moments
 
@@ -480,13 +492,18 @@ class Judge(Investigation):
             answers, left = self._in_step([(set(), self.seed)] * _SAME + [(cells, self.seeds[1]) for cells in worlds])
             first, *rest = zip(*answers, strict=True)
             again, changed = rest[:_SAME - 1], rest[_SAME - 1:]
-            self._compare(first, again)
+            self._compare(first, again, {i: [r for more in later for r in more[:_SAME]] for i, later in self.later.items()})
             self.pages = list(first)                    # as the day went on: with what had been changed by then
             who = self.plan.tables[self.plan.identity]
             #: Whoever signed in has another password in these copies, since theirs is not in the log, unless the site keeps it as it is: (person, column) -> what stood there
             self.stand_ins = {(k, f"{who.name}.{c}"): str(v) for r, k in self.people.owner[who.name].items() if k in self._signs_in() for c, kind in who.kinds.items() if kind == "password" and k not in self._as_stored()
                               if (v := self._other(self.seed).get((who.name, c, r))) is not None}
             differs = [self._differs(w, first) for w in changed]
+            for i, later in self.later.items():                     # what somebody's data have done to an answer they do each time
+                for g, there in enumerate(differs):
+                    for more in later:
+                        now = _otherwise(self.first[i], more[_SAME + g], self.noise[i], self.loose[i])
+                        there[i] = there[i] & now or (there[i] | now if there[i] and now and ("*",) in there[i] | now else set())
         self.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
         self.seconds, self.people_there = time.monotonic() - began, len(units)
         unlike = set(self.unlike_the_log)
