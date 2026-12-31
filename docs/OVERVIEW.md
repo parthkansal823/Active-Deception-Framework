@@ -940,6 +940,10 @@ over in the same moment; only the *next* request went to the fake room. Semester
     invented name was the real one, since the copy leaves alone what several people have in common. With `learn --mix` such words are handed round too.
 14. **"We have repaired it." Have you?** (`python -m adf.protect holes`, then `retest`). The guard keeps thieves from the real room, but the broken window is still there. So the program takes what a thief did, throws out every step that was not needed, puts invented people in the place of the real ones, and tries it on the repaired website.
     It also tries it in many other ways, and it does what honest visitors did, to see that the repair has broken nothing. We tried it on 18 repairs that the makers of a training website had written. Two that they call right had broken the search, and three told the thief "attack detected" and did what they were told all the same.
+15. **The house tries its own doors at night** (`python -m adf.protect grow`, or `serve --grow 24`). Nobody has to break in first. On a copy with invented people the program takes what honest visitors did and asks for somebody else's things instead, in every way it knows. What works is a hole. The detector learns from it, is marked every
+    night before it learns, and the old one stays if the new one is no better.
+16. **And puts a lock on each door that opened** (`python -m adf.protect lock`, then `serve --only-locks`). Sometimes a thief cannot be told by how they walk: one step, and it looks like everybody's. But the house knows now which door it was. So the guard asks there what the house forgets to ask: is this yours? If not, the thief is told that there is
+    no such thing, in the house's own words. A lock is only used if the thief's own trick no longer works with it, and if nobody honest would have stood before it that day. It needs no second house, and it is no repair: a door nobody has tried stays open.
 
 The fake room must also not be recognised by how fast its door opens. Measuring that found three such signs,
 which are repaired. Since then every answer also waits until its page is due, whichever room it comes from.

@@ -310,6 +310,9 @@ class Judge(Investigation):
                 for q in {q for u, q, h in before if (u, h) == (t, house)}:             # and the other members see a new name in their list
                     self.met[q].append((i, self._unit(person), s.session))
 
+    #: Identifiers that were drawn to name nothing (adf/protect/lock.py). They are no thing that is called otherwise here.
+    nobodys: frozenset[str] = frozenset()
+
     def _made_now(self, s: Sent, rows: dict, enters: bool) -> None:
         """What is written down when somebody signs in is not a thing they have made."""
         for t, n in self._key_at.items():
@@ -321,7 +324,7 @@ class Judge(Investigation):
         """Identifiers that stand nowhere here: the thing of that kind which this visitor made last, or somebody else did."""
         parts = [p for p in s.path.split("/") if p]
         for m in dict.fromkeys(_IDENTIFIER.findall(s.text())) if self._made else ():
-            if m in self._there or m in self._called_here:
+            if m in self._there or m in self._called_here or m in self.nobodys:
                 continue
             at = next((i for i, p in enumerate(parts) if p == m), 0)
             said = re.sub(r"[^a-z]", "", (parts[at - 1] if at else next(iter(re.findall(rf'"(\w+)"\s*:\s*"{m}"', s.body)), "")).lower())

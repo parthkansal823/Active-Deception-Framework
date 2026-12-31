@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import math
-import statistics
 import sys
 from collections import Counter
 from pathlib import Path
@@ -28,6 +27,7 @@ from tools.make_figures import GRIDC, INK, MUTED, _style
 
 DATA, OUT = Path("data/eval"), Path("writing/thesis/figures")
 BEFORE, HIDE, OURS, ADDED, GREY = "#D55E00", "#E69F00", "#0072B2", "#009E73", "#8a8a8a"
+LOCKS = "#CC79A7"               # asks whose a thing is, and answers from the application itself
 APPS = {"vampi": "VAmPI", "memos": "memos", "juiceshop": "Juice Shop"}
 
 
@@ -361,6 +361,22 @@ def practised() -> None:
     save(fig, "practised")
 
 
+def guarded() -> None:
+    """The same attackers and honest visitors before four sites that differ only in what stands before them."""
+    d = {a: read(f"guarded_{a}")["summary"] for a in (*APPS, "homebox")}
+    arms = (("bare", "bare application", BEFORE), ("locks", "locks", LOCKS), ("own view", "own view", OURS), ("held", "own view, changes tried on a copy", ADDED))
+    names = ["VAmPI", "memos", "Juice\nShop", "Homebox"]
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.0), sharey=True)
+    for ax, up, down, title in ((axes[0], "with_success", "attacks", "attack visits that got or changed\nsomething of others (%)"), (axes[1], "alike", "honest", "honest visits that ended as\nbefore the bare application (%)")):
+        side_by_side(ax, names, [(label, colour, [100 * x[arm][up] / x[arm][down] for x in d.values()]) for arm, label, colour in arms if not (arm == "bare" and up == "alike")],
+                     fmt=lambda v: f"{v:.0f}", small=6.8, width=0.88, legend=False, shared=ax is axes[1])
+        ax.set_title(title, fontsize=9.5)
+        ax.set_ylim(0, 112)
+    axes[0].set_ylabel("%")
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.1), handlelength=1.1)
+    save(fig, "guarded")
+
+
 def nights() -> None:
     """Five days, one after the other. Each detector is marked before it learns from the day."""
     d = {a: read(f"grow_{a}") for a in APPS}
@@ -575,7 +591,7 @@ def faults() -> None:
 
 
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, practised, nights, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
+                                                    taught, practised, nights, guarded, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:

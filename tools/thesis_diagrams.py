@@ -311,6 +311,17 @@ def grows() -> Diagram:
     return d
 
 
+def lock() -> Diagram:
+    return flow("From a hole to a lock", [
+        [("a", "x", "Practice on a copy: this request\ngot what is somebody else's", 260, 58)],
+        [("b", "p", "Which place of it names a thing\nthat somebody else owns?", 260, 58)],
+        [("c", "p", "A lock: here only what\nis one's own", 230, 58), ("d", "p", "No such place: text, field,\npage or signed in", 230, 58)],
+        [("e", "d", "Would an honest visitor\nof that day have met it?", 260, 110), ("w", "w", "Not kept, and said so", 200, 58)],
+        [("f", "d", "The attack once more, through\nthe lock. Does it still\nget anything?", 270, 130), ("o", "w", "Still open, and said so", 200, 58)],
+        [("g", "g", "The proxy uses it.\nNo copy of the site is needed", 260, 58)]],
+        [("a", "b"), ("b", "c", "yes"), ("b", "d", "no"), ("c", "e"), ("d", "e"), ("e", "w", "yes"), ("e", "f", "no"), ("f", "o", "yes"), ("f", "g", "no")])
+
+
 def assistant() -> Diagram:
     return sequence("An assistant that asks for one person", ["Customer", "Chat program", "Language model", "Proxy", "Copies"], [
         ("Customer", "Chat program", "my session, and a question"), ("Chat program", "Language model", "the question, without the session"), ("Language model", "Chat program", "< ask for /people/7"), ("Chat program", "Proxy", "GET /people/7, header: this customer's session"),
@@ -343,17 +354,18 @@ def data_flow() -> Diagram:
 
 def use_cases() -> Diagram:
     d = Diagram("Use cases")
-    d.node("g", "Deception framework", style=S_GROUP, w=660, h=640, x=230, y=30)
-    who = (("op", "Operator", 70, 200), ("vi", "Visitor", 980, 120), ("at", "Attacker", 980, 330), ("ch", "Chat program", 980, 520))
+    d.node("g", "Deception framework", style=S_GROUP, w=660, h=780, x=230, y=30)
+    who = (("op", "Operator", 70, 360), ("vi", "Visitor", 980, 150), ("at", "Attacker", 980, 400), ("ch", "Chat program", 980, 640))
     for i, label, x, y in who:
         d.node(i, label, style=S_ACTOR, w=44, h=80, x=x, y=y)
-    left = ("Learn a site\n(learn)", "Try the protection\n(check)", "Watch only\n(watch)", "Protect it\n(serve)", "Whose data had left?\n(breach)", "Who was it?\n(judge)", "Teach the detector\n(teach)", "Where is a file from?\n(trace)")
+    left = ("Learn a site\n(learn)", "Try the protection\n(check)", "Watch only\n(watch)", "Protect it\n(serve)", "Whose data had left?\n(breach)", "Who was it?\n(judge)", "Teach the detector\n(teach)", "Where is a file from?\n(trace)",
+            "Attack itself, and learn\n(grow)", "Lock what that finds\n(lock)", "Is it repaired?\n(holes, retest)")
     right = ("Read my own data", "Change my own data", "Get invented people\ninstead of others", "Be kept in the copy", "Ask for one customer")
     for i, label in enumerate(left):
-        d.node(f"l{i}", label, style=S_CIRCLE, w=220, h=60, x=270, y=70 + i * 72)
+        d.node(f"l{i}", label, style=S_CIRCLE, w=220, h=56, x=270, y=66 + i * 66)
         d.edge("op", f"l{i}", style=restyle(E_ORTH, endArrow="none"), exit_="1,0.4", entry="0,0.5")
     for i, label in enumerate(right):
-        d.node(f"r{i}", label, style=S_CIRCLE, w=230, h=66, x=620, y=80 + i * 112)
+        d.node(f"r{i}", label, style=S_CIRCLE, w=230, h=66, x=620, y=100 + i * 138)
     for a, b in (("vi", 0), ("vi", 1), ("at", 2), ("at", 3), ("ch", 4)):
         d.edge(a, f"r{b}", style=restyle(E_ORTH, endArrow="none"), exit_="0,0.4", entry="1,0.5")
     return d
@@ -580,7 +592,7 @@ def picture(file: Path, name: str) -> None:
     plt.close(fig)
 
 
-DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, retest, grows, assistant,
+DIAGRAMS = {f.__name__.replace("_", "-"): f for f in (overview, two_orders, questions, trust, architecture, request, the_copy, moved_visitor, own_view_read, change, one_clock, learn, mixing, databases, breach, judge, teaching, trace, retest, grows, lock, assistant,
                                                      context, data_flow, use_cases, states, packages, deployment, records, protocol, two_worlds)}
 
 

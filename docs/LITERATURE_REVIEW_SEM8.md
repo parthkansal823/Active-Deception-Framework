@@ -240,6 +240,23 @@ it as an authorisation problem, to be solved in the application. That fits our e
 that does not know who owns which record cannot decide this. Bait is a way around it, and Theme B says
 that an optional bait may not be enough.
 
+**[S59] Ndebugre, arXiv, 6 November 2026, _BACGUARD: Fact-Grounded Runtime Mitigation of Broken Access Control_** [whole paper, read on 2026-12-31]
+A proxy before an unmodified application that asks the application's own database whose a thing is, over its foreign keys, and answers 403 if it is somebody else's. Which addresses need this comes from the OpenAPI
+description or from traffic; the key that checks a session is given by hand; a language model looks at answers and at addresses that are not described. Six applications and a seventh kept apart, one to five attack scenarios
+for each; every attack blocked, 0.7 % of honest requests at most. **It answers our remark above: a proxy can know who owns which record.** The same question is the runtime half of our locks (`adf/proxy/locks.py`), which
+we wrote without knowing this paper and which is therefore not ours to claim. What is different:
+
+| | BACGUARD | Locks |
+|---|---|---|
+| Where the question is asked | At every address that its description or traffic calls sensitive | Only where an attack of our own on a copy has got something |
+| How one knows that it is right | An evaluation, once | Each lock by itself, before it is used: the attack is repeated and must get nothing, and no honest request of the day may meet it |
+| Who somebody is | A key given by hand | The page on which the site itself says so, found by trying |
+| What the attacker sees | 403 | What the application says when there is no such thing |
+| Several owners | Tables of sharing are followed; it abstains when unclear | Households and guest lists, learnt by asking the application (`learn`) |
+| Leaks in an answer | A language model reads it | Nobody reads it: a page that honest visitors open and that shows everybody stays open, and we say so |
+
+It tries one or a few requests for each application, and we send whole visits; the two have not been compared on the same traffic.
+
 ---
 
 ## 7. Comparison with the closest systems
@@ -545,6 +562,8 @@ The search cannot prove that nobody did these. It covers what is listed in secti
 **[S57]** S. Lin, Q. Cheng, Y. Mao, "Cross-Evidence Authorization State Learning for Runtime Detection of Broken Object-Level Authorization in Black-Box Web Applications," arXiv:2611.00738, 2026 [parts: abstract, method, benchmark, limitations]. https://arxiv.org/abs/2611.00738
 
 **[S58]** I P. A. Dharmaadi, M. Alhanahnah, V.-T. Pham, F. Mohsen, F. Turkmen, "BACFuzz: Exposing the Silence on Broken Access Control Vulnerabilities in Web Applications," arXiv:2507.15984, 2025 [parts]. https://arxiv.org/abs/2507.15984
+
+**[S59]** M. Ndebugre, "BACGUARD: Fact-Grounded Runtime Mitigation of Broken Access Control," arXiv:2611.10157, 2026 [whole paper]. https://arxiv.org/abs/2611.10157
 
 *Also relevant, already in the semester 7 list:* [R12] AI agents seen by a public honeypot, [R13] survey of
 honeypots built on language models, [R19] and [R20] deception inside applications, [R35] a controlled

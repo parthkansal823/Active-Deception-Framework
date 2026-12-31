@@ -348,7 +348,7 @@ class Proxy:
             from adf.decoy.twin import Plan
             from adf.proxy.locks import Locks
             self.locks = Locks(file, str(self.cfg.get("application.locks_database", "") or ""), Plan.load(Path(str(self.cfg.get("application.locks_plan", "")))),
-                               login=(self.dialect.login_path, self.dialect.username_field), cookie=str(self.cfg.get("session.app_cookie_name", "") or ""), staff=str(self.cfg.get("decoy.staff_words", "") or ""),
+                               application=self.target_upstream, login=(self.dialect.login_path, self.dialect.username_field), cookie=str(self.cfg.get("session.app_cookie_name", "") or ""), staff=str(self.cfg.get("decoy.staff_words", "") or ""),
                                members=str(self.cfg.get("decoy.member_rows", "") or ""), key_fields=str(self.cfg.get("decoy.key_fields", "") or ""))
         self._state: dict[str, SessionState] = {}
         # Both off by default: who was caught survives a restart, and somebody is told.
@@ -566,6 +566,8 @@ class Proxy:
         if self.locks is not None and upstream == self.target_upstream:
             request.state.adf_instead, aside = await asyncio.to_thread(self.locks.instead, request.method, request.url.path, request.url.query, body, request.headers.get("content-type", ""),
                                                                        *self.locks.brought(request.headers, request.cookies, request.url.query))
+            if self.locks.never_given(self.locks.brought(request.headers, request.cookies, "")[0]):
+                request.state.adf_forged, aside = True, "; ".join(filter(None, (aside, "locked: a token that this site has given to nobody")))
 
         # Cross-divert-boundary consistency (docs/LIMITATIONS.md §7). A diverted
         # session re-reading a path it already saw on the real target gets the
@@ -692,7 +694,9 @@ class Proxy:
             withheld, by = True, "it could not be judged: closed"
         self._learn(cookie, state, request, upstream_response)
         if self.locks is not None and from_target:
-            await asyncio.to_thread(self.locks.noticed, request.method, request.url.path, _fields(multipart.typed_text(request, body)), upstream_response)
+            self.locks.gives(upstream_response)
+            await asyncio.to_thread(self.locks.noticed, request.method, request.url.path, _fields(multipart.typed_text(request, body)), upstream_response,
+                                    self.locks.brought(request.headers, request.cookies, "")[0])
         if self.twin is not None and from_target and not withheld:
             self._remember_values(state, request, body, upstream_response)
         if self.live_decoy and from_target and not withheld:
@@ -936,6 +940,8 @@ class Proxy:
         fwd_headers = {k: v for k, v in request.headers.items()
                        if k.lower() not in _HOP_BY_HOP and k.lower() != "host"
                        and k.lower() not in _INTERNAL_HEADERS and k.lower() != self.sessions.for_whom}
+        if self.locks is not None and getattr(request.state, "adf_forged", False):
+            fwd_headers = self.locks.broken(fwd_headers)
         # Vouch to the decoy that a diverted session was already authenticated
         # on the real site, so it does not force a re-login (which would itself
         # be a tell). Trusted because this path is localhost-only (NFR-14).

@@ -14,6 +14,7 @@
 | `grow` | log | a detector that has learnt from the day and from attacking the site on copies, and what it remembers | no |
 | `day` | log, backup | one page of all that | no |
 | `trace` | a file, log, backup | whose data it is, and who had it | no |
+| `lock` | log | attacks the site on copies, and makes a lock for each hole that works | the proxy takes them |
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
@@ -23,6 +24,7 @@
 |---|---|---|
 | `--taught` | uses what `teach` or `grow` has learnt | off |
 | `--grow HOURS` | learns by itself, so often | off |
+| `--only-locks` | no copies: what `lock` has closed is closed, everything else is the application's | off |
 | `--try-changes watch` / `hold` | writes down, or holds, changes to what is others' | off |
 | `--may-change` | what people may change of each other | nothing |
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |

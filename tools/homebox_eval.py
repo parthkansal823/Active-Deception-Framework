@@ -5,7 +5,6 @@ The first contact with Homebox (semester 8; docs/SEM8_PLAN.md, "the first contac
     python -m adf.protect learn --start "$(cat <folder>/start)" --database <folder>/homebox.db --no-questions --out <folder>/site
     HOMEBOX_BIN=... python -m tools.homebox_eval quiet --keep <folder>          # a day without an attacker, and what `practise` finds after it
     HOMEBOX_BIN=... python -m tools.homebox_eval trial --keep <folder>          # another day, with the attackers of the published holes
-    HOMEBOX_BIN=... python -m tools.homebox_eval guarded --keep <folder>        # the same attackers before the bare site, own view, and changes that are tried on a copy first
 
 With HOMEBOX_LATER=1 the same for 0.26 and later, where things have other addresses (`fill` into another folder).
 
@@ -18,17 +17,14 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import html
 import json
 import os
 import random
 import re
 import sqlite3
-import statistics
 import tempfile
 import time
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,10 +32,9 @@ import httpx
 
 from adf.decoy import twin
 from adf.protect.breach import from_log
-from adf.protect.learn import Learnt, make_twin
+from adf.protect.learn import Learnt
 from adf.protect.practise import Sparring
 from adf.protect.retest import judge_day
-from adf.protect.serve import behind_locks, protected
 from adf.protect.site import Copy, Site, free_ports
 from adf.protect.teach import About, about, first_moved, learn, read, verdicts_on, visits
 from adf.schema import Record
@@ -113,9 +108,9 @@ def start() -> str:
     return "env " + " ".join(f"'HBOX_{k}={v}'" for k, v in said.items()) + f" {Path(os.environ['HOMEBOX_BIN']).absolute()}"
 
 
-def fill(folder: Path) -> None:
+def fill(folder: Path, seed: int = SEED) -> None:
     """Through its own interface, as people would."""
-    everybody, rng = people(), random.Random(SEED + 1)
+    everybody, rng = people(seed), random.Random(seed + 1)
     (folder / "empty.db").touch()
     live = Copy(Site(start(), str(folder / "empty.db"), inside="homebox.db"), folder / "empty.db", twin.Plan(identity="", tables={}), free_ports(1)[0])
     try:
@@ -417,10 +412,7 @@ def practised(folder: Path, d: dict, seed: int, keep: Path, start_: str = "") ->
     return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}}
 
 
-# -- the same visitors before a site that is protected ----------------------------------------------------
-
-ARMS = {"bare": None, "locks": "locks", "own view": "", "held": "hold"}
-
+# -- what a visit has taken and left (tools/guarded_eval.py) --
 
 def _private(database: Path, plan) -> dict[str, object]:
     """value -> the household it belongs to. Only what one household has, is no identifier, and is long enough to be found in a page."""
@@ -461,95 +453,41 @@ def _changed(before: Path, after: Path, plan) -> tuple[dict[str, int], list[str]
     return n, theirs
 
 
-def guarded(folder: Path, seed: int, many: int, only: str, arms: dict = ARMS) -> dict:
-    """The same visitors with the same dice before the bare site, before one with own view, and before one that tries changes on a copy first as well."""
-    import sys
-    breach_eval.VISITORS["homebox"] = (_make, __name__)
-    sys.modules.setdefault(__name__, sys.modules["__main__"])
-    site, learnt = Site.load(folder / "site" / "site.json"), Learnt.load(folder / "site" / "learnt.json")
-    with tempfile.TemporaryDirectory(prefix="adf-homebox-") as d:
-        source = Path(d) / "before.sqlite"
-        site.snapshot(source)
-
-        def arm(x: tuple[str, str | None, dict]) -> tuple[str, list[dict]]:
-            name, how, those = x                    # those who attack and those who do not come to a site of their own: on the bare one the others would find what the first have spoilt
-            chosen = [k for k in those if not only or k in only.split(",")]
-            if not chosen:
-                return name, []
-            work = Path(d) / f"{name.replace(' ', '-')}-{'attack' if those is ATTACKS else 'benign'}"
-            work.mkdir()
-            plan, _ = make_twin(source, work / "twin", seed + 7, learnt.kinds())
-            front = None if how is None else (lambda here: behind_locks(learnt.finish(), folder / "locks", real=here.url, live=str(here.database), logs=work)) if how == "locks" else lambda here: protected(site, learnt.finish(), work / "twin", plan, real=here.url, live=str(here.database), logs=work, try_changes=how)
-            rows = breach_eval.sessions("homebox", site, plan, source, work, seed, many, ",".join(chosen), learnt, front=front)
-            log = [json.loads(x) for f in sorted(work.glob("proxy*.jsonl")) for x in f.read_text(encoding="utf-8").splitlines()]
-            for r in rows:
-                notes = [x["run"].get("notes") or "" for x in log if x["session"]["session_id"] in r["sids"]]
-                r["moved"], r["remarks"] = any("contained" in n for n in notes), [n for n in notes if n and n not in ("signed in", "not signed in")]
-                values = _private(r["database"], plan)
-                text = [html.unescape(a.text) for a in r["answers"]]
-                r["shown"] = {x for x in values if any(x in t for t in text)}
-                r["whose"] = {str(values[x]) for x in r["shown"]}
-                r["left"], r["theirs"] = _changed(r["database"], r["after"], plan)
-                r["status"] = [(a.request.method, a.request.url.path if a.request.method == "GET" else re.sub(r"[0-9a-f-]{36}", "*", a.request.url.path), a.status_code) for a in r["answers"]]
-            return name, rows
-        found: dict[str, list[dict]] = {name: [] for name in arms}
-        with ThreadPoolExecutor(8) as pool:
-            for name, rows in pool.map(arm, [(name, how, those) for those in (ATTACKS, BENIGN) for name, how in arms.items()]):
-                found[name] += rows
-    out: dict = {}
-    for name, rows in found.items():
-        attacks, honest = ([r for r in rows if r["stream"] == s] for s in ("attack", "benign"))
-        with_it = [r for r in found["bare"] if r["stream"] == "benign"]
-        alike = [(r["kind"], [m for m, ok in (("status", [x[2] for x in r["status"]] == [x[2] for x in q["status"]]), ("shown", r["shown"] == q["shown"]), ("left", r["left"] == q["left"])) if not ok])
-                 for r, q in zip(honest, with_it, strict=True)]
-        ms = [a.elapsed.total_seconds() * 1000 for r in honest for a in r["answers"]]
-        out[name] = {"attacks": {k: {"sessions": len(x := [r for r in attacks if r["kind"] == k]), "values": sum(len(r["shown"]) for r in x), "households_read": sum(len(r["whose"]) for r in x),
-                                     "changed": sum(len(r["theirs"]) for r in x), "with_success": sum(bool(r["shown"] or r["theirs"]) for r in x)} for k in ATTACKS if any(r["kind"] == k for r in attacks)},
-                     "honest": len(honest), "honest_alike": sum(not x for _, x in alike), "honest_moved": sum(r["moved"] for r in honest), "attackers_moved": sum(r["moved"] for r in attacks), "otherwise": [[k, x] for k, x in alike if x], "ms_median": round(statistics.median(ms), 1) if ms else None}
-        out[name]["details"] = [{"kind": r["kind"], "status": r["status"], "left": r["left"], "theirs": [w for w, _ in r["theirs"]], "remarks": r["remarks"], "shown": len(r["shown"])} for r in rows]
-    return out
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("fill", "quiet", "trial", "guarded"))
-    ap.add_argument("--keep", required=True)
-    ap.add_argument("--newest", default="", help="quiet: the program of a later version, which `practise` attacks as well")
-    ap.add_argument("--sessions", type=int, default=5, help="guarded: per kind of visitor")
-    ap.add_argument("--kinds", default="", help="guarded: only these kinds of visitors, with commas")
-    ap.add_argument("--out", default="")
-    args = ap.parse_args()
-    folder = Path(args.keep)
-    folder.mkdir(parents=True, exist_ok=True)
-    if args.what == "fill":
-        return fill(folder)
+def everybody(folder: Path) -> None:
+    """The people of `fill`, with the numbers the program gave them."""
     Visitor.everybody = [Person(**p) for p in json.loads((folder / "people.json").read_text(encoding="utf-8"))]
     with contextlib.closing(sqlite3.connect(folder / "homebox.db")) as conn:
         ids = dict(conn.execute("SELECT email, id FROM users"))
     for p in Visitor.everybody:
         p.id = ids[p.email]
-    if args.what == "guarded":
-        out = guarded(folder, SEED + 30, args.sessions, args.kinds)
-        for name, x in out.items():
-            print(f"{name:9} values {sum(a['values'] for a in x['attacks'].values())}, changes {sum(a['changed'] for a in x['attacks'].values())}, "
-                  f"attacks with success {sum(a['with_success'] for a in x['attacks'].values())} of {sum(a['sessions'] for a in x['attacks'].values())}; honest as before {x['honest_alike']} of {x['honest']}, moved {x['honest_moved']}; "
-                  f"{x['ms_median']} ms\n          {({k: (a['values'], a['changed'], a['with_success']) for k, a in x['attacks'].items()})}\n          otherwise: {x['otherwise']}")
-        if args.out:
-            Path(args.out).write_text(json.dumps({"application": "Homebox 0.25.0", "seed": SEED + 30, "sessions_per_kind": args.sessions, "arms": out}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        return
-    quiet = day(folder, SEED + 10, 3, ",".join(BENIGN), folder / "quiet.json")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("fill", "quiet", "trial"))
+    ap.add_argument("--keep", required=True)
+    ap.add_argument("--newest", default="", help="quiet: the program of a later version, which `practise` attacks as well")
+    ap.add_argument("--seed", type=int, default=SEED, help="the reported run has another one than development, for the households as well")
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+    folder, seed = Path(args.keep), args.seed
+    folder.mkdir(parents=True, exist_ok=True)
+    if args.what == "fill":
+        return fill(folder, seed)
+    everybody(folder)
+    quiet = day(folder, seed + 10, 3, ",".join(BENIGN), folder / "quiet.json")
     who_was_named = [quiet["who"][s] for s, x in quiet["harmful"].items() if x]
     print(f"the quiet day: {quiet['requests']} requests of {len(quiet['who'])} visits, judged in {quiet['judge_seconds']:.0f} s; answered otherwise than on that day: {len(quiet['unlike'])}; could not be compared: {quiet['unsure']}; honest visitors the judge names: {who_was_named or 'none'}")
-    p = practised(folder, quiet, SEED + 17, folder / "practice.json")
+    p = practised(folder, quiet, seed + 17, folder / "practice.json")
     print(f"practice: {p['tried']} requests in {p['seconds']:.0f} s\n  " + "\n  ".join(p["said"]))
     if args.newest:
-        q = practised(folder, quiet, SEED + 17, folder / "practice-newest.json", start().replace(str(Path(os.environ["HOMEBOX_BIN"]).absolute()), str(Path(args.newest).absolute())))
+        q = practised(folder, quiet, seed + 17, folder / "practice-newest.json", start().replace(str(Path(os.environ["HOMEBOX_BIN"]).absolute()), str(Path(args.newest).absolute())))
         print(f"on the later version: {q['tried']} requests in {q['seconds']:.0f} s\n  " + "\n  ".join(q["said"]))
     if args.what == "quiet":
         return
     learnt = Learnt.load(folder / "site" / "learnt.json")
     second = dialect_of(learnt.settings, "second")
-    trial = day(folder, SEED + 20, 5, "", folder / "trial.json")
+    trial = day(folder, seed + 20, 5, "", folder / "trial.json")
     from dataclasses import replace
     lesson = learn([*visits(quiet["records"], quiet["harmful"], second, quiet["in_vain"]), *visits(p["records"], p["harmful"], second)], replace(quiet["about"], names=quiet["about"].names | set(p["names"])))
     seen, out = visits(trial["records"], trial["harmful"], second, trial["in_vain"]), {}
@@ -561,7 +499,7 @@ def main() -> None:
     out["judge"] = {k: [sum(s in named for s, w in trial["who"].items() if w[1] == k), sum(w[1] == k for w in trial["who"].values())] for k in [*ATTACKS, *BENIGN]}
     print("named by the judge, of so many:", out["judge"])
     if args.out:
-        Path(args.out).write_text(json.dumps({"application": "Homebox 0.25.0", "seed": SEED, "practice": {k: p[k] for k in ("tried", "seconds", "said", "found")}, **out}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        Path(args.out).write_text(json.dumps({"application": "Homebox 0.25.0", "seed": seed, "practice": {k: p[k] for k in ("tried", "seconds", "said", "found")}, **out}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

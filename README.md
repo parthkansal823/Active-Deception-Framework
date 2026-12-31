@@ -307,6 +307,16 @@ python -m adf.protect grow --site site
 It takes a new detector only if it does no worse than the old one on all it knows, and it remembers shapes of visits with nobody in them. Administrators see everybody's data, so they are known by the role the database gave them in the morning. Whoever has got such a role since the first night is not believed until you say so (`grow --new-staff-is-right`), and roles with other names are given with `--staff-words`. It needs SQLite to attack a copy; with PostgreSQL and MariaDB it learns from the visitors alone. In the site's folder it keeps a backup of the database (`then.sqlite`), which is as confidential as the original.
 
 ```bash
+# lock: attack the site on copies, and close each hole that works until somebody repairs the program. A hole is kept shut only if the attack then gets nothing, and no honest visitor of that day is stopped
+python -m adf.protect lock --site site
+
+# one proxy before the application, and no copy of it while it serves. With --grow 24 it looks for new holes every night
+python -m adf.protect serve --site site --only-locks --application http://127.0.0.1:5230 --port 8080
+```
+
+A lock asks whose a thing is, where the program forgets to. Somebody else's is answered as if it did not exist, in the program's own words. It closes what practice has found and nothing more; own view (`serve` without `--only-locks`) shows nothing of others whatever is asked, and needs copies. The proxy reads the application's database, and `signed_in.sqlite` in the site's folder remembers whose a session is, without the session itself.
+
+```bash
 # holes: what attackers did that day becomes tests, with invented people only. Whoever repairs the site gets this folder and need not see a real person
 python -m adf.protect holes --site site --database <a backup from the start of that day>
 

@@ -1918,6 +1918,54 @@ So practice found three of the five published ways to other households' data in 
 
 The two others were faults of the judge, and they would have hurt honest people: whoever chose an address that somebody has was an attacker. Now a list that comes in another order on copies with the same data is compared by what is in it, and "this is taken" counts like a page on which one may look people up: up to five people are no attack.
 
+### Fixed in advance: what practice finds is locked
+
+*Written on 2026-12-31, after development on the days of seeds 1 730 000 (used up) and a Homebox day, and before any reported run.*
+
+**Why.** On Homebox the detector caught 0 of 35 attacks, also after practice: one request changes what is somebody else's, and it looks like the honest one beside it. Practice had
+found the holes, and nothing was done with that knowledge but to teach a detector that cannot use it. A lock uses it directly.
+
+**What.** `adf/protect/lock.py` makes locks from what practice finds, `adf/proxy/locks.py` applies them in front of the site. A lock says of one place of one kind of request: what is named here must
+be the visitor's own. If it is not, the application is asked for one that does not exist, and answers in its own words. Holes without an owner get locks of four other kinds (a command becomes
+text, a field that nobody sends does not arrive, a page nobody opens is not there, a page only for those who have signed in). A lock is kept only if the judge says that practice's own request gets nothing
+any more, and only if no honest request of that day would have met it. No copy of the site is needed while it serves.
+
+**How it is measured** (`tools/guarded_eval.py`). One day without an attack makes the locks. Then, with other dice, honest visitors and attackers come, whom neither practice nor the locks have seen, to
+four arms: the bare site, locks, own view, own view with changes tried first. Three seeds, 1 790 000, 1 800 000 and 1 810 000, three visits of each kind on each, four applications. What counts is what the
+visitors' own clients received and what the database holds afterwards. It counts as read, too, if all they got is a word several people have ("Kitchen") with whose it is; how many visits got nothing but such words is said apart. Nothing is taken from what the locks say of themselves. A visit is successful if the attacker got private data of somebody else or changed a row of somebody else.
+
+| | Goal |
+|---|---|
+| L1 | Locks stop at least half of the attack visits that succeed on the bare site, on each of the four applications |
+| L2 | No honest visit is stopped by a lock: at most 1 in 100 ends otherwise than on the bare site because of one |
+| L3 | The median answer takes at most 5 ms longer than on the bare site |
+| L4 | Everything that still succeeds is listed by kind, with the reason |
+
+**What is expected not to work**, written down before: holes that practice did not find, first of all those that need a request no honest visitor made; whatever needs several steps, such as becoming
+a member by force; what is somebody's by a rule that is not in the database.
+
+**Before the run** (2026-12-31), what attackers of our own on the seeds for development changed:
+
+| What was seen | What was changed |
+|---|---|
+| VAmPI: `blind` counted as successful though each of its requests had met a lock | The measurement: what the attacker believes to have learnt counts only if it stands in the data |
+| VAmPI: forged tokens passed, since the application believes them | A signed token made after the proxy came, and never given to anybody, arrives broken |
+| Juice Shop: a page was called shut and was open, because another lock had changed the same request before | Both are applied |
+| Juice Shop, Homebox: an identifier that begins with 3 was taken for the number 3 of any table | Only a number is a number. The word before it says of which table, or else what stands beside it in the request |
+| memos: an honest guest met a lock. memos gives everybody a cookie, and such guests had been left out as people who joined that day | Whoever came without a cookie and never said who they are is a guest |
+| memos: files could still be fetched without signing in, since practice had fetched them signed in only | Each hole is tried without signing in as well |
+| memos: the text of a note was locked, so two people could not have written the same words | Whatever is not needed to close a hole goes |
+| memos: files came through although practice had found that hole and its lock was said to hold. It had been put together from two, for those who have signed in and those who have not, and then been thrown away | The kept locks themselves are held against every hole that is called closed |
+| Juice Shop: practice had not found that the product search takes commands. It wrote a password into every column, and one column has to be a list there | The word goes into all columns, into every other one, and into the others. So `practise` is not quite the one of the reported run of `sem8-eval-17` any more, and that run is made again on new seeds |
+| Juice Shop: "kid's juice" in the search would have kept the lock away, though the shop answers it with an error | Whoever got an error of the site does not speak against a lock |
+| The page of members on memos ended the measurement with an error, because it was shut | The comparison of our own visitor |
+
+The reported run is made from the files of the tag `sem8-eval-18` and nothing else. The households of Homebox are new ones too, from seed 1 815 000 (`homebox_eval fill --seed`), and with them judge and detector are measured again on a new day with published attacks.
+
+**One thing is known before the run:** an honest search with an apostrophe ends in an error on the bare Juice Shop, and in an answer with the lock. By the letter of L2 such a visit ends otherwise because of a lock, and it is counted so. How many of these visits had an error before and an answer now is said beside it.
+
+On these used-up days locks now close all forms of request that practice had found on Juice Shop (54), VAmPI (5) and Homebox (20), and 37 of 38 on memos. The one left is asked with that person's own key.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

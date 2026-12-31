@@ -123,7 +123,7 @@ The full commands are in the [README](../README.md#protect-your-own-website-seme
 | What several people share stays true, unless it is mixed | Such a value names nobody, but it says something about a row |
 | 2% to 5% of honest answers are different | Mostly where a page shows other people; on memos also a search in one's own notes |
 | A change takes up to four times as long | The copy is asked first, and some applications write after they have answered |
-| Two of four sites stopped it at first contact | It knows what it has met |
+| Three of five sites stopped it at first contact | It knows what it has met |
 | A stolen password works | Whoever has it is that person, for any program |
 | Nothing was measured with real visitors | All of them were written by us, by others for benchmarks, or were language models |
 

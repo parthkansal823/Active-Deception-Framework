@@ -103,7 +103,7 @@ class Visitor:
 def _content(r) -> str:
     # what was written just now has another second in every copy; an older date must be right
     text = _SECONDS.sub(lambda m: "now" if abs(int(m[0]) - time.time()) < 3600 else m[0], _DRAWN.sub("*", _TIMES.sub("*", r.text)))
-    if r.url.path == "/api/user" and r.status_code == 200:          # sorted by the second in which they joined
+    if r.url.path == "/api/user" and r.status_code == 200 and "json" in r.headers.get("content-type", ""):      # a page that a lock has shut is memos' own start page. Sorted by the second in which they joined
         text = json.dumps(sorted(json.loads(text.replace(":now", ":0"))["data"], key=lambda x: x["id"]))
     return re.sub(r"(127\.0\.0\.1:|\"port\":)\d+|/tmp/adf-memos-\w+", "*", text)
 

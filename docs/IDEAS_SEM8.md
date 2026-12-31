@@ -277,7 +277,8 @@ The judge needs no attacker, only requests. So at night the system makes them it
 Goals and runs are in [SEM8_PLAN.md](SEM8_PLAN.md), related work in [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), section 8.
 
 *What it makes possible, built on 2026-12-31 as well:* everything `practise` finds is a hole that nobody has used yet. `holes --practise` makes a test of each, and `retest` says whether a repair holds. In Homebox, met last, it named seven, all real, three of them in published reports ([SEM8_PLAN.md](SEM8_PLAN.md)).
-*Not built:* the step between, where a language model writes the repair (5c) and is sent back until the test holds. Then a site would find, prove and close its holes with a person only at the end, who says yes.
+*And built on 2026-12-31 too:* **locks** (`python -m adf.protect lock`, `serve --only-locks`). Until somebody repairs the program, the proxy asks what the program forgets to ask: whose is it? Practice says where, a trial says whether it helps, and no copy is needed while the site serves. The question by itself is not new (BACGUARD, [LITERATURE_REVIEW_SEM8.md](LITERATURE_REVIEW_SEM8.md), S59).
+*Also built, and being tried:* the step between, where a language model writes the repair (5c) and is sent back until the test holds. Then a site would find, prove and close its holes with a person only at the end, who says yes.
 
 ### Evidence from outside
 

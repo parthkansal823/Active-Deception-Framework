@@ -41,6 +41,10 @@ A change goes to the real application and to the copy, with a stand-in for each 
 
 People share. A note can be visible to all members, a project can have other members. Two declarations say so, and both are read from the application's own database at the moment of the request, not from the copy: a column that says for whom a row is (`shared.py`), and a table that names a person and a thing they have been let into (`let_in.py`). Of the people in a shared project one sees the names and nothing more. An address or a password is never opened by this.
 
+**A family shares everything.** In some programs nothing belongs to a person at all. Things belong to a household, a team or a firm, and a third table says who is in it. A course and its students look exactly like that in the tables, and a course is for everybody. So `learn` asks the application, as two people of one group and one of another: if the members see these things and the stranger does not, they are private to the group. From then on the first member stands for all of them when it is asked whose a thing is, and what is invented for others is not invented for a member.
+
+Who runs the site is asked in the same way. In Homebox everybody who joins gets the rank `owner`, of their own household. A rank that sounds like staff counts as staff, unless it is found in most groups and people who have it are shown nothing of others.
+
 ## Values that several people share {#sec:mixed}
 
 The copy replaces what one row holds alone, and leaves what several rows hold, because such a value names nobody. This is right about the value and wrong about the row. In a clinic, *"patient 3 has anxiety"* stayed true under an invented name, and whoever knows from elsewhere who patient 3 is has learnt it. All our counts had missed this, since they count values that one row holds.

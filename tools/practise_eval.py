@@ -35,7 +35,7 @@ from tools.teach_eval import count, day, dialect_of
 
 ARMS = ("second", "practice", "taught", "both")
 #: Five days that no detector has seen (docs/SEM8_PLAN.md, "the site attacks itself").
-FRESH_SEEDS = (1_730_000, 1_740_000, 1_750_000, 1_760_000, 1_770_000)
+FRESH_SEEDS = (1_820_000, 1_830_000, 1_840_000, 1_850_000, 1_860_000)      # 1_730_000 to 1_770_000 are used up (sem8-eval-17)
 
 
 def practised(name: str, site, learnt, d: dict, seed: int, keep: Path, say=print) -> dict:

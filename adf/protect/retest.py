@@ -346,8 +346,9 @@ class Maker:
         self.hostile = {self.sent[i].session for i in {*day.reads, *day.changes}}
         return day
 
-    def tester(self, visits: dict[str, list[Sent]], seed: int = 2) -> Tester:
+    def tester(self, visits: dict[str, list[Sent]], seed: int = 2, nobodys: Iterable[str] = ()) -> Tester:
         t = Tester(replace(self.site, database=str(self.people)), self.small, _as_visits(visits), seed=self.seed + seed, settings=self.settings, **self.rules)
+        t.nobodys = frozenset(nobodys)
         t.judge()
         return t
 

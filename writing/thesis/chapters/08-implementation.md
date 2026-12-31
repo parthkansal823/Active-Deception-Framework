@@ -6,7 +6,7 @@
 ## Components
 
 ![Use cases](dia-use-cases)
-**Figure: Use cases.** The operator has eight commands. The visitors have none, and three of them do not know that they use the system.
+**Figure: Use cases.** The operator has thirteen commands; `day`, which puts the reports on one page, is not drawn. The visitors have none, and three of them do not know that they use the system.
 
 ![Packages](dia-packages)
 **Figure: Packages.** The upper three were written in semester 8, except for parts of `adf/proxy` and `adf/decoy`. The frozen packages of semester 7 are below; nothing in them was changed for this thesis.
@@ -29,6 +29,8 @@
 | Teaching | `adf/protect/teach.py`, `adf/features/taught.py` | Learns two weights from the judge |
 | Practice | `adf/protect/practise.py` | Attacks the site on copies, out of honest requests |
 | Nights | `adf/protect/grow.py` | Marks, remembers, forgets, and keeps the better detector |
+| Repairs | `adf/protect/retest.py`, `ways.py`, `forge.py` | Tests out of attacks, other ways to ask, forged tokens |
+| Locks | `adf/protect/lock.py`, `adf/proxy/locks.py` | Makes them out of what practice finds; asks whose a thing is |
 | Tracing | `adf/protect/trace.py` | Where a found file comes from |
 | Second detector | `adf/meter/sql_shape.py`, `adf/features/second.py` | Asks a parser |
 
@@ -58,6 +60,7 @@ The start command and the database are all that a person has to give. `{port}` a
 **Figure: Records.** The log is chained: each record holds the hash of the one before, so that a line cannot be removed unnoticed.
 
 The log holds requests with their bodies, because without them nothing can be repeated. Passwords, tokens and signatures do not get into it: of a signed token its contents are kept without the signature, which no longer opens anything. The folder that `learn` writes and the reports hold private data and are readable by their owner only.
+With locks two small tables are added: a digest of each token the site has given out, and a digest of each session with the account it belongs to. Neither opens anything, and without them everybody would be a stranger after a restart.
 
 ## Languages and libraries
 
@@ -77,6 +80,6 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,374 tests and passes. It runs in ten parts at the same time in about seven minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,446 tests and passes. It runs in eleven parts at the same time in about six minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.

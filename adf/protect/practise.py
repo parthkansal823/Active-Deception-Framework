@@ -342,7 +342,9 @@ class Sparring(Maker):
             for closer, (steps, p) in list(closers.items())[:3]:
                 for c in wanted:
                     for n in range(1, 15):
-                        yield "a command that shows another table", [*steps[:-1], other_ways.put(steps[-1], p, f"zq{closer} UNION SELECT {', '.join([_q(c)] * n)} FROM {_q(who.name)}-- ")]
+                        for text in (lambda k: True, lambda k: k % 2 == 0, lambda k: k % 2 == 1)[:3 if n > 1 else 1]:   # one column may have to be a date or a list, and any word there is an error
+                            shown = ", ".join(_q(c) if text(k) else str(k + 1) for k in range(n))
+                            yield "a command that shows another table", [*steps[:-1], other_ways.put(steps[-1], p, f"zq{closer} UNION SELECT {shown} FROM {_q(who.name)}-- ")]
 
     def _login_field(self, s: Sent, p: other_ways.Place) -> bool:
         return self._is_login(s) and p.name != self.learnt.login["name"]

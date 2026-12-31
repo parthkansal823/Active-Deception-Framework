@@ -2418,3 +2418,17 @@ The program as it was tagged (`sem8-eval-17`) stopped with an error after 0.8 se
 - **A role that sounds like staff is believed to be staff unless `learn` has seen otherwise.** It has to be found in most households, and people who have it have to be shown nothing of others. *Rejected:* to take `owner` from the list, since on other sites it is the one who runs it. The operator's own word (`--staff-words`) counts more than ours.
 - **The judge says when it could compare too little.** *Lesson:* the number was there from the first version. A number nobody prints is a number nobody has.
 
+## 2026-12-31 (night): locks
+
+On Homebox the detector caught 0 of 35 attackers although practice had found their holes. A detector looks at behaviour, and there was none to see. So the finding itself is used (`adf/protect/lock.py`, `adf/proxy/locks.py`).
+
+- **The application is asked for something that does not exist, and we do not refuse.** *Rejected:* to answer 403. That tells an attacker that something stands before the site and knows whose the thing is, and each application words its own refusals differently.
+- **A lock is believed only after two trials**: the attack once more, judged by what it gets, and the honest requests of that day. *Rejected:* to put a lock at every address whose word matches a table. That would close holes nobody has found, and stop people where sharing is meant.
+- **Simple locks (text, field, page) come second**, only for what the question of the owner leaves open. A field that never arrives may be missed by somebody tomorrow; a question about the owner is missed by nobody.
+- **A lock stays when the next night does not find its hole again.** Practice tries a part of all it could try. It goes when an honest visitor meets it.
+- **Whose session it is, is asked of the site itself.** First version: the proxy remembered who had signed in. Whoever had joined a minute ago, or been there before the proxy, was nobody, and passed all locks. *Rejected:* to stop everybody unknown, which would have locked out the honest visitors who were signed in when the proxy was started; to be given the key of the tokens, since some sites have none.
+- *Lesson:* a lock must read a request at least as generously as the application does. The first one could be passed with `1.0` for `1`, with an identifier without hyphens, with the field sent as a form, in UTF-16, or twice. All of these were found by writing down how an application might read, before anybody measured anything.
+- *Lesson:* "something of the same form that does not exist" was `"1 60"` for `"1 "`, which many programs read as 1, and that is somebody. For whatever can be read as a number it is a high number now.
+- *Lesson:* our own check called a lock open that was shut. The judge takes an identifier that exists nowhere for the thing the visitor has just made, and that is what the lock had put there on purpose.
+- *Lesson:* a report that says "closed" about locks that were tried says nothing about the locks that were kept. One had been lost on the way between the two. The attackers of the measurement found it, the report had not.
+- *Known before the reported run:* BACGUARD (arXiv 2611.10157) asks the same question in a proxy. We found it when the code was written, and claim the question nowhere.

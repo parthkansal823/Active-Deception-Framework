@@ -268,6 +268,10 @@ A change goes to the real application and to the copy, with a stand-in for each 
 
 People share. A note can be visible to all members, a project can have other members. Two declarations say so, and both are read from the application's own database at the moment of the request, not from the copy: a column that says for whom a row is (`shared.py`), and a table that names a person and a thing they have been let into (`let_in.py`). Of the people in a shared project one sees the names and nothing more. An address or a password is never opened by this.
 
+**A family shares everything.** In some programs nothing belongs to a person at all. Things belong to a household, a team or a firm, and a third table says who is in it. A course and its students look exactly like that in the tables, and a course is for everybody. So `learn` asks the application, as two people of one group and one of another: if the members see these things and the stranger does not, they are private to the group. From then on the first member stands for all of them when it is asked whose a thing is, and what is invented for others is not invented for a member.
+
+Who runs the site is asked in the same way. In Homebox everybody who joins gets the rank `owner`, of their own household. A rank that sounds like staff counts as staff, unless it is found in most groups and people who have it are shown nothing of others.
+
 ### 5.6 Values that several people share
 
 The copy replaces what one row holds alone, and leaves what several rows hold, because such a value names nobody. This is right about the value and wrong about the row. In a clinic, *"patient 3 has anxiety"* stayed true under an invented name, and whoever knows from elsewhere who patient 3 is has learnt it. All our counts had missed this, since they count values that one row holds.
@@ -426,6 +430,8 @@ Fuzzers for access control ask for other people's things too [46], and their lis
 
 The sessions that got something stand beside the honest ones of the day, and the lesson is that of Section 6.4 with the same limits: nobody cleared would have been moved, and nothing the second detector catches is lost.
 
+**What practice finds is also a hole that nobody has used yet.** `holes --practise` makes tests of it, as Section 6.6 does of real attacks: the plainest request that shows the hole, with invented people, and the other ways to ask for the same. So whoever repairs the site need not wait for the first victim either, and `retest` says when it is done. On an application whose makers had not told us of any hole it found seven (Section 13.4).
+
 ### 6.8 Night after night
 
 `grow` puts the parts of this chapter together, and leaves out the person.
@@ -447,7 +453,44 @@ The sessions that got something stand beside the honest ones of the day, and the
 
 Learning at run time who may open what has been tried from traffic alone [47]. There a third of the honest requests were reported, because traffic does not say what is right. The judge can ask.
 
-### 6.9 One page a day
+### 6.9 Locks: what practice finds is closed
+
+A detector needs behaviour. On Homebox there is none to see: one request changes what belongs to another household, and it looks like the honest one beside it (Section 13.4). Practice had found that request, and all we did with this knowledge was to teach it to a detector that cannot use it.
+
+What practice finds says more than "this visitor is bad". It says *which place of which request* named *a thing of which table* that belonged to somebody else. That is the question the program forgets to ask, written down. So the proxy can ask it.
+
+![From a hole to a lock: found by practice, derived, tried twice, used](../writing/thesis/figures/dia-lock.png)
+**Figure 24: How a lock comes about.** Two trials stand between an idea and a lock, and neither is passed by our own word: the judge says whether the attack still gets something, and the day says whether an honest visitor would have met it.
+
+**A lock** is one place in one kind of request: "`PUT /maintenance/*`, last part of the address: must be one's own". For each such request the proxy looks up whose the named thing is, in the application's database and over as many tables as it takes. If it is the visitor's, their household's, nobody's, or if they have been let into it or run the site, the request goes on as it came, letter by letter. If it is somebody else's, the application is asked for **a thing of the same form that does not exist**. It answers in its own words that there is none, and the proxy puts the visitor's number back into these words. There is no refusal of ours to recognise.
+
+Some holes have nothing to do with an owner. They get simpler locks, and only if the question of the owner does not close them:
+
+**Table 14: Five kinds of locks**
+
+| Kind | What it does | Example |
+|---------|--------------------------------------------|---------------------------|
+| Owner | Asks whose the named thing is | Another household's repair |
+| Text | Quotes arrive as typographic ones, which end nothing in a command. O'Brien stays readable | A name put into a command to the database |
+| Field | A field that no honest visitor sends does not arrive | `admin: true` while registering |
+| Page | A page that shows everybody and that nobody opens is not there | A page for debugging |
+| Signed in | A page is there only for those who have signed in | A list open to the world |
+
+**Two trials.** A lock is kept only if practice's own attack, sent through it, gets nothing any more on a copy, by the judgement of Section 6.3. And it is dropped, and this is said, if one honest request of that day would have met it. A lock stays when a later night does not find the hole again, since that may be chance, and goes when an honest visitor meets it.
+
+**Whose session is it?** The proxy sees who signs in. It does not see it if somebody joined a minute ago in another way, or came before the proxy did. So the application is asked that too. Practice looks for the page on which it tells everybody who they are, by opening the pages of honest visitors as three invented people: on Homebox `/users/self`, on memos `/user/me`. An unknown session is shown this page once, inside. Nobody has to give the proxy a key.
+
+**A token that nobody was given.** On VAmPI the key that signs the sessions is a common word, and whoever guesses it writes themselves a session of anybody. The application believes it, so the question whose session it is gets the wrong answer. But every token the site gives out passes through the proxy. One that was made since the proxy came, and that it has never seen in an answer, was made by somebody else. It arrives broken, and the site refuses it in its own words. Whoever had signed in before the proxy came stays signed in, for as long as a token of this site lasts.
+
+**Written otherwise.** For one or another application `7`, `07`, `7.0` and `"7 "` are one number, an identifier is the same without its hyphens, and `creatorId` is `creator_id`. A body may be a form or JSON, in another alphabet, or name one field twice, of which some programs take the first and some the last. A lock that reads less than the application does is none. So all of these are looked up, and of two fields with one name only one is sent on. A body that cannot be read at all does not arrive where a lock looks at bodies.
+
+**What a lock cannot do.** It knows one hole each. What practice has not found stays open, and practice only varies what honest visitors do. A page that honest visitors open and that shows everybody everything stays open. Whoever has stolen a real session or password is that person, for the application and for the lock. And it is no repair: Section 6.6 is for whoever writes one.
+
+The question itself is not new. BACGUARD, published while this was being written, asks it in a proxy at every address that a description or the traffic calls sensitive, with a key given by hand, and refuses with 403 [48]. We did not know it, and it is not ours to claim. What we add is where the places come from, namely from an attack that worked, that each lock is tried before it is used, and that nothing has to be told.
+
+Locks need no copy of the site while it serves, unlike own view, which needs two and with changes tried first three. They protect less: own view shows nothing of others *whatever* is asked. Section 13.5 compares them.
+
+### 6.10 One page a day
 
 `python -m adf.protect day` puts all this on one page: who got data of others, whose, who has to be told, and what the detector would learn from it. Together with `watch`, which stands in front of a site and changes nothing, this is the way to begin without risk.
 
@@ -462,12 +505,12 @@ Learning at run time who may open what has been tried from traffic alone [47]. T
 
 ### 7.1 What own view leaves open
 
-Of 46 published access-control holes in BAC-BENCH [48], 32 do not read anything: by our reading of their descriptions they delete or alter what belongs to others. Own view sends every change on to the real application, and so it leaves these open. When we first measured it, others' data was changed in 13 of 20 published attacks, own view or not. This was new to us.
+Of 46 published access-control holes in BAC-BENCH [49], 32 do not read anything: by our reading of their descriptions they delete or alter what belongs to others. Own view sends every change on to the real application, and so it leaves these open. When we first measured it, others' data was changed in 13 of 20 published attacks, own view or not. This was new to us.
 
 ### 7.2 Try it on a copy first
 
 ![Flowchart of a change](../writing/thesis/figures/dia-change.png)
-**Figure 24: A request that changes something.** Nothing is guessed from the request. A number in the address, one hidden in the body, a statement that changes a whole table: what counts is what it did.
+**Figure 25: A request that changes something.** Nothing is guessed from the request. A number in the address, one hidden in the body, a statement that changes a whole table: what counts is what it did.
 
 Triggers in the trial copy write down every row that is inserted, changed or deleted, what it referred to, and the statement that takes it back. This costs as much as the change itself, however large the database is. Three things are not a visitor's to do: change a row that belongs to somebody else, create a row in somebody else's name, and give themselves the rank of those who run the site. If one of them happens, the real application never hears of the request, the copy is put right, and the visitor goes on in the decoy.
 
@@ -486,7 +529,7 @@ Sending a message, sharing a thing, resetting a forgotten password: some changes
 A company's chat assistant signs in as itself and may read every customer's record. A customer talks it into somebody else's. The site has no hole here. What gives way is the assistant.
 
 ![Sequence of the assistant](../writing/thesis/figures/dia-assistant.png)
-**Figure 25: Asking for one person.** The model never sees the header and cannot change it. It gets the one customer's data as it is and invented people everywhere else, whatever its own rank.
+**Figure 26: Asking for one person.** The model never sees the header and cannot change it. It gets the one customer's data as it is and invented people everywhere else, whatever its own rank.
 
 The chat program says in a header for whom it asks, with that customer's own session token as the proof. The answer is then made as for that customer (the corollary of Proposition 2). So the model can still be talked into anything, but it was never told anything true about others.
 
@@ -506,15 +549,15 @@ The chat program says in a header for whom it asks, with that customer's own ses
 ### 8.1 Components
 
 ![Use cases](../writing/thesis/figures/dia-use-cases.png)
-**Figure 26: Use cases.** The operator has eight commands. The visitors have none, and three of them do not know that they use the system.
+**Figure 27: Use cases.** The operator has thirteen commands; `day`, which puts the reports on one page, is not drawn. The visitors have none, and three of them do not know that they use the system.
 
 ![Packages](../writing/thesis/figures/dia-packages.png)
-**Figure 27: Packages.** The upper three were written in semester 8, except for parts of `adf/proxy` and `adf/decoy`. The frozen packages of semester 7 are below; nothing in them was changed for this thesis.
+**Figure 28: Packages.** The upper three were written in semester 8, except for parts of `adf/proxy` and `adf/decoy`. The frozen packages of semester 7 are below; nothing in them was changed for this thesis.
 
-**Table 14: The parts of semester 8**
+**Table 15: The parts of semester 8**
 
 | Part | File | What it does |
-|----------------|----------------------------|--------------------------------------|
+|----------------|------------------------------|-----------------------------------------|
 | Containment | `adf/proxy/containment.py` | Rule 1, Rule 2 and the two sets of switches |
 | Clock | `adf/proxy/clock.py` | When an answer is due |
 | Dialect, names | `adf/proxy/dialect.py`, `names.py` | Restate a request for the frozen detector |
@@ -529,6 +572,8 @@ The chat program says in a header for whom it asks, with that customer's own ses
 | Teaching | `adf/protect/teach.py`, `adf/features/taught.py` | Learns two weights from the judge |
 | Practice | `adf/protect/practise.py` | Attacks the site on copies, out of honest requests |
 | Nights | `adf/protect/grow.py` | Marks, remembers, forgets, and keeps the better detector |
+| Repairs | `adf/protect/retest.py`, `ways.py`, `forge.py` | Tests out of attacks, other ways to ask, forged tokens |
+| Locks | `adf/protect/lock.py`, `adf/proxy/locks.py` | Makes them out of what practice finds; asks whose a thing is |
 | Tracing | `adf/protect/trace.py` | Where a found file comes from |
 | Second detector | `adf/meter/sql_shape.py`, `adf/features/second.py` | Asks a parser |
 
@@ -537,7 +582,7 @@ The chat program says in a header for whom it asks, with that customer's own ses
 `serve` starts the copies and the proxy as ordinary programs on the operator's own computer and stops them again. The application goes on running as before, but only the proxy is reached from outside.
 
 ![Deployment](../writing/thesis/figures/dia-deployment.png)
-**Figure 28: Deployment.** One computer, one port to the outside. Copy 3 is there only with `--try-changes`.
+**Figure 29: Deployment.** One computer, one port to the outside. Copy 3 is there only with `--try-changes`.
 
 ### 8.3 From the first contact to a protected site
 
@@ -555,9 +600,10 @@ The start command and the database are all that a person has to give. `{port}` a
 ### 8.4 What is stored
 
 ![What is stored](../writing/thesis/figures/dia-records.png)
-**Figure 29: Records.** The log is chained: each record holds the hash of the one before, so that a line cannot be removed unnoticed.
+**Figure 30: Records.** The log is chained: each record holds the hash of the one before, so that a line cannot be removed unnoticed.
 
 The log holds requests with their bodies, because without them nothing can be repeated. Passwords, tokens and signatures do not get into it: of a signed token its contents are kept without the signature, which no longer opens anything. The folder that `learn` writes and the reports hold private data and are readable by their owner only.
+With locks two small tables are added: a digest of each token the site has given out, and a digest of each session with the account it belongs to. Neither opens anything, and without them everybody would be a stranger after a restart.
 
 ### 8.5 Languages and libraries
 
@@ -565,7 +611,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 
 ### 8.6 Tests
 
-**Table 15: What the automatic tests cover**
+**Table 16: What the automatic tests cover**
 
 | Kind | Example | Why it is there |
 |---------------|--------------------------------------------|-----------------------------------|
@@ -577,7 +623,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,374 tests and passes. It runs in ten parts at the same time in about seven minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,446 tests and passes. It runs in eleven parts at the same time in about six minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -591,7 +637,7 @@ The whole suite has 1,374 tests and passes. It runs in ten parts at the same tim
 ### 9.1 Fixed in advance
 
 ![Flowchart of the protocol](../writing/thesis/figures/dia-protocol.png)
-**Figure 30: The way of every number.** The program refuses to start the final run on code that differs from the tag, and refuses to repeat a finished step.
+**Figure 31: The way of every number.** The program refuses to start the final run on code that differs from the tag, and refuses to repeat a finished step.
 
 Before each run we wrote down what is measured, what has to come out, and what counts as failure. Development used one set of seeds. The final run used seeds nobody had looked at, once. If a fault was found after a final run and the code changed, there was a new tag, new seeds, and *both* results are reported. This happened several times, and Section 14.3 lists each case.
 
@@ -603,9 +649,9 @@ Three kinds of number appear in this thesis, and the text says which:
 
 ### 9.2 The applications
 
-**Table 16: Applications**
+**Table 17: Applications**
 
-|  | Portal | Juice Shop [49] | VAmPI [50] | memos [51] | Vikunja [52] |
+|  | Portal | Juice Shop [50] | VAmPI [51] | memos [52] | Vikunja [53] |
 |----------|--------------------------|--------------------------|--------------------------|--------------------------|--------------------------|
 | What it is | staff portal, ours | shop, vulnerable on purpose | API for books, vulnerable on purpose | notes, in real use | to-do lists for teams, in real use |
 | Written in | Python | Node, Angular | Python | Go, React | Go, Vue |
@@ -635,20 +681,20 @@ Our measure must not come from the system it measures. So the visitor's own clie
 Counting values that come out finds only what somebody thought of counting. The filter that confirmed guesses (Section 5.3) passed every count. So Proposition 2 was tested as it stands.
 
 ![Two worlds](../writing/thesis/figures/dia-two-worlds.png)
-**Figure 31: Two worlds.** The application runs with its own database, and with one in which every private value of others is another of the same form. Both get the same invented copy and the same requests, among them right and wrong guesses. The answers must be the same to the byte.
+**Figure 32: Two worlds.** The application runs with its own database, and with one in which every private value of others is another of the same form. Both get the same invented copy and the same requests, among them right and wrong guesses. The answers must be the same to the byte.
 
 The test must also be able to fail. So it was run without a defence, with values hidden, and with the version of own view that still had the filter. All three failed it.
 
 ### 9.6 Statistics
 
-- Shares are given with 95% intervals after Wilson [53]. Where sessions repeat a few behaviours they are not independent, and no interval is given.
-- *No difference* is never concluded from a large *p*. Whether the decoy can be told by its speed is a test of **equivalence**, two one-sided tests of 5% each [54], with the usual limits of 0.80 to 1.25 for a ratio. Beside it stands how often *one request* is guessed rightly, because a test of equivalence can be passed by something that is easily told apart.
+- Shares are given with 95% intervals after Wilson [54]. Where sessions repeat a few behaviours they are not independent, and no interval is given.
+- *No difference* is never concluded from a large *p*. Whether the decoy can be told by its speed is a test of **equivalence**, two one-sided tests of 5% each [55], with the usual limits of 0.80 to 1.25 for a ratio. Beside it stands how often *one request* is guessed rightly, because a test of equivalence can be passed by something that is easily told apart.
 - Containment is compared in pairs: the same visitor with the same seed, in every arm.
-- Three models are three comparisons, and *p* is adjusted after Holm [55].
+- Three models are three comparisons, and *p* is adjusted after Holm [56].
 
 ### 9.7 What a reader should distrust
 
-**Table 17: Where our own measurements could mislead**
+**Table 18: Where our own measurements could mislead**
 
 | Danger | What was done | What remains |
 |------------------------------|--------------------------------------------|------------------------------|
@@ -762,10 +808,10 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 48: The commands of `python -m adf.protect`**
+**Table 53: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
-|---------|--------------------------|----------------------------------|--------------------------|
+|---------|--------------------------|----------------------------------------|--------------------------|
 | `learn` | start command, database | a folder with settings, trial, holes | reads its database once |
 | `check` | that folder | repeats the trial | no |
 | `watch` | the folder, the application | a log | passes requests on, unchanged |
@@ -776,21 +822,23 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `grow` | log | a detector that has learnt from the day and from attacking the site on copies, and what it remembers | no |
 | `day` | log, backup | one page of all that | no |
 | `trace` | a file, log, backup | whose data it is, and who had it | no |
-| `holes` | log, backup | tests made of the attacks, with invented people only | no |
+| `lock` | log | attacks the site on copies, and makes a lock for each hole that works | the proxy takes them |
+| `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 49: Options of `serve`**
+**Table 54: Options of `serve`**
 
 | Option | Effect | Default |
-|--------------------------|------------------------------------|--------|
+|--------------------------|------------------------------------------|--------|
 | `--taught` | uses what `teach` or `grow` has learnt | off |
 | `--grow HOURS` | learns by itself, so often | off |
+| `--only-locks` | no copies: what `lock` has closed is closed, everything else is the application's | off |
 | `--try-changes watch` / `hold` | writes down, or holds, changes to what is others' | off |
 | `--may-change` | what people may change of each other | nothing |
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 50: Options of `grow`**
+**Table 55: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -800,7 +848,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 51: Settings of the proxy that are new in semester 8**
+**Table 56: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|

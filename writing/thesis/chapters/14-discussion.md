@@ -14,7 +14,7 @@
 | RQ3 | Yes: 0 values of others out, 0 of 1,440 answers depend on others | Who owns which row stays true, 2% to 5% of honest answers change |
 | RQ4 | 973 of 973 people named, 52 of 54 attackers | Needs log, backup and hours; names administrators too |
 | RQ5 | 0 of 20 published attacks still change others' data, 0 of 162 honest visits held | Development run on one application; up to four times the time |
-| RQ6 | Three to four questions at most, three databases | Two of four sites stopped it at first contact |
+| RQ6 | Three to four questions at most, three databases | Three of five sites stopped it at first contact |
 
 **The common thread.** Each step moves the protection away from the decision of a detector. Containment still needs one and makes it effective at once. Own view needs none for reading. The trial copy needs none for changing. The judge needs none and gives its verdict to the detector. At the end the detector is no longer the wall. It says who should be looked at, and may be wrong.
 

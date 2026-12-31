@@ -136,6 +136,43 @@ The sessions that got something stand beside the honest ones of the day, and the
 
 Learning at run time who may open what has been tried from traffic alone [@lin2026crossevidence]. There a third of the honest requests were reported, because traffic does not say what is right. The judge can ask.
 
+## Locks: what practice finds is closed {#sec:lock}
+
+A detector needs behaviour. On Homebox there is none to see: one request changes what belongs to another household, and it looks like the honest one beside it (@sec:res-fifth). Practice had found that request, and all we did with this knowledge was to teach it to a detector that cannot use it.
+
+What practice finds says more than "this visitor is bad". It says *which place of which request* named *a thing of which table* that belonged to somebody else. That is the question the program forgets to ask, written down. So the proxy can ask it.
+
+![From a hole to a lock: found by practice, derived, tried twice, used](dia-lock)
+**Figure: How a lock comes about.** Two trials stand between an idea and a lock, and neither is passed by our own word: the judge says whether the attack still gets something, and the day says whether an honest visitor would have met it.
+
+**A lock** is one place in one kind of request: "`PUT /maintenance/*`, last part of the address: must be one's own". For each such request the proxy looks up whose the named thing is, in the application's database and over as many tables as it takes. If it is the visitor's, their household's, nobody's, or if they have been let into it or run the site, the request goes on as it came, letter by letter. If it is somebody else's, the application is asked for **a thing of the same form that does not exist**. It answers in its own words that there is none, and the proxy puts the visitor's number back into these words. There is no refusal of ours to recognise.
+
+Some holes have nothing to do with an owner. They get simpler locks, and only if the question of the owner does not close them:
+
+**Table: Five kinds of locks** {tab:locks}
+
+| Kind | What it does | Example |
+|---|---|---|
+| Owner | Asks whose the named thing is | Another household's repair |
+| Text | Quotes arrive as typographic ones, which end nothing in a command. O'Brien stays readable | A name put into a command to the database |
+| Field | A field that no honest visitor sends does not arrive | `admin: true` while registering |
+| Page | A page that shows everybody and that nobody opens is not there | A page for debugging |
+| Signed in | A page is there only for those who have signed in | A list open to the world |
+
+**Two trials.** A lock is kept only if practice's own attack, sent through it, gets nothing any more on a copy, by the judgement of @sec:judge. And it is dropped, and this is said, if one honest request of that day would have met it. A lock stays when a later night does not find the hole again, since that may be chance, and goes when an honest visitor meets it.
+
+**Whose session is it?** The proxy sees who signs in. It does not see it if somebody joined a minute ago in another way, or came before the proxy did. So the application is asked that too. Practice looks for the page on which it tells everybody who they are, by opening the pages of honest visitors as three invented people: on Homebox `/users/self`, on memos `/user/me`. An unknown session is shown this page once, inside. Nobody has to give the proxy a key.
+
+**A token that nobody was given.** On VAmPI the key that signs the sessions is a common word, and whoever guesses it writes themselves a session of anybody. The application believes it, so the question whose session it is gets the wrong answer. But every token the site gives out passes through the proxy. One that was made since the proxy came, and that it has never seen in an answer, was made by somebody else. It arrives broken, and the site refuses it in its own words. Whoever had signed in before the proxy came stays signed in, for as long as a token of this site lasts.
+
+**Written otherwise.** For one or another application `7`, `07`, `7.0` and `"7 "` are one number, an identifier is the same without its hyphens, and `creatorId` is `creator_id`. A body may be a form or JSON, in another alphabet, or name one field twice, of which some programs take the first and some the last. A lock that reads less than the application does is none. So all of these are looked up, and of two fields with one name only one is sent on. A body that cannot be read at all does not arrive where a lock looks at bodies.
+
+**What a lock cannot do.** It knows one hole each. What practice has not found stays open, and practice only varies what honest visitors do. A page that honest visitors open and that shows everybody everything stays open. Whoever has stolen a real session or password is that person, for the application and for the lock. And it is no repair: @sec:retest is for whoever writes one.
+
+The question itself is not new. BACGUARD, published while this was being written, asks it in a proxy at every address that a description or the traffic calls sensitive, with a key given by hand, and refuses with 403 [@ndebugre2026bacguard]. We did not know it, and it is not ours to claim. What we add is where the places come from, namely from an attack that worked, that each lock is tried before it is used, and that nothing has to be told.
+
+Locks need no copy of the site while it serves, unlike own view, which needs two and with changes tried first three. They protect less: own view shows nothing of others *whatever* is asked. @sec:res-lock compares them.
+
 ## One page a day
 
 `python -m adf.protect day` puts all this on one page: who got data of others, whose, who has to be told, and what the detector would learn from it. Together with `watch`, which stands in front of a site and changes nothing, this is the way to begin without risk.

@@ -18,6 +18,6 @@
 
 **Did a decoy do better than a refusal?** We found no difference in how long three models stay. What we saw, unplanned, is that some of them leave with invented data and report success.
 
-**How long does it take to put it in front of a site?** For the four we tried, one command, one or two minutes, and at most four questions. Before it had met them, two of four stopped it.
+**How long does it take to put it in front of a site?** For the first four we tried, one command, one or two minutes, and at most four questions. Before it had met them, three of five stopped it.
 
 **What did you do and what did others?** @tab:notours lists it line by line.

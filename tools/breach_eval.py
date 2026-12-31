@@ -88,8 +88,9 @@ def _rows_in(said: object, inv: Investigation, by_key: dict, by_name: dict, new:
     return out, own
 
 
-def truth(answers: list, inv: Investigation, blind: object, database: Path, after: Path, readable: set | None = None) -> set:
-    """Whose private values are in what the client received, however they were written down. `readable` is filled with the cells whose value could be read there."""
+def truth(answers: list, inv: Investigation, blind: object, database: Path, after: Path, readable: set | None = None, *, only_theirs: bool = False) -> set:
+    """Whose private values are in what the client received, however they were written down. `readable` is filled with the cells whose value could be read there.
+    `only_theirs`: without what several people have, such as "Kitchen", also if it is said whose kitchen it is."""
     typed, out = "\n".join(s.text() for s in inv.sent), set() if blind is None else {blind}
     with contextlib.closing(sqlite3.connect(database)) as conn:
         by_key = {t.name: dict(conn.execute(f'SELECT "{t.key}", rowid FROM "{t.name}"')) for t in inv.plan.tables.values() if t.personal}
@@ -104,7 +105,7 @@ def truth(answers: list, inv: Investigation, blind: object, database: Path, afte
     for r in answers:
         with contextlib.suppress(ValueError):
             theirs, own = _rows_in(r.json(), inv, by_key, by_name, added)
-            out |= theirs
+            out |= set() if only_theirs else theirs
             mine |= own                             # also what they have changed since
     for r in answers:
         if r.status_code >= 400 and not r.content:

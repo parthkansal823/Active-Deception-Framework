@@ -190,6 +190,29 @@ def table_practised() -> Rows:
     return rows
 
 
+def table_guarded() -> Rows:
+    names = {"bare": "Bare application", "locks": "**Locks**", "own view": "Own view", "held": "Own view, changes tried first"}
+    rows = [["Application", "Before it stands", "Attack visits with success", "... that got only words several people have", "People read", "Rows of others changed", "Honest visits as before", "Answer, median"]]
+    for a, name in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"), ("homebox", "Homebox")):
+        for arm, label in names.items():
+            c = read(f"guarded_{a}")["summary"][arm]
+            rows.append([name, label, f"{c['with_success']} of {c['attacks']}", str(c["with_words_only"]), f"{c['read']:,}", f"{c['changed']:,}", "" if arm == "bare" else f"{c['alike']} of {c['honest']}" + (f" ({c['mended']} had an error before)" if c["mended"] else ""), f"{c['ms_median']:.0f} ms"])
+            name = ""
+    return rows
+
+
+def table_guarded_still() -> Rows:
+    rows = [["Application", "Kind of attack", *(x for x in ("Bare", "Locks", "Own view", "Own view, changes tried first"))]]
+    for a, name in (("vampi", "VAmPI"), ("memos", "memos"), ("juiceshop", "Juice Shop"), ("homebox", "Homebox")):
+        s = read(f"guarded_{a}")["summary"]
+        for kind, n in s["bare"]["kinds"].items():
+            got = [s[arm]["still"].get(kind, 0) for arm in ("bare", "locks", "own view", "held")]
+            if any(got[1:]):
+                rows.append([name, kind.replace("_", " "), *(f"{g} of {n}" for g in got)])
+                name = ""
+    return rows
+
+
 def table_nights() -> Rows:
     names = {"second": "Never learns", "once": "Learnt once", "nightly": "Learns from each day alone", "remembers": "... and remembers", "grows": "**... and attacks itself (`grow`)**"}
     rows = [["Application", "Detector", "Caught, days 2 to 5", "Caught on the first day of their kind", "Harmful requests answered", "Honest moved"]]
