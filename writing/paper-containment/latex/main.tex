@@ -64,8 +64,7 @@ An inline detector sits between visitors and a web application and decides, requ
 who is attacking. It is judged by recall, the share of attackers it catches. Recall does not say
 what the attacker already has. In the system we start from~\cite{kansal2026pricing}, a single
 \texttt{UNION SELECT} in a search box returned the password hash of every user. The log recorded
-the same request as a correct detection with probability 0.99999. The session counts as a
-success, and the data is gone.
+the same request as a correct detection with probability 0.99999. The data is gone all the same.
 
 The cause is an ordering that is easy to miss. The proxy forwarded a request, scored it together
 with its answer, and used the score to route the \emph{next} request. So the request that proved the
@@ -120,8 +119,7 @@ details, records, payment data. The attacker's own facts are not counted.
 
 The defender wants, in this order, that private facts do not leave, that honest visitors are not
 disturbed, and that the attacker does not learn of being caught. Out of scope are denial of
-service, attacks on the proxy, and an attacker who deletes every credential and returns as
-somebody new.
+service, attacks on the proxy, and who returns as somebody new.
 
 \section{Containment}
 \subsection{Setting}
@@ -380,7 +378,7 @@ invented owner and the real products. Nor does it cover changes, the login and o
 Counting the values that come out finds only what somebody thought of counting. So we ran two applications twice,
 with their own database and with one in which every private value of others was replaced by another of the same form. Both got the same requests, right and wrong
 guesses among them, and the answers were compared byte for byte (Table~\ref{tab:ownview}). With own view none of 1440 differed on either application, and none of 192 and 144 after a change.
-One page is left out of the table: it says whether an account exists, and differs with own view as without (80 of 180).
+One page is left out: it says whether an account exists, and differs with own view as without (80 of 180).
 
 The test found a mistake of ours. The first version also searched each answer for real values of others and replaced them, as a second safety.
 So an answer depended on whether a text \emph{is} somebody's, and a right guess could be told from a wrong one (126 and 89 of 1440 answers in development). The filter is gone.
@@ -463,7 +461,7 @@ half of the people have other private values, no two people in the same copies. 
 four times: \emph{everybody who is not named} gets other values. Only if no answer changes does the report call itself complete.
 
 In 54 attack sessions on three applications, private data of 973 people had reached the attacker, counted per session. The report named all of them and nobody without reason;
-searching found 721. In 108 honest sessions it named nobody without reason. It took 7 to 25 copies and 4 to 48~s (medians per application). It is blind to data outside the database and to what times reveal.
+searching found 721. In 108 honest sessions it named nobody without reason. It took 7 to 25 copies and 4 to 48~s (medians per application). It is blind to data outside the database.
 
 \textbf{Who was it?} With own view nothing real leaves, so a verdict may come late. All sessions of a log are repeated together, and one is hostile if its answers, on pages that are not
 public, depend on private data of others. An attack is thus defined by what it obtains, and walking through records counts like an injection. Of 54 attackers who had obtained something this judge named 52 (the other two had opened only a public page), and
@@ -471,12 +469,10 @@ of 108 honest visitors 2, both the administrator, who reads others' data by thei
 
 \section{Related Work}
 \textbf{Moving the attacker.} Table~\ref{tab:gap} compares the closest systems. Shadow honeypots run suspicious requests on an instrumented copy that shares the application's state.
-Honey-patches move whoever triggers a patched bug, replace other users' data in the memory of the cloned process and keep the
-attacker's own session; later work finds that data by tracking its flow~\cite{araujo2015redaction}. A
+Honey-patches move whoever triggers a patched bug and replace other users' data in the memory of the cloned process; later work finds that data by tracking its flow~\cite{araujo2015redaction}. A
 patch decides exactly, for one known bug. Our detector is statistical, and the data is in a database.
 SunDEW redirects the requests that follow a sprung trap. PARALLAX clones a live application, invents its data with a language model, and moves an IP
-address after one failed login, which the original still answers. In the wild moved visitors stayed longer, but no
-group was refused. Gingerbread House
+address after one failed login, which the original still answers. No group of visitors was refused. Gingerbread House
 moves language-model agents, on real CVEs and with far stronger models than ours. Its authors name
 three gaps, which we address on easier attacks: telling clients apart, honest traffic, and blocking.
 
@@ -485,8 +481,7 @@ AgentTrap~\cite{wang2026agenttrap} leave the real application reachable and comp
 attention. With fixed lures, as many targets were exploited as with no defence in the first, and
 79.2\% of attacks still succeeded in the second. An agent with a real leak in reach
 ignored every optional decoy~\cite{ghifiardi2026optional}. Over 675 attacks, decoys lowered success from 81\% to 73\%, and to 68\%
-when built from the attack path~\cite{alasiri2026delay}. In questionnaires, however, models choose traps
-more often than people do~\cite{prinos2026honeyquest}.
+when built from the attack path~\cite{alasiri2026delay}. 
 
 \textbf{Refusing or misleading.} Experiments on jailbreaks show that predictable
 refusals guide the attacker's search~\cite{soosahabi2026misdirection}. For web applications we found no
