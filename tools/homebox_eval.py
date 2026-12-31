@@ -463,10 +463,35 @@ def everybody(folder: Path) -> None:
         p.id = ids[p.email]
 
 
+def repairs(folder: Path, quiet: dict, seed: int, versions: dict[str, str], out: str) -> None:
+    """Tests out of the holes that practice finds after the quiet day, and what they say of later versions. Which verdict is right stands in the makers' code, and is not asked here."""
+    from adf.protect.practise import OwnHoles
+    from adf.protect.retest import retest
+    site, learnt, tests = Site.load(folder / "site" / "site.json"), Learnt.load(folder / "site" / "learnt.json"), folder / "tests"
+    if not (tests / "tests.json").exists():
+        log = folder / "quiet.jsonl"
+        log.write_text("".join(r.to_json_line() + "\n" for r in quiet["records"]), encoding="utf-8")
+        OwnHoles(site, learnt, from_log([log], everybody=True), tests, seed=seed, say=lambda x: print(f"  {x}", flush=True)).make()
+    said = []
+    for name, program in versions.items():
+        try:
+            r = retest(tests, Site(start().replace(str(Path(os.environ["HOMEBOX_BIN"]).absolute()), str(Path(program).absolute())), str(tests / "people.sqlite"), "", site.inside))
+        except RuntimeError as e:
+            said.append({"version": name, "does_not_run": str(e)[:300]})
+            print(f"{name}: does not run: {e}", flush=True)
+            continue
+        said.append({"version": name, "holes": [{"name": x.hole.name, "does": x.hole.does_it(), "as_used": x.as_used, "other_ways": len(x.hole.ways), "other_ways_open": len(x.open), "had_worked": sum(w.worked for w in x.hole.ways), "closed": x.closed} for x in r.results],
+                     "honest": r.asked, "honest_differ": r.differ, "harmless": r.typed, "harmless_differ": len(r.words), "rightful": r.rightful, "rightful_denied": len(r.denied), "no_test": r.lost, "seconds": round(r.seconds)})
+        print(name + "\n  " + "\n  ".join(r.lines()), flush=True)
+    if out:
+        Path(out).write_text(json.dumps({"application": "Homebox", "seed": seed - 27, "versions": said}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("fill", "quiet", "trial"))
+    ap.add_argument("what", choices=("fill", "quiet", "trial", "repairs"))
     ap.add_argument("--keep", required=True)
+    ap.add_argument("--version", action="append", default=[], metavar="NAME=PROGRAM", help="repairs: hold this program against the tests that practice has made on the one in HOMEBOX_BIN. May be given several times")
     ap.add_argument("--newest", default="", help="quiet: the program of a later version, which `practise` attacks as well")
     ap.add_argument("--seed", type=int, default=SEED, help="the reported run has another one than development, for the households as well")
     ap.add_argument("--out", default="")
@@ -477,6 +502,8 @@ def main() -> None:
         return fill(folder, seed)
     everybody(folder)
     quiet = day(folder, seed + 10, 3, ",".join(BENIGN), folder / "quiet.json")
+    if args.what == "repairs":
+        return repairs(folder, quiet, seed + 27, dict(x.split("=", 1) for x in args.version), args.out)
     who_was_named = [quiet["who"][s] for s, x in quiet["harmful"].items() if x]
     print(f"the quiet day: {quiet['requests']} requests of {len(quiet['who'])} visits, judged in {quiet['judge_seconds']:.0f} s; answered otherwise than on that day: {len(quiet['unlike'])}; could not be compared: {quiet['unsure']}; honest visitors the judge names: {who_was_named or 'none'}")
     p = practised(folder, quiet, seed + 17, folder / "practice.json")

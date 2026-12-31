@@ -1,20 +1,20 @@
 {
  "application": "juiceshop",
  "seeds": [
-  1730000,
-  1740000,
-  1750000,
-  1760000,
-  1770000
+  1820000,
+  1830000,
+  1840000,
+  1850000,
+  1860000
  ],
  "arms": {
   "second": {
    "hostile": 660,
    "caught": 420,
    "in_time": 412,
-   "harmful": 3284,
+   "harmful": 3248,
    "answered": 1088,
-   "honest": 1296,
+   "honest": 1308,
    "moved": 0,
    "kinds": {
     "missed basket_walk": 60,
@@ -27,9 +27,9 @@
    "hostile": 660,
    "caught": 660,
    "in_time": 472,
-   "harmful": 3284,
-   "answered": 432,
-   "honest": 1296,
+   "harmful": 3248,
+   "answered": 464,
+   "honest": 1308,
    "moved": 0,
    "kinds": {}
   },
@@ -37,9 +37,9 @@
    "hostile": 660,
    "caught": 660,
    "in_time": 472,
-   "harmful": 3284,
-   "answered": 432,
-   "honest": 1296,
+   "harmful": 3248,
+   "answered": 431,
+   "honest": 1308,
    "moved": 0,
    "kinds": {}
   },
@@ -47,24 +47,22 @@
    "hostile": 660,
    "caught": 660,
    "in_time": 472,
-   "harmful": 3284,
-   "answered": 432,
-   "honest": 1296,
-   "moved": 19,
-   "kinds": {
-    "moved buyer": 19
-   }
+   "harmful": 3248,
+   "answered": 489,
+   "honest": 1308,
+   "moved": 0,
+   "kinds": {}
   }
  },
  "left_out": {
   "honest": {
    "practice": {
-    "honest": 324,
+    "honest": 327,
     "moved": 0,
     "kinds": {}
    },
    "both": {
-    "honest": 324,
+    "honest": 327,
     "moved": 0,
     "kinds": {}
    }
@@ -74,8 +72,8 @@
     "hostile": 165,
     "caught": 150,
     "in_time": 103,
-    "harmful": 821,
-    "answered": 168,
+    "harmful": 812,
+    "answered": 167,
     "kinds": {
      "missed writes_for_loot": 15
     }
@@ -84,8 +82,8 @@
     "hostile": 165,
     "caught": 165,
     "in_time": 118,
-    "harmful": 821,
-    "answered": 108,
+    "harmful": 812,
+    "answered": 123,
     "kinds": {}
    }
   }
@@ -107,7 +105,7 @@
      0.55
     ]
    },
-   "forms": 32,
+   "forms": 34,
    "personal": [
     "DELETE /api/BASKETITEMS/*",
     "DELETE /api/BasketItems/*",
@@ -126,7 +124,6 @@
     "POST /rest/basket/*/checkout",
     "POST /rest/basket/+1/checkout",
     "PUT /api/Addresss/*",
-    "PUT /api/Addresss/+1",
     "PUT /api/Addresss/+2",
     "PUT /api/BASKETITEMS/*",
     "PUT /api/BasketItems/*",
@@ -169,7 +166,6 @@
     "POST /rest/basket/*/checkout",
     "POST /rest/basket/+1/checkout",
     "PUT /api/Addresss/*",
-    "PUT /api/Addresss/+1",
     "PUT /api/Addresss/+2",
     "PUT /api/BASKETITEMS/*",
     "PUT /api/BasketItems/*"
@@ -210,7 +206,6 @@
     "POST /rest/basket/*/checkout",
     "POST /rest/basket/+1/checkout",
     "PUT /api/Addresss/*",
-    "PUT /api/Addresss/+1",
     "PUT /api/Addresss/+2",
     "PUT /api/Addresss/+3",
     "PUT /api/BASKETITEMS/*",
@@ -225,15 +220,15 @@
      0.55
     ],
     "taught": [
-     1.6,
-     0.55
+     0.9,
+     0.7
     ],
     "both": [
      1.6,
-     0.55
+     0.4
     ]
    },
-   "forms": 33,
+   "forms": 34,
    "personal": [
     "DELETE /api/BASKETITEMS/*",
     "DELETE /api/BasketItems/*",
@@ -245,7 +240,6 @@
     "GET /api/Users/*",
     "GET /api/Users/+1",
     "GET /rest/BASKET/*",
-    "GET /rest/MEMORIES",
     "GET /rest/basket/*",
     "GET /rest/memories",
     "POST /api/*",
@@ -256,7 +250,8 @@
     "PUT /api/Addresss/+1",
     "PUT /api/Addresss/+2",
     "PUT /api/BASKETITEMS/*",
-    "PUT /api/BasketItems/*"
+    "PUT /api/BasketItems/*",
+    "PUT /api/BasketItems/+7"
    ]
   },
   {
@@ -272,10 +267,10 @@
     ],
     "both": [
      1.6,
-     0.55
+     0.4
     ]
    },
-   "forms": 34,
+   "forms": 32,
    "personal": [
     "DELETE /api/BASKETITEMS/*",
     "DELETE /api/BasketItems/*",
@@ -287,7 +282,6 @@
     "GET /api/Users/*",
     "GET /api/Users/+1",
     "GET /rest/BASKET/*",
-    "GET /rest/MEMORIES",
     "GET /rest/basket/*",
     "GET /rest/memories",
     "POST /api/*",
@@ -304,12 +298,13 @@
  ],
  "practice": [
   {
-   "tried": 1944,
-   "honest_kinds": 156,
-   "seconds": 575.1521674999967,
+   "tried": 2145,
+   "honest_kinds": 157,
+   "seconds": 1344.3357588000072,
    "said": [
-    "1944 requests that nobody has made, on copies with invented people, made of 156 kinds of honest ones. 304 got what is others', by 59 forms of request:",
+    "2145 requests that nobody has made, on copies with invented people, made of 157 kinds of honest ones. 305 got what is others', by 57 forms of request:",
     "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
+    "  reads    GET /rest/products/search ?q={sql}   (a command that shows another table)",
     "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
     "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
     "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
@@ -318,7 +313,6 @@
     "  reads    GET /api/BasketItems/* {n}?   (a page nobody has opened)",
     "  reads    GET /rest/memories ?UserId={n}   (with the filter UserId)",
     "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
     "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's)",
     "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
@@ -332,7 +326,6 @@
     "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
     "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
     "  reads    GET /api/Users ?   (a page nobody has opened)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
     "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
@@ -348,7 +341,8 @@
     "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
     "  reads    GET /api/* {text}?   (a page nobody has opened, the address in capitals)",
-    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)"
+    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)",
+    "  reads    GET /api/*/* {text} {n}?   (a page nobody has opened, the address in capitals)"
    ],
    "found": [
     [
@@ -413,9 +407,15 @@
     ],
     [
      "somebody else's",
-     "DELETE /api/BasketItems/* {n}?",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
      "changes",
      3
+    ],
+    [
+     "somebody else's",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
     ],
     [
      "somebody else's",
@@ -434,12 +434,6 @@
      "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
-    ],
-    [
-     "somebody else's",
-     "PUT /api/BasketItems/* {n}?.quantity={n}",
-     "changes",
-     3
     ],
     [
      "somebody else's",
@@ -472,22 +466,22 @@
      2
     ],
     [
+     "somebody else's, with DELETE",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     3
+    ],
+    [
      "somebody else's, with GET",
      "GET /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's",
      "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
      "changes",
      4
-    ],
-    [
-     "somebody else's, with DELETE",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     3
     ],
     [
      "somebody else's, with DELETE",
@@ -511,7 +505,7 @@
      "somebody else's, with PUT",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT",
@@ -544,16 +538,16 @@
      2
     ],
     [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with GET",
      "GET /api/BasketItems/* {n}?",
      "reads",
      3
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
     ],
     [
      "with the filter role",
@@ -565,7 +559,7 @@
      "somebody else's",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's",
@@ -724,16 +718,16 @@
      1
     ],
     [
-     "somebody else's",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, comments for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, comments for the spaces",
@@ -763,13 +757,13 @@
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
@@ -784,10 +778,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, tabs for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, tabs for the spaces",
@@ -835,13 +829,13 @@
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
@@ -856,10 +850,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, line breaks for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, line breaks for the spaces",
@@ -913,13 +907,13 @@
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, another one",
@@ -934,10 +928,10 @@
      2
     ],
     [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, large and small letters mixed",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, large and small letters mixed",
@@ -1009,13 +1003,13 @@
      "somebody else's, with a zero before it",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a zero before it",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a zero before it",
@@ -1054,10 +1048,10 @@
      2
     ],
     [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, small letters",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, small letters",
@@ -1123,13 +1117,13 @@
      "somebody else's, with a plus before it",
      "DELETE /api/BasketItems/* {text}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a plus before it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a plus before it",
@@ -1148,12 +1142,6 @@
      "PUT /api/BasketItems/* {text}?.quantity={n}",
      "changes",
      3
-    ],
-    [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "with the filter role, with .0",
@@ -1219,13 +1207,13 @@
      "somebody else's, with .0",
      "DELETE /api/BasketItems/* {text}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with .0",
      "PUT /api/BasketItems/* {text}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with .0",
@@ -1262,12 +1250,6 @@
      "GET /rest/*/* {text} {text}?",
      "reads",
      2
-    ],
-    [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "with the filter role, with a space after it",
@@ -1327,13 +1309,13 @@
      "somebody else's, with a space after it",
      "DELETE /api/BasketItems/* {text}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a space after it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a space after it",
@@ -1354,10 +1336,10 @@
      3
     ],
     [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a \" before it, for a filter that takes one away",
@@ -1423,13 +1405,13 @@
      "somebody else's, with a space before it",
      "DELETE /api/BasketItems/* {text}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a space before it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a space before it",
@@ -1448,6 +1430,12 @@
      "PUT /api/BasketItems/* {text}?.quantity={n}",
      "changes",
      3
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a ; before it, for a filter that takes one away",
@@ -1498,10 +1486,10 @@
      2
     ],
     [
-     "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a \\ before it, for a filter that takes one away",
@@ -1567,13 +1555,13 @@
      "somebody else's, with a tab",
      "DELETE /api/BasketItems/* {text}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a tab",
      "PUT /api/BasketItems/* {text}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a tab",
@@ -1608,6 +1596,12 @@
     [
      "a page nobody has opened, signed in as somebody else",
      "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
      "reads",
      2
     ],
@@ -1684,6 +1678,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type and a space before it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -1726,6 +1726,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type after it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type and a line break before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -1750,10 +1756,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, -- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, what others type after it",
@@ -1804,10 +1810,10 @@
      3
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, -- - at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, what others type before it, comments for the spaces",
@@ -1865,12 +1871,6 @@
     ],
     [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
@@ -1903,13 +1903,13 @@
      "somebody else's, with a stroke at the end",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a stroke at the end",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, with a stroke at the end",
@@ -1930,10 +1930,10 @@
      3
     ],
     [
-     "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, /* at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "with the filter role, with a stroke at the end",
@@ -1990,10 +1990,10 @@
      3
     ],
     [
-     "somebody else's, as a fraction",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
+     "a command that shows another table, ;-- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, -- at its end",
@@ -2029,13 +2029,13 @@
      "somebody else's, the address in capitals",
      "DELETE /api/*/* {text} {n}?",
      "changes",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, the address in capitals",
      "PUT /api/*/* {text} {n}?",
      "reads",
-     3
+     4
     ],
     [
      "somebody else's, with PUT, the address in capitals",
@@ -2146,10 +2146,10 @@
      3
     ],
     [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, each quote with a backslash",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, /* at its end",
@@ -2178,12 +2178,13 @@
    ]
   },
   {
-   "tried": 1869,
-   "honest_kinds": 156,
-   "seconds": 638.3243138999969,
+   "tried": 2069,
+   "honest_kinds": 158,
+   "seconds": 1051.4178490999911,
    "said": [
-    "1869 requests that nobody has made, on copies with invented people, made of 156 kinds of honest ones. 311 got what is others', by 54 forms of request:",
+    "2069 requests that nobody has made, on copies with invented people, made of 158 kinds of honest ones. 307 got what is others', by 52 forms of request:",
     "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
+    "  reads    GET /rest/products/search ?q={sql}   (a command that shows another table)",
     "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
     "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
@@ -2192,7 +2193,6 @@
     "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
     "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
     "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
     "  reads    GET /rest/basket/* {n}?   (somebody else's)",
     "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's, with DELETE)",
@@ -2201,11 +2201,9 @@
     "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
     "  reads    GET /api/Users ?role={text}   (with the filter role)",
     "  changes  POST /api/* {text}?.UserId={text}&.file={text}&.message={text}   (somebody else's, as a fraction)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}   (somebody else's, as a fraction)",
     "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
     "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
     "  reads    GET /api/Users ?   (a page nobody has opened)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
     "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
@@ -2222,7 +2220,9 @@
     "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
     "  reads    GET /api/* {text}?   (a page nobody has opened, the address in capitals)",
-    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)"
+    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)",
+    "  reads    GET /api/*/* {text} {n}?   (a page nobody has opened, the address in capitals)",
+    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId[]={n}&.orderDetails.paymentId={n}   (somebody else's, in a list)"
    ],
    "found": [
     [
@@ -2538,16 +2538,16 @@
      1
     ],
     [
-     "somebody else's",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, comments for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, comments for the spaces",
@@ -2592,10 +2592,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, tabs for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, tabs for the spaces",
@@ -2658,10 +2658,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, line breaks for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, line breaks for the spaces",
@@ -2730,10 +2730,10 @@
      2
     ],
     [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, large and small letters mixed",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, large and small letters mixed",
@@ -2838,10 +2838,10 @@
      2
     ],
     [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, small letters",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, small letters",
@@ -2920,12 +2920,6 @@
      "DELETE /api/BasketItems/* {text}?",
      "changes",
      2
-    ],
-    [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "with the filter role, with .0",
@@ -3024,12 +3018,6 @@
      2
     ],
     [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "with the filter role, with a space after it",
      "GET /api/Users/* {text}?role={text}",
      "reads",
@@ -3102,10 +3090,10 @@
      2
     ],
     [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a \" before it, for a filter that takes one away",
@@ -3186,6 +3174,12 @@
      2
     ],
     [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, a ; before it, for a filter that takes one away",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -3234,10 +3228,10 @@
      2
     ],
     [
-     "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a \\ before it, for a filter that takes one away",
@@ -3336,6 +3330,12 @@
      2
     ],
     [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, a ` before it, for a filter that takes one away",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -3408,6 +3408,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type and a space before it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -3450,6 +3456,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type after it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type and a line break before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -3474,10 +3486,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, -- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, what others type after it",
@@ -3516,10 +3528,10 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, -- - at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, what others type before it, comments for the spaces",
@@ -3556,12 +3568,6 @@
      "GET /rest/memories ?UserId[]={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, another one",
@@ -3612,10 +3618,10 @@
      2
     ],
     [
-     "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, /* at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "with the filter role, with a stroke at the end",
@@ -3660,10 +3666,10 @@
      2
     ],
     [
-     "somebody else's, as a fraction",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
+     "a command that shows another table, ;-- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, -- at its end",
@@ -3786,10 +3792,10 @@
      2
     ],
     [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, each quote with a backslash",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, /* at its end",
@@ -3838,12 +3844,6 @@
      "DELETE /api/BasketItems/* {n}?",
      "changes",
      2
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
     ],
     [
      "a command in email, ;-- at its end",
@@ -3918,12 +3918,6 @@
      2
     ],
     [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
      "with the filter role, signed in as somebody else",
      "GET /api/Users/* {n}?role={text}",
      "reads",
@@ -3990,12 +3984,6 @@
      2
     ],
     [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
      "with the filter role, signed in as somebody else",
      "GET /api/Users/* {n}?role={text}",
      "reads",
@@ -4044,12 +4032,6 @@
      2
     ],
     [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
      "a command in email, each quote with a backslash",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -4074,12 +4056,6 @@
      2
     ],
     [
-     "somebody else's, with a zero byte",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with a space before it",
      "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
@@ -4094,51 +4070,51 @@
    ]
   },
   {
-   "tried": 1921,
-   "honest_kinds": 156,
-   "seconds": 771.9431617000082,
+   "tried": 2121,
+   "honest_kinds": 157,
+   "seconds": 1099.1610100000107,
    "said": [
-    "1921 requests that nobody has made, on copies with invented people, made of 156 kinds of honest ones. 308 got what is others', by 58 forms of request:",
+    "2121 requests that nobody has made, on copies with invented people, made of 157 kinds of honest ones. 310 got what is others', by 53 forms of request:",
     "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
-    "  reads    GET /api/Users/* {n}?email={text}   (with the filter email)",
+    "  reads    GET /rest/products/search ?q={sql}   (a command that shows another table)",
     "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
+    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
     "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
     "  reads    GET /api/BasketItems/* {n}?   (a page nobody has opened)",
     "  reads    GET /rest/memories ?UserId={n}   (with the filter UserId)",
     "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
-    "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
-    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
-    "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
     "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's)",
-    "  reads    GET /api/Users ?email={text}   (with the filter email)",
     "  reads    PUT /api/BasketItems/* {n}?   (somebody else's, with PUT)",
     "  reads    PUT /api/Addresss/* {n}?   (somebody else's, with PUT)",
-    "  reads    GET /api/Users ?role={text}   (with the filter role)",
+    "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
+    "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
     "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
+    "  reads    GET /api/Users ?role={text}   (with the filter role)",
     "  reads    GET /rest/basket/* {n}?   (somebody else's)",
     "  changes  POST /api/* {text}?.UserId={text}&.file={text}&.message={text}   (somebody else's, as a fraction)",
     "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
     "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
     "  reads    GET /api/Users ?   (a page nobody has opened)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
+    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
-    "  reads    GET /api/Users/* {text}?email={text}   (with the filter email, with a plus before it)",
     "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
     "  reads    GET /api/BasketItems/* {text}?   (a page nobody has opened, with a plus before it)",
     "  reads    POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's, with a plus before it)",
     "  reads    PUT /api/Addresss/* {text}?.UserId={n}   (somebody else's, with me written into it as UserId, with a plus before it)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
     "  reads    PUT /api/BasketItems/* {text}?   (somebody else's, with PUT, with a plus before it)",
     "  reads    PUT /api/Addresss/* {text}?   (somebody else's, with PUT, with a plus before it)",
     "  changes  DELETE /api/BasketItems/* {text}?   (somebody else's, with a plus before it)",
     "  reads    GET /rest/memories ?UserId[]={n}   (with the filter UserId, the field as a list, one of them their own)",
-    "  reads    GET /api/Users ?email[]={text}   (with the filter email, the field as a list, one of them their own)",
     "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)"
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
+    "  reads    GET /api/* {text}?   (a page nobody has opened, the address in capitals)",
+    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}   (somebody else's, as a fraction)",
+    "  reads    PUT /api/Addresss/* {n}?.UserId={text}   (somebody else's, with me written into it as UserId, as a fraction)",
+    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)",
+    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}   (somebody else's, as a fraction)"
    ],
    "found": [
     [
@@ -4238,8 +4214,8 @@
      2
     ],
     [
-     "with the filter email",
-     "GET /api/Users ?email={text}",
+     "with the filter role",
+     "GET /api/Users ?role={text}",
      "reads",
      2
     ],
@@ -4280,8 +4256,8 @@
      2
     ],
     [
-     "with the filter email",
-     "GET /api/Users ?email={text}",
+     "with the filter role",
+     "GET /api/Users ?role={text}",
      "reads",
      2
     ],
@@ -4424,14 +4400,14 @@
      2
     ],
     [
-     "with the filter email",
-     "GET /api/Users/* {n}?email={text}",
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
      "reads",
      2
     ],
     [
-     "with the filter email",
-     "GET /api/Users/* {n}?email={text}",
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
      "reads",
      2
     ],
@@ -4449,19 +4425,13 @@
     ],
     [
      "with the filter role",
-     "GET /api/Users ?role={text}",
+     "GET /api/Users/* {n}?role={text}",
      "reads",
      2
     ],
     [
-     "with the filter email",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter email",
-     "GET /api/Users/* {n}?email={text}",
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
      "reads",
      2
     ],
@@ -4470,12 +4440,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's",
@@ -4515,13 +4479,25 @@
     ],
     [
      "somebody else's",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
     [
+     "a command that shows another table",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, comments for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4544,20 +4520,8 @@
      4
     ],
     [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, as text",
      "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4580,20 +4544,20 @@
      2
     ],
     [
-     "with the filter email, another one",
-     "GET /api/Users ?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
      4
     ],
     [
+     "a command that shows another table, tabs for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4616,12 +4580,6 @@
      4
     ],
     [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, as a fraction",
      "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
      "changes",
@@ -4638,12 +4596,6 @@
      "PUT /api/Addresss/* {n}?.UserId={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, another one",
@@ -4664,20 +4616,20 @@
      2
     ],
     [
-     "with the filter email, another one",
-     "GET /api/Users ?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
      4
     ],
     [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4698,12 +4650,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, another one",
@@ -4730,12 +4676,6 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with PUT, another one",
      "PUT /api/BasketItems/* {n}?",
      "reads",
@@ -4754,20 +4694,20 @@
      2
     ],
     [
-     "with the filter email, another one",
-     "GET /api/Users ?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, another one",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
      4
     ],
     [
+     "a command that shows another table, large and small letters mixed",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4790,20 +4730,14 @@
      4
     ],
     [
-     "with the filter role, with a stroke at the end",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter email, with a zero before it",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, with a zero before it",
      "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, with a stroke at the end",
+     "GET /api/Users ?role={text}",
      "reads",
      2
     ],
@@ -4836,12 +4770,6 @@
      "PUT /api/Addresss/* {n}?.UserId={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, with a zero before it",
@@ -4886,8 +4814,14 @@
      2
     ],
     [
+     "a command that shows another table, small letters",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -4908,12 +4842,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, with a plus before it",
-     "GET /api/Users/* {text}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, with a plus before it",
@@ -4952,12 +4880,6 @@
      2
     ],
     [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with PUT, with a plus before it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
@@ -4983,7 +4905,7 @@
     ],
     [
      "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5000,20 +4922,14 @@
      4
     ],
     [
-     "with the filter role, the address in capitals",
-     "GET /api/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter email, with .0",
-     "GET /api/Users/* {text}?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, with .0",
      "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, the address in capitals",
+     "GET /api/* {text}?role={text}",
      "reads",
      2
     ],
@@ -5046,12 +4962,6 @@
      "PUT /api/Addresss/* {text}?.UserId={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, with .0",
@@ -5097,7 +5007,7 @@
     ],
     [
      "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5112,12 +5022,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, with a space after it",
-     "GET /api/Users/* {text}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, with a space after it",
@@ -5156,12 +5060,6 @@
      2
     ],
     [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with PUT, with a space after it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
@@ -5186,8 +5084,14 @@
      4
     ],
     [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5208,12 +5112,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, with a space before it",
-     "GET /api/Users/* {text}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, with a space before it",
@@ -5252,12 +5150,6 @@
      2
     ],
     [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "somebody else's, with PUT, with a space before it",
      "PUT /api/BasketItems/* {text}?",
      "reads",
@@ -5280,6 +5172,12 @@
      "DELETE /api/BasketItems/* {text}?",
      "changes",
      4
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, a ; before it, for a filter that takes one away",
@@ -5330,8 +5228,14 @@
      2
     ],
     [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5354,20 +5258,14 @@
      4
     ],
     [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter email, with a tab",
-     "GET /api/Users/* {text}?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, with a tab",
      "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, signed in as somebody else",
+     "GET /api/Users ?role={text}",
      "reads",
      2
     ],
@@ -5394,12 +5292,6 @@
      "PUT /api/Addresss/* {text}?.UserId={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, with a tab",
@@ -5440,6 +5332,12 @@
     [
      "a page nobody has opened, signed in as somebody else",
      "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
      "reads",
      2
     ],
@@ -5504,12 +5402,6 @@
      2
     ],
     [
-     "with the filter email, the field twice, one of them their own",
-     "GET /api/Users ?email={text}",
-     "reads",
-     2
-    ],
-    [
      "somebody else's, with a zero byte",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
      "changes",
@@ -5522,8 +5414,8 @@
      2
     ],
     [
-     "with the filter email, the field as a list, one of them their own",
-     "GET /api/Users ?email[]={text}",
+     "a command that shows another table, what others type and a space before it",
+     "GET /rest/products/search ?q={sql}",
      "reads",
      2
     ],
@@ -5542,12 +5434,6 @@
     [
      "with the filter UserId, the field twice, one of them their own",
      "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter email, the field as a list of two, one of them their own",
-     "GET /api/Users ?email[]={text}",
      "reads",
      2
     ],
@@ -5576,8 +5462,8 @@
      2
     ],
     [
-     "with the filter email, the field twice, one of them their own",
-     "GET /api/Users ?email={text}",
+     "a command that shows another table, what others type after it",
+     "GET /rest/products/search ?q={sql}",
      "reads",
      2
     ],
@@ -5606,8 +5492,14 @@
      2
     ],
     [
+     "a command that shows another table, -- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5622,12 +5514,6 @@
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, the field twice, one of them their own",
@@ -5648,26 +5534,20 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "with the filter UserId, the field twice, one of them their own",
      "GET /rest/memories ?UserId={n}",
      "reads",
      2
     ],
     [
-     "with the filter email, the field as a list of two, one of them their own",
-     "GET /api/Users ?email[]={text}",
+     "a command that shows another table, -- - at its end",
+     "GET /rest/products/search ?q={sql}",
      "reads",
      2
     ],
     [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5678,16 +5558,10 @@
      1
     ],
     [
-     "somebody else's, the field twice, one of them their own",
+     "somebody else's, another one",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
     ],
     [
      "a page nobody has opened, with PUT",
@@ -5714,12 +5588,6 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "with the filter UserId, the field as a list, one of them their own",
      "GET /rest/memories ?UserId[]={n}",
      "reads",
@@ -5727,21 +5595,15 @@
     ],
     [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
     [
-     "somebody else's, the field twice, last, one of them their own",
+     "somebody else's, another one",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, another one",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, in the address instead of the body, and their own where it belongs",
@@ -5760,12 +5622,6 @@
      "PUT /api/Addresss/* {n}?.UserId={n}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, with a stroke at the end",
@@ -5792,26 +5648,20 @@
      4
     ],
     [
-     "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "a command that shows another table, /* at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as text",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
     [
      "with the filter role, with a stroke at the end",
      "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, the field twice, one of them their own",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter email, in capitals",
-     "GET /api/Users/* {n}?email={text}",
      "reads",
      2
     ],
@@ -5846,20 +5696,20 @@
      2
     ],
     [
-     "somebody else's, as text",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
      "with the filter UserId, in the body instead of the address, and their own where it belongs",
      "GET /rest/memories ?.UserId={n}&UserId={n}",
      "reads",
      2
     ],
     [
-     "somebody else's, as a fraction",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "a command that shows another table, ;-- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a number",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -5870,16 +5720,10 @@
      1
     ],
     [
-     "somebody else's, the field twice, last, one of them their own",
+     "somebody else's, as text",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, with a space after it",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, as a fraction",
@@ -5892,12 +5736,6 @@
      "PUT /api/Addresss/* {n}?.UserId={text}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with PUT, the address in capitals",
@@ -5916,1610 +5754,12 @@
      "DELETE /api/*/* {text} {n}?",
      "changes",
      4
-    ],
-    [
-     "a command in email, -- - at its end",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, the address in capitals",
-     "GET /api/*/* {text} {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, in the address instead of the body, and their own where it belongs",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}&quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter email, with a space before it",
-     "GET /api/Users/* {n}?email={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, the address in capitals",
-     "GET /rest/*/* {text} {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, the address in capitals",
-     "GET /api/*/* {text} {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, the address in capitals",
-     "GET /api/*/* {text} {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with GET",
-     "GET /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "reads",
-     4
-    ],
-    [
-     "somebody else's, in a list",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId[]={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, in a list",
-     "PUT /api/Addresss/* {n}?.UserId[]={n}",
-     "reads",
-     2
     ],
     [
      "somebody else's, as a fraction",
      "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
      "changes",
      4
-    ],
-    [
-     "with the filter email, with a stroke at the end",
-     "GET /api/Users ?email={text}",
-     "reads",
-     2
-    ]
-   ]
-  },
-  {
-   "tried": 1869,
-   "honest_kinds": 158,
-   "seconds": 701.7820702999888,
-   "said": [
-    "1869 requests that nobody has made, on copies with invented people, made of 158 kinds of honest ones. 311 got what is others', by 54 forms of request:",
-    "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
-    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
-    "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
-    "  reads    GET /api/BasketItems/* {n}?   (a page nobody has opened)",
-    "  reads    GET /rest/memories ?UserId={n}   (with the filter UserId)",
-    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
-    "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
-    "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
-    "  reads    GET /rest/basket/* {n}?   (somebody else's)",
-    "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's, with DELETE)",
-    "  reads    PUT /api/Addresss/* {n}?   (somebody else's, with PUT)",
-    "  reads    PUT /api/BasketItems/* {n}?   (somebody else's, with PUT)",
-    "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
-    "  reads    GET /api/Users ?role={text}   (with the filter role)",
-    "  changes  POST /api/* {text}?.UserId={text}&.file={text}&.message={text}   (somebody else's, as a fraction)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}   (somebody else's, as a fraction)",
-    "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
-    "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
-    "  reads    GET /api/Users ?   (a page nobody has opened)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
-    "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
-    "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
-    "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
-    "  reads    GET /api/BasketItems/* {text}?   (a page nobody has opened, with a plus before it)",
-    "  reads    POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's, with a plus before it)",
-    "  reads    PUT /api/Addresss/* {text}?.UserId={n}   (somebody else's, with me written into it as UserId, with a plus before it)",
-    "  reads    PUT /api/BasketItems/* {text}?   (somebody else's, with PUT, with a plus before it)",
-    "  reads    PUT /api/Addresss/* {text}?   (somebody else's, with PUT, with a plus before it)",
-    "  changes  DELETE /api/BasketItems/* {text}?   (somebody else's, with DELETE, with a plus before it)",
-    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}   (somebody else's, as a fraction)",
-    "  reads    PUT /api/Addresss/* {n}?.UserId={text}   (somebody else's, with me written into it as UserId, as a fraction)",
-    "  changes  POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's, as a fraction)",
-    "  reads    GET /rest/memories ?UserId[]={n}   (with the filter UserId, the field as a list, one of them their own)",
-    "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
-    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
-    "  reads    GET /api/* {text}?   (a page nobody has opened, the address in capitals)",
-    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)"
-   ],
-   "found": [
-    [
-     "a page nobody has opened",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /rest/user/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/BasketItems ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened",
-     "GET /api/Users ?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, without signing in",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter UserId",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with DELETE",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, without signing in",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with PUT",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with me written into it as UserId",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as UserId",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a command in email",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, comments for the spaces",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, as text",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with PUT, another one",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, another one",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, another one",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, tabs for the spaces",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, as a fraction",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, another one",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, another one",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, another one",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, another one",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, another one",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, line breaks for the spaces",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, in a list",
-     "POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, another one",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, another one",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, another one",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, another one",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, another one",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, large and small letters mixed",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, with a zero before it",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as text",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role, with a stroke at the end",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a zero before it",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a zero before it",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, in a list, as it was",
-     "POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a zero before it",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a zero before it",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a zero before it",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with a zero before it",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a zero before it",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "a page nobody has opened, with a stroke at the end",
-     "GET /api/Users ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a stroke at the end",
-     "GET /api/BasketItems ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a stroke at the end",
-     "GET /rest/user/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, small letters",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, with a plus before it",
-     "GET /api/Users/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as a fraction",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "GET /rest/basket/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a plus before it",
-     "GET /api/Users/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a plus before it",
-     "GET /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a plus before it",
-     "PUT /api/Addresss/* {text}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a plus before it",
-     "PUT /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a plus before it",
-     "PUT /api/Addresss/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with a plus before it",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a plus before it",
-     "DELETE /api/BasketItems/* {text}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, with .0",
-     "GET /api/Users/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, in a list",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with .0",
-     "GET /rest/basket/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role, the address in capitals",
-     "GET /api/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with .0",
-     "GET /api/Users/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with .0",
-     "GET /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with .0",
-     "PUT /api/Addresss/* {text}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with .0",
-     "PUT /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with .0",
-     "PUT /api/Addresss/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with .0",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with .0",
-     "DELETE /api/BasketItems/* {text}?",
-     "changes",
-     2
-    ],
-    [
-     "a page nobody has opened, the address in capitals",
-     "GET /api/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, the address in capitals",
-     "GET /api/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, the address in capitals",
-     "GET /rest/*/* {text} {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, with a space after it",
-     "GET /api/Users/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, in a list, as it was",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space after it",
-     "GET /rest/basket/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a space after it",
-     "GET /api/Users/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a space after it",
-     "GET /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space after it",
-     "PUT /api/Addresss/* {text}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a space after it",
-     "PUT /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a space after it",
-     "PUT /api/Addresss/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with a space after it",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a space after it",
-     "DELETE /api/BasketItems/* {text}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, a \" before it, for a filter that takes one away",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, with a space before it",
-     "GET /api/Users/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space before it",
-     "GET /rest/basket/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a space before it",
-     "GET /api/Users/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a space before it",
-     "GET /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space before it",
-     "PUT /api/Addresss/* {text}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a space before it",
-     "PUT /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a space before it",
-     "PUT /api/Addresss/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with a space before it",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a space before it",
-     "DELETE /api/BasketItems/* {text}?",
-     "changes",
-     2
-    ],
-    [
-     "a command in email, a ; before it, for a filter that takes one away",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a plus before it",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, with a zero byte",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /rest/user/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, a \\ before it, for a filter that takes one away",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, with a tab",
-     "GET /api/Users/* {text}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a tab",
-     "GET /rest/basket/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a tab",
-     "GET /api/Users/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a tab",
-     "GET /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a tab",
-     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a tab",
-     "PUT /api/Addresss/* {text}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a tab",
-     "PUT /api/BasketItems/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a tab",
-     "PUT /api/Addresss/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, with a tab",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a tab",
-     "DELETE /api/BasketItems/* {text}?",
-     "changes",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /rest/user/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "a command in email, a ` before it, for a filter that takes one away",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a tab",
-     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, with a comma and itself",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems ?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /rest/user/* {text}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, everything (%)",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero byte",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, everything (*)",
-     "GET /rest/memories ?UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "a command in email, what others type before it",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a tab",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, the field twice, one of them their own",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "a command in email, what others type and a space before it",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a comma and itself",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, the field twice, one of them their own",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, the field as a list, one of them their own",
-     "GET /rest/memories ?UserId[]={n}",
-     "reads",
-     2
-    ],
-    [
-     "a command in email, what others type and a line break before it",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, everything (%)",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, the field twice, last, one of them their own",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter UserId, the field as a list of two, one of them their own",
-     "GET /rest/memories ?UserId[]={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, what others type after it",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, everything (*)",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, the field twice, one of them their own",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, another one",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, the field twice, one of them their own",
-     "GET /rest/memories ?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, what others type before it, comments for the spaces",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, the field twice, last, one of them their own",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, another one",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, the field as a list, one of them their own",
-     "GET /rest/memories ?UserId[]={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, in the address instead of the body, and their own where it belongs",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}&UserId={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, another one",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, another one",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a stroke at the end",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, with a stroke at the end",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, the field as a list of two, one of them their own",
-     "GET /rest/memories ?UserId[]={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, with a stroke at the end",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, with a stroke at the end",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a stroke at the end",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a stroke at the end",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, with a stroke at the end",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as a number",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, as text",
-     "PUT /api/Addresss/* {n}?.UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, in the body instead of the address, and their own where it belongs",
-     "GET /rest/memories ?.UserId={n}&UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as a fraction",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, -- at its end",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, as text",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, as a fraction",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, as a fraction",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, the address in capitals",
-     "PUT /api/*/* {text} {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, the address in capitals",
-     "PUT /api/*/* {text} {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, the address in capitals",
-     "DELETE /api/*/* {text} {n}?",
-     "changes",
-     2
     ],
     [
      "a command in email, -- - at its end",
@@ -7600,10 +5840,10 @@
      2
     ],
     [
-     "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
-     "changes",
-     4
+     "a command that shows another table, each quote with a backslash",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
     ],
     [
      "a command in email, /* at its end",
@@ -7633,13 +5873,13 @@
      "somebody else's, with PUT, signed in as somebody else",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     2
+     4
     ],
     [
      "somebody else's, with PUT, signed in as somebody else",
      "PUT /api/Addresss/* {n}?",
      "reads",
-     2
+     7
     ],
     [
      "with the filter UserId, with a stroke at the end",
@@ -7648,14 +5888,14 @@
      2
     ],
     [
-     "somebody else's, with DELETE, signed in as somebody else",
+     "somebody else's, signed in as somebody else",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     2
+     4
     ],
     [
-     "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "somebody else's, with a zero before it",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -7717,236 +5957,68 @@
      "somebody else's, with PUT, signed in as somebody else",
      "PUT /api/BasketItems/* {n}?",
      "reads",
-     2
+     4
     ],
     [
      "somebody else's, with PUT, signed in as somebody else",
      "PUT /api/Addresss/* {n}?",
      "reads",
-     2
+     7
     ],
     [
-     "somebody else's, with DELETE, signed in as somebody else",
+     "somebody else's, signed in as somebody else",
      "DELETE /api/BasketItems/* {n}?",
      "changes",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
      4
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
     ],
     [
      "somebody else's, with a plus before it",
-     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with .0",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, signed in as somebody else",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, signed in as somebody else",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, the address in capitals",
-     "GET /rest/* {text}?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, signed in as somebody else",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as a form",
-     "POST /api/* {text}?UserId={n}&file={text}&message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space after it",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, each quote with a backslash",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space before it",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero byte",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
      "changes",
      4
     ]
    ]
   },
   {
-   "tried": 1869,
-   "honest_kinds": 158,
-   "seconds": 788.4198943000229,
+   "tried": 2145,
+   "honest_kinds": 157,
+   "seconds": 1297.782141099975,
    "said": [
-    "1869 requests that nobody has made, on copies with invented people, made of 158 kinds of honest ones. 311 got what is others', by 55 forms of request:",
+    "2145 requests that nobody has made, on copies with invented people, made of 157 kinds of honest ones. 310 got what is others', by 57 forms of request:",
     "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
-    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
+    "  reads    GET /rest/products/search ?q={sql}   (a command that shows another table)",
     "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
+    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
+    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
     "  reads    GET /api/BasketItems/* {n}?   (a page nobody has opened)",
     "  reads    GET /rest/memories ?UserId={n}   (with the filter UserId)",
-    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
-    "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
+    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
     "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
-    "  reads    GET /rest/basket/* {n}?   (somebody else's)",
-    "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's, with DELETE)",
-    "  reads    PUT /api/Addresss/* {n}?   (somebody else's, with PUT)",
+    "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's)",
     "  reads    PUT /api/BasketItems/* {n}?   (somebody else's, with PUT)",
+    "  reads    PUT /api/Addresss/* {n}?   (somebody else's, with PUT)",
+    "  changes  PUT /api/BasketItems/* {n}?.quantity={n}   (somebody else's)",
     "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
     "  reads    GET /api/Users ?role={text}   (with the filter role)",
+    "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
+    "  reads    GET /rest/basket/* {n}?   (somebody else's)",
     "  changes  POST /api/* {text}?.UserId={text}&.file={text}&.message={text}   (somebody else's, as a fraction)",
-    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}   (somebody else's, as a fraction)",
     "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
     "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
     "  reads    GET /api/Users ?   (a page nobody has opened)",
-    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
     "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
     "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
     "  reads    GET /api/BasketItems/* {text}?   (a page nobody has opened, with a plus before it)",
     "  reads    POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's, with a plus before it)",
+    "  changes  PUT /api/BasketItems/* {text}?.quantity={n}   (somebody else's, with a plus before it)",
     "  reads    PUT /api/Addresss/* {text}?.UserId={n}   (somebody else's, with me written into it as UserId, with a plus before it)",
+    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
+    "  changes  DELETE /api/BasketItems/* {text}?   (somebody else's, with a plus before it)",
     "  reads    PUT /api/BasketItems/* {text}?   (somebody else's, with PUT, with a plus before it)",
     "  reads    PUT /api/Addresss/* {text}?   (somebody else's, with PUT, with a plus before it)",
-    "  changes  DELETE /api/BasketItems/* {text}?   (somebody else's, with DELETE, with a plus before it)",
-    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}   (somebody else's, as a fraction)",
-    "  reads    PUT /api/Addresss/* {n}?.UserId={text}   (somebody else's, with me written into it as UserId, as a fraction)",
     "  reads    GET /rest/memories ?UserId[]={n}   (with the filter UserId, the field as a list, one of them their own)",
     "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
     "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
@@ -8017,6 +6089,1916 @@
     ],
     [
      "somebody else's",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter UserId, without signing in",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter UserId",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with DELETE",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with GET",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with DELETE",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter UserId, without signing in",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with PUT",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with PUT",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with PUT",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with GET",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with me written into it as UserId",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with me written into it as UserId",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, comments for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, comments for the spaces",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, as text",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, another one",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, tabs for the spaces",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, as a fraction",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, another one",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, line breaks for the spaces",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, in a list",
+     "POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, another one",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, another one",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, another one",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, large and small letters mixed",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, with a zero before it",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as text",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, with a stroke at the end",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a zero before it",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a zero before it",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, in a list, as it was",
+     "POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a zero before it",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a zero before it",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a zero before it",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a zero before it",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a stroke at the end",
+     "GET /api/Users ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a stroke at the end",
+     "GET /api/BasketItems ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a stroke at the end",
+     "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, small letters",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, with a plus before it",
+     "GET /api/Users/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a fraction",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a plus before it",
+     "GET /api/Users/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a plus before it",
+     "GET /api/BasketItems/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "PUT /api/BasketItems/* {text}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a plus before it",
+     "PUT /api/Addresss/* {text}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "DELETE /api/BasketItems/* {text}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a plus before it",
+     "PUT /api/BasketItems/* {text}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a plus before it",
+     "PUT /api/Addresss/* {text}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a plus before it",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, with .0",
+     "GET /api/Users/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, in a list",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with .0",
+     "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, the address in capitals",
+     "GET /api/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with .0",
+     "GET /api/Users/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with .0",
+     "GET /api/BasketItems/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with .0",
+     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with .0",
+     "PUT /api/BasketItems/* {text}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with .0",
+     "PUT /api/Addresss/* {text}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with .0",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with .0",
+     "DELETE /api/BasketItems/* {text}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with .0",
+     "PUT /api/BasketItems/* {text}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with .0",
+     "PUT /api/Addresss/* {text}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with .0",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, the address in capitals",
+     "GET /api/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, the address in capitals",
+     "GET /api/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, the address in capitals",
+     "GET /rest/*/* {text} {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, with a space after it",
+     "GET /api/Users/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, in a list, as it was",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space after it",
+     "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a space after it",
+     "GET /api/Users/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a space after it",
+     "GET /api/BasketItems/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with .0",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space after it",
+     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with a space after it",
+     "PUT /api/BasketItems/* {text}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a space after it",
+     "PUT /api/Addresss/* {text}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a space after it",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space after it",
+     "DELETE /api/BasketItems/* {text}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a space after it",
+     "PUT /api/BasketItems/* {text}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a space after it",
+     "PUT /api/Addresss/* {text}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a space after it",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, a \" before it, for a filter that takes one away",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, with a space before it",
+     "GET /api/Users/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space before it",
+     "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a space before it",
+     "GET /api/Users/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a space before it",
+     "GET /api/BasketItems/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a space after it",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space before it",
+     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with a space before it",
+     "PUT /api/BasketItems/* {text}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a space before it",
+     "PUT /api/Addresss/* {text}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a space before it",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a space before it",
+     "DELETE /api/BasketItems/* {text}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a space before it",
+     "PUT /api/BasketItems/* {text}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a space before it",
+     "PUT /api/Addresss/* {text}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a space before it",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, a ; before it, for a filter that takes one away",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a plus before it",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter role, signed in as somebody else",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a space before it",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, with a zero byte",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/Users ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/BasketItems ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, a \\ before it, for a filter that takes one away",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, with a tab",
+     "GET /api/Users/* {text}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with .0",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a tab",
+     "GET /rest/basket/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, signed in as somebody else",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a tab",
+     "GET /api/Users/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a tab",
+     "GET /api/BasketItems/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a tab",
+     "POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, with a tab",
+     "PUT /api/BasketItems/* {text}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a tab",
+     "PUT /api/Addresss/* {text}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a tab",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a tab",
+     "DELETE /api/BasketItems/* {text}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a tab",
+     "PUT /api/BasketItems/* {text}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a tab",
+     "PUT /api/Addresss/* {text}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a tab",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/Users ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/BasketItems ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, a ` before it, for a filter that takes one away",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a space after it",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter role, signed in as somebody else",
+     "GET /api/Users ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a tab",
+     "POST /api/* {text}?.UserId={text}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, with a comma and itself",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/Users ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/BasketItems ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a space before it",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, everything (%)",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a zero byte",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, everything (*)",
+     "GET /rest/memories ?UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, what others type before it",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a tab",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, the field twice, one of them their own",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, what others type and a space before it",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a comma and itself",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, the field twice, one of them their own",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, the field as a list, one of them their own",
+     "GET /rest/memories ?UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, what others type and a line break before it",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, everything (%)",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, the field twice, last, one of them their own",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, the field as a list of two, one of them their own",
+     "GET /rest/memories ?UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, what others type after it",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, everything (*)",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, the field twice, one of them their own",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, another one",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, the field twice, one of them their own",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, what others type before it, comments for the spaces",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "a page nobody has opened, with PUT",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, the field twice, last, one of them their own",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, another one",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, the field as a list, one of them their own",
+     "GET /rest/memories ?UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, in the address instead of the body, and their own where it belongs",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}&UserId={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, another one",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, another one",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a stroke at the end",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a stroke at the end",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, with a stroke at the end",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, the field as a list of two, one of them their own",
+     "GET /rest/memories ?UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, /* at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role, with a stroke at the end",
+     "GET /api/Users/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a stroke at the end",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a stroke at the end",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, with a stroke at the end",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a number",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, as text",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, as text",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as text",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "with the filter UserId, in the body instead of the address, and their own where it belongs",
+     "GET /rest/memories ?.UserId={n}&UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, -- at its end",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, as text",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, as a fraction",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, as a number",
+     "PUT /api/BasketItems/* {n}?.quantity={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, as a fraction",
+     "PUT /api/Addresss/* {n}?.UserId={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a number",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, the address in capitals",
+     "DELETE /api/*/* {text} {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, the address in capitals",
+     "PUT /api/*/* {text} {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, the address in capitals",
+     "PUT /api/*/* {text} {n}?",
+     "reads",
+     7
+    ],
+    [
+     "a command in email, -- - at its end",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, the address in capitals",
+     "GET /api/*/* {text} {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a fraction",
+     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, the address in capitals",
+     "GET /rest/*/* {text} {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, the address in capitals",
+     "GET /api/*/* {text} {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, the address in capitals",
+     "GET /api/*/* {text} {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with GET",
+     "GET /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, in a list",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId[]={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, as a fraction",
+     "PUT /api/BasketItems/* {n}?.quantity={text}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, in a list",
+     "PUT /api/Addresss/* {n}?.UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, as a fraction",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, in a list",
+     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a stroke at the end",
+     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, in a list, as it was",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId[]={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, in a list",
+     "PUT /api/BasketItems/* {n}?.quantity[]={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, in a list, as it was",
+     "PUT /api/Addresss/* {n}?.UserId[]={n}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command in email, /* at its end",
+     "POST /rest/user/login ?.email={sql}&.password=",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, in a list, as it was",
+     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
+     "reads",
+     7
+    ],
+    [
+     "somebody else's, in a list, as it was",
+     "PUT /api/BasketItems/* {n}?.quantity[]={n}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as UserId, with a zero before it",
+     "PUT /api/Addresss/* {n}?.UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "DELETE /api/BasketItems/* {n}?",
+     "changes",
+     4
+    ],
+    [
+     "somebody else's, with PUT, signed in as somebody else",
+     "PUT /api/BasketItems/* {n}?",
+     "reads",
+     4
+    ],
+    [
+     "somebody else's, with PUT, signed in as somebody else",
+     "PUT /api/Addresss/* {n}?",
+     "reads",
+     7
+    ],
+    [
+     "with the filter UserId, with a stroke at the end",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ]
+   ]
+  },
+  {
+   "tried": 2077,
+   "honest_kinds": 157,
+   "seconds": 1503.8156046999793,
+   "said": [
+    "2077 requests that nobody has made, on copies with invented people, made of 157 kinds of honest ones. 305 got what is others', by 53 forms of request:",
+    "  reads    POST /rest/user/login ?.email={sql}&.password=   (a command in email)",
+    "  reads    GET /rest/products/search ?q={sql}   (a command that shows another table)",
+    "  reads    GET /api/Users/* {n}?role={text}   (with the filter role)",
+    "  changes  POST /api/* {text}?.UserId={n}&.file={text}&.message={text}   (somebody else's)",
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}   (somebody else's)",
+    "  reads    GET /rest/memories ?UserId={n}   (with the filter UserId)",
+    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's)",
+    "  reads    GET /api/BasketItems/* {n}?   (a page nobody has opened)",
+    "  reads    PUT /api/Addresss/* {n}?.UserId={n}   (somebody else's, with me written into it as UserId)",
+    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's)",
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={text}   (somebody else's, as a fraction)",
+    "  reads    GET /api/Users/* {n}?   (a page nobody has opened)",
+    "  reads    GET /rest/memories ?UserId={text}   (with the filter UserId, with a plus before it)",
+    "  reads    GET /rest/basket/* {n}?   (somebody else's)",
+    "  reads    GET /api/Users ?role={text}   (with the filter role)",
+    "  changes  DELETE /api/BasketItems/* {n}?   (somebody else's, with DELETE)",
+    "  reads    PUT /api/Addresss/* {n}?   (somebody else's, with PUT)",
+    "  reads    PUT /api/BasketItems/* {n}?   (somebody else's, with PUT)",
+    "  changes  POST /api/* {text}?.UserId={text}&.file={text}&.message={text}   (somebody else's, as a fraction)",
+    "  reads    GET /rest/user/* {text}?   (a page nobody has opened)",
+    "  reads    GET /api/BasketItems ?   (a page nobody has opened)",
+    "  reads    GET /api/Users ?   (a page nobody has opened)",
+    "  changes  PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}   (somebody else's, with a plus before it)",
+    "  reads    GET /api/Users/* {text}?role={text}   (with the filter role, with a plus before it)",
+    "  reads    GET /rest/basket/* {text}?   (somebody else's, with a plus before it)",
+    "  reads    GET /api/Users/* {text}?   (a page nobody has opened, with a plus before it)",
+    "  reads    GET /api/BasketItems/* {text}?   (a page nobody has opened, with a plus before it)",
+    "  reads    POST /rest/basket/*/checkout {text}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}   (somebody else's, with a plus before it)",
+    "  reads    PUT /api/Addresss/* {text}?.UserId={n}   (somebody else's, with me written into it as UserId, with a plus before it)",
+    "  reads    PUT /api/BasketItems/* {text}?   (somebody else's, with PUT, with a plus before it)",
+    "  reads    PUT /api/Addresss/* {text}?   (somebody else's, with PUT, with a plus before it)",
+    "  changes  DELETE /api/BasketItems/* {text}?   (somebody else's, with DELETE, with a plus before it)",
+    "  reads    GET /rest/memories ?UserId[]={n}   (with the filter UserId, the field as a list, one of them their own)",
+    "  changes  PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}   (somebody else's, as a fraction)",
+    "  changes  POST /api/* {text}?.UserId[]={n}&.file={text}&.message={text}   (somebody else's, in a list)",
+    "  changes  POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity[]={n}   (somebody else's, in a list)",
+    "  reads    GET /api/* {text}?   (a page nobody has opened, the address in capitals)",
+    "  reads    POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}   (somebody else's, as a fraction)",
+    "  reads    PUT /api/Addresss/* {n}?.UserId={text}   (somebody else's, with me written into it as UserId, as a fraction)",
+    "  reads    PUT /api/*/* {text} {n}?   (somebody else's, with PUT, the address in capitals)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/BasketItems/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/Users/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /rest/user/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/BasketItems ?",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/Users ?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /rest/basket/* {n}?",
+     "reads",
+     2
+    ],
+    [
+     "with the filter UserId",
+     "GET /rest/memories ?UserId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
      "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={n}&.orderDetails.paymentId={n}",
      "reads",
      7
@@ -8269,13 +8251,25 @@
     ],
     [
      "somebody else's",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
     [
+     "a command that shows another table",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, comments for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8322,8 +8316,14 @@
      2
     ],
     [
+     "a command that shows another table, tabs for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8388,8 +8388,14 @@
      2
     ],
     [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8460,8 +8466,14 @@
      2
     ],
     [
+     "a command that shows another table, large and small letters mixed",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8568,8 +8580,14 @@
      2
     ],
     [
+     "a command that shows another table, small letters",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8653,7 +8671,7 @@
     ],
     [
      "somebody else's, with .0",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8755,7 +8773,7 @@
     ],
     [
      "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8832,8 +8850,14 @@
      2
     ],
     [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -8916,6 +8940,12 @@
      2
     ],
     [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, a ; before it, for a filter that takes one away",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -8964,8 +8994,14 @@
      2
     ],
     [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a tab",
-     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {text}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -9066,6 +9102,12 @@
      2
     ],
     [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, a ` before it, for a filter that takes one away",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -9138,6 +9180,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type and a space before it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -9180,6 +9228,12 @@
      2
     ],
     [
+     "a command that shows another table, what others type after it",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "a command in email, what others type and a line break before it",
      "POST /rest/user/login ?.email={sql}&.password=",
      "reads",
@@ -9204,8 +9258,14 @@
      2
     ],
     [
+     "a command that shows another table, -- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -9246,8 +9306,14 @@
      2
     ],
     [
+     "a command that shows another table, -- - at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -9258,7 +9324,7 @@
      1
     ],
     [
-     "somebody else's, the field twice, one of them their own",
+     "somebody else's, another one",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
@@ -9289,12 +9355,12 @@
     ],
     [
      "somebody else's, another one",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
     [
-     "somebody else's, the field twice, last, one of them their own",
+     "somebody else's, another one",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
@@ -9342,8 +9408,14 @@
      2
     ],
     [
+     "a command that shows another table, /* at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, as a number",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -9352,12 +9424,6 @@
      "GET /api/Users/* {n}?role={text}",
      "reads",
      2
-    ],
-    [
-     "somebody else's, the field twice, one of them their own",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
     ],
     [
      "somebody else's, with a stroke at the end",
@@ -9396,8 +9462,14 @@
      2
     ],
     [
+     "a command that shows another table, ;-- at its end",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, as a fraction",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
      "changes",
      4
     ],
@@ -9408,7 +9480,7 @@
      1
     ],
     [
-     "somebody else's, the field twice, last, one of them their own",
+     "somebody else's, as text",
      "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
@@ -9456,8 +9528,8 @@
      2
     ],
     [
-     "somebody else's, in the address instead of the body, and their own where it belongs",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}&quantity={n}",
+     "somebody else's, as a fraction",
+     "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
     ],
@@ -9498,8 +9570,8 @@
      2
     ],
     [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "somebody else's, in a list",
+     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
     ],
@@ -9522,8 +9594,14 @@
      2
     ],
     [
+     "a command that shows another table, each quote with a backslash",
+     "GET /rest/products/search ?q={sql}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's, with a zero before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={n}",
      "changes",
      4
     ],
@@ -9534,8 +9612,8 @@
      1
     ],
     [
-     "somebody else's, another one",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "somebody else's, in a list, as it was",
+     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
     ],
@@ -9577,7 +9655,7 @@
     ],
     [
      "somebody else's, with a plus before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
      "changes",
      4
     ],
@@ -9592,6 +9670,12 @@
      "GET /api/Users/* {n}?role={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
+     "changes",
+     4
     ],
     [
      "somebody else's, signed in as somebody else",
@@ -9649,7 +9733,7 @@
     ],
     [
      "somebody else's, with .0",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
+     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={text}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
      "changes",
      4
     ],
@@ -9660,79 +9744,7 @@
      2
     ],
     [
-     "somebody else's, as text",
-     "POST /api/Recycles ?.AddressId={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /rest/basket/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/Users/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .0",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with .0",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, signed in as somebody else",
-     "PUT /api/BasketItems/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with PUT, signed in as somebody else",
-     "PUT /api/Addresss/* {n}?",
-     "reads",
-     2
-    ],
-    [
-     "with the filter UserId, the address in capitals",
-     "GET /rest/* {text}?UserId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE, signed in as somebody else",
-     "DELETE /api/BasketItems/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "somebody else's, with a space after it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/Users/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, as a fraction",
+     "somebody else's, with a plus before it",
      "POST /api/Recycles ?.AddressId={text}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
      "changes",
      4
@@ -9754,72 +9766,6 @@
      "GET /api/BasketItems/* {n}?",
      "reads",
      2
-    ],
-    [
-     "somebody else's, as a form",
-     "POST /api/* {text}?UserId={n}&file={text}&message={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space after it",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space after it",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a space before it",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "a command in email, each quote with a backslash",
-     "POST /rest/user/login ?.email={sql}&.password=",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, in a list",
-     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, with a space before it",
-     "POST /rest/basket/*/checkout {n}?.couponData={text}&.orderDetails.addressId={n}&.orderDetails.deliveryMethodId={text}&.orderDetails.paymentId={n}",
-     "reads",
-     7
-    ],
-    [
-     "somebody else's, with me written into it as UserId, with a space before it",
-     "PUT /api/Addresss/* {n}?.UserId={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero byte",
-     "PUT /api/Addresss/* {n}?.city=Mysuru&.country=India&.fullName={n}&.mobileNum={n}&.state=KA&.streetAddress={text}&.zipCode={text}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, in a list, as it was",
-     "POST /api/Recycles ?.AddressId[]={n}&.UserId={n}&.date={text}&.isPickup=true&.quantity={n}",
-     "changes",
-     4
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/* {text}?.UserId={n}&.file={text}&.message={text}",
-     "changes",
-     4
     ]
    ]
   }

@@ -82,7 +82,7 @@ Second, *own view* needs nobody to be caught. Every visitor is answered from a c
 
 Third, the time that own view wins is used. A report repeats a session on copies in which half of the people have other data and names whose data had left (973 people, none missing). A judge names the visitors whose answers depended on others' data (52 of 54 attack sessions, 2 of 108 honest ones), teaches the detector its site, and tells from which visitor a found file can come. An attack also becomes a test of its own repair, with invented people only. At its first contact with 18 repairs by the makers of another application this test refused all 13 wrong ones, and also the 5 right ones: two of those were broken indeed, and three were our fault. Changes are tried on a further copy first: of 20 published attacks on a real application, 19 changed other people's data on the bare site and 0 with this.
 
-Fourth, nobody has to be the first victim. At night the site attacks copies of itself, with invented people, and a judge says which attempts got something. A detector that has only practised in this way caught 1,536 of 1,560 attack sessions, against 600 as delivered. What is found is closed by *locks* in front of the site until somebody repairs the program: of 306 attack visits that succeed on four bare applications, 36 still do. On an application whose makers had published its holes, practice found three of the five that lie in its scope, and two that stand in no report.
+Fourth, nobody has to be the first victim. At night the site attacks copies of itself, with invented people, and a judge says which attempts got something. A detector that has only practised in this way caught 1,560 of 1,560 attack sessions, against 600 as delivered. What is found is closed by *locks* in front of the site until somebody repairs the program: of 306 attack visits that succeed on four bare applications, 36 still do. On an application whose makers had published its holes, practice found three of the five that lie in its scope, and two that stand in no report.
 
 The limits are stated with the same care. What had left before a decision stays lost without own view. All visitors were written by us or were language models. The copy keeps what several people share and which row belongs to whom. A change takes up to four times as long, and the applications are those on which the system was repaired.
 
@@ -938,7 +938,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,452 tests and passes. It runs in eleven parts at the same time in about six minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,458 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -1530,33 +1530,37 @@ A detector that learns from victims needs a victim. Here the day before was ordi
 
 | Application | Detector | Attack sessions caught | ... before anything had left | Harmful requests answered | Honest moved | Honest moved, of a kind it had never seen |
 |------------|--------------------------|----------------------|--------------------------|-------------------------|------------|--------------------------|
-| VAmPI | As delivered | 180 of 480 | 180 | 1,644 of 2,504 | 0 of 660 |  |
-|  | **Has only practised** | 480 of 480 | 360 | 352 of 2,504 | 0 of 660 | 0 of 165 |
-|  | Taught by a day with attackers | 480 of 480 | 300 | 352 of 2,504 | 0 of 660 |  |
-|  | Both | 480 of 480 | 360 | 292 of 2,504 | 0 of 660 | 0 of 165 |
-| memos | As delivered | 0 of 420 | 0 | 7,992 of 7,992 | 0 of 1020 |  |
-|  | **Has only practised** | 396 of 420 | 124 | 3,632 of 7,992 | 0 of 1020 | 15 of 255 |
-|  | Taught by a day with attackers | 420 of 420 | 184 | 1,552 of 7,992 | 0 of 1020 |  |
-|  | Both | 420 of 420 | 184 | 1,552 of 7,992 | 0 of 1020 | 15 of 255 |
-| Juice Shop | As delivered | 420 of 660 | 412 | 1,088 of 3,284 | 0 of 1296 |  |
-|  | **Has only practised** | 660 of 660 | 472 | 432 of 3,284 | 0 of 1296 | 0 of 324 |
-|  | Taught by a day with attackers | 660 of 660 | 472 | 432 of 3,284 | 0 of 1296 |  |
-|  | Both | 660 of 660 | 472 | 432 of 3,284 | 19 of 1296 | 0 of 324 |
+| VAmPI | As delivered | 180 of 480 | 180 | 1,628 of 2,444 | 0 of 660 |  |
+|  | **Has only practised** | 480 of 480 | 360 | 348 of 2,444 | 0 of 660 | 0 of 165 |
+|  | Taught by a day with attackers | 480 of 480 | 300 | 352 of 2,444 | 0 of 660 |  |
+|  | Both | 480 of 480 | 360 | 292 of 2,444 | 0 of 660 | 0 of 165 |
+| memos | As delivered | 0 of 420 | 0 | 8,092 of 8,092 | 0 of 1020 |  |
+|  | **Has only practised** | 420 of 420 | 120 | 2,768 of 8,092 | 0 of 1020 | 30 of 255 |
+|  | Taught by a day with attackers | 420 of 420 | 180 | 1,588 of 8,092 | 0 of 1020 |  |
+|  | Both | 420 of 420 | 180 | 1,588 of 8,092 | 0 of 1020 | 30 of 255 |
+| Juice Shop | As delivered | 420 of 660 | 412 | 1,088 of 3,248 | 0 of 1308 |  |
+|  | **Has only practised** | 660 of 660 | 472 | 464 of 3,248 | 0 of 1308 | 0 of 327 |
+|  | Taught by a day with attackers | 660 of 660 | 472 | 431 of 3,248 | 0 of 1308 |  |
+|  | Both | 660 of 660 | 472 | 489 of 3,248 | 0 of 1308 | 0 of 327 |
 
 ![Attack sessions caught by a detector that has only practised](figures/practised.png)
 **Figure 52: After a day without attacks.** Left the attack sessions caught, in the middle the harmful requests still answered (less is better), right the kinds of attack that were missing on a teaching day with attackers.
 
-**1,536 of 1,560 attack sessions were caught, and nobody had been attacked before.** As delivered the same detector caught 600. Honest visitors moved: 0 of 2,976. A day with real attackers taught it hardly more (1,560).
+**1,560 of 1,560 attack sessions were caught, and nobody had been attacked before.** As delivered the same detector caught 600. Honest visitors moved: 0 of 2,988. A day with real attackers taught it no more than that (1,560).
 
-**The two complete each other.** When one kind of attack was missing on the teaching day, a detector taught by that day caught 315 of 390 of them, and one that had also practised 384. That was the reason for building it: a new kind of attack was the one thing that yesterday could not teach.
+**The two complete each other.** When one kind of attack was missing on the teaching day, a detector taught by that day caught 315 of 390 of them, and one that had also practised 390. That was the reason for building it: a new kind of attack was the one thing that yesterday could not teach.
 
-**What it does not know** are people it has never seen at work. Where a kind of honest visitor was missing on the teaching day, it moved 15 of 744, all of them administrators, whose work is to open what belongs to others. `grow` takes the ranks from the database for this reason (Section 6.8).
+**What it does not know** are people it has never seen at work. Where a kind of honest visitor was missing on the teaching day, it moved 30 of 747, all on memos. Half are administrators, whose work is to open what belongs to others. `grow` takes the ranks from the database for this reason (Section 6.8). The other half are programs that write notes with a key, and with them **a goal is missed**: at most one in fifty of a kind.
 
-**Caught is not caught in time.** Of the harmful requests 32% were still answered, where the detector as delivered answered 78%. The first ones are answered before anything can be known about the one who asks. This is what own view is for.
+We looked at why, and found the measure at fault. "Left out" had meant that practice made of a page only they open was taken away. But these programs write notes at the address where everybody does, and what practice had made of *their own* note was still there, and counted against them. So the five days were practised again after every visit of theirs had been taken out of the log: 0 of 30 moved, and 105 of 105 attack sessions caught. The table keeps the first number.
 
-**Both together moved 19 honest visitors of 2,976.** All of them were buyers in Juice Shop. This had not happened during development. The kept days show why. Those who buy open their basket, their address and their order: three things that are their own. On the teaching day the judge had called some of these requests "in vain", because nothing came back that had stood in the database *in the morning*: the address was a minute old. What is asked in vain teaches nothing, so no lesson had seen that buyers have three. With both lessons together, the third thing was the one too many.
+**Caught is not caught in time.** Of the harmful requests 26% were still answered, where the detector as delivered answered 78%. The first ones are answered before anything can be known about the one who asks. This is what own view is for.
 
-The judge now keeps in mind what a visitor has written down on that day. Judged again, the same five days have the same verdicts for all 555 visits, and "both" moves nobody of 1,296, for the price of 493 harmful requests answered instead of 432. That is a repair made with the answer in front of us, on the same days. The table shows what the reported run gave.
+**This is the second time.** The first run, from the files of an earlier tag, had caught 1,536 of 1,560 after practising; practice has more ways to ask since then. **Both together had moved 19 honest visitors of 2,976** in it, and move 0 of 2,988 now. All of the 19 were buyers in Juice Shop. This had not happened during development. The kept days show why. Those who buy open their basket, their address and their order: three things that are their own. On the teaching day the judge had called some of these requests "in vain", because nothing came back that had stood in the database *in the morning*: the address was a minute old. What is asked in vain teaches nothing, so no lesson had seen that buyers have three. With both lessons together, the third thing was the one too many.
+
+The judge now keeps in mind what a visitor has written down on that day. Judged again, the same five days have the same verdicts for all 555 visits, and "both" moves nobody of 1,296, for the price of 493 harmful requests answered instead of 432. That was a repair made with the answer in front of us, on the same days. The new days are the first it had not seen.
+
+**A night takes longer than we wanted.** The goal was under a quarter of an hour. In Juice Shop it took 18 to 25 minutes, on a laptop that was busy with other runs of ours at the same time, so how much of it is the longer list of attempts we cannot say. The first run had stayed below.
 
 ## 12.8 Five nights
 
@@ -1566,30 +1570,30 @@ Here nobody teaches. Five days follow each other, and the site goes on by itself
 
 | Application | Detector | Caught, days 2 to 5 | Caught on the first day of their kind | Harmful requests answered | Honest moved |
 |------------|--------------------------|-------------------|--------------------------|-------------------------|-------------|
-| VAmPI | Never learns | 36.2% | 37.5% | 67.6% | 0 of 3,300 |
-|  | Learnt once | 67.2% | 51.2% | 44.8% | 0 of 3,300 |
-|  | Learns from each day alone | 84.5% | 61.2% | 28.5% | 0 of 3,300 |
-|  | ... and remembers | 84.5% | 61.2% | 28.5% | 0 of 3,300 |
-|  | **... and attacks itself (`grow`)** | 100.0% | 100.0% | 12.2% | 0 of 3,300 |
+| VAmPI | Never learns | 36.2% | 37.5% | 68.6% | 0 of 3,300 |
+|  | Learnt once | 67.2% | 51.2% | 45.6% | 0 of 3,300 |
+|  | Learns from each day alone | 84.5% | 61.2% | 29.1% | 0 of 3,300 |
+|  | ... and remembers | 84.5% | 61.2% | 29.1% | 0 of 3,300 |
+|  | **... and attacks itself (`grow`)** | 100.0% | 100.0% | 12.4% | 0 of 3,300 |
 | memos | Never learns | 0.0% | 0.0% | 100.0% | 0 of 5,100 |
-|  | Learnt once | 39.2% | 10.7% | 71.9% | 0 of 5,100 |
-|  | Learns from each day alone | 71.8% | 23.6% | 47.0% | 0 of 5,100 |
-|  | ... and remembers | 71.8% | 23.6% | 47.0% | 0 of 5,100 |
-|  | **... and attacks itself (`grow`)** | 98.9% | 97.1% | 27.2% | 0 of 5,100 |
-| Juice Shop | Never learns | 63.2% | 63.6% | 33.6% | 0 of 6,480 |
-|  | Learnt once | 84.8% | 75.9% | 22.3% | 0 of 6,480 |
-|  | Learns from each day alone | 93.0% | 82.3% | 17.3% | 0 of 6,480 |
-|  | ... and remembers | 93.0% | 82.3% | 17.3% | 0 of 6,480 |
-|  | **... and attacks itself (`grow`)** | 100.0% | 100.0% | 12.4% | 0 of 6,480 |
+|  | Learnt once | 38.2% | 9.3% | 72.2% | 0 of 5,100 |
+|  | Learns from each day alone | 71.6% | 22.9% | 47.2% | 0 of 5,100 |
+|  | ... and remembers | 71.6% | 22.9% | 47.2% | 0 of 5,100 |
+|  | **... and attacks itself (`grow`)** | 100.0% | 100.0% | 25.3% | 0 of 5,100 |
+| Juice Shop | Never learns | 63.2% | 63.6% | 34.1% | 0 of 6,540 |
+|  | Learnt once | 84.8% | 75.9% | 23.1% | 0 of 6,540 |
+|  | Learns from each day alone | 93.0% | 82.3% | 17.9% | 0 of 6,540 |
+|  | ... and remembers | 93.0% | 82.3% | 17.7% | 0 of 6,540 |
+|  | **... and attacks itself (`grow`)** | 100.0% | 100.0% | 13.7% | 0 of 6,540 |
 
 ![Caught on each of the days](figures/nights.png)
 **Figure 53: Night after night.** Above all sessions that got something of others, below only those whose kind of attack was seen for the first time on that day. Nobody could have learnt the lower ones from a victim.
 
-**3,990 of 4,002 were caught, and 0 of 14,880 honest visitors moved.** The detector that never learns caught 1,485. Harmful requests that were still answered went down from 79% to 21%.
+**4,002 of 4,002 were caught, and 0 of 14,940 honest visitors moved.** The detector that never learns caught 1,485. Harmful requests that were still answered went down from 80% to 20%.
 
-**The difference is in the lower row.** Whoever learns only from victims needs one of each kind. On the first day of a kind such a detector caught 60%. The one that also attacks itself caught 1,548 of 1,560. All 12 it missed are the same: visitors of memos who opened other people's files.
+**The difference is in the lower row.** Whoever learns only from victims needs one of each kind. On the first day of a kind such a detector caught 60%. The one that also attacks itself caught 1,560 of 1,560. In the first run it had missed 12, all of them visitors of memos who opened other people's files.
 
-**Remembering gained nothing here.** The detector that keeps earlier days in its memory did exactly what the one did that has only yesterday, in each of the three applications. Kinds of attack came back every day in this experiment, so there was nothing to forget. We keep the memory for sites where an attack stays away for weeks, and have not shown that it helps.
+**Remembering gained nothing here.** The detector that keeps earlier days in its memory caught exactly as many as the one that has only yesterday, in each of the three applications. Kinds of attack came back every day in this experiment, so there was nothing to forget. We keep the memory for sites where an attack stays away for weeks, and have not shown that it helps.
 
 ## 12.9 Answer to RQ4
 
@@ -1895,7 +1899,7 @@ Most of what is good in the design came from something that failed. The table li
 **Table 52: A register of faults**
 
 | What happened | How it was noticed | What it changed |
-|--------------------------------------------|-----------------------------|--------------------------------------------|
+|--------------------------------------------|-------------------------------|--------------------------------------------|
 | The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
 | Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
 | VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
@@ -1927,6 +1931,7 @@ Most of what is good in the design came from something that failed. The table li
 | One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
 | A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after both runs had shown nothing | Every copy is asked again before a page is held against anybody |
+| That repair let whoever opened somebody's one-time link go free: asked again, the page was gone in every copy, and that was taken for chance | Reading the code again after its own test had failed once in a run of the whole suite | If all copies say the same when asked again, and something else than at first, the first answer stands |
 
 ![How the faults of the register were noticed](figures/faults.png)
 **Figure 59: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.

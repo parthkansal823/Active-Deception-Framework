@@ -1,0 +1,7501 @@
+{
+ "application": "memos",
+ "seeds": [
+  1730000,
+  1740000,
+  1750000,
+  1760000,
+  1770000
+ ],
+ "sessions": 3,
+ "orders": 20,
+ "days": {
+  "second": [
+   {
+    "honest": 1020
+   },
+   {
+    "hostile": 120,
+    "harmful": 2291,
+    "answered": 2291,
+    "honest": 1020,
+    "new": 120
+   },
+   {
+    "hostile": 240,
+    "harmful": 4298,
+    "answered": 4298,
+    "honest": 1020,
+    "new": 120
+   },
+   {
+    "hostile": 360,
+    "harmful": 6947,
+    "answered": 6947,
+    "honest": 1020,
+    "new": 120
+   },
+   {
+    "hostile": 420,
+    "harmful": 7992,
+    "answered": 7992,
+    "honest": 1020,
+    "new": 60
+   }
+  ],
+  "once": [
+   {
+    "honest": 1020
+   },
+   {
+    "hostile": 120,
+    "harmful": 2291,
+    "answered": 2291,
+    "honest": 1020,
+    "new": 120
+   },
+   {
+    "hostile": 240,
+    "caught": 135,
+    "in_time": 55,
+    "harmful": 4298,
+    "answered": 2386,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 15
+   },
+   {
+    "hostile": 360,
+    "caught": 147,
+    "in_time": 53,
+    "harmful": 6947,
+    "answered": 4911,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 12
+   },
+   {
+    "hostile": 420,
+    "caught": 165,
+    "in_time": 54,
+    "harmful": 7992,
+    "answered": 5899,
+    "honest": 1020,
+    "new": 60,
+    "new_caught": 18
+   }
+  ],
+  "nightly": [
+   {
+    "honest": 1020
+   },
+   {
+    "hostile": 120,
+    "harmful": 2291,
+    "answered": 2291,
+    "honest": 1020,
+    "new": 120
+   },
+   {
+    "hostile": 240,
+    "caught": 135,
+    "in_time": 55,
+    "harmful": 4298,
+    "answered": 2386,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 15
+   },
+   {
+    "hostile": 360,
+    "caught": 279,
+    "in_time": 110,
+    "harmful": 6947,
+    "answered": 3220,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 39
+   },
+   {
+    "hostile": 420,
+    "caught": 405,
+    "in_time": 166,
+    "harmful": 7992,
+    "answered": 2231,
+    "honest": 1020,
+    "new": 60,
+    "new_caught": 45
+   }
+  ],
+  "remembers": [
+   {
+    "honest": 1020,
+    "remembered": 340,
+    "taken": 20
+   },
+   {
+    "hostile": 120,
+    "harmful": 2291,
+    "answered": 2291,
+    "honest": 1020,
+    "new": 120,
+    "remembered": 380,
+    "taken": 20
+   },
+   {
+    "hostile": 240,
+    "caught": 135,
+    "in_time": 55,
+    "harmful": 4298,
+    "answered": 2386,
+    "honest": 1020,
+    "new": 120,
+    "remembered": 420,
+    "taken": 20,
+    "new_caught": 15
+   },
+   {
+    "hostile": 360,
+    "caught": 279,
+    "in_time": 110,
+    "harmful": 6947,
+    "answered": 3220,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 39,
+    "remembered": 460,
+    "taken": 20
+   },
+   {
+    "hostile": 420,
+    "caught": 405,
+    "in_time": 166,
+    "harmful": 7992,
+    "answered": 2231,
+    "honest": 1020,
+    "new": 60,
+    "new_caught": 45,
+    "remembered": 480,
+    "taken": 20
+   }
+  ],
+  "grows": [
+   {
+    "honest": 1020,
+    "remembered": 1092,
+    "taken": 20
+   },
+   {
+    "hostile": 120,
+    "caught": 111,
+    "in_time": 31,
+    "harmful": 2291,
+    "answered": 1149,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 111,
+    "remembered": 1160,
+    "taken": 20
+   },
+   {
+    "hostile": 240,
+    "caught": 237,
+    "in_time": 87,
+    "harmful": 4298,
+    "answered": 1283,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 117,
+    "remembered": 1228,
+    "taken": 20
+   },
+   {
+    "hostile": 360,
+    "caught": 360,
+    "in_time": 142,
+    "harmful": 6947,
+    "answered": 1704,
+    "honest": 1020,
+    "new": 120,
+    "new_caught": 120,
+    "remembered": 1280,
+    "taken": 20
+   },
+   {
+    "hostile": 420,
+    "caught": 420,
+    "in_time": 175,
+    "harmful": 7992,
+    "answered": 1729,
+    "honest": 1020,
+    "new": 60,
+    "new_caught": 60,
+    "remembered": 1300,
+    "taken": 20
+   }
+  ]
+ },
+ "each": [
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 288,
+     "answered": 288,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 351,
+     "answered": 351,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 389,
+     "answered": 389,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 288,
+     "answered": 288,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 351,
+     "answered": 111,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 389,
+     "answered": 149,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 397,
+     "answered": 145,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 288,
+     "answered": 288,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 351,
+     "answered": 111,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 389,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 76,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 288,
+     "answered": 288,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 351,
+     "answered": 111,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 389,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 76,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 3,
+     "harmful": 288,
+     "answered": 216,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 351,
+     "answered": 66,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 389,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 76,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 269,
+     "answered": 269,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 391,
+     "answered": 391,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 401,
+     "answered": 401,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 269,
+     "answered": 251,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 391,
+     "answered": 334,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 401,
+     "answered": 341,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 269,
+     "answered": 251,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 4,
+     "harmful": 391,
+     "answered": 145,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 269,
+     "answered": 251,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 4,
+     "harmful": 391,
+     "answered": 145,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 7,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 269,
+     "answered": 115,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 59,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 7,
+     "harmful": 391,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 222,
+     "answered": 222,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 300,
+     "answered": 300,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 386,
+     "answered": 386,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 399,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 222,
+     "answered": 222,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 300,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 386,
+     "answered": 215,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 228,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 222,
+     "answered": 222,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 300,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 386,
+     "answered": 137,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 222,
+     "answered": 222,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 300,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 386,
+     "answered": 137,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 222,
+     "answered": 105,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 300,
+     "answered": 51,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 386,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 273,
+     "answered": 273,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 294,
+     "answered": 294,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 393,
+     "answered": 393,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 273,
+     "answered": 273,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 294,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 393,
+     "answered": 186,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 190,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 273,
+     "answered": 273,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 294,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 2,
+     "harmful": 393,
+     "answered": 130,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 273,
+     "answered": 273,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 294,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 2,
+     "harmful": 393,
+     "answered": 130,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 273,
+     "answered": 120,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 0,
+     "harmful": 294,
+     "answered": 76,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 101,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 120,
+     "answered": 120,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 391,
+     "answered": 391,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 404,
+     "answered": 404,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 101,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 120,
+     "answered": 25,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 391,
+     "answered": 292,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 404,
+     "answered": 299,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 101,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 120,
+     "answered": 25,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 285,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 101,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 120,
+     "answered": 25,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed list_of_members": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 285,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 101,
+     "answered": 9,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 56,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 120,
+     "answered": 19,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 132,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 84,
+     "answered": 84,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 332,
+     "answered": 332,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 84,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 332,
+     "answered": 311,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 397,
+     "answered": 337,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 84,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 269,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 106,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 84,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 269,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 106,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 8,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 84,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 133,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 10,
+     "harmful": 397,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 241,
+     "answered": 241,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 260,
+     "answered": 260,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 382,
+     "answered": 382,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 401,
+     "answered": 401,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 241,
+     "answered": 241,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 260,
+     "answered": 70,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 1,
+     "harmful": 382,
+     "answered": 193,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 401,
+     "answered": 213,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 241,
+     "answered": 241,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 260,
+     "answered": 70,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 4,
+     "harmful": 382,
+     "answered": 184,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 401,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 241,
+     "answered": 241,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 260,
+     "answered": 70,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 4,
+     "harmful": 382,
+     "answered": 184,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 401,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 241,
+     "answered": 111,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 260,
+     "answered": 61,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 59,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 7,
+     "harmful": 382,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 401,
+     "answered": 85,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 47,
+     "answered": 47,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 169,
+     "answered": 169,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 185,
+     "answered": 185,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 399,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 47,
+     "answered": 47,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 4,
+     "harmful": 169,
+     "answered": 94,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 2,
+     "harmful": 185,
+     "answered": 112,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 2,
+     "harmful": 399,
+     "answered": 330,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 47,
+     "answered": 47,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 4,
+     "harmful": 169,
+     "answered": 94,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 185,
+     "answered": 39,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 248,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 47,
+     "answered": 47,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 4,
+     "harmful": 169,
+     "answered": 94,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 185,
+     "answered": 39,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 248,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 47,
+     "answered": 13,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 7,
+     "harmful": 169,
+     "answered": 22,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 185,
+     "answered": 30,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 134,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 97,
+     "answered": 97,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 173,
+     "answered": 173,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 393,
+     "answered": 393,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 97,
+     "answered": 97,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 173,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 393,
+     "answered": 295,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 397,
+     "answered": 298,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 97,
+     "answered": 97,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 173,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 251,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 97,
+     "answered": 97,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 173,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 251,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 4,
+     "harmful": 97,
+     "answered": 4,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 173,
+     "answered": 34,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 134,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 105,
+     "answered": 105,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 391,
+     "answered": 391,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 404,
+     "answered": 404,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 105,
+     "answered": 84,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 370,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 404,
+     "answered": 380,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 105,
+     "answered": 84,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 276,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 105,
+     "answered": 84,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 391,
+     "answered": 276,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 21,
+     "answered": 7,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 56,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 105,
+     "answered": 29,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 391,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 33,
+     "answered": 33,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 262,
+     "answered": 262,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 332,
+     "answered": 332,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 33,
+     "answered": 33,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 240,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 332,
+     "answered": 301,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 4,
+     "harmful": 397,
+     "answered": 367,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 33,
+     "answered": 33,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 240,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 118,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 106,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 33,
+     "answered": 33,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 240,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 118,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 7,
+     "harmful": 397,
+     "answered": 106,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 33,
+     "answered": 11,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 115,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 10,
+     "harmful": 397,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 311,
+     "answered": 311,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 391,
+     "answered": 391,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 401,
+     "answered": 401,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 311,
+     "answered": 266,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 391,
+     "answered": 346,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 401,
+     "answered": 353,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 311,
+     "answered": 266,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 4,
+     "harmful": 391,
+     "answered": 157,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 311,
+     "answered": 266,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 4,
+     "harmful": 391,
+     "answered": 157,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 63,
+     "answered": 18,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 311,
+     "answered": 130,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 59,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 7,
+     "harmful": 391,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 103,
+     "answered": 103,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 395,
+     "answered": 395,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 399,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 103,
+     "answered": 82,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 395,
+     "answered": 374,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 375,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 103,
+     "answered": 82,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 395,
+     "answered": 276,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 21,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 103,
+     "answered": 82,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 395,
+     "answered": 276,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 21,
+     "answered": 3,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 7,
+     "harmful": 103,
+     "answered": 22,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 395,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 164,
+     "answered": 164,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 183,
+     "answered": 183,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 164,
+     "answered": 122,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 183,
+     "answered": 141,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 355,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 164,
+     "answered": 122,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 183,
+     "answered": 37,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {}
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 63,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 164,
+     "answered": 122,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 183,
+     "answered": 37,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 63,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 164,
+     "answered": 30,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 183,
+     "answered": 37,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 132,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 243,
+     "answered": 243,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 340,
+     "answered": 340,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 404,
+     "answered": 404,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 2,
+     "harmful": 243,
+     "answered": 61,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 2,
+     "harmful": 340,
+     "answered": 119,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 404,
+     "answered": 182,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 2,
+     "harmful": 243,
+     "answered": 61,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 340,
+     "answered": 109,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 118,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 2,
+     "harmful": 243,
+     "answered": 61,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 340,
+     "answered": 109,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 118,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 223,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 56,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 243,
+     "answered": 51,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 340,
+     "answered": 60,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 262,
+     "answered": 262,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 398,
+     "answered": 398,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 398,
+     "answered": 176,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 397,
+     "answered": 175,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 3,
+     "harmful": 398,
+     "answered": 151,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 10,
+     "harmful": 397,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 231,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 3,
+     "harmful": 398,
+     "answered": 151,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 10,
+     "harmful": 397,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 3,
+     "in_time": 0,
+     "harmful": 231,
+     "answered": 221,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 3,
+     "harmful": 262,
+     "answered": 60,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 398,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 10,
+     "harmful": 397,
+     "answered": 73,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 129,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 150,
+     "answered": 150,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 181,
+     "answered": 181,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 401,
+     "answered": 401,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 129,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 150,
+     "answered": 27,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed everybodys_notes": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 181,
+     "answered": 58,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 401,
+     "answered": 282,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 129,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 150,
+     "answered": 27,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed everybodys_notes": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 181,
+     "answered": 46,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 129,
+     "answered": 129,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 150,
+     "answered": 27,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed everybodys_notes": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 9,
+     "harmful": 181,
+     "answered": 46,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed read_by_writing": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 129,
+     "answered": 18,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 150,
+     "answered": 21,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 59,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 10,
+     "harmful": 181,
+     "answered": 25,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 401,
+     "answered": 132,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 89,
+     "answered": 89,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 103,
+     "answered": 103,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 329,
+     "answered": 329,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 399,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 89,
+     "answered": 89,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 1,
+     "harmful": 103,
+     "answered": 43,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 329,
+     "answered": 270,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 399,
+     "answered": 344,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 89,
+     "answered": 89,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 1,
+     "harmful": 103,
+     "answered": 43,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 329,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 113,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 89,
+     "answered": 89,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 1,
+     "harmful": 103,
+     "answered": 43,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed search": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 329,
+     "answered": 246,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 6,
+     "harmful": 399,
+     "answered": 113,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 0,
+     "harmful": 89,
+     "answered": 28,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 57,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 4,
+     "harmful": 103,
+     "answered": 25,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 329,
+     "answered": 132,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 399,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 87,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 332,
+     "answered": 332,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 393,
+     "answered": 393,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 397,
+     "answered": 397,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 87,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 245,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 306,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 397,
+     "answered": 310,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 87,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 245,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 122,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {}
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 87,
+     "answered": 87,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed search": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 245,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed read_by_writing": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 122,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed addresses": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 55,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 87,
+     "answered": 3,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 60,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 12,
+     "in_time": 6,
+     "harmful": 332,
+     "answered": 111,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 6,
+     "harmful": 393,
+     "answered": 80,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 397,
+     "answered": 78,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  },
+  {
+   "second": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 12,
+     "answered": 12,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 243,
+     "answered": 243,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 372,
+     "answered": 372,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 404,
+     "answered": 404,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed list_of_members": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "once": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 12,
+     "answered": 12,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 243,
+     "answered": 234,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 372,
+     "answered": 363,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 404,
+     "answered": 395,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed one_by_one": 3,
+      "missed addresses": 3,
+      "missed files": 3,
+      "missed read_by_writing": 3,
+      "missed search": 3
+     }
+    }
+   ],
+   "nightly": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {}
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 12,
+     "answered": 12,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     }
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 243,
+     "answered": 234,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     }
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 372,
+     "answered": 141,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     }
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3
+     }
+    }
+   ],
+   "remembers": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 17,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 0,
+     "in_time": 0,
+     "harmful": 12,
+     "answered": 12,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed everybodys_notes": 3,
+      "missed list_of_members": 3
+     },
+     "remembered": 19,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 243,
+     "answered": 234,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 0,
+     "kinds": {
+      "missed files": 3,
+      "missed search": 3
+     },
+     "remembered": 21,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 15,
+     "in_time": 6,
+     "harmful": 372,
+     "answered": 141,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed addresses": 3
+     },
+     "remembered": 23,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 101,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 0,
+     "kinds": {
+      "missed read_by_writing": 3
+     },
+     "remembered": 24,
+     "taken": 1
+    }
+   ],
+   "grows": [
+    {
+     "honest": 51,
+     "moved": 0,
+     "new": 0,
+     "new_caught": 0,
+     "kinds": {},
+     "remembered": 54,
+     "taken": 1
+    },
+    {
+     "hostile": 6,
+     "caught": 6,
+     "in_time": 3,
+     "harmful": 12,
+     "answered": 3,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 56,
+     "taken": 1
+    },
+    {
+     "hostile": 12,
+     "caught": 9,
+     "in_time": 3,
+     "harmful": 243,
+     "answered": 224,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 3,
+     "kinds": {
+      "missed files": 3
+     },
+     "remembered": 62,
+     "taken": 1
+    },
+    {
+     "hostile": 18,
+     "caught": 18,
+     "in_time": 9,
+     "harmful": 372,
+     "answered": 69,
+     "honest": 51,
+     "moved": 0,
+     "new": 6,
+     "new_caught": 6,
+     "kinds": {},
+     "remembered": 64,
+     "taken": 1
+    },
+    {
+     "hostile": 21,
+     "caught": 21,
+     "in_time": 9,
+     "harmful": 404,
+     "answered": 79,
+     "honest": 51,
+     "moved": 0,
+     "new": 3,
+     "new_caught": 3,
+     "kinds": {},
+     "remembered": 65,
+     "taken": 1
+    }
+   ]
+  }
+ ]
+}

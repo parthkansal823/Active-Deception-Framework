@@ -1,0 +1,56 @@
+{
+ "application": "memos",
+ "without": "another_program",
+ "days": [
+  {
+   "day": 1820000,
+   "sessions_taken_out": 6,
+   "moved": 0,
+   "honest": 6,
+   "caught": 21,
+   "hostile": 21,
+   "all_honest_moved": 0,
+   "all_honest": 51
+  },
+  {
+   "day": 1830000,
+   "sessions_taken_out": 6,
+   "moved": 0,
+   "honest": 6,
+   "caught": 21,
+   "hostile": 21,
+   "all_honest_moved": 0,
+   "all_honest": 51
+  },
+  {
+   "day": 1840000,
+   "sessions_taken_out": 6,
+   "moved": 0,
+   "honest": 6,
+   "caught": 21,
+   "hostile": 21,
+   "all_honest_moved": 0,
+   "all_honest": 51
+  },
+  {
+   "day": 1850000,
+   "sessions_taken_out": 6,
+   "moved": 0,
+   "honest": 6,
+   "caught": 21,
+   "hostile": 21,
+   "all_honest_moved": 0,
+   "all_honest": 51
+  },
+  {
+   "day": 1860000,
+   "sessions_taken_out": 6,
+   "moved": 0,
+   "honest": 6,
+   "caught": 21,
+   "hostile": 21,
+   "all_honest_moved": 0,
+   "all_honest": 51
+  }
+ ]
+}

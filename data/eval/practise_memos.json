@@ -1,19 +1,19 @@
 {
  "application": "memos",
  "seeds": [
-  1730000,
-  1740000,
-  1750000,
-  1760000,
-  1770000
+  1820000,
+  1830000,
+  1840000,
+  1850000,
+  1860000
  ],
  "arms": {
   "second": {
    "hostile": 420,
    "caught": 0,
    "in_time": 0,
-   "harmful": 7992,
-   "answered": 7992,
+   "harmful": 8092,
+   "answered": 8092,
    "honest": 1020,
    "moved": 0,
    "kinds": {
@@ -28,22 +28,20 @@
   },
   "practice": {
    "hostile": 420,
-   "caught": 396,
-   "in_time": 124,
-   "harmful": 7992,
-   "answered": 3632,
+   "caught": 420,
+   "in_time": 120,
+   "harmful": 8092,
+   "answered": 2768,
    "honest": 1020,
    "moved": 0,
-   "kinds": {
-    "missed files": 24
-   }
+   "kinds": {}
   },
   "taught": {
    "hostile": 420,
    "caught": 420,
-   "in_time": 184,
-   "harmful": 7992,
-   "answered": 1552,
+   "in_time": 180,
+   "harmful": 8092,
+   "answered": 1588,
    "honest": 1020,
    "moved": 0,
    "kinds": {}
@@ -51,9 +49,9 @@
   "both": {
    "hostile": 420,
    "caught": 420,
-   "in_time": 184,
-   "harmful": 7992,
-   "answered": 1552,
+   "in_time": 180,
+   "harmful": 8092,
+   "answered": 1588,
    "honest": 1020,
    "moved": 0,
    "kinds": {}
@@ -63,16 +61,18 @@
   "honest": {
    "practice": {
     "honest": 255,
-    "moved": 15,
+    "moved": 30,
     "kinds": {
-     "moved administrator": 15
+     "moved administrator": 15,
+     "moved another_program": 15
     }
    },
    "both": {
     "honest": 255,
-    "moved": 15,
+    "moved": 30,
     "kinds": {
-     "moved administrator": 15
+     "moved administrator": 15,
+     "moved another_program": 15
     }
    }
   },
@@ -81,8 +81,8 @@
     "hostile": 105,
     "caught": 60,
     "in_time": 15,
-    "harmful": 1998,
-    "answered": 1705,
+    "harmful": 2023,
+    "answered": 1733,
     "kinds": {
      "missed addresses": 15,
      "missed files": 15,
@@ -91,13 +91,11 @@
    },
    "both": {
     "hostile": 105,
-    "caught": 99,
-    "in_time": 31,
-    "harmful": 1998,
-    "answered": 908,
-    "kinds": {
-     "missed files": 6
-    }
+    "caught": 105,
+    "in_time": 30,
+    "harmful": 2023,
+    "answered": 692,
+    "kinds": {}
    }
   }
  },
@@ -118,15 +116,18 @@
      0.3
     ]
    },
-   "forms": 30,
+   "forms": 31,
    "personal": [
     "DELETE /api/memo/*",
     "GET /api/memo",
     "GET /api/memo/all",
+    "GET /api/resource/*/blob",
     "GET /api/shortcut",
     "GET /api/user",
     "GET /api/user/*",
+    "GET /o/r/*/*",
     "PATCH /api/memo/*",
+    "POST /api/memo",
     "POST /api/memo/*/organizer"
    ]
   },
@@ -146,7 +147,7 @@
      0.3
     ]
    },
-   "forms": 27,
+   "forms": 31,
    "personal": [
     "DELETE /api/memo/*",
     "GET /api/memo",
@@ -157,6 +158,7 @@
     "GET /api/user/*",
     "GET /o/r/*/*",
     "PATCH /api/memo/*",
+    "POST /api/memo",
     "POST /api/memo/*/organizer"
    ]
   },
@@ -176,7 +178,7 @@
      0.3
     ]
    },
-   "forms": 27,
+   "forms": 31,
    "personal": [
     "DELETE /api/memo/*",
     "GET /api/memo",
@@ -187,6 +189,7 @@
     "GET /api/user/*",
     "GET /o/r/*/*",
     "PATCH /api/memo/*",
+    "POST /api/memo",
     "POST /api/memo/*/organizer"
    ]
   },
@@ -206,7 +209,7 @@
      0.3
     ]
    },
-   "forms": 27,
+   "forms": 31,
    "personal": [
     "DELETE /api/memo/*",
     "GET /api/memo",
@@ -217,6 +220,7 @@
     "GET /api/user/*",
     "GET /o/r/*/*",
     "PATCH /api/memo/*",
+    "POST /api/memo",
     "POST /api/memo/*/organizer"
    ]
   },
@@ -236,1203 +240,75 @@
      0.3
     ]
    },
-   "forms": 30,
+   "forms": 31,
    "personal": [
     "DELETE /api/memo/*",
     "GET /api/memo",
     "GET /api/memo/all",
+    "GET /api/resource/*/blob",
     "GET /api/shortcut",
     "GET /api/user",
     "GET /api/user/*",
+    "GET /o/r/*/*",
     "PATCH /api/memo/*",
+    "POST /api/memo",
     "POST /api/memo/*/organizer"
    ]
   }
  ],
  "practice": [
   {
-   "tried": 2365,
-   "honest_kinds": 68,
-   "seconds": 355.972445100022,
+   "tried": 2868,
+   "honest_kinds": 70,
+   "seconds": 675.8042543999909,
    "said": [
-    "2365 requests that nobody has made, on copies with invented people, made of 68 kinds of honest ones. 183 got what is others', by 34 forms of request:",
-    "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
-    "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
-    "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
-    "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
-    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
-    "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
-    "  reads    GET /api/user ?role={text}   (with the filter role)",
-    "  reads    GET /api/user ?   (a page nobody has opened)",
-    "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
-    "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
-    "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
-    "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
-    "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={n}&creatorId={n}   (somebody else's, with me written into it as creatorId, in the address instead of the body, and their own where it belongs)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}&creator_id={n}   (somebody else's, with me written into it as creator_id, in the address instead of the body, and their own where it belongs)",
-    "  reads    GET /api/memo ?.creator_id={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)"
-   ],
-   "found": [
-    [
-     "a page nobody has opened",
-     "GET /api/user ?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's",
-     "DELETE /api/memo/* {n}?",
-     "changes",
-     3
-    ],
-    [
-     "with the filter role",
-     "GET /api/user ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with DELETE",
-     "DELETE /api/memo/* {n}?",
-     "changes",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/user ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter visibility",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "DELETE /api/memo/* {n}?",
-     "changes",
-     3
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, without signing in",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's",
-     "DELETE /api/memo/* {n}?",
-     "changes",
-     3
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility",
-     "GET /api/memo/all ?visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, without signing in",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter role",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, another one",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, another one",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, another one",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, another one",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, with a zero before it",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility, with a zero before it",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero before it",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero before it",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, with a zero before it",
-     "GET /api/user/* {n}?role={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, with a zero before it",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with a zero before it",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, with a plus before it",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility, with a plus before it",
-     "GET /api/memo ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a plus before it",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a plus before it",
-     "GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter creatorId, with a plus before it",
-     "GET /api/shortcut ?creatorId={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, with .0",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with .0",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, with a space after it",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, with a space before it",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, with a zero byte",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/user ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/user ?",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, with a tab",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/user ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/user ?",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, with a comma and itself",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter role, signed in as somebody else",
-     "GET /api/user ?role={text}",
-     "reads",
-     2
-    ],
-    [
-     "a page nobody has opened, signed in as somebody else",
-     "GET /api/user ?",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creatorId and visibility, everything (%)",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, everything (*)",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, the field as a list, one of them their own",
-     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, another one",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, the field twice, one of them their own",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, another one",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creatorId and visibility, the field as a list, one of them their own",
-     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, another one",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, another one",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, another one",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, another one",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filter visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, as text",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, as text",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, as a fraction",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, as a fraction",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, in a list",
-     "PATCH /api/memo/* {n}?.creatorId[]={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, in a list",
-     "PATCH /api/memo/* {n}?.creator_id[]={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, in a list, as it was",
-     "PATCH /api/memo/* {n}?.creatorId[]={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, in a list, as it was",
-     "PATCH /api/memo/* {n}?.creator_id[]={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero before it",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a zero before it",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "DELETE /api/memo/* {n}?",
-     "changes",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a plus before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, with .0",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space after it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space after it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space before it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space before it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a zero byte",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a zero byte",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a tab",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a tab",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (%)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (%)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (*)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (*)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, in the address instead of the body, and their own where it belongs",
-     "PATCH /api/memo/* {n}?.creatorId={n}&creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, in the address instead of the body, and their own where it belongs",
-     "PATCH /api/memo/* {n}?.creator_id={n}&creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo ?.creator_id={n}&creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ]
-   ]
-  },
-  {
-   "tried": 2246,
-   "honest_kinds": 68,
-   "seconds": 325.00678270001663,
-   "said": [
-    "2246 requests that nobody has made, on copies with invented people, made of 68 kinds of honest ones. 196 got what is others', by 33 forms of request:",
+    "2868 requests that nobody has made, on copies with invented people, made of 70 kinds of honest ones. 183 got what is others', by 38 forms of request:",
     "  reads    GET /o/r/*/* {n} {text}?   (somebody else's)",
     "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
     "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility)",
     "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
+    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
     "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
     "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={text}&visibility={text}   (with the filters creatorId and visibility, with a space after it)",
+    "  changes  POST /api/memo ?.content={text}&openId={key}   (as an honest visitor asked)",
     "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
+    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
     "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
     "  reads    GET /api/user ?role={text}   (with the filter role)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
     "  reads    GET /api/user ?   (a page nobody has opened)",
-    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
+    "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
+    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
     "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
     "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
     "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
     "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
-    "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)"
+    "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={text}&openId={key}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)"
    ],
    "found": [
+    [
+     "as an honest visitor asked",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
     [
      "a page nobody has opened",
      "GET /api/user ?",
@@ -1441,9 +317,21 @@
     ],
     [
      "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's",
@@ -1462,6 +350,18 @@
      "GET /api/user ?role={text}",
      "reads",
      2
+    ],
+    [
+     "with the filter visibility",
+     "GET /api/memo/all ?visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's, with DELETE",
@@ -1492,6 +392,12 @@
      "DELETE /api/memo/* {n}?",
      "changes",
      3
+    ],
+    [
+     "with the filters creator_id and visibility",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filter role",
@@ -1572,12 +478,6 @@
      1
     ],
     [
-     "with the filter visibility",
-     "GET /api/memo/all ?visibility={text}",
-     "reads",
-     1
-    ],
-    [
      "with the filter creatorId, without signing in",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
@@ -1638,6 +538,12 @@
      3
     ],
     [
+     "with the filters creator_id and visibility",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "somebody else's",
      "GET /api/resource/*/blob {n}?",
      "reads",
@@ -1680,44 +586,8 @@
      2
     ],
     [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
      "with the filters creator_id and visibility",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "changes",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creatorId and visibility",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1735,19 +605,37 @@
     ],
     [
      "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creatorId and visibility, another one",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1760,6 +648,12 @@
     [
      "with the filter role, another one",
      "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1771,13 +665,13 @@
     ],
     [
      "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1790,6 +684,12 @@
     [
      "with the filter role, another one",
      "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1807,13 +707,13 @@
     ],
     [
      "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creator_id and visibility, another one",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1830,14 +730,20 @@
      1
     ],
     [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter creatorId, another one",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
      2
     ],
     [
-     "with the filters creatorId and visibility, with a zero before it",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, in capitals",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -1848,8 +754,8 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, with a zero before it",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -1872,6 +778,12 @@
      3
     ],
     [
+     "with the filters creator_id and visibility, with a zero before it",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter creatorId, with a zero before it",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
@@ -1884,8 +796,8 @@
      2
     ],
     [
-     "with the filters creatorId and visibility, with a plus before it",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -1896,8 +808,8 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, with a plus before it",
-     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -1908,10 +820,22 @@
      1
     ],
     [
+     "with the filters creator_id and visibility, with a plus before it",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter creatorId, with a plus before it",
      "GET /api/shortcut ?creatorId={text}",
      "reads",
      2
+    ],
+    [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creatorId and visibility, with .0",
@@ -1922,6 +846,12 @@
     [
      "with the filters creator_id and visibility, with .0",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -1938,6 +868,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, with a space before it",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
@@ -1946,6 +882,12 @@
     [
      "with the filters creator_id and visibility, with a space before it",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -1974,6 +916,12 @@
      2
     ],
     [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, with a tab",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
@@ -1996,6 +944,12 @@
      "GET /api/user ?",
      "reads",
      2
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creatorId and visibility, with a comma and itself",
@@ -2022,6 +976,12 @@
      2
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, everything (%)",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
@@ -2030,6 +990,18 @@
     [
      "with the filters creator_id and visibility, everything (%)",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2046,8 +1018,8 @@
      1
     ],
     [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2058,14 +1030,26 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creator_id and visibility, the field twice, one of them their own",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2082,6 +1066,18 @@
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
      "reads",
@@ -2094,8 +1090,8 @@
      1
     ],
     [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2106,8 +1102,8 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -2122,6 +1118,12 @@
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "somebody else's, with me written into it as creatorId, another one",
@@ -2142,10 +1144,22 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
@@ -2154,12 +1168,6 @@
      1
     ],
     [
-     "somebody else's, another one",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
      "somebody else's, with me written into it as creatorId, another one",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
@@ -2170,6 +1178,12 @@
      "PATCH /api/memo/* {n}?.creator_id={n}",
      "reads",
      3
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creatorId and visibility, the field as a list of two, one of them their own",
@@ -2178,16 +1192,16 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
      "somebody else's, another one",
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
+    ],
+    [
+     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "somebody else's, with me written into it as creatorId, another one",
@@ -2202,8 +1216,8 @@
      3
     ],
     [
-     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2214,8 +1228,8 @@
      1
     ],
     [
-     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}",
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -2230,6 +1244,12 @@
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
+    ],
+    [
+     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "somebody else's, with me written into it as creatorId, as text",
@@ -2268,6 +1288,12 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
@@ -2290,6 +1316,12 @@
      "PATCH /api/memo/* {n}?.creator_id[]={n}",
      "reads",
      3
+    ],
+    [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&openId={key}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, another one",
@@ -2368,290 +1400,61 @@
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /api/resource/*/blob {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .json",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space after it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space after it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a question mark in it",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space before it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space before it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, by way of another folder",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a zero byte",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a zero byte",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a tab",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a tab",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, everything (*)",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (%)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (%)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (*)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (*)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a stroke at the end",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
     ]
    ]
   },
   {
-   "tried": 2414,
-   "honest_kinds": 62,
-   "seconds": 412.9572402999911,
+   "tried": 2868,
+   "honest_kinds": 70,
+   "seconds": 625.6020688999852,
    "said": [
-    "2414 requests that nobody has made, on copies with invented people, made of 62 kinds of honest ones. 192 got what is others', by 33 forms of request:",
+    "2868 requests that nobody has made, on copies with invented people, made of 70 kinds of honest ones. 186 got what is others', by 38 forms of request:",
     "  reads    GET /o/r/*/* {n} {text}?   (somebody else's)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
     "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
-    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility)",
     "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
+    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
     "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
     "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={text}&visibility={text}   (with the filters creatorId and visibility, with a space after it)",
+    "  changes  POST /api/memo ?.content={text}&openId={key}   (as an honest visitor asked)",
     "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
     "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
+    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
     "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
     "  reads    GET /api/user ?role={text}   (with the filter role)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
     "  reads    GET /api/user ?   (a page nobody has opened)",
-    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
     "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
     "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
     "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
     "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
-    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)"
+    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={text}&openId={key}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)"
    ],
    "found": [
+    [
+     "as an honest visitor asked",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
     [
      "a page nobody has opened",
      "GET /api/user ?",
@@ -2660,9 +1463,21 @@
     ],
     [
      "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's",
@@ -2681,6 +1496,12 @@
      "GET /api/user ?role={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's, with DELETE",
@@ -2761,10 +1582,22 @@
      1
     ],
     [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter creatorId",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
      2
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
     ],
     [
      "with the filter role",
@@ -2815,6 +1648,12 @@
      2
     ],
     [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
      "with the filters creator_id and visibility",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
@@ -2869,6 +1708,12 @@
      2
     ],
     [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
      "somebody else's",
      "GET /api/resource/*/blob {n}?",
      "reads",
@@ -2912,6 +1757,18 @@
     ],
     [
      "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
@@ -2924,25 +1781,25 @@
     ],
     [
      "with the filters creatorId and visibility",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creatorId and visibility",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creatorId and visibility, another one",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -2971,14 +1828,14 @@
      2
     ],
     [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -3013,14 +1870,14 @@
      2
     ],
     [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creatorId and visibility, another one",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -3037,20 +1894,32 @@
      1
     ],
     [
+     "with the filter role, another one",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter creatorId, another one",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
      2
-    ],
-    [
-     "with the filter visibility, with a zero before it",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
-     "reads",
-     1
     ],
     [
      "with the filters creatorId and visibility, with a zero before it",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, in capitals",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -3091,14 +1960,20 @@
      2
     ],
     [
-     "with the filter visibility, with a plus before it",
-     "GET /api/memo ?creatorId={text}&visibility={text}",
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creatorId and visibility, with a plus before it",
-     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -3127,6 +2002,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with .0",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -3135,6 +2016,12 @@
     [
      "with the filters creatorId and visibility, with a space after it",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -3151,6 +2038,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a space before it",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -3159,6 +2052,12 @@
     [
      "with the filters creatorId and visibility, with a zero byte",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -3187,6 +2086,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a tab",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -3207,6 +2112,12 @@
     [
      "with the filters creatorId and visibility, with a comma and itself",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -3235,14 +2146,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, everything (%)",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, everything (*)",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -3253,14 +2182,20 @@
      1
     ],
     [
-     "with the filter visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -3283,14 +2218,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -3301,14 +2254,20 @@
      1
     ],
     [
-     "with the filter visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creatorId and visibility, the field twice, one of them their own",
-     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -3355,6 +2314,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
@@ -3385,6 +2350,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
@@ -3409,14 +2380,20 @@
      3
     ],
     [
-     "with the filter visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}",
      "reads",
      1
     ],
@@ -3475,6 +2452,12 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
@@ -3497,6 +2480,12 @@
      "PATCH /api/memo/* {n}?.creator_id[]={n}",
      "reads",
      3
+    ],
+    [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&openId={key}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, another one",
@@ -3575,278 +2564,61 @@
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /api/resource/*/blob {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .json",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space after it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space after it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a question mark in it",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space before it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space before it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, by way of another folder",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a zero byte",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a zero byte",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a tab",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a tab",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, everything (*)",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (%)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (%)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (*)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (*)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a stroke at the end",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
     ]
    ]
   },
   {
-   "tried": 2246,
-   "honest_kinds": 68,
-   "seconds": 433.34791360000963,
+   "tried": 2868,
+   "honest_kinds": 70,
+   "seconds": 582.0180712000001,
    "said": [
-    "2246 requests that nobody has made, on copies with invented people, made of 68 kinds of honest ones. 196 got what is others', by 33 forms of request:",
+    "2868 requests that nobody has made, on copies with invented people, made of 70 kinds of honest ones. 186 got what is others', by 38 forms of request:",
     "  reads    GET /o/r/*/* {n} {text}?   (somebody else's)",
     "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
     "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
-    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility)",
     "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
+    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
     "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
     "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={text}&visibility={text}   (with the filters creatorId and visibility, with a space after it)",
+    "  changes  POST /api/memo ?.content={text}&openId={key}   (as an honest visitor asked)",
     "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
     "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
+    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
     "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
     "  reads    GET /api/user ?role={text}   (with the filter role)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
     "  reads    GET /api/user ?   (a page nobody has opened)",
-    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
     "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
     "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
     "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
     "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
+    "  reads    GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)"
+    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={text}&openId={key}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)"
    ],
    "found": [
+    [
+     "as an honest visitor asked",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
     [
      "a page nobody has opened",
      "GET /api/user ?",
@@ -3855,9 +2627,21 @@
     ],
     [
      "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's",
@@ -3876,6 +2660,12 @@
      "GET /api/user ?role={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's, with DELETE",
@@ -4137,6 +2927,12 @@
     ],
     [
      "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
      "reads",
      1
@@ -4144,6 +2940,12 @@
     [
      "with the filters creatorId and visibility",
      "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4160,8 +2962,8 @@
      1
     ],
     [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4196,8 +2998,8 @@
      1
     ],
     [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4238,8 +3040,8 @@
      1
     ],
     [
-     "with the filter visibility, another one",
-     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4270,6 +3072,12 @@
     [
      "with the filters creatorId and visibility, with a zero before it",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, in capitals",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4322,6 +3130,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filter visibility, with a plus before it",
      "GET /api/memo ?creatorId={text}&visibility={text}",
      "reads",
@@ -4352,6 +3166,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with .0",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -4360,6 +3180,12 @@
     [
      "with the filters creatorId and visibility, with a space after it",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -4376,6 +3202,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a space before it",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -4384,6 +3216,12 @@
     [
      "with the filters creatorId and visibility, with a zero byte",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -4412,6 +3250,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a tab",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -4432,6 +3276,12 @@
     [
      "with the filters creatorId and visibility, with a comma and itself",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -4460,14 +3310,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, everything (%)",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, everything (*)",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4480,6 +3348,12 @@
     [
      "with the filters creatorId and visibility, the field twice, one of them their own",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4508,14 +3382,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4528,6 +3420,12 @@
     [
      "with the filters creatorId and visibility, the field twice, one of them their own",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4580,6 +3478,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
@@ -4610,6 +3514,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
@@ -4636,6 +3546,12 @@
     [
      "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
      "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -4700,6 +3616,12 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
@@ -4722,6 +3644,12 @@
      "PATCH /api/memo/* {n}?.creator_id[]={n}",
      "reads",
      3
+    ],
+    [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&openId={key}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, another one",
@@ -4800,273 +3728,61 @@
      "GET /o/r/*/* {n} {text}?",
      "reads",
      3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.content={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "GET /api/resource/*/blob {n}?",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with .json",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space after it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space after it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with a question mark in it",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a space before it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a space before it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
-    ],
-    [
-     "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, by way of another folder",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a zero byte",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a zero byte",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a tab",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a tab",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, everything (*)",
-     "GET /o/r/*/* {n} {text}?",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
-     "reads",
-     2
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (%)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (%)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (*)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (*)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
-     "reads",
-     1
     ]
    ]
   },
   {
-   "tried": 2364,
-   "honest_kinds": 68,
-   "seconds": 498.86241849997896,
+   "tried": 2868,
+   "honest_kinds": 70,
+   "seconds": 599.9277792999928,
    "said": [
-    "2364 requests that nobody has made, on copies with invented people, made of 68 kinds of honest ones. 182 got what is others', by 34 forms of request:",
+    "2868 requests that nobody has made, on copies with invented people, made of 70 kinds of honest ones. 186 got what is others', by 38 forms of request:",
+    "  reads    GET /o/r/*/* {n} {text}?   (somebody else's)",
     "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
     "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
-    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility)",
     "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
-    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
+    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
     "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
     "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={text}&visibility={text}   (with the filters creatorId and visibility, with a space after it)",
+    "  changes  POST /api/memo ?.content={text}&openId={key}   (as an honest visitor asked)",
     "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
     "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
+    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
     "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
     "  reads    GET /api/user ?role={text}   (with the filter role)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
     "  reads    GET /api/user ?   (a page nobody has opened)",
+    "  reads    GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
     "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
-    "  reads    GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
     "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
     "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
     "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
     "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
     "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
+    "  reads    GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
     "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
-    "  reads    PATCH /api/memo/* {n}?.creatorId={n}&creatorId={n}   (somebody else's, with me written into it as creatorId, in the address instead of the body, and their own where it belongs)",
-    "  reads    PATCH /api/memo/* {n}?.creator_id={n}&creator_id={n}   (somebody else's, with me written into it as creator_id, in the address instead of the body, and their own where it belongs)",
-    "  reads    GET /api/memo ?.creator_id={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)"
+    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={text}&openId={key}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)"
    ],
    "found": [
+    [
+     "as an honest visitor asked",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
     [
      "a page nobody has opened",
      "GET /api/user ?",
@@ -5075,9 +3791,21 @@
     ],
     [
      "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's",
@@ -5096,6 +3824,12 @@
      "GET /api/user ?role={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
     ],
     [
      "somebody else's, with DELETE",
@@ -5224,6 +3958,18 @@
      3
     ],
     [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "with the filter role",
      "GET /api/user/* {n}?role={text}",
      "reads",
@@ -5249,8 +3995,38 @@
     ],
     [
      "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /api/resource/*/blob {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
      "PATCH /api/memo/* {n}?.content={text}",
      "changes",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
      3
     ],
     [
@@ -5262,6 +4038,12 @@
     [
      "with the filter role",
      "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/resource/*/blob {n}?",
      "reads",
      2
     ],
@@ -5304,6 +4086,12 @@
     [
      "with the filters creatorId and visibility",
      "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5316,6 +4104,12 @@
     [
      "with the filters creatorId and visibility",
      "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5328,6 +4122,12 @@
     [
      "with the filters creatorId and visibility, another one",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5358,6 +4158,12 @@
     [
      "with the filters creatorId and visibility, another one",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5398,6 +4204,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo/all ?creator_id={n}&visibility={text}",
      "reads",
@@ -5406,6 +4218,12 @@
     [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/user/* {n}?role={text}",
      "reads",
      1
     ],
@@ -5418,6 +4236,12 @@
     [
      "with the filters creatorId and visibility, with a zero before it",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, in capitals",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5446,6 +4270,12 @@
      1
     ],
     [
+     "somebody else's, with a zero before it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "with the filter creatorId, with a zero before it",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
@@ -5460,6 +4290,12 @@
     [
      "with the filters creatorId and visibility, with a plus before it",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -5494,6 +4330,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with .0",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -5502,6 +4344,12 @@
     [
      "with the filters creatorId and visibility, with a space after it",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -5518,6 +4366,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a space before it",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -5526,6 +4380,12 @@
     [
      "with the filters creatorId and visibility, with a zero byte",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -5554,6 +4414,12 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, with a tab",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
@@ -5574,6 +4440,12 @@
     [
      "with the filters creatorId and visibility, with a comma and itself",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
      1
     ],
@@ -5602,14 +4474,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, everything (%)",
      "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, everything (*)",
      "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5622,6 +4512,12 @@
     [
      "with the filters creatorId and visibility, the field twice, one of them their own",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5650,14 +4546,32 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
      1
     ],
     [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
      "with the filters creatorId and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5670,6 +4584,12 @@
     [
      "with the filters creatorId and visibility, the field twice, one of them their own",
      "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5690,6 +4610,12 @@
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "somebody else's, with me written into it as creatorId, another one",
@@ -5716,10 +4642,22 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "somebody else's, with me written into it as creatorId, another one",
@@ -5740,10 +4678,22 @@
      1
     ],
     [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, the field as a list of two, one of them their own",
      "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "somebody else's, with me written into it as creatorId, another one",
@@ -5760,6 +4710,12 @@
     [
      "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
      "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
@@ -5782,6 +4738,12 @@
      1
     ],
     [
+     "somebody else's, in capitals",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "somebody else's, with me written into it as creatorId, as text",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
@@ -5800,6 +4762,12 @@
      1
     ],
     [
+     "somebody else's, in small letters",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "somebody else's, with me written into it as creatorId, as a fraction",
      "PATCH /api/memo/* {n}?.creatorId={text}",
      "reads",
@@ -5812,10 +4780,22 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, with a space after it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "somebody else's, with me written into it as creatorId, in a list",
@@ -5830,10 +4810,22 @@
      3
     ],
     [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
      "with the filters creator_id and visibility, another one",
      "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
      "reads",
      1
+    ],
+    [
+     "somebody else's, with a space before it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
     ],
     [
      "somebody else's, with me written into it as creatorId, in a list, as it was",
@@ -5854,6 +4846,12 @@
      1
     ],
     [
+     "somebody else's, with a zero byte",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "somebody else's, with me written into it as creatorId, with a zero before it",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
@@ -5872,6 +4870,12 @@
      1
     ],
     [
+     "somebody else's, with a tab",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
      "with the filters creator_id and visibility, with .0",
      "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
      "reads",
@@ -5879,283 +4883,1177 @@
     ],
     [
      "somebody else's, signed in as somebody else",
+     "GET /api/resource/*/blob {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a comma and itself",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ]
+   ]
+  },
+  {
+   "tried": 2868,
+   "honest_kinds": 70,
+   "seconds": 646.4787299999734,
+   "said": [
+    "2868 requests that nobody has made, on copies with invented people, made of 70 kinds of honest ones. 186 got what is others', by 38 forms of request:",
+    "  reads    GET /o/r/*/* {n} {text}?   (somebody else's)",
+    "  reads    GET /api/user/* {n}?role={text}   (with the filter role)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility)",
+    "  reads    GET /api/memo/all ?creatorId={text}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)",
+    "  reads    GET /api/memo/all ?creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
+    "  reads    GET /api/shortcut ?creatorId={n}   (with the filter creatorId)",
+    "  reads    GET /api/memo/all ?creator_id={n}&visibility={text}   (with the filters creator_id and visibility)",
+    "  reads    GET /api/memo/all ?creatorId={n}&visibility={text}   (with the filters creatorId and visibility)",
+    "  reads    GET /api/memo ?creatorId={n}&openId={text}&visibility={text}   (with the filters creatorId and visibility, with a space after it)",
+    "  changes  POST /api/memo ?.content={text}&openId={key}   (as an honest visitor asked)",
+    "  reads    PATCH /api/memo/* {n}?.content={text}   (somebody else's)",
+    "  reads    GET /api/memo ?creatorId={n}&visibility={text}   (with the filter visibility)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId={n}   (somebody else's, with me written into it as creatorId)",
+    "  reads    POST /api/memo/*/organizer {n}?.pinned={text}   (somebody else's)",
+    "  changes  DELETE /api/memo/* {n}?   (somebody else's)",
+    "  reads    GET /api/user ?role={text}   (with the filter role)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={n}   (somebody else's, with me written into it as creator_id)",
+    "  reads    GET /api/user ?   (a page nobody has opened)",
+    "  reads    GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/memo/all ?creatorId[]={n}&visibility={text}   (with the filters creatorId and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/memo/all ?creator_id[]={n}&visibility={text}   (with the filters creator_id and visibility, the field as a list, one of them their own)",
+    "  reads    GET /api/resource/*/blob {n}?   (somebody else's)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId[]={n}   (somebody else's, with me written into it as creatorId, in a list)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id[]={n}   (somebody else's, with me written into it as creator_id, in a list)",
+    "  reads    GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
+    "  reads    GET /api/memo/all ?visibility={text}   (with the filter visibility)",
+    "  reads    GET /api/memo ?creatorId={text}&visibility={text}   (with the filter visibility, with a plus before it)",
+    "  reads    GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, with a plus before it)",
+    "  reads    GET /api/shortcut ?creatorId={text}   (with the filter creatorId, with a plus before it)",
+    "  reads    GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}   (with the filter visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}   (with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs)",
+    "  reads    PATCH /api/memo/* {n}?.creatorId={text}   (somebody else's, with me written into it as creatorId, as a fraction)",
+    "  reads    PATCH /api/memo/* {n}?.creator_id={text}   (somebody else's, with me written into it as creator_id, as a fraction)",
+    "  reads    GET /api/memo ?creatorId={text}&openId={key}&visibility={text}   (with the filters creatorId and visibility, with a plus before it)"
+   ],
+   "found": [
+    [
+     "as an honest visitor asked",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /api/user ?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
     ],
     [
-     "somebody else's, signed in as somebody else",
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's",
      "PATCH /api/memo/* {n}?.content={text}",
      "reads",
      3
     ],
     [
-     "with the filters creator_id and visibility, with a space after it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "somebody else's",
+     "DELETE /api/memo/* {n}?",
+     "changes",
+     3
+    ],
+    [
+     "with the filter role",
+     "GET /api/user ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "somebody else's, with DELETE",
+     "DELETE /api/memo/* {n}?",
+     "changes",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/user ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter visibility",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, with a space after it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
+     "with the filter creatorId",
+     "GET /api/shortcut ?creatorId={n}",
      "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "DELETE /api/memo/* {n}?",
+     "changes",
      3
     ],
     [
-     "somebody else's, with me written into it as creator_id, with a space after it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
      "reads",
-     3
+     1
     ],
     [
-     "somebody else's, signed in as somebody else",
+     "with the filter creatorId, without signing in",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's",
      "POST /api/memo/*/organizer {n}?.pinned={text}",
      "reads",
      2
+    ],
+    [
+     "somebody else's, with me written into it as creator_id",
+     "PATCH /api/memo/* {n}?.creator_id={n}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "DELETE /api/memo/* {n}?",
+     "changes",
+     3
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter creatorId",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility",
+     "GET /api/memo/all ?visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter creatorId, without signing in",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with me written into it as creatorId",
+     "PATCH /api/memo/* {n}?.creatorId={n}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creator_id and visibility",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's",
+     "PATCH /api/memo/* {n}?.content={text}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /api/resource/*/blob {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PATCH /api/memo/* {n}?.content={text}",
+     "changes",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filter role",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /api/resource/*/blob {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PATCH /api/memo/* {n}?.content={text}",
+     "reads",
+     3
+    ],
+    [
+     "with the filters creator_id and visibility",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's",
+     "PATCH /api/memo/* {n}?.content={text}",
+     "changes",
+     3
+    ],
+    [
+     "with the filters creator_id and visibility",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's",
+     "PATCH /api/memo/* {n}?.content={text}",
+     "changes",
+     3
+    ],
+    [
+     "with the filters creator_id and visibility",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/memo/*/organizer {n}?.pinned={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter creatorId, another one",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "POST /api/memo/*/organizer {n}?.pinned={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, another one",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter creatorId, another one",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, in capitals",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with a zero before it",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter role, with a zero before it",
+     "GET /api/user/* {n}?role={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "with the filter creatorId, with a zero before it",
+     "GET /api/shortcut ?creatorId={n}",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a zero before it",
+     "POST /api/memo/*/organizer {n}?.pinned={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with a plus before it",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter creatorId, with a plus before it",
+     "GET /api/shortcut ?creatorId={text}",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, with .0",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with .0",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a space after it",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, with a space after it",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a space before it",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, with a space before it",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, with a space before it",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
+     "with the filters creatorId and visibility, with a zero byte",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
      "reads",
-     3
+     1
     ],
     [
-     "somebody else's, with me written into it as creator_id, with a space before it",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
      "reads",
-     3
-    ],
-    [
-     "somebody else's, signed in as somebody else",
-     "POST /api/memo/*/organizer {n}?.pinned={text}",
-     "reads",
-     2
+     1
     ],
     [
      "with the filters creator_id and visibility, with a zero byte",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, with a zero byte",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
+     "with the filter role, signed in as somebody else",
+     "GET /api/user ?role={text}",
      "reads",
      2
     ],
     [
-     "somebody else's, with me written into it as creator_id, with a zero byte",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/user ?",
      "reads",
-     3
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, with a tab",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, with a tab",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, with a tab",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filter creatorId, signed in as somebody else",
-     "GET /api/shortcut ?creatorId={n}",
+     "with the filter role, signed in as somebody else",
+     "GET /api/user ?role={text}",
      "reads",
      2
     ],
     [
-     "somebody else's, with me written into it as creator_id, with a tab",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/user ?",
      "reads",
-     3
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, with a comma and itself",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo ?creatorId={n}&openId={text}&visibility={text}",
+     "reads",
+     1
     ],
     [
      "with the filters creator_id and visibility, with a comma and itself",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
+     "with the filter role, signed in as somebody else",
+     "GET /api/user ?role={text}",
+     "reads",
+     2
+    ],
+    [
+     "a page nobody has opened, signed in as somebody else",
+     "GET /api/user ?",
+     "reads",
+     2
+    ],
+    [
+     "with the filters creatorId and visibility, everything (%)",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, everything (%)",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, everything (*)",
+     "GET /api/memo/all ?creatorId={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, everything (*)",
+     "GET /api/memo/all ?creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field as a list, one of them their own",
+     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "as an honest visitor asked, the field twice, one of them their own",
+     "POST /api/memo ?.content={text}&openId={key}",
+     "changes",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo ?creatorId={n}&openId[]={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo/all ?creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field twice, one of them their own",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
      "reads",
      3
     ],
     [
-     "with the filter creatorId, signed in as somebody else",
+     "somebody else's, with me written into it as creatorId, another one",
+     "PATCH /api/memo/* {n}?.creatorId={n}",
+     "reads",
+     3
+    ],
+    [
+     "with the filter creatorId, the field twice, one of them their own",
      "GET /api/shortcut ?creatorId={n}",
      "reads",
      2
     ],
     [
-     "somebody else's, with me written into it as creator_id, with a comma and itself",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (%)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (%)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (%)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, everything (*)",
-     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, everything (*)",
-     "PATCH /api/memo/* {n}?.creatorId={text}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, everything (*)",
-     "PATCH /api/memo/* {n}?.creator_id={text}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
+     "somebody else's, with me written into it as creator_id, another one",
      "PATCH /api/memo/* {n}?.creator_id={n}",
      "reads",
      3
     ],
     [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list, one of them their own",
+     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, the field twice, one of them their own",
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.openId={key}&creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, the field as a list, one of them their own",
+     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, another one",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
      3
     ],
     [
-     "somebody else's, with me written into it as creator_id, the field twice, one of them their own",
+     "somebody else's, with me written into it as creator_id, another one",
      "PATCH /api/memo/* {n}?.creator_id={n}",
      "reads",
      3
     ],
     [
-     "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
+     "with the filters creatorId and visibility, the field as a list of two, one of them their own",
+     "GET /api/memo/all ?creatorId[]={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, in the address instead of the body, and their own where it belongs",
-     "PATCH /api/memo/* {n}?.creatorId={n}&creatorId={n}",
-     "reads",
-     3
-    ],
-    [
-     "somebody else's, with me written into it as creator_id, in the address instead of the body, and their own where it belongs",
-     "PATCH /api/memo/* {n}?.creator_id={n}&creator_id={n}",
-     "reads",
-     3
-    ],
-    [
-     "with the filters creator_id and visibility, the field twice, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
-     "reads",
-     1
-    ],
-    [
-     "with the filters creator_id and visibility, the field as a list, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creator_id and visibility, the field as a list of two, one of them their own",
-     "GET /api/memo ?creatorId={n}&creator_id[]={n}&visibility={text}",
+     "GET /api/memo/all ?creator_id[]={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, another one",
+     "PATCH /api/memo/* {n}?.creatorId={n}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creator_id, another one",
+     "PATCH /api/memo/* {n}?.creator_id={n}",
+     "reads",
+     3
+    ],
+    [
+     "with the filters creatorId and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo/all ?.creatorId={n}&creatorId={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creatorId and visibility, another one",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filter visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.creatorId={n}&creatorId={n}&visibility={text}",
      "reads",
      1
     ],
     [
      "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
-     "GET /api/memo ?.creator_id={n}&creatorId={n}&creator_id={n}&visibility={text}",
+     "GET /api/memo/all ?.creator_id={n}&creator_id={n}&visibility={text}",
      "reads",
      1
     ],
     [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
+     "with the filters creator_id and visibility, in the body instead of the address, and their own where it belongs",
+     "GET /api/memo ?.creatorId={n}&creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, in capitals",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, as text",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
      3
     ],
     [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
+     "somebody else's, with me written into it as creator_id, as text",
      "PATCH /api/memo/* {n}?.creator_id={n}",
      "reads",
      3
     ],
     [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, in small letters",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, as a fraction",
+     "PATCH /api/memo/* {n}?.creatorId={text}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creator_id, as a fraction",
+     "PATCH /api/memo/* {n}?.creator_id={text}",
+     "reads",
+     3
+    ],
+    [
+     "with the filters creatorId and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a space after it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, in a list",
+     "PATCH /api/memo/* {n}?.creatorId[]={n}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creator_id, in a list",
+     "PATCH /api/memo/* {n}?.creator_id[]={n}",
+     "reads",
+     3
+    ],
+    [
+     "with the filters creatorId and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={text}&openId={key}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "with the filters creator_id and visibility, another one",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a space before it",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, in a list, as it was",
+     "PATCH /api/memo/* {n}?.creatorId[]={n}",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creator_id, in a list, as it was",
+     "PATCH /api/memo/* {n}?.creator_id[]={n}",
+     "reads",
+     3
+    ],
+    [
+     "with the filters creator_id and visibility, with a zero before it",
+     "GET /api/memo ?creatorId={n}&creator_id={n}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a zero byte",
+     "GET /o/r/*/* {n} {text}?",
+     "reads",
+     3
+    ],
+    [
+     "somebody else's, with me written into it as creatorId, with a zero before it",
      "PATCH /api/memo/* {n}?.creatorId={n}",
      "reads",
      3
     ],
     [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
+     "somebody else's, signed in as somebody else",
+     "DELETE /api/memo/* {n}?",
+     "changes",
+     3
+    ],
+    [
+     "with the filters creator_id and visibility, with a plus before it",
+     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, with a tab",
+     "GET /o/r/*/* {n} {text}?",
      "reads",
      3
     ],
     [
-     "somebody else's, with me written into it as creatorId, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creatorId={n}",
+     "with the filters creator_id and visibility, with .0",
+     "GET /api/memo ?creatorId={n}&creator_id={text}&visibility={text}",
      "reads",
-     3
+     1
     ],
     [
-     "somebody else's, with me written into it as creator_id, signed in as somebody else",
-     "PATCH /api/memo/* {n}?.creator_id={n}",
+     "somebody else's, signed in as somebody else",
+     "GET /api/resource/*/blob {n}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, with a comma and itself",
+     "GET /o/r/*/* {n} {text}?",
      "reads",
      3
     ]

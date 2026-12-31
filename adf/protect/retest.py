@@ -772,7 +772,8 @@ class Report:
                 out.append(f"            nor does any of {len(r.hole.ways)} other ways to ask, of which {old} had worked before.")
         out += [f"NO TEST     {x}" for x in self.lost]
         out += ["", f"{self.asked - len(self.differ)} of {self.asked} requests of honest visitors are answered as before." + (" Not these:" if self.differ else "")]
-        out += [f"  {x}" for x in self.differ[:20]] + ([f"  and {len(self.differ) - 20} more"] if len(self.differ) > 20 else [])
+        same = Counter(self.differ)                         # a new version says its number on a page that everybody opens: that is one line and not twenty
+        out += [f"  {x}" + (f"  ({n} times)" if n > 1 else "") for x, n in list(same.items())[:20]] + ([f"  and {len(same) - 20} more"] if len(same) > 20 else [])
         out += [f"  ({self.once} were different the first time and not when they were asked again.)"] if self.once else []
         if self.rightful:
             out += [f"{self.rightful - len(self.denied)} of {self.rightful} times the one it belongs to may still do what the attacker did with it." + (" Not these:" if self.denied else "")]

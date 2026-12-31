@@ -1832,6 +1832,28 @@ In a request to a copy one real address was used, which somebody had mistyped at
 
 Every goal of growing is met too. **Remembering gained nothing:** in this experiment each kind of attack comes back every day, so there is nothing to forget. It stays in for attacks that stay away for longer, and that it helps there is not shown.
 
+**The same run once more** (2026-12-31, tag `sem8-eval-19`, new days 1_820_000 to 1_860_000), because practice has learnt more ways to ask since. The first files are kept in `data/eval/practise_first/`.
+
+| | As delivered, caught | Has only practised | Taught by the attackers of a day | Both | Harmful requests answered: as delivered, practised | Honest moved: practised, both |
+|---|---|---|---|---|---|---|
+| VAmPI | 180 of 480 | 480 | 480 | 480 | 1,628, 348 of 2,444 | 0, 0 of 660 |
+| memos | 0 of 420 | 420 | 420 | 420 | 8,092, 2,768 of 8,092 | 0, 0 of 1,020 |
+| Juice Shop | 420 of 660 | 660 | 660 | 660 | 1,088, 464 of 3,248 | 0, 0 of 1,308 |
+
+| A kind left out of the teaching day | VAmPI | memos | Juice Shop |
+|---|---|---|---|
+| Honest, moved by the one that has practised | 0 of 165 | 30 of 255 | 0 of 327 |
+| Attack, caught when taught by the day | 105 of 120 | 60 of 105 | 150 of 165 |
+| Attack, caught when it has practised as well | 120 | 105 | 165 |
+
+`grow`, from the second day on: caught 4,002 of 4,002, on the first day of their kind 1,560 of 1,560, honest moved 0 of 14,940, harmful requests answered 7,431 of 36,343 (never learns: 28,974). "Both", which had moved 19 buyers in the first run and was repaired, moves nobody on days it had not seen.
+
+**Two goals are missed.**
+
+- *Honest kinds left out, at most 1 in 50 each, administrators apart.* On memos `another_program`, which writes notes with a key, was moved on 15 of its 30 visits (the other 15 moved are the administrators, on all of their 15). The measure was at fault: practice was thought away by the page it had asked for, and these programs write where everybody writes, so what practice had made of *their own note* still counted against them.
+  This was seen after the run, so it was not argued but tried: `practise_eval --truly-without` takes them out of the log and practises again. 0 of 30 of their sessions moved, on five days, and 105 of 105 attack sessions caught. The first number stays in the table.
+- *A night in under 15 minutes.* VAmPI 3 to 4, memos 10 to 11, **Juice Shop 18 to 25**. More than two sites were busy on the laptop at the time (tests and other runs of ours), so this is not the time the goal speaks of, and it is not shown that it would be met.
+
 ### Fixed in advance: the first contact with Homebox
 
 Written on 2026-12-31. Everything above was developed on VAmPI, Juice Shop, memos and a small clinic, and "new seeds" means new visitors on the same four. So one more application is met **once**, with the code of the tag `sem8-eval-17`, and nothing is changed for it before the numbers stand here.
@@ -1947,8 +1969,22 @@ let it `learn`, practise on a quiet day and write the tests from that, and hold 
 *Settled before that run, on a development seed.* Built from their source, both versions have no web pages, only the interface (the pages are built apart from it). Both got the same empty front page. `learn` reads in the pages how one signs in, found none and said so: "NOT FOUND: How to sign in".
 It is given three lines of an access log instead, as any running site has one. This is help that `learn` did not need on the released versions. `tools/homebox_eval.py` had to learn that a new household has no type for things yet in this version.
 
+*What development gave (seed 1 780 000), and what it changed in the goals.* Practice found three holes in the version before the repair, and they are what the commit is about: a repair noted at somebody else's thing, a new thing with somebody else's place or type, and a thing changed (`PUT`). The first two were closed with the commit. The third was **still open**, and that is right:
+the commit checks which place and type are named, but `UpdateByGroup` ends with `GetOne(ctx, data.ID)`, which asks nobody whose thing it is. Whoever saves a stranger's thing changes nothing and is shown it. The makers repaired that two months later (`49895ec6`, 17 July, `GetOneByGroup`), and the report of it (GHSA-wxcf-4p4j-vhvg) is of 17 October.
+The two releases keep their data in the tables of this version, so they can be judged as well. Now the verdicts are fixed one by one, before the reported run, from the makers' code:
+
+| Hole | Before (`f51bae8b^`) | With it (`f51bae8b`) | 0.26.2 | 0.27.1 |
+|---|---|---|---|---|
+| `POST /entities/{id}/maintenance` | open | closed | closed | closed |
+| `POST /entities`, somebody else's place or type | open | closed | closed | closed |
+| `PUT /entities/{id}` | open | **open** | **open** | closed |
+
+Honest requests: all as before with the commit. On the two releases some are otherwise (a number of the version, a new front page, new fields), and are listed. The run: `homebox_eval fill`, `learn`, `homebox_eval repairs` with four `--version`.
+
 **Which files a run is made from (2026-12-31).** The repair of the judge came while `practise_eval` and `grow_eval` were running from `sem8-eval-19`. They were not stopped: their judge is the one before the repair, and the three kept days that were judged again with the new one gave the same verdict for every visit.
 What had not begun is made from the new tag `sem8-eval-20` (whole suite: 1,452 passed): `retest_eval` on its fresh seed 1 720 000, the repairs a language model writes (1 710 000), and the makers' repair of Homebox above.
+
+*Changed before any of them had begun:* none of the three was started from `sem8-eval-20`. Three tools have learnt something since (`guarded_eval --every-page`, `practise_eval --truly-without`, `homebox_eval repairs`), and `retest` says a difference that comes many times once. All three, and the third run of the locks, are made from `sem8-eval-21`. **The judge is another one as well**, see "asked again on end" below: `sem8-eval-20` could miss whoever opened somebody's link that works once. Nothing was measured with it.
 
 ### Fixed in advance: what practice finds is locked
 
@@ -2056,10 +2092,14 @@ other people. Asked with the code of `sem8-eval-19`, the judge held this page ag
 *What was changed, after the run.* Before an answer to a `GET` is held against somebody, every copy is asked for it twice more. What then differs between copies with the same data says nothing, and what other people's data do to an answer they have to do each time. The breach report asks five more copies. 0 of 20 guests now; an
 order that depends on somebody's password is still found (`tests/test_judge.py`, `tests/test_breach.py`). The numbers above are those of the tagged files, and are left as they are.
 
+*Asked again on end (the same evening, before any run from the next tag).* The whole suite failed once, in the test written for this very repair, and it was right to. Two things were wrong.
+First, eight copies agree by chance on one of two orders once in 128 times. The breach report would have named people for a page opened twelve times on a day in about one report of eleven (4 of 40 when tried). Two further copies are now asked for such a page five times on end: 0 of 40. The judge asks up to four times instead of two, which leaves one page in about 80,000 instead of one in 438 (simulated). It asks only where chance is possible: a page that shows, in the entry that differs, a word made up for that copy needs no second look. A day of memos takes it 47 seconds (34 when it did not ask again at all, 54 with the first version of the repair, side by side), one of VAmPI 23 (20).
+Second, **the repair had made the judge blind to a link that works once.** Asked again, every copy said that there was nothing there, and the judge took that for chance: whoever had opened somebody else's link went free. If copies with the same data all say the same when asked again, and all something else than at first, that is no chance, and the first answer stands now. Both have a test.
+
 *A measure for it.* `guarded_eval --every-page` sends somebody who opens each page the site is known to have, as a guest and signed in, before the bare site and before the locks. A page that showed nobody else's data and is shut is shut wrongly. Tried on the locks that both reported runs had kept, four applications and three days each, it names the currencies of Homebox on the
 same two days as the reading by hand had, and nothing else (`data/eval/pages_behind_locks.json`). It cannot see a page with a number in its address, nor one that `learn` does not know.
 
-**Fixed in advance (2026-12-31): a third run of the locks**, since the judge that finds what is to be locked is another one now. Three new days on each application (from seeds 1 910 000, 1 920 000 and 1 930 000), files of the next tag, everything else as in the second run.
+**Fixed in advance (2026-12-31): a third run of the locks**, since the judge that finds what is to be locked is another one now. Three new days on each application (from seeds 1 910 000, 1 920 000 and 1 930 000), files of the next tag, new households in Homebox (1 905 000), everything else as in the second run.
 
 | | Goal |
 |---|---|

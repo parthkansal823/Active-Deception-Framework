@@ -154,6 +154,11 @@ def test_a_list_in_one_of_two_orders_names_nobody(site):
     assert not report.people and not report.outside and report.complete
 
 
+def test_a_link_that_works_once_names_whose_it_was(site):
+    report = _of(site, Sent("a", "GET", "/once", "of=9", status=200), Sent("a", "GET", "/once", "of=9", status=404), Sent("a", "GET", "/money", status=200))
+    assert _names(report) == {"imani"} and set(report.people[0].plain) == {"users.username", "users.phone"} and report.complete
+
+
 def test_an_honest_visitor_has_nobodys_data(site):
     report = _of(site, _asks("team"), _signs_in("farouk"), ME, Sent("s", "GET", "/riddle", status=200), Sent("s", "GET", "/riddle", status=200))
     assert not report.people and not report.outside and report.complete and report.own == ["farouk / farouk@clinic.example"]

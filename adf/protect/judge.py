@@ -40,7 +40,7 @@ from pathlib import Path
 
 from adf import nested
 from adf.decoy.twin import _q
-from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _otherwise, _short, _steady, codes
+from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _otherwise, _short, _shows, _steady, _telling, _used_up, codes
 from adf.protect.learn import _LATE
 from adf.protect.site import Copy, free_ports
 from adf.proxy.ownview import expand
@@ -51,8 +51,9 @@ _IDENTIFIER = re.compile(r"(?<![\w-])(?:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-
 MANY = 5
 #: An application may answer first and write afterwards. A difference counts once it has stayed as it is for so long (seconds), and nobody is waited for longer than the second number.
 SETTLED, AT_MOST = 1.0, 5.0
-#: So often every copy is asked once more before a page is held against somebody (see _MORE_OF_THE_SAME in breach.py)
-_ASKED_AGAIN = 2
+#: So often every copy is asked once more before a page is held against somebody (see _MORE_OF_THE_SAME in breach.py): twice, and twice more if it still is. After two times a list in one of two
+#: orders was held against one visitor in 400 or so who opened it, after four against one in 80,000.
+_ASKED_AGAIN = 2, 4
 
 
 @dataclass
@@ -362,6 +363,8 @@ class Judge(Investigation):
                     at_first = [s.rows(self.tables) for s in stores]    # one after the other: threads that read row by row wait for each other, a thousand times longer
                     #: what is meant to be different: the values each copy started with, wherever they are not those of the first
                     meant = [{(t, r, n) for t, rows in here.items() for r, row in rows.items() for n, v in enumerate(row) if v != at_first[0][t].get(r, row)[n]} for here in at_first]
+                    #: words that stand in the copies with other data and in no table of the first one
+                    self.invented = set().union(*(_telling(self._other(seed).values()) for seed in {seed for cells, seed in worlds if cells})) - _telling(v for rows in at_first[0].values() for row in rows.values() for v in row)
                     version = [x.version() for x in stores]
                     self.draws: set = set()                 # (table, column) each copy fills in for itself
                     self.wrote: set[int] = set()            # requests that changed something
@@ -386,8 +389,10 @@ class Judge(Investigation):
                         answers.append(said := [r if k == 0 or not _the_same(said[0], r) else said[0] for k, r in enumerate(said)])     # kept once: a day of a shop took 5 GB
                         theirs = {k for k, (cells, _) in enumerate(worlds) if self._changed(cells) & set(map(self._unit, self.accounts.get(s.session, ())))}
                         if s.method == "GET" and any(said[k] is not said[0] for k in range(_SAME, len(said)) if k not in theirs) and self._tell(said, theirs):
-                            later = [list(pool.map(lambda r: r.send(True), runs)) for _ in range(_ASKED_AGAIN)]
-                            if all(r.status_code != 429 for more in later for r in more):
+                            later = []
+                            while len(later) < _ASKED_AGAIN[0] or len(later) < _ASKED_AGAIN[1] and self._tell(said, theirs, later):
+                                later.append(list(pool.map(lambda r: r.send(True), runs)))
+                            if all(r.status_code != 429 for more in later for r in more) and not _used_up(said[0], [more[:_SAME] for more in later]):
                                 self.later[i] = later
                         now = [x.version() for x in stores]
                         if now == version and s.method not in ("GET", "HEAD", "OPTIONS"):
@@ -411,10 +416,14 @@ class Judge(Investigation):
                 list(pool.map(_stop, started))                          # all at once: one after the other took a third of the time of a small test
         return answers, left
 
-    def _tell(self, said: list, theirs: Collection[int]) -> bool:
-        """Would these answers be held against the visitor? Then they are asked for again."""
-        first, noise, loose = _steady(said[:_SAME])
-        return any(_otherwise(first, r, noise, loose) for k, r in enumerate(said) if k >= _SAME and k not in theirs and r is not said[0])
+    def _tell(self, said: list, theirs: Collection[int], later: Collection[list] = ()) -> bool:
+        """Would these answers be held against the visitor, and might it be chance? Then they are asked for again. `later`: what was said when they were. A page that shows what was made up for one
+        copy needs no second look: that was four pages of ten in memos, and the judge took twice as long for it."""
+        first, noise, loose = _steady([*said[:_SAME], *(r for more in later for r in more[:_SAME])])
+        for k, r in enumerate(said):
+            if k >= _SAME and k not in theirs and r is not said[0] and all((places := _otherwise(first, more[k], noise, loose)) for more in (*later, said)) and not _shows(r, places, loose, self.invented):
+                return True
+        return False
 
     # adf/protect/retest.py does something at these three moments
 

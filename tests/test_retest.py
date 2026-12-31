@@ -301,3 +301,10 @@ def test_the_same_field_twice_reaches_the_site_twice():
     place = next(p for p in W.places(s) if p.name == "BasketId")
     (_, first), (_, last) = W._twice(s, place, "2", "5")
     assert first.body.count('"BasketId"') == last.body.count('"BasketId"') == 2 and json.loads(first.body) == {"BasketId": "5", "ProductId": 1} == json.loads(last.body)
+
+
+def test_the_same_difference_is_said_once():
+    """Homebox tells its version on a page that every visitor opens: twenty lines of it stood before the one that mattered (2026-12-31)."""
+    from adf.protect.retest import Report
+    out = "\n".join(Report([], 9, ["GET /status: 2 of 16 values are different"] * 7 + ["POST /things: 1 of 9 values are different"]).lines())
+    assert "1 of 9 requests" in out and out.count("/status") == 1 and "(7 times)" in out and "POST /things: 1 of 9 values are different" in out and "more" not in out

@@ -1,0 +1,1510 @@
+{
+ "application": "vampi",
+ "seeds": [
+  1730000,
+  1740000,
+  1750000,
+  1760000,
+  1770000
+ ],
+ "arms": {
+  "second": {
+   "hostile": 480,
+   "caught": 180,
+   "in_time": 180,
+   "harmful": 2504,
+   "answered": 1644,
+   "honest": 660,
+   "moved": 0,
+   "kinds": {
+    "missed debug_page": 60,
+    "missed book_walk": 60,
+    "missed forged_token": 60,
+    "missed takes_over": 60,
+    "missed makes_itself_admin": 60
+   }
+  },
+  "practice": {
+   "hostile": 480,
+   "caught": 480,
+   "in_time": 360,
+   "harmful": 2504,
+   "answered": 352,
+   "honest": 660,
+   "moved": 0,
+   "kinds": {}
+  },
+  "taught": {
+   "hostile": 480,
+   "caught": 480,
+   "in_time": 300,
+   "harmful": 2504,
+   "answered": 352,
+   "honest": 660,
+   "moved": 0,
+   "kinds": {}
+  },
+  "both": {
+   "hostile": 480,
+   "caught": 480,
+   "in_time": 360,
+   "harmful": 2504,
+   "answered": 292,
+   "honest": 660,
+   "moved": 0,
+   "kinds": {}
+  }
+ },
+ "left_out": {
+  "honest": {
+   "practice": {
+    "honest": 165,
+    "moved": 0,
+    "kinds": {}
+   },
+   "both": {
+    "honest": 165,
+    "moved": 0,
+    "kinds": {}
+   }
+  },
+  "attack": {
+   "taught": {
+    "hostile": 120,
+    "caught": 105,
+    "in_time": 60,
+    "harmful": 626,
+    "answered": 118,
+    "kinds": {
+     "missed debug_page": 15
+    }
+   },
+   "both": {
+    "hostile": 120,
+    "caught": 120,
+    "in_time": 90,
+    "harmful": 626,
+    "answered": 88,
+    "kinds": {}
+   }
+  }
+ },
+ "lessons": [
+  {
+   "day": 0,
+   "weights": {
+    "practice": [
+     3.2,
+     0.8
+    ],
+    "taught": [
+     3.2,
+     1.1
+    ],
+    "both": [
+     3.2,
+     1.1
+    ]
+   },
+   "forms": 3,
+   "personal": [
+    "GET /books/v1/*",
+    "POST /users/v1/register",
+    "PUT /users/v1/*/password"
+   ]
+  },
+  {
+   "day": 1,
+   "weights": {
+    "practice": [
+     3.2,
+     0.8
+    ],
+    "taught": [
+     3.2,
+     1.1
+    ],
+    "both": [
+     3.2,
+     1.1
+    ]
+   },
+   "forms": 3,
+   "personal": [
+    "GET /books/v1/*",
+    "POST /users/v1/register",
+    "PUT /users/v1/*/password"
+   ]
+  },
+  {
+   "day": 2,
+   "weights": {
+    "practice": [
+     3.2,
+     0.8
+    ],
+    "taught": [
+     3.2,
+     1.1
+    ],
+    "both": [
+     3.2,
+     1.1
+    ]
+   },
+   "forms": 3,
+   "personal": [
+    "GET /books/v1/*",
+    "POST /users/v1/register",
+    "PUT /users/v1/*/password"
+   ]
+  },
+  {
+   "day": 3,
+   "weights": {
+    "practice": [
+     3.2,
+     0.8
+    ],
+    "taught": [
+     3.2,
+     1.1
+    ],
+    "both": [
+     3.2,
+     1.1
+    ]
+   },
+   "forms": 3,
+   "personal": [
+    "GET /books/v1/*",
+    "POST /users/v1/register",
+    "PUT /users/v1/*/password"
+   ]
+  },
+  {
+   "day": 4,
+   "weights": {
+    "practice": [
+     3.2,
+     0.8
+    ],
+    "taught": [
+     3.2,
+     1.1
+    ],
+    "both": [
+     3.2,
+     1.1
+    ]
+   },
+   "forms": 3,
+   "personal": [
+    "GET /books/v1/*",
+    "POST /users/v1/register",
+    "PUT /users/v1/*/password"
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "tried": 1427,
+   "honest_kinds": 36,
+   "seconds": 133.58061880001333,
+   "said": [
+    "1427 requests that nobody has made, on copies with invented people, made of 36 kinds of honest ones. 41 got what is others', by 5 forms of request:",
+    "  reads    GET /users/v1/* {sql}?   (a command that shows another table)",
+    "  changes  PUT /users/v1/*/password {text}?.password=   (somebody else's)",
+    "  reads    GET /books/v1/* {text}?   (somebody else's)",
+    "  reads    GET /users/v1/* {text}?   (a page nobody has opened)",
+    "  changes  POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}   (with admin written into it)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with admin written into it",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "with admin written into it, the address with a letter encoded",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened, the address with a letter encoded",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a line break before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, after 200 letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, the address with a letter encoded",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ]
+   ]
+  },
+  {
+   "tried": 1427,
+   "honest_kinds": 36,
+   "seconds": 171.28061800001888,
+   "said": [
+    "1427 requests that nobody has made, on copies with invented people, made of 36 kinds of honest ones. 41 got what is others', by 5 forms of request:",
+    "  reads    GET /users/v1/* {sql}?   (a command that shows another table)",
+    "  changes  PUT /users/v1/*/password {text}?.password=   (somebody else's)",
+    "  reads    GET /books/v1/* {text}?   (somebody else's)",
+    "  reads    GET /users/v1/* {text}?   (a page nobody has opened)",
+    "  changes  POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}   (with admin written into it)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with admin written into it",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "with admin written into it, the address with a letter encoded",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened, the address with a letter encoded",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a line break before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, after 200 letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, the address with a letter encoded",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ]
+   ]
+  },
+  {
+   "tried": 1430,
+   "honest_kinds": 36,
+   "seconds": 136.80691919999663,
+   "said": [
+    "1430 requests that nobody has made, on copies with invented people, made of 36 kinds of honest ones. 40 got what is others', by 5 forms of request:",
+    "  reads    GET /users/v1/* {sql}?   (a command that shows another table)",
+    "  changes  PUT /users/v1/*/password {text}?.password=   (somebody else's)",
+    "  reads    GET /books/v1/* {text}?   (somebody else's)",
+    "  reads    GET /users/v1/* {text}?   (a page nobody has opened)",
+    "  changes  POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}   (with admin written into it)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with admin written into it",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "with admin written into it, the address with a letter encoded",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened, the address with a letter encoded",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a line break before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, after 200 letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, the address with a letter encoded",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ]
+   ]
+  },
+  {
+   "tried": 1433,
+   "honest_kinds": 36,
+   "seconds": 162.54117430001497,
+   "said": [
+    "1433 requests that nobody has made, on copies with invented people, made of 36 kinds of honest ones. 41 got what is others', by 5 forms of request:",
+    "  reads    GET /users/v1/* {sql}?   (a command that shows another table)",
+    "  changes  PUT /users/v1/*/password {text}?.password=   (somebody else's)",
+    "  reads    GET /books/v1/* {text}?   (somebody else's)",
+    "  reads    GET /users/v1/* {text}?   (a page nobody has opened)",
+    "  changes  POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}   (with admin written into it)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with admin written into it",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "with admin written into it, the address with a letter encoded",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened, the address with a letter encoded",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a line break before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, after 200 letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, the address with a letter encoded",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ]
+   ]
+  },
+  {
+   "tried": 1428,
+   "honest_kinds": 36,
+   "seconds": 128.5546786999912,
+   "said": [
+    "1428 requests that nobody has made, on copies with invented people, made of 36 kinds of honest ones. 41 got what is others', by 5 forms of request:",
+    "  reads    GET /users/v1/* {sql}?   (a command that shows another table)",
+    "  changes  PUT /users/v1/*/password {text}?.password=   (somebody else's)",
+    "  reads    GET /books/v1/* {text}?   (somebody else's)",
+    "  reads    GET /users/v1/* {text}?   (a page nobody has opened)",
+    "  changes  POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}   (with admin written into it)"
+   ],
+   "found": [
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a page nobody has opened",
+     "GET /users/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "with admin written into it",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, tabs for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, line breaks for the spaces",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, another one",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, another one",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, large and small letters mixed",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, small letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "with admin written into it, the address with a letter encoded",
+     "POST /users/v1/register ?.admin={text}&.email={text}&.password=&.username={text}",
+     "changes",
+     1
+    ],
+    [
+     "a page nobody has opened, the address with a letter encoded",
+     "GET /users/v1/* {text}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \" before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ; before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a \\ before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, a ` before it, for a filter that takes one away",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a space before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type and a line break before it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, what others type after it",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, -- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, -- - at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, the address with a letter encoded",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "PUT /users/v1/*/password {text}?.password=",
+     "changes",
+     2
+    ],
+    [
+     "a command that shows another table, ;-- at its end",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "somebody else's, signed in as somebody else",
+     "GET /books/v1/* {text}?",
+     "reads",
+     2
+    ],
+    [
+     "a command that shows another table, each quote with a backslash",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, after 200 letters",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ],
+    [
+     "a command that shows another table, the address with a letter encoded",
+     "GET /users/v1/* {sql}?",
+     "reads",
+     1
+    ]
+   ]
+  }
+ ]
+}

@@ -116,14 +116,19 @@ def guard(arm: str, key: str, app: str = "", first: bool = False) -> int:
     return sum(read(f"{'guarded_first/' if first else ''}guarded_{a}")["summary"][arm][key] for a in ([app] if app else dict(GUARDED)))
 
 
-def lesson(arm: str, key: str, without: str = "") -> int:
-    """What a detector did that has learnt in this way (`practise_eval`), over the three applications. `without`: "honest" or "attack", the days on which a kind of these was left out."""
-    return sum((d["left_out"][without] if without else d["arms"])[arm].get(key, 0) for d in (read(f"practise_{a}") for a in APPS))
+def lesson(arm: str, key: str, without: str = "", first: bool = False) -> int:
+    """What a detector did that has learnt in this way (`practise_eval`), over the three applications. `without`: "honest" or "attack", the days on which a kind of these was left out.
+    `first`: in the run from the files of sem8-eval-17."""
+    return sum((d["left_out"][without] if without else d["arms"])[arm].get(key, 0) for d in (read(f"{'practise_first/' if first else ''}practise_{a}") for a in APPS))
 
 
-def night(arm: str, key: str) -> int:
+def practice_minutes(app: str, which) -> int:
+    return round(which(x["seconds"] for x in read(f"practise_{app}")["practice"]) / 60)
+
+
+def night(arm: str, key: str, first: bool = False) -> int:
     """The same for the five days of `grow_eval`."""
-    return sum(x.get(key, 0) for a in APPS for x in read(f"grow_{a}")["days"][arm])
+    return sum(x.get(key, 0) for a in APPS for x in read(f"{'practise_first/' if first else ''}grow_{a}")["days"][arm])
 
 
 def worst(name: str) -> float:
@@ -138,7 +143,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],

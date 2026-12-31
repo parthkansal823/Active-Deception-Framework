@@ -12,6 +12,7 @@ import urllib.parse
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
 import pytest
 
 from adf.decoy.credential import honey_password
@@ -67,6 +68,12 @@ def test_a_list_in_one_of_two_orders_makes_nobody_an_attacker(site):
     out = _judged(site, *(Sent(f"guest{n}", "GET", "/money", status=200) for n in range(24)), _asks("dump", "zz' UNION SELECT id, email FROM users ORDER BY 2--"),
                   _asks("order", "' ORDER BY (SELECT password FROM users WHERE users.id = pages.id)--"))
     assert {s for s, v in out.items() if v.hostile} == {"dump", "order"}, "an order that depends on somebody's password still counts"
+
+
+def test_a_link_that_works_once_is_still_held_against_whoever_opened_it(site):
+    """Asked again, every copy says that there is nothing. That is no chance: it was the answer to the first who came."""
+    out = _judged(site, Sent("thief", "GET", "/once", "of=9", status=200), Sent("late", "GET", "/once", "of=9", status=404), _asks("next", "hours"))
+    assert {s for s, v in out.items() if v.hostile} == {"thief"}
 
 
 def test_asked_again_a_visitor_goes_on_as_if_nothing_had_been(site):
@@ -199,3 +206,15 @@ def test_it_says_which_requests_were_in_vain(site):
                   Sent("asks", "GET", "/me", status=401), _asks("asks", "zz' UNION SELECT 1, 'made up by me'--"), Sent("asks", "GET", "/", status=200),
                   _adds("asks", "written by me"))
     assert out["asks"].in_vain == [3, 4, 5, 6, 7] and not out["asks"].hostile
+
+
+def test_what_needs_no_second_look():
+    """Names made up for one copy cannot be there by chance, nor what is told beside them. A list in another order can, and so can a page that is gone."""
+    from adf.protect.breach import _otherwise, _pieces, _shows
+    says = lambda x, status=200: httpx.Response(status, json=x)
+    first = says({"people": [{"name": "amara", "size": 41}, {"name": "bilal", "size": 7}], "order": ["XCG", "ANG"], "total": 2})
+    sure = lambda x, status=200: _shows(r := says(x, status), _otherwise(_pieces(first), r, set(), set()), set(), {"quillon"})
+    assert sure({"people": [{"name": "quillon", "size": 52}, {"name": "bilal", "size": 7}], "order": ["XCG", "ANG"], "total": 2})
+    assert not sure({"people": [{"name": "quillon", "size": 52}, {"name": "bilal", "size": 7}], "order": ["ANG", "XCG"], "total": 2}), "the order may still be chance"
+    assert not sure({"people": [{"name": "quillon", "size": 41}, {"name": "bilal", "size": 8}], "order": ["XCG", "ANG"], "total": 2}), "the size of another entry"
+    assert not sure({}, 404)

@@ -34,7 +34,7 @@ import tempfile
 import time
 import urllib.parse
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,6 +57,9 @@ _SAME = 3
 #: So many more are asked if an answer differs with other data. Homebox sorts its currencies by name, and two have the same: their order is drawn each time. Three copies said the same by chance,
 #: the others did not, and practice called the page a hole (2026-12-31).
 _MORE_OF_THE_SAME = 5
+#: And so many copies apart from these are asked for such a page several times on end. Eight draws of one out of two are all the same once in 128 times: with a page opened twelve times that day, one
+#: report in eleven would have named people for it (2026-12-31). Their other answers are not used, since whatever a page does it has done several times there.
+_ASKED_ON_END = (2, 5)
 _WORDS = re.compile(r"[^\w@.+/=-]+")
 _NTH = re.compile(r"\[(\d+)\]")
 #: Notes of the proxy on a request the application did not answer, or whose answer was not shown.
@@ -212,6 +215,25 @@ def _in_order(answer: tuple[int, dict], loose: set[str]) -> tuple[int, dict]:
         return answer
     place = {at: {i: n for n, i in enumerate(sorted(x, key=lambda i: sorted(x[i].items())))} for at, x in _lists(answer[1]).items() if _NTH.sub("[]", at) in loose}
     return answer[0], {_NTH.sub(lambda m, at=at: f"[{place[at[:m.start()]][int(m[1])]}]" if at[:m.start()] in place else m[0], at): words for at, words in answer[1].items()}
+
+
+def _used_up(first: httpx.Response, later: list[list[httpx.Response]]) -> bool:
+    """Asked again, copies with the same data say the same as each other, and all of it is something else than the first time: a link that works once. That is no chance, so it is not to be taken
+    for one, and the first answer stands. `later`: for each time they were asked again, what each copy said."""
+    there = _pieces(first)
+    return all(("*",) in _where(there, (one := [_pieces(r) for r in more])[0]) and "*" not in _drawn(one) for more in later)
+
+
+def _telling(values: Iterable[object]) -> set[str]:
+    """Words long enough not to turn up by chance."""
+    return {w for v in values if v is not None for w in _WORDS.split(str(v)) if len(w) > 4 and not (w.isdigit() and len(w) < 9)}
+
+
+def _shows(r: httpx.Response, places: set[tuple], loose: set[str], invented: set[str]) -> bool:
+    """Does something stand in each of these fields, or beside it in the same entry, that was made up for this copy and is nowhere else? Then no chance has put it there. The size of a file is told
+    beside its name. Elsewhere in the answer does not do: a list in any order may stand next to somebody's data."""
+    proven = {x for at, words in _in_order(_pieces(r), loose)[1].items() if not invented.isdisjoint(words) for x in (at, at.rpartition(".")[0] or at)}
+    return all(len(p) == 2 and not proven.isdisjoint((p[0], p[0].rpartition(".")[0] or p[0])) for p in places)
 
 
 def _otherwise(first: tuple[int, dict], r: httpx.Response, noise: set[str], loose: set[str]) -> set[tuple]:
@@ -505,8 +527,8 @@ class Investigation:
         """Accounts whose password was typed. It is not in the log, so in the copies they have one that is known."""
         return {k for i, k in self.logins.items() if k is not None and self.sent[i].came_in} | set(self.borrowed.values())
 
-    def _worlds(self, wanted: list[tuple[set, int]]) -> list[list[httpx.Response]]:
-        """All requests, made again on one copy for each (cells that are different, seed)."""
+    def _worlds(self, wanted: list[tuple[set, int]], on_end: Collection[int] = ()) -> list[list]:
+        """All requests, made again on one copy for each (cells that are different, seed). With `on_end` every answer is a list, and these requests are made several times."""
         self.copies += len(wanted)
         ports = free_ports(len(wanted))
 
@@ -516,8 +538,8 @@ class Investigation:
                 self._database(cells, seed, Path(d) / "world.sqlite")
                 copy = Copy(self.site, Path(d) / "world.sqlite", self.plan, ports[k])
                 try:
-                    out = self._again(copy.url, cells, seed)
-                    if k == 0 and not cells:
+                    out = self._on_end(copy.url, cells, seed, on_end) if on_end else self._again(copy.url, cells, seed)
+                    if k == 0 and not cells and not on_end:
                         with copy.look() as after:
                             self.made = self._new_in(after)
                     return out
@@ -540,6 +562,21 @@ class Investigation:
 
     def _again(self, url: str, cells: set, seed: int) -> list[httpx.Response]:
         return list(self._one_by_one(url, cells, seed))
+
+    def _on_end(self, url: str, cells: set, seed: int, which: Collection[int]) -> list[list[httpx.Response]]:
+        run, out = self._one_by_one(url, cells, seed), []
+        for i, r in enumerate(run):
+            out.append([r, *(run.send(True) for _ in range(_ASKED_ON_END[1] - 1 if i in which else 0))])
+        return out
+
+    def _drawn_on_end(self, first: list[httpx.Response], which: Collection[int]) -> dict[int, list[httpx.Response]]:
+        """What copies with the same data say if they are asked for these pages several times on end."""
+        copies, out = self._worlds([(set(), self.seed)] * _ASKED_ON_END[0], which) if which else [], {}
+        for i in which:
+            times = list(zip(*(c[i] for c in copies), strict=True))
+            if not _used_up(first[i], times[1:]) and all(r.status_code != 429 for one in times for r in one):
+                out[i] = [r for one in times for r in one]
+        return out
 
     def _one_by_one(self, url: str, cells: set, seed: int) -> Iterator[httpx.Response]:
         browsers: dict[str, Browser] = {}
@@ -615,7 +652,9 @@ class Investigation:
         report.unlike_the_log = [i for i, s in enumerate(self.sent) if s.status and first[i].status_code != s.status]
         self._compare(first, again)
         if any(any(self._differs(w)) for w in changed):
-            self._compare(first, [*again, *self._worlds([(set(), self.seed)] * _MORE_OF_THE_SAME)])
+            self._compare(first, again := [*again, *self._worlds([(set(), self.seed)] * _MORE_OF_THE_SAME)])
+            if held := {i for w in changed for i, x in enumerate(self._differs(w)) if x and self.sent[i].method == "GET"}:
+                self._compare(first, again, self._drawn_on_end(first, held))
         report.unsteady = [i for i, n in enumerate(self.noise) if n]
         differs = {s: self._differs(w) for s, w in zip(self.seeds, changed, strict=True)}
         found = self._readable(first, changed, report)
