@@ -1783,6 +1783,14 @@ The proxy takes the new file while it runs. Off by default.
 | memos | 0 of 126 | 126 of 126 | 2,416, 824 of 2,416 | 0 of 306 |
 | Juice Shop | 126 of 198 | 180 of 198 | 326, 196 of 950 | 0 of 394 |
 
+With the final code, from two of the teaching days (four pairs of days):
+
+| | Has only practised, caught | Harmful requests answered | Honest moved | ... of a kind that day had not seen | A night, two at a time |
+|---|---|---|---|---|---|
+| VAmPI | 96 of 96 | 69 of 472 | 0 of 132 | 0 | 121, 124 s |
+| memos | 84 of 84 | 550 of 1,611 | 0 of 204 | 0, administrators apart (12) | 469, 432 s |
+| Juice Shop | 132 of 132 | 82 of 621 | 0 of 263 | 0 | 613, 623 s |
+
 What was changed on the way, in this order. *Filters by column, two values of one row, the list above a thing* (memos: 18 of 126 before, all after). *Who goes through the numbers asks for those that do not exist, too* (Juice Shop: 42 of 66 before, 60 after).
 *When there are more than 1,500 attempts, each example gives its first ones first.* The shop's 18 that are still missed change `/api/Addresss/1`. The address was among the examples, but the shop makes about 5,000 attempts, and those on pages nobody had opened stood behind the limit.
 That found 76 kinds of request that get something, and 12 before, among them changing somebody's basket and paying with their address. The 18 were still missed: this attacker writes *themselves* into somebody else's row as its owner, and then reads it.

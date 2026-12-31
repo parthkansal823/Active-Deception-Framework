@@ -80,3 +80,21 @@ def test_a_field_is_written_into_a_request():
 def test_a_limit_cuts_off_the_last_of_many_and_no_page():
     from adf.protect.practise import _in_turn
     assert list(_in_turn([range(10, 15), "a", [], (1, 2)])) == [10, "a", 1, 11, 2, 12, 13, 14]
+
+
+def test_somebody_else_s_row_is_tried_with_me_as_its_owner():
+    from types import SimpleNamespace as N
+    plan = N(identity="Users", tables={"Users": N(refs={}), "Addresses": N(refs={"user_id": "Users", "city_id": "Cities"}), "Cities": N(refs={})})
+    me = N(plan=plan, _mine={7})
+    assert Sparring._owner_in(me, Sent("", "GET", "/api/Addresses/3"), "Addresses") == [("user_id", 7), ("userId", 7)]
+    assert Sparring._owner_in(me, Sent("", "GET", "/api/cities/3"), "cities") == [] == Sparring._owner_in(N(plan=plan, _mine=set()), Sent("", "GET", "/api/Addresses/3"), "Addresses")
+
+
+def test_what_was_made_of_a_visitor_who_is_left_out_is_left_out_too():
+    from adf.protect.practise import _record
+    from tools.practise_eval import without
+    visit = lambda *sent: visits([_record(s, "v", k, f"2026-01-01T00:00:{k:02}+00:00") for k, s in enumerate(sent)], {"v": set()}, site_dialect(SETTINGS))[0]
+    shops, complains = visit(_get("", "/api/items/4")), visit(_get("", "/api/items/5"), Sent("", "POST", "/api/complaints", status=200))
+    own = [visit(_get("", "/api/items/9")), visit(Sent("", "POST", "/api/Complaints", status=200)), visit(_get("", "/api/complaints"))]
+    assert without(own, [complains], [shops], set(), {}) == own[:1]
+    assert without(own, [complains], [shops], set(), {"/api/complaints": {}}) == [own[0], own[2]], "a page that `learn` has found is attacked without anybody"

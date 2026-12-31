@@ -39,9 +39,8 @@ from adf.protect.teach import Visit, names_in, visits
 from adf.proxy.dialect import Dialect
 from adf.schema import Record, RequestBlock, ResponseBlock, SessionBlock
 
-#: So many kinds of honest requests are taken, so many requests of ours are made in all, and so many things of others one of our visitors opens one after the other.
-FORMS, MOST, WALK = 80, 1500, 10
-#: So many addresses are guessed from the names of the tables.
+#: So many kinds of honest requests are taken, so many attempts are made with them, so many more with those that got something, and so many things of others one of our visitors opens one after the other.
+FORMS, MOST, AGAIN, WALK = 80, 1200, 400, 10
 
 
 @dataclass
@@ -105,11 +104,11 @@ class Sparring(Maker):
         more, tried = self._judged(list(inside.values())[:MOST], 8)
         out.found, out.tried = out.found + more, out.tried + tried
         again = {}                                              # whoever got something will be asked otherwise next time
-        for f in {f.form: f for f in reversed(out.found)}.values():
-            for how, test in other_ways.ways(f.steps, self.known, {k for k, s in enumerate(f.steps[:-1]) if self._is_login(s)}):
-                if (said := tuple(map(other_ways._said, test))) not in first:
-                    again.setdefault(said, (f"{f.how}, {how}", test))
-        more, tried = self._judged(list(again.values())[:MOST], 6)
+        for how, test in _in_turn(((f"{f.how}, {how}", test) for how, test in other_ways.ways(f.steps, self.known, {k for k, s in enumerate(f.steps[:-1]) if self._is_login(s)}))
+                                  for f in {f.form: f for f in reversed(out.found)}.values()):
+            if (said := tuple(map(other_ways._said, test))) not in first:
+                again.setdefault(said, (how, test))
+        more, tried = self._judged(list(again.values())[:AGAIN], 6)
         out.found, out.tried = out.found + more, out.tried + tried
         walks, tried = self._walks(out.found)
         out.tried += tried
@@ -226,6 +225,9 @@ class Sparring(Maker):
                 if x == others[0] and p.where == "path":
                     for method in {"GET": ("DELETE", "PUT", "PATCH"), "PUT": ("DELETE", "PATCH", "GET"), "PATCH": ("DELETE", "GET"), "POST": ("DELETE", "PUT", "GET"), "DELETE": ("GET", "PUT")}.get(s.method, ()):
                         yield f"somebody else's, with {method}", [*before, replace(last, method=method, body=last.body if method in ("PUT", "PATCH") else "")]
+                    for column, me in self._owner_in(s, name) if s.method in ("GET", "PUT", "PATCH") else ():
+                        for method in ("PUT", "PATCH"):
+                            yield f"somebody else's, with me written into it as {column}", [*before, replace(last, method=method, body=json.dumps({column: me}), kind="application/json")]
         yield from ((how, [*before, last]) for how, last in self._rows(s, found, made))
         if s.method == "GET":
             for how, last in self._filters(s):
@@ -354,6 +356,14 @@ class Sparring(Maker):
                     out[c] = somebody
         camel = lambda c: re.sub(r"_(\w)", lambda m: m[1].upper(), c)
         return list({n: v for c, v in out.items() for n in (c, camel(c))}.items())
+
+    def _owner_in(self, s: Sent, name: str) -> list[tuple[str, object]]:
+        """Whoever writes themselves into somebody else's row as its owner may read it from then on. The columns that say whose a row is, and who is asking."""
+        table = self.plan.tables.get(_table_of(name, self.plan.tables) or "")
+        if table is None or not self._mine:
+            return []
+        me, camel = min(self._mine, key=str), lambda c: re.sub(r"_(\w)", lambda m: m[1].upper(), c)
+        return [(n, me) for c, to in table.refs.items() if to == self.plan.identity for n in dict.fromkeys((c, camel(c)))]
 
     # -- sessions to learn from
 

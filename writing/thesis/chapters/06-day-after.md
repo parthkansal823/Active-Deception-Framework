@@ -101,6 +101,7 @@ The judge does not need an attacker, though. It needs requests, and says of each
 |---|---|
 | Their own order, note or file | Somebody else's. If a file is named by its number and its name, both are changed |
 | Something, after signing in | The same without having signed in, and with another method |
+| Something of their own, by its number | Somebody else's, with the asking person written into it as its owner |
 | A list | The same list with the names of columns as filters: whose it is, and in which state |
 | Something they sent | The same with a rank or an owner written into it |
 | Any field | A command to the database, and one that shows a table with secrets |

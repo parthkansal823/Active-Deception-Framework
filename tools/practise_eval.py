@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -49,6 +50,17 @@ def practised(name: str, site, learnt, d: dict, seed: int, keep: Path, say=print
                                     "records": [r.to_dict() for v in p.visits for r in v.records], "harmful": {v.session: sorted(v.records[i].ts for i in v.harmful) for v in p.visits}}), encoding="utf-8")
     out = json.loads(keep.read_text(encoding="utf-8"))
     return out | {"records": [Record.from_dict(r) for r in out["records"]], "harmful": {s: set(x) for s, x in out["harmful"].items()}}
+
+
+def _page(path: str, names: set[str]) -> str:
+    return "/".join("*" if any(c.isdigit() for c in part) or part in names else part.lower() for part in urllib.parse.unquote(path).split("/") if part)
+
+
+def without(own: list, kind: list, others: list, names: set[str], learnt_pages) -> list:
+    """The practice of a day on which nobody of this kind came. Every attempt is made of an honest request, so those made of a page that only they had asked for would not exist."""
+    pages = lambda some: {_page(r.request.path, names) for v in some for r in v.records}
+    theirs, there = pages(kind) - pages(others), {_page(p.partition("?")[0], names) for p in learnt_pages}
+    return [v for v in own if not any((at := _page(r.request.path, names)) in theirs and not (r.request.method == "GET" and at in there) for r in v.records)]
 
 
 def main() -> None:
@@ -94,7 +106,8 @@ def main() -> None:
         b = (a + 1) % len(days)
         for stream, kind in sorted({tuple(x[:2]) for x in d["who"].values()} if len(days) > 1 else ()):
             some, what = [v for v in seen[a] if d["who"][v.session][1] != kind], "attack" if stream == "attack" else "honest"
-            by = {"practice": [*(v for v in some if d["who"][v.session][0] == "benign"), *own[a]], "both": [*some, *own[a]], "taught": some}
+            mine = without(own[a], [v for v in seen[a] if d["who"][v.session][1] == kind], [v for v in some if d["who"][v.session][0] == "benign"], about.names, learnt.pages) if what == "honest" else own[a]
+            by = {"practice": [*(v for v in some if d["who"][v.session][0] == "benign"), *mine], "both": [*some, *mine], "taught": some}
             for arm, to in left_out[what].items():
                 lesson = learn(by[arm], d["about"] if arm == "taught" else about)
                 c = count(seen[b], days[b]["who"], lambda v, x=lesson: first_moved(v, *x), kind)

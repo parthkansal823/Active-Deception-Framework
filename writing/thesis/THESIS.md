@@ -721,6 +721,7 @@ The judge does not need an attacker, though. It needs requests, and says of each
 |--------------------------|--------------------------------------------|
 | Their own order, note or file | Somebody else's. If a file is named by its number and its name, both are changed |
 | Something, after signing in | The same without having signed in, and with another method |
+| Something of their own, by its number | Somebody else's, with the asking person written into it as its owner |
 | A list | The same list with the names of columns as filters: whose it is, and in which state |
 | Something they sent | The same with a rank or an owner written into it |
 | Any field | A command to the database, and one that shows a table with secrets |
@@ -887,7 +888,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,372 tests and passes. It runs in ten parts at the same time in about five minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,374 tests and passes. It runs in ten parts at the same time in about seven minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
