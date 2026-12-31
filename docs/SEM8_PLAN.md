@@ -1944,6 +1944,9 @@ let it `learn`, practise on a quiet day and write the tests from that, and hold 
 | Holes that the commit does not touch: still open with it | all |
 | Honest requests answered as before | all |
 
+**Which files a run is made from (2026-12-31).** The repair of the judge came while `practise_eval` and `grow_eval` were running from `sem8-eval-19`. They were not stopped: their judge is the one before the repair, and the three kept days that were judged again with the new one gave the same verdict for every visit.
+What had not begun is made from the new tag `sem8-eval-20` (whole suite: 1,452 passed): `retest_eval` on its fresh seed 1 720 000, the repairs a language model writes (1 710 000), and the makers' repair of Homebox above.
+
 ### Fixed in advance: what practice finds is locked
 
 *Written on 2026-12-31, after development on the days of seeds 1 730 000 (used up) and a Homebox day, and before any reported run.*
