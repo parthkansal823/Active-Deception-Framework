@@ -1,0 +1,116 @@
+{
+ "log": "web-server-access-logs.zip",
+ "days": "rest",
+ "lines": {
+  "lines": 8204228,
+  "no request in it": 45
+ },
+ "visits": {
+  "a browser": {
+   "visits": 185272,
+   "requests": 7034813,
+   "second": 454,
+   "repaired": 191,
+   "wider": 191,
+   "first": 3159,
+   "longest": 41882
+  },
+  "a tool, or says nothing": {
+   "visits": 72689,
+   "requests": 259311,
+   "second": 324,
+   "repaired": 314,
+   "wider": 314,
+   "first": 5964,
+   "longest": 9234
+  },
+  "says it is a robot": {
+   "visits": 27780,
+   "requests": 910059,
+   "second": 243,
+   "repaired": 152,
+   "wider": 152,
+   "first": 470,
+   "longest": 203686
+  }
+ },
+ "attacks_anybody_can_see": {
+  "SQL injection": {
+   "visits": 2,
+   "requests": 744,
+   "second": 2,
+   "repaired": 2,
+   "wider": 2,
+   "first": 2,
+   "second: of these requests, before the one that moved the visitor": 3,
+   "repaired: of these requests, before the one that moved the visitor": 3,
+   "wider: of these requests, before the one that moved the visitor": 3,
+   "first: of these requests, before the one that moved the visitor": 3
+  },
+  "a command for the server": {
+   "visits": 199,
+   "requests": 210,
+   "second": 191,
+   "repaired": 191,
+   "wider": 191,
+   "first": 197,
+   "second: of these requests, before the one that moved the visitor": 12,
+   "repaired: of these requests, before the one that moved the visitor": 12,
+   "wider: of these requests, before the one that moved the visitor": 12,
+   "first: of these requests, before the one that moved the visitor": 5
+  },
+  "looking for a file or a program": {
+   "visits": 144,
+   "requests": 476,
+   "second": 2,
+   "repaired": 2,
+   "wider": 2,
+   "first": 119,
+   "second: of these requests, before the one that moved the visitor": 476,
+   "repaired: of these requests, before the one that moved the visitor": 476,
+   "wider: of these requests, before the one that moved the visitor": 476,
+   "first: of these requests, before the one that moved the visitor": 339
+  },
+  "a script for a browser": {
+   "visits": 2,
+   "requests": 3,
+   "second": 2,
+   "repaired": 2,
+   "wider": 2,
+   "first": 2,
+   "second: of these requests, before the one that moved the visitor": 3,
+   "repaired: of these requests, before the one that moved the visitor": 3,
+   "wider: of these requests, before the one that moved the visitor": 3,
+   "first: of these requests, before the one that moved the visitor": 3
+  },
+  "any of these": {
+   "visits": 343,
+   "requests": 1427,
+   "second": 193,
+   "repaired": 193,
+   "wider": 193,
+   "first": 316,
+   "second: of these requests, before the one that moved the visitor": 488,
+   "repaired: of these requests, before the one that moved the visitor": 488,
+   "wider: of these requests, before the one that moved the visitor": 488,
+   "first: of these requests, before the one that moved the visitor": 344
+  }
+ },
+ "known_injections": {
+  "in the query": {
+   "of": 1825,
+   "second": 1825,
+   "repaired": 1825,
+   "wider": 1825,
+   "first": 1825
+  },
+  "in the path": {
+   "of": 1757,
+   "second": 1757,
+   "repaired": 1757,
+   "wider": 1757,
+   "first": 1
+  }
+ },
+ "seconds": 306
+}

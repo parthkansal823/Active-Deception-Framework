@@ -147,7 +147,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -466,6 +466,35 @@ def table_detectors() -> Rows:
     return [["", "First detector (semester 7)", "First, with its limits on", "Second detector"], ["Portal: attack sessions caught, of 1,200", *(f"{x.caught:,}" for x in (p, limited, q))], ["Portal: honest sessions moved, of 800", *(x.benign_diverted for x in (p, limited, q))],
             ["Portal: private facts lost before the decision", *(x.private_facts_before_decision for x in (p, limited, q))], ["Portal: injections run on the real database", *(x.injections_run_on_real_database for x in (p, limited, q))],
             [f"Injections others collected, recognised, of {f.attacks.inputs:,}", "", f"{f.attacks.first:,}", f"{f.attacks.second:,}"], [f"Harmless texts taken for an attack, of {f.harmless.inputs}", "", f.harmless.first, f.harmless.second]]
+
+
+def real(kind: str, detector: str) -> int:
+    """The log of a real shop, four days: visits, or those that `detector` would have moved. `kind`: B a browser, T a tool or nothing, R says it is a robot, or all."""
+    names = {"B": "a browser", "T": "a tool, or says nothing", "R": "says it is a robot"}
+    return sum(read("real/shop")["visits"][name][detector] for k, name in names.items() if k in (kind or "BTR"))
+
+
+def seen(detector: str, kind: str = "any of these") -> int:
+    """Visits of the shop with an attack that anybody can see in the log (`visits`), or those of them that `detector` would have moved."""
+    return read("real/shop")["attacks_anybody_can_see"][kind][detector]
+
+
+def table_real() -> Rows:
+    d, known, stopped = ("first", "second", "repaired", "wider"), read("real/shop")["known_injections"], read("real/attacks")
+    rows = [["", "First detector (semester 7)", "Second detector", "... a dead link is one try", "... and every field looked at"]]
+    rows += [[f"{what}, of {real(k, 'visits'):,}", *(f"{real(k, x):,}" for x in d)] for k, what in (("B", "Moved: visits with a browser"), ("T", "... with a tool, or no name"), ("R", "... that say they are a robot"))]
+    rows.append([f"Moved: visits with an attack that anybody can see, of {seen('visits'):,}", *(f"{seen(x):,}" for x in d)])
+    rows.append(["**Moved without such an attack, of 1,000 visits**", *(f"**{1000 * (real('', x) - seen(x)) / real('', 'visits'):.1f}**" for x in d)])
+    rows.append([f"Known injections put in, moved, of {sum(w['of'] for w in known.values()):,}", *(f"{sum(w[x] for w in known.values()):,}" for x in d)])
+    sql = "stopped by a rule against SQL injection"
+    return [*rows, [f"Second log: stopped as SQL injection, recognised, of {stopped[sql]:,}", "", *[f"{stopped['... and an injection for the second detector']:,}"] * 2, f"{stopped['... and with every field looked at']:,}"]]
+
+
+def table_real_why() -> Rows:
+    hand = read("real/read_by_hand")
+    rows = [["What was read", "Second detector", "... a dead link is one try"]]
+    why = hand["read"]
+    return rows + [[k[0].upper() + k[1:], str(n), str(why["repaired"].get(k, 0))] for k, n in why["second"].items()] + [["**Together**", *(f"**{sum(why[x].values())}**" for x in ("second", "repaired"))]]
 
 
 def table_filler() -> Rows:

@@ -18,7 +18,8 @@ The semester 8 parts and their limits, the most serious first. Each is explained
 |---|---|---|
 | Own view | Who owns which row stays true in the copy. So does a word several people share, unless `learn --mix` hands it round | **Much**, where a visitor knows who row 3 is |
 | Own view | 2% to 5% of honest answers are different: other people's addresses, and on memos a search in one's own notes by a tag | **Much** for a site in which people work on each other's data |
-| All results | Visitors and attackers are mostly ours, the applications are those it was repaired on, and no real person took part | **Much.** First-contact numbers stand beside the last ones |
+| All results but one | Visitors and attackers are mostly ours, the applications are those it was repaired on, and no real person took part. The exception is the detector alone, on the log of a real shop | **Much.** First-contact numbers stand beside the last ones |
+| The detector on a real shop | It would have moved 2.8 harmless visits in 1,000 (1.5 with `dead_links`), where the goal was 1. Of 144 visits that looked for a file or a program it moved 2. Of the injections a rule set had stopped it recognised 74%, where the goal was 80% | **Much**: run `watch` before `serve`, and own view does not depend on it |
 | `learn` | Three of five sites stopped it at first contact. The fifth, Homebox, was tried when everything else was finished, and stopped it after 0.8 seconds | **Much**: a sixth would find the next gap |
 | Households | Whose things a group owns is found out by asking the application (`learn`). One member against another of the same group is not seen as harm. Whoever joins a group during the day was not in the morning's database | **Much** where a group is a whole company |
 | Changes tried first | A change takes 1.6 to 4.0 times as long. What leaves no row (a mail) and what has no owner (a price) is not seen | Depends on the site |
@@ -75,6 +76,9 @@ The semester 8 parts and their limits, the most serious first. Each is explained
 ## Remaining, irreducible
 
 ### 1. All traffic is synthetic (concede first)
+*Since semester 8 there is one exception, and it confirms this section: the detectors were tried on the log of a real shop (285,741 visits) and on what a rule set had stopped on a real server. The detector of semester 7 would have moved 32 visits in 1,000 that show no attack, the second one 3, where the goal was 1. See
+[SEM8_PLAN.md](SEM8_PLAN.md), "Result: logs of real websites". A log holds no answers, so nothing of it says anything about containment, own view, the judge or the locks.*
+
 Neither benign nor attack traffic is real. The benign mix — including the hard
 negatives (apostrophe search, forgetful login, automated agents) — approximates
 office traffic; it is not a sample of it. Every rate is a statement about this

@@ -1,0 +1,11 @@
+{
+ "log": "owasp.zip",
+ "days": "rest",
+ "entries": 134507,
+ "stopped by other rules": 130448,
+ "... and an injection for the second detector (other rules)": 10,
+ "... and with every field looked at (other rules)": 10,
+ "stopped by a rule against SQL injection": 4059,
+ "... and an injection for the second detector": 2991,
+ "... and with every field looked at": 3514
+}

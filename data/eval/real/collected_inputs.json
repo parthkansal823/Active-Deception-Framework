@@ -1,0 +1,27 @@
+{
+ "what": "Injections and harmless texts that others collected (libinjection), read by the second detector's parser as it is and with application.every_field. The wider reading was made after the audit log had been read, and not after these.",
+ "development_half": {
+  "attacks": {
+   "inputs": 1270,
+   "second": 705,
+   "every_field": 709
+  },
+  "harmless": {
+   "inputs": 206,
+   "second": 7,
+   "every_field": 7
+  }
+ },
+ "kept_aside_half": {
+  "attacks": {
+   "inputs": 1670,
+   "second": 1034,
+   "every_field": 1048
+  },
+  "harmless": {
+   "inputs": 213,
+   "second": 7,
+   "every_field": 7
+  }
+ }
+}

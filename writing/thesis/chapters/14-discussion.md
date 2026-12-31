@@ -32,7 +32,7 @@ In @fig:dia-overview, ask of each column whether it still works if the detector 
 | Internal | Visitors, attacks and the defence were written by the same people | **Large.** BAC-BENCH, libinjection and the models reduce it for a part |
 | Internal | The applications are those on which the system was repaired | **Large.** First-contact numbers are given beside the last |
 | External | Scripts repeat a few behaviours, so 1,147 caught sessions are not 1,147 different attackers | Large for shares, small for "never" |
-| External | No real traffic, no person as visitor or attacker | Large; nothing is claimed about people |
+| External | Real visitors only for the detector, from the log of one shop (@sec:res-real). No real traffic for containment, own view, the judge and the locks, and no person as attacker | **Large**; nothing is claimed about people |
 | External | Small databases, one computer, one place | Medium: `learn` copies the whole database |
 | Of the conclusion | Many comparisons, and results read before the third run | Goals were written first, and every run is kept |
 
@@ -87,6 +87,11 @@ Most of what is good in the design came from something that failed. The table li
 | Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
 | A list with two entries of the same name came in two orders: one guest in four was called hostile, and a lock shut a harmless page | Looking at each lock by hand, after two runs had shown nothing | Every copy is asked again before a page is held against anybody |
 | That repair let whoever opened somebody's one-time link go free: asked again, the page was gone in every copy, and that was taken for chance | Reading the code again after its own test had failed once in a run of the whole suite | If all copies say the same when asked again, and something else than at first, the first answer stands |
+| One link that led nowhere was already two tries at a number, because the address had two. It would have moved 25 of 7,342 visits of customers | The log of a real shop, its first day | One refused request is one try. A switch, off until a site needs it |
+| Every request of a visit was slower than the one before | The log of a real shop: one visitor of it kept a processor busy for minutes | Sums that are carried along instead of a list that is gone through |
+| JSON was read as one text if nobody had said where people log in, and its own quotes looked like an attack | The log of a real shop, or rather a check made for it without the log-in page | Its values are read, whatever is known of the log-in |
+| The detector looked at the values of fields and not at their names, and at the name in the log-in form and at nothing else there | Real requests that a rule set had stopped, read one by one | Every field but the password. A switch, off like the other |
+| Our program had overlooked 1,427 forms in the log of stopped requests, and so 40% were recognised where it was 74% | Real requests, read one by one: most of them were empty | Both numbers are given |
 
 ![How the faults of the register were noticed](faults)
 **Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.

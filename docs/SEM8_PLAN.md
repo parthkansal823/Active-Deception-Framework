@@ -2178,6 +2178,41 @@ R6 may be missed for a good reason, since these rules are known to stop harmless
 
 R1 stays the goal of the second detector as it was. On the first day it did not look as if it would be reached.
 
+### Result: logs of real websites (night of 2026-12-31 to 2027-01-01)
+
+Run from tag `sem8-eval-22`, days not read before. Counted again from `sem8-eval-24`, with the same result for everything that had been counted before. Result files: `data/eval/real/`.
+
+| | Goal | Result | |
+|---|---|---|---|
+| R1 | Second detector: at most 1 in 1,000 visits moved that are harmless or unclear | **2.84** (95%: 2.62 to 3.02), from 200 of 1,021 read one by one; 285,741 visits | **missed** |
+| R2 | Nobody moved for a search in Persian | 0 (the first detector: 24) | met |
+| R3 | At least 999 of 1,000 lines can be read | all of 8,204,228; 45 hold no request | met |
+| R4, R5 | SR-BH 2020 | not measured, its server does not give us the file | open |
+| R6 | Of what a rule against SQL injection stopped, at least 80 of 100 recognised | 1,635 of 4,059 (40%) in the run, **2,991 (74%)** after a fault of the reading program was repaired | **missed**, both ways |
+| R7 | 100 of the others read | 69 are injections we missed; 31 are none (24 passwords such as `admin!@#`, 3 spam, 4 attacks of another kind) | done |
+| R8 | `dead_links`: fewer than the second detector, and at most 1 in 1,000 | 657 against 1,021; **1.48** in 1,000 (1.25 to 1.73) | first half met, second **missed** |
+| R9 | Known injections: as many as the second detector | 3,582 of 3,582, both | met |
+
+The reader of the 200 and the 100 was the AI model that wrote the program, and not one of the team, as the goals had it. Somebody of the team should read some of them again: `data/real/zanbil/rest_moved.jsonl`, the first 200 that `second` moved.
+
+**What it says.** The first detector would have moved 9,593 visits, 34 in 1,000, and cannot be used on a shop. The second one moves about a ninth of that and still not good enough to be switched on without `watch` first. Both misses are kept as they are.
+
+**What was moved without a reason:** dead links (51 of the 200), pictures that another site shows (38), a site that failed (37), somebody the site itself had shut out (20), staff or customers who met an error 500 (7), too slow (4), unclear (2). 41 were attacks.
+
+**Real attacks nobody had told us of.** Counted afterwards, with a rule that does not know our detectors (`SIGNS` in `tools/real_log_eval.py`), so that those who were *not* moved are seen as well:
+
+| Kind | Visits | Second detector moved | First |
+|---|---|---|---|
+| SQL injection (`sqlmap`), 744 of them | 2 | 2, at requests 19 and 12; the first injection that could have worked was at 23 and 14 | 2, at 11 and 8 |
+| A command for the server (a hole in ThinkPHP, a botnet for routers) | 199 | 191, but only because the server had said "bad request" | 197 |
+| Looking for a file or a program (`/phpmyadmin`, `../`) | 144 | **2** | 119 |
+
+The last line is a weakness that no test of ours had shown. It is meant like this (a page that does not exist is no crime), and it has a price. A list of files that no shop has would be easy to add. We have not: made after seeing these visits, it would only be right about them.
+
+**A second change that this led to** (`application.every_field`, off): names of fields, all fields of the log-in form but the password, and four more ways of writing an injection. With it 3,514 of 4,059 (87%) are recognised. *It was made after reading them, so this is an improvement and no evidence.* It moves nobody more in the shop, and on the injections that others collected it finds 18 of 2,940 more, with the same harmless texts taken as before (14 of 419).
+
+**A fault of ours that changed a number.** ModSecurity writes a form that was sent in parts under the letter I and not C. Our program read C only, so 1,427 forms were empty for it. This was noticed when the 100 for R7 were read and most of them had no body. The 100 were then drawn again from the right list.
+
 **People in these logs.** The shop's log may hold addresses of real people. The files stay in `data/real/`, which git ignores. Addresses are replaced by a keyed hash when a visit is made of them, the key is thrown away after each run, and only counts are kept. No address is looked up, and no example is quoted that could belong to a customer.
 
 ## 7. Paper outline

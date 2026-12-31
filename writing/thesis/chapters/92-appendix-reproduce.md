@@ -37,3 +37,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Assistant, one trial | `sem8-eval-14` | no goals fixed beforehand | `assistant.json` |
 | Attacks become tests, first contact with 18 repairs | commit `a04862a` | 1 of 6 goals missed: right repairs refused | `retest_juiceshop_first.json` |
 | Attacks become tests, reported run | `sem8-eval-15`, then `-16` | 2 goals missed the first time: honest answers on the same version, requests in a test on memos | `retest_*.json` |
+| Practice and five nights | `sem8-eval-17`, then `-19` | both runs kept; every attack caught in the second, and two goals missed: one kind of honest visitor was moved, and a night on Juice Shop took too long | `practise_*.json`, `grow_*.json`, `practise_first/` |
+| Homebox, never seen before | `sem8-eval-17`, then `-19`, `-21` | stopped with an error at first contact; then the trial, and its makers' own repair | `homebox.json`, `homebox_repairs.json` |
+| Locks | `sem8-eval-18`, then `-19`, `-21` | three runs, all kept; one goal missed by the letter in each | `guarded_*.json`, `guarded_first/`, `guarded_second/` |
+| Logs of real websites | `sem8-eval-22`, counted again from `-24` | 3 of 6 goals missed: harmless visits moved (twice), injections recognised. Two more could not be measured | `real/` |

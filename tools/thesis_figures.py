@@ -526,6 +526,36 @@ def detectors() -> None:
     save(fig, "detectors")
 
 
+def real_shop() -> None:
+    """The log of a real shop, and what a rule set had stopped on a real server. The dashed lines are the goals, written before."""
+    shop, stopped = read("real/shop"), read("real/attacks")
+    visits, seen = shop["visits"].values(), shop["attacks_anybody_can_see"]
+    total = sum(v["visits"] for v in visits)
+    wrongly = [1000 * (sum(v[d] for v in visits) - seen["any of these"][d]) / total for d in ("first", "second", "repaired")]
+    kinds = (("SQL injection", "sqlmap"), ("a command for the server", "commands"), ("looking for a file or a program", "files"))
+    sql = stopped["stopped by a rule against SQL injection"]
+    known = [100 * stopped[k] / sql for k in ("... and an injection for the second detector", "... and with every field looked at")]
+    fig, axes = plt.subplots(1, 3, figsize=(8.2, 2.9), width_ratios=(1, 1.5, 0.8))
+    for ax, title, names, values, colours, goal, fmt in ((axes[0], "real shop: moved without an\nattack, of 1,000 visits", ("first", "second", "second,\ndead links"), wrongly, (BEFORE, ADDED, ADDED), 1, "{:.1f}"),
+                                                         (axes[2], "real server: stopped\ninjections recognised (%)", ("second", "second,\nevery field"), known, (ADDED, ADDED), 80, "{:.0f}")):
+        for x, (v, c) in enumerate(zip(values, colours, strict=True)):
+            ax.bar(x, v, 0.6, color=c, alpha=0.55 if "\n" in names[x] else 1, zorder=3)
+            inside = 0.85 * goal < v < goal                     # the line of the goal runs just above this bar
+            ax.text(x, v - max(values) * 0.09 if inside else v + max(values) * 0.025, fmt.format(v), ha="center", fontsize=8.5, zorder=5, color="white" if inside and "\n" not in names[x] else INK)
+        ax.axhline(goal, color=INK, lw=1, ls="--", zorder=4)
+        ax.text(len(values) - 0.45, goal + max(values) * 0.015, "goal", ha="left", va="bottom", fontsize=7.5, color=INK)
+        ax.set_xlim(-0.5, len(values) - 0.1)
+        ax.set_xticks(range(len(names)), names)
+        ax.set_ylim(0, max(values) * 1.2)
+        ax.set_title(title, fontsize=9.5)
+        ax.grid(axis="x", visible=False)
+    side_by_side(axes[1], [f"{name}\n(of {seen[k]['visits']})" for k, name in kinds], [(d, c, [100 * seen[k][d] / seen[k]["visits"] for k, _ in kinds]) for d, c in (("first", BEFORE), ("second", ADDED))], fmt="{:.0f}".format, top=1.42)
+    axes[1].set_yticks(range(0, 101, 25))
+    axes[1].set_title("real shop: visits with an attack\nanybody can see, moved (%)", fontsize=9.5)
+    fig.tight_layout()
+    save(fig, "real-shop")
+
+
 def _share(text: str) -> tuple[int, int]:
     return of(text.split(" ")[0])
 
@@ -579,7 +609,7 @@ def faults() -> None:
     text = (Path("writing/thesis/chapters") / "14-discussion.md").read_text(encoding="utf-8")
     rows = [r.split("|")[2].strip().lower() for r in text.split("{tab:wrong}", 1)[1].strip().split("\n\n", 1)[0].split("\n")[2:]]
     groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("the attackers' own client", "two identities", "two worlds", "a test of speed", "counting"),
-              "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
+              "The log of real visitors": ("the log of a real shop", "real requests"), "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
     count = {g: sum(r.startswith(w) for r in rows) for g, w in groups.items()}
     if sum(count.values()) != len(rows):
         raise SystemExit(f"a fault without a group: {[r for r in rows if not any(r.startswith(w) for w in groups.values())]}")
@@ -591,7 +621,7 @@ def faults() -> None:
 
 
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, practised, nights, guarded, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
+                                                    taught, practised, nights, guarded, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, real_shop, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:

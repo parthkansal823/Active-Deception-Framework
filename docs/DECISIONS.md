@@ -2437,3 +2437,13 @@ On Homebox the detector caught 0 of 35 attackers although practice had found the
 - **Chance is asked again.** A list of Homebox comes in one of two orders, and the judge took that for a dependence on other people once in four times. Every copy is now asked two to four times more before a `GET` is held against anybody. A link that works once answers otherwise the second time, in all copies alike: there the first answer stands. The first version of this repair did not know that, and whoever opened somebody's link went free; no run was made with it. *Rejected:* never to look at the order of a list. An injection can sort by a password and read it that
   way. *Rejected:* more copies for everything. Only what would be held against somebody is worth the time.
 - *Lesson:* our honest visitors do each day what they did the day before, so no number of ours could show a lock on a page they never open. What a measure cannot see has to be read.
+
+## Night of 2026-12-31 to 2027-01-01: logs of real websites
+
+- **Two published logs, and goals written before they were downloaded.** *Rejected:* to ask a friend for the log of a small site. Nobody could have checked it, and the people in it could have been known to us.
+- **Only the detector is judged.** A log has no answers. *Rejected:* to invent answers and call it a test of own view.
+- **Misses stay misses.** Two repairs came out of these logs (`dead_links`, `every_field`). The first had its own goal before the other days were read, and missed half of it. The second was made after reading, so its number stands apart and is called no evidence. Both are off by default, since every earlier number was measured without them.
+- **The password is never looked at**, though 41 injections stood in it. *Rejected:* to look before it is blacked out. It would mean that the detector handles passwords, for a field that every program we know turns into a hash before it asks the database.
+- *Lesson:* count attacks also where the detector says nothing. Counted among the visits it had moved, all scanners had been moved. Counted in the log, eight of 199 had not, and of another kind 142 of 144.
+- *Lesson:* reading a hundred cases one by one found a fault of the reading program that no total had shown: most of them were empty.
+- *Lesson:* a real log is worth reading for its length alone. A visit of 200,000 requests showed that each request cost more than the one before.

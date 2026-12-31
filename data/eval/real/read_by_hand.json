@@ -1,0 +1,81 @@
+{
+ "what": "Read one by one: of the visits that the second detector would have moved on the four days, 200 drawn by lot, and of the requests it did not recognise, 100. The reader was the AI model that also wrote the program: one reader, and not an independent one. No example is kept here.",
+ "drawn": 200,
+ "of": 1021,
+ "read": {
+  "second": {
+   "dead link (404)": 51,
+   "attack": 41,
+   "pictures shown on another site (403)": 38,
+   "the site itself failed (5xx)": 37,
+   "address or program shut out by the site (403)": 20,
+   "staff or paying, 500": 7,
+   "too slow (408)": 4,
+   "unclear": 2
+  },
+  "repaired": {
+   "attack": 41,
+   "pictures shown on another site (403)": 37,
+   "dead link (404)": 25,
+   "the site itself failed (5xx)": 9,
+   "address or program shut out by the site (403)": 7,
+   "unclear": 2,
+   "too slow (408)": 2,
+   "staff or paying, 500": 1
+  }
+ },
+ "sqlmap": {
+  "visits": 2,
+  "requests": [
+   934,
+   76
+  ],
+  "injections": 744,
+  "moved_at_request": [
+   19,
+   12
+  ],
+  "first_injection_that_could_have_worked": [
+   23,
+   14
+  ],
+  "first_detector_at": [
+   11,
+   8
+  ],
+  "note": "Requests are counted from 1. Before these, the tool had sent three requests with an injection in a field it had made up, to find out whether a filter answers. With them the site did what it always does."
+ },
+ "moved_at_a_search_in_persian": {
+  "second": 0,
+  "repaired": 0,
+  "first": 24
+ },
+ "stopped_requests": {
+  "drawn": 100,
+  "of": 1068,
+  "what": "of the requests a rule against SQL injection had stopped and the second detector did not recognise",
+  "an injection we missed": 69,
+  "no injection": {
+   "passwords with signs, tried on the log-in page": 24,
+   "spam in a comment": 3,
+   "other attacks": 4
+  },
+  "why_missed": "Of the 1,068: 200 in another field of the log-in form, 41 in the password, 25 in the name of a field, 4 elsewhere, 798 not SQL for the parser; roughly 330 of those are injections written in a way it did not know. Sorted by patterns, not read one by one."
+ },
+ "harmless_or_unclear_per_1000_visits": {
+  "second": {
+   "estimate": 2.84,
+   "interval_95": [
+    2.62,
+    3.02
+   ]
+  },
+  "repaired": {
+   "estimate": 1.48,
+   "interval_95": [
+    1.25,
+    1.73
+   ]
+  }
+ }
+}

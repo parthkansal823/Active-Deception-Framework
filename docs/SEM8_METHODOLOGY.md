@@ -202,7 +202,7 @@ The proxy writes down which private values a session has been shown, and puts ba
 
 ### 4.6 A decoy that does not answer
 
-What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.7). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
+What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.8). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
 
 ### 4.7 One clock for everybody
 
@@ -623,7 +623,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,466 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,484 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -665,7 +665,9 @@ Three kinds of number appear in this thesis, and the text says which:
 
 **Attackers** inject (openly, blind, in hexadecimal, in a header, at the login), walk through other people's records, forge tokens, read by writing, use public pages that show too much, work with two accounts, hide an injection behind filler, make the decoy slow, and try to mislead the teaching. Twenty attacks were written by others (BAC-BENCH), and so were 1,670 injections and 213 harmless texts from the collection of libinjection [35], half of which was set aside unseen. Three open language models attack without a script.
 
-**What they are not:** people. No person has judged the decoy, and we make no claim about people.
+**Real visitors stand in two logs that others published**, one of a shop and one of what a rule set had stopped (Section 10.5). They judge the detectors and nothing else, because a log does not say what an answer held.
+
+**What they are not:** people who knew of the experiment. No person has judged the decoy, and we make no claim about what people believe.
 
 ### 9.4 The truth is taken at the visitor's end
 
@@ -808,7 +810,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 57: The commands of `python -m adf.protect`**
+**Table 59: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |---------|--------------------------|----------------------------------------|--------------------------|
@@ -826,7 +828,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 58: Options of `serve`**
+**Table 60: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|--------|
@@ -838,7 +840,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 59: Options of `grow`**
+**Table 61: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -848,7 +850,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 60: Settings of the proxy that are new in semester 8**
+**Table 62: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|
