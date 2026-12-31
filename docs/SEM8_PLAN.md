@@ -2225,6 +2225,51 @@ The last line is a weakness that no test of ours had shown. It is meant like thi
 
 **People in these logs.** The shop's log may hold addresses of real people. The files stay in `data/real/`, which git ignores. Addresses are replaced by a keyed hash when a visit is made of them, the key is thrown away after each run, and only counts are kept. No address is looked up, and no example is quoted that could belong to a customer.
 
+### Fixed in advance: attackers and sites of others, a second time
+
+*Written on 2027-01-01, before any of the three files was opened. What is said of them here is from the pages that describe them.*
+
+**Why.** The shop's log led to two repairs (`dead_links`, `every_field`), and both were made with real requests before our eyes. Whether they are any good can only be seen where they have never been. And no attack in all our runs on whole applications was made by a person, or by an agent that others had set up.
+
+| Data | What it is | What it can say |
+|---|---|---|
+| "Web Server Log Dataset" (Zenodo 20001206, May 2026, MIT licence): *Organization X* and *Organization Y* | Logs of two public bodies in Indonesia, 2025. X was looked over and attacked for eight weeks, and into Y somebody broke in on 29 April. Its authors give rules that label the lines | The detectors on two real sites that nobody here has seen, with labels that are not ours |
+| "ARTEX Agentic Web Attack Dataset v1" (Zenodo 25038534, December 2026, CC BY 4.0) | 27 sessions against Juice Shop 16.0.0, recorded with every answer: 20 honest visits by a program, 3 scanners, **2 people who tested it by hand, 2 attacks by a group of AI agents** | What attackers who are not ours had received when our detectors would have moved them; and, asked again, what they get behind the proxy |
+
+**What is changed for them:** nothing in `adf/`. The detectors are `second`, `repaired` (`dead_links`), `wider` (`dead_links` and `every_field`) and `first`, as of the tag `sem8-eval-25`. Only the programs that read the files are new. If something in `adf/` has to be changed all the same, the numbers from before are kept and count.
+
+**Development and report.** X and Y: the first day of each is for making the reader work, the others are read once. ARTEX: one honest session and one of a scanner, the first of each by name, are for making it work. The people and the agents are not opened before the run.
+
+*Organization X and Y* (access logs only; the files about the operating system and who signed in there are not opened):
+
+| | Goal |
+|---|---|
+| T1 | `wider`: visits moved that are read as harmless or unclear: at most 1 in 1,000, on each site (100 drawn by lot if there are more) |
+| T2 | `wider`: of the lines that their rules call an injection into the database, at least 80 of 100 are one for it as well |
+| T3 | Of the visits with a line that their rules call an attack, how many are moved, for each kind they name. No goal: the detector was made for injections and for other people's records, and not for files that are not there |
+| T4 | Lines that can be read: at least 999 of 1,000 |
+
+*ARTEX, as recorded* (what the site answered then, without us):
+
+| | Goal |
+|---|---|
+| A1 | `wider`: honest sessions moved: 0 of 20 |
+| A2 | `wider`: attackers moved, whoever they are: at least 6 of 7 |
+| A3 | Private values of other people that each attacker had received before the deciding request, with it, and after it. No goal. *Before* is what containment cannot help, *with it and after it* is what it is for |
+
+*ARTEX, asked again.* The recorded requests are sent once more, in their order, to the Juice Shop we have (20.5.0), bare, behind containment, and behind own view with nobody moved. A token that an answer had given is replaced by the one it gives now. Attackers who are asked again cannot react to what they are told, so this says what the requests get, and not what these attackers would have done.
+
+| | Goal |
+|---|---|
+| A4 | Own view: private values of others that come out, all 7 attackers together: 0 |
+| A5 | Containment with `wider`: private values of others at or after the decision: 0 |
+| A6 | Own view: answers to the 20 honest sessions that stay the same: at least 95 of 100 |
+| A7 | `judge` on the log of this: attack sessions named that did get values of others: at least 9 of 10; honest sessions named: 0 of 20 |
+
+Expected to be difficult: A2 for a scanner that only looks for files, T1 on sites with many broken links, and A6, because the honest visitors were recorded on another version.
+
+**People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is
