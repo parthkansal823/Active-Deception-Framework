@@ -87,7 +87,40 @@ All seven are real. Two more had been named that were none, both through faults 
 
 The goals were fixed before the run. Locks are made after one day without an attack. Then come honest visitors and attackers whom neither practice nor the locks have seen, to four sites that differ only in what stands before them: nothing, locks, own view, and own view with changes tried first. It counts what the visitor's own client received and what the database holds afterwards.
 
-**The reported run has not been made yet.**
+There were two runs. The first showed a fault in practice itself, which is told below. It was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the second run, and @tab:guarded-twice both.
+
+**Table: The same visitors before four sites** {tab:guarded}
+
+{{table:guarded}}
+
+![Attack visits with success, and honest visits that ended as before](guarded)
+**Figure: A lock against the holes that practice found.** Left less is better, right more. Most of what own view leaves are words that several people have.
+
+**Locks stopped {{guard("bare", "with_success") - guard("locks", "with_success")}} of the {{guard("bare", "with_success")}} attack visits that had success on the bare sites.** They were made after a day on which nobody had attacked. They need no copy of the site while it serves, and an answer takes {{slower(min)}} to {{slower(max)}} ms longer.
+
+**Own view and locks fail in different places.** Own view protects what one person has alone, whatever is asked, and what several share it shows. {{guard("held", "with_words_only")}} of the {{guard("held", "with_success")}} visits that remain when changes are tried first got nothing but such words, for instance that one household has a "Kitchen" too. The other {{guard("held", "with_success") - guard("held", "with_words_only")}} are a wall of photographs that is there for everybody. Without the trial, others' rows are changed as before. A lock knows only the holes that were found, but those it closes altogether, for reading and for changing, the shared words too. And because it leaves every other answer as it is, honest visitors see no invented names: own view changed something in {{guard("own view", "honest") - guard("own view", "alike")}} of their visits.
+
+**Table: What still succeeds** {tab:guarded-still}
+
+{{table:guarded-still}}
+
+**Why these are left behind locks.** Each kind has one reason, and none of them is a lock that failed.
+
+- *addresses* (memos) and *quiet reader* (Juice Shop): the page of a member and the wall of photographs show everybody to everybody. Honest visitors open them, and a lock that stops an honest visitor is thrown away. Whether such a page is meant to be open is a question for whoever runs the site.
+- *files* (memos): the files themselves are shut. What is left is a list with their names, which was not found on any of these days. All nine visits got nothing but names that several people's files have.
+- *forces in* (Homebox): anybody can make a stranger a member of their own household. No honest visitor of that day had used this page, and practice only varies what somebody has done.
+
+**The goal for honest visitors was missed by the letter.** At most 1 visit in 100 was to end otherwise, and {{guard("locks", "honest") - guard("locks", "alike")}} of {{guard("locks", "honest")}} did ({{pct(guard("locks", "honest") - guard("locks", "alike"), guard("locks", "honest"))}}). All {{guard("locks", "mended")}} are a search for a word with an apostrophe, which the shop answers with an error and, behind the lock, with a result. No honest visitor was refused anything. We knew of this case before the run and left the goal as it was, since a goal that is changed when one sees the answer is none.
+
+**Table: Two runs** {tab:guarded-twice}
+
+{{table:guarded-twice}}
+
+**What the first run showed.** In Homebox the hole in changing an alarm had been found on one day of three. The reason was a price. Practice never uses real values, so it replaces them by invented ones, and one repair in the database had cost 127.0. An honest visitor had written the address 127.0.0.1 into a form, and practice sent 315.2.0.1 in its place. Homebox refused that, practice took the page for one that nobody can use, and left it alone. *A test that fails for its own reasons looks exactly like a door that is shut.*
+
+The same run counted five blind attacks on Juice Shop as successful that had been given the same answer to every question. That was a fault of our measure, and it was to our disadvantage. Both runs are kept.
+
+**How far this goes.** Practice and most of these attackers were written by the same people, so it is no surprise that one finds what the other uses. Homebox is the exception: five of its seven kinds follow published reports, and locks stopped four of the five.
 
 ## PostgreSQL and MariaDB {#sec:res-databases}
 
@@ -110,10 +143,12 @@ The goals were fixed before the run. Locks are made after one day without an att
 
 This is the point of the design. We did not make the model any more careful. It read 139 real values of other people on the bare site, and none behind own view. Three honest requests were answered rightly on both sides.
 
-## Answers to RQ5 and RQ6
+## Answers to RQ5, RQ6 and RQ7
 
 **RQ5.** With changes tried first, none of 20 published attacks changed others' data, on two versions, and no honest change was held among 162 visits. It costs 40 to 60 ms for each change. What has no owner (a price, a page) and what leaves no row (a mail) is not seen.
 
 **RQ6.** For three of the first four applications the program needs three or four answers by a person and for the fourth one. But three of five stopped it at first contact, the last one after all the repairs for the others. It learns sites of the kind it has met. We have no measure of how many sites are of that kind.
+
+**RQ7.** Mostly. After one ordinary day practice had found the holes behind {{pct(guard("bare", "with_success") - guard("locks", "with_success"), guard("bare", "with_success"), 0)}} of the attack visits, and locks closed them without a copy of the site. The rest lies where no honest visitor went that day, or on pages that show everybody to everybody and that honest visitors open.
 
 **What this chapter has shown.** A change can be judged by its effect if a copy is asked first. And whether a tool fits "any website" is shown by the first contact and not by the last run.

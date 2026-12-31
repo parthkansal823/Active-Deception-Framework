@@ -1997,6 +1997,24 @@ The first is a repair of the system, made with the result in front of us. So the
 with new households in Homebox (1 895 000). The goals stay as they are, L2 too: the search with the apostrophe goes on counting against it. **Both runs are reported**, the first with the numbers above. The new households also serve the measurement of judge and
 detector on a day with published attacks (`homebox_eval trial`), which had not been made yet. `practise_eval`, `grow_eval` and `retest_eval` are made again from the same files, since practice has changed.
 
+**The second reported run** (2026-12-31, files of `sem8-eval-19`, results in `data/eval/guarded_*.json`). Again 306 attack visits, all with success on the bare sites, and 585 honest ones.
+
+| | VAmPI | memos | Juice Shop | Homebox | Together |
+|---|---|---|---|---|---|
+| Attack visits with success, locks | 0 of 72 | 18 of 63 | 9 of 108 | 9 of 63 | **36 of 306** |
+| Own view | 9 | 45 | 62 | 60 | 176 |
+| Own view, changes tried first | 0 | 45 | 62 | 18 | 125 |
+| ... of those, nothing but words several people have | 0 | 45 | 53 | 18 | 116 |
+| Honest visits as before, locks | 117 of 117 | 144 of 144 | 216 of 225 | 99 of 99 | **576 of 585** |
+| Own view, changes tried first | 117 | 126 | 195 | 82 | 520 |
+| Median answer, bare and with locks (ms) | 14.4, 16.5 | 13.7, 16.5 | 21.8, 23.5 | 16.3, 18.2 | |
+
+- **L1 met** on each: 72 of 72, 45 of 63, 99 of 108 and 54 of 63 stopped, 270 of 306 together.
+- **L2 not met by the letter:** 9 of 585 (1.5%), all of them the search with an apostrophe, which had an error before and an answer now. Nobody honest was refused anything.
+- **L3 met:** 1.7 to 2.8 ms longer.
+- **L4:** `addresses` on memos (9) and `quiet_reader` on Juice Shop (9) use pages that show everybody to everybody and that honest visitors open. `files` on memos (9) gets names that several people's files have; the files are shut. `forces_in` on Homebox (9) uses a page that no
+  honest visitor of that day had used. The alarms of Homebox, found on one day of three before, were found on all three.
+
 ## 7. Paper outline
 
 A first draft is in `writing/paper-containment/DRAFT.md`. It holds no results: every number is

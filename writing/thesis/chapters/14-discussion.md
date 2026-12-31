@@ -5,7 +5,7 @@
 
 ## The answers, side by side
 
-**Table: Six questions, six answers** {tab:answers}
+**Table: Seven questions, seven answers** {tab:answers}
 
 | | Answer | Weakest point of the evidence |
 |---|---|---|
@@ -15,6 +15,7 @@
 | RQ4 | 973 of 973 people named, 52 of 54 attackers | Needs log, backup and hours; names administrators too |
 | RQ5 | 0 of 20 published attacks still change others' data, 0 of 162 honest visits held | Development run on one application; up to four times the time |
 | RQ6 | Three to four questions at most, three databases | Three of five sites stopped it at first contact |
+| RQ7 | {{guard("bare", "with_success") - guard("locks", "with_success")}} of {{guard("bare", "with_success")}} attack visits get nothing through locks made after a day without attacks | Practice finds only what lies beside an honest request |
 
 **The common thread.** Each step moves the protection away from the decision of a detector. Containment still needs one and makes it effective at once. Own view needs none for reading. The trial copy needs none for changing. The judge needs none and gives its verdict to the detector. At the end the detector is no longer the wall. It says who should be looked at, and may be wrong.
 
@@ -80,6 +81,10 @@ Most of what is good in the design came from something that failed. The table li
 | The first explanation of that was wrong, and so was the change made for it | Running it again | Taken out. The application's code was read before the second one |
 | Two of 426 honest answers of the very same memos differed: it sorts by the second in which a note was written | Reported run | `holes` asks honest visitors twice as well. Everything run again on new seeds |
 | What an administrator may do was called an open hole in a repaired memos | The attackers' own client, which got nothing | Another way to ask is tried by people of the same rank |
+| Homebox, first contact: stopped with an error, and after that repair PASSED though it would have protected none of the things | First run, reported; then asking Homebox with two people of two households | Random identifiers; whose a thing is may be a household's |
+| A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
+| One hole was found on one day of three: practice took a price of 127.0 for the start of 127.0.0.1 | Reported run | A number with a point is not looked for inside a longer one. Everything run again on new seeds |
+| Five blind attacks counted as successful that had been told nothing | Reported run | What is read from its first letter on must stand at the beginning |
 
 ![How the faults of the register were noticed](faults)
 **Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
@@ -96,6 +101,7 @@ Three things repeat in this table. *A second application* finds what no test on 
 | Own view | 2 | a page 28 ms instead of 24 | `learn`: about two minutes and up to four questions |
 | Trial copy | 1 more | a change 50 to 153 ms instead of 13 to 96 | say what people may change of each other |
 | Breach report | 7 to 25 for a while | 4 to 48 s for each session (median) | a backup from that day |
+| Locks | none; for practice nine for a while | an answer {{slower(min)}} to {{slower(max)}} ms longer; practice 3 to 14 minutes a night | none |
 | Judge, teaching | about 12 for a while | about as long as the traffic took without pauses | name administrators once |
 
 One computer was enough for everything here. A site with a database of many gigabytes would need the copies to be made in another way, for instance on a file system that shares unchanged blocks.

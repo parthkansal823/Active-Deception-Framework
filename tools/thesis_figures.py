@@ -367,13 +367,13 @@ def guarded() -> None:
     arms = (("bare", "bare application", BEFORE), ("locks", "locks", LOCKS), ("own view", "own view", OURS), ("held", "own view, changes tried on a copy", ADDED))
     names = ["VAmPI", "memos", "Juice\nShop", "Homebox"]
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.0), sharey=True)
-    for ax, up, down, title in ((axes[0], "with_success", "attacks", "attack visits that got or changed\nsomething of others (%)"), (axes[1], "alike", "honest", "honest visits that ended as\nbefore the bare application (%)")):
+    for ax, up, down, title in ((axes[0], "with_success", "attacks", "attack visits that got or changed\nsomething of others (%)"), (axes[1], "alike", "honest", "honest visits that ended as on\nthe bare application (%)")):
         side_by_side(ax, names, [(label, colour, [100 * x[arm][up] / x[arm][down] for x in d.values()]) for arm, label, colour in arms if not (arm == "bare" and up == "alike")],
                      fmt=lambda v: f"{v:.0f}", small=6.8, width=0.88, legend=False, shared=ax is axes[1])
         ax.set_title(title, fontsize=9.5)
         ax.set_ylim(0, 112)
     axes[0].set_ylabel("%")
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.1), handlelength=1.1)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.15), handlelength=1.1)
     save(fig, "guarded")
 
 
