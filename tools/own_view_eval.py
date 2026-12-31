@@ -36,6 +36,7 @@ from types import SimpleNamespace
 
 import httpx
 
+from adf.addresses import page_of, tidy
 from adf.decoy.twin import Plan, load_script
 from tools import twin_eval as T
 from tools import learnt_settings
@@ -75,7 +76,8 @@ class Compared(T.Visitor):
         # an address with its vowels starred, as this shop writes it on orders, still names somebody
         found |= {f for f in self.addresses if f not in self.own and re.sub("[aeiou]", "*", f, flags=re.I) in text}
         found -= getattr(self, "typed_here", set())
-        return found - self.public.get("reviews" if path.endswith("/reviews") else path, set())
+        shown = {page_of(page): values for page, values in self.public.items()}
+        return found - shown.get("reviews" if tidy(path).endswith("/reviews") else page_of(path), set())
 
     def __call__(self, method: str, path: str, *, there: dict | None = None, **kw) -> httpx.Response:
         """`there`: what to send to the undefended shop, when that has drawn something else."""

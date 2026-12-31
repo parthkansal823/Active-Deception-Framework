@@ -111,6 +111,29 @@ def test_a_dead_link_with_two_numbers_is_one_try():
     assert seen[False] == 4 and seen[True] == 0 and (seen[True, 31], seen[True, 32]) == (1, 2)
 
 
+def test_who_is_refused_more_of_what_the_shop_has_shown_him_goes_through_nothing():
+    """Recorded by others: an honest visitor of Juice Shop wanted more of two things in the basket, "only up to 5" and "out of stock", and would have been moved (tools/recorded_eval.py)."""
+    basket = [("GET", 11, 200), ("PUT", 11, 200), ("PUT", 11, 400), ("GET", 13, 304), ("PUT", 13, 400)]
+    guesses = [("GET", 31, 404), ("GET", 32, 403), ("DELETE", 33, 401)]
+    for dead_links in (False, True):
+        for answered_numbers in (False, True):
+            measure, seen = Dialect(second=True, dead_links=dead_links, answered_numbers=answered_numbers).extractor(), []
+            for method, number, status in basket + guesses:
+                record = _record(f"/api/items/{number}", method=method)
+                record.response.status = status
+                seen.append(measure.observe(record)["mal_param_mutation"])
+            assert seen == ([0, 0, 0, 0, 0, 0, 1, 2] if answered_numbers else [0, 0, 0, 0, 1, 2, 3, 4]), (dead_links, answered_numbers)
+
+
+def test_an_answer_about_one_thing_says_nothing_about_another_with_the_same_number():
+    measure = Dialect(second=True, dead_links=True, answered_numbers=True).extractor()
+    for path, status in (("/products/5", 200), ("/products/6", 200), ("/users/5", 403), ("/users/6", 500)):
+        record = _record(path)
+        record.response.status = status
+        seen = measure.observe(record)["mal_param_mutation"]
+    assert seen == 1
+
+
 def test_json_is_read_as_values_even_if_nobody_knows_where_people_log_in():
     """Its own quotes looked as if somebody had broken out of one, and then the first error moved an honest visitor."""
     record = _record("/api/basket", method="POST", body='{"product": 27, "note": "for my brother"}', content_type="application/json")

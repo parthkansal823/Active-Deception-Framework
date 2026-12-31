@@ -189,7 +189,7 @@ def main() -> None:
                     if done.returncode:
                         raise RuntimeError(f"{job}: {done.stderr[-600:]}")
                 got = json.loads((here / "out.json").read_text(encoding="utf-8"))
-                notes = [json.loads(x)["run"].get("notes") or "" for f in here.glob("proxy*.jsonl") for x in f.read_text(encoding="utf-8").splitlines()]
+                notes = [json.loads(x)["run"].get("notes") or "" for f in here.glob("proxy*.jsonl") for x in f.read_text(encoding="utf-8").split("\n") if x]
                 return {"case": case.name, "script": script, "arm": arm, "held": [n for n in notes if "contained: held" in n], "errors": sum(r["status"] >= 500 for r in got["requests"]), **got}
             finally:
                 real.stop()

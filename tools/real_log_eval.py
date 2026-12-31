@@ -22,7 +22,9 @@ A detector that moves nobody may be a good one or may not have been listening. S
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
+import gzip
 import hashlib
 import hmac
 import io
@@ -42,6 +44,7 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+import yaml
 from starlette.datastructures import QueryParams
 
 from adf.features import MALICE_FEATURES
@@ -56,6 +59,8 @@ from adf.schema import Record
 #: address, time, request, status, size, page before, browser. nginx writes a quote inside a field as \x22
 LINE = re.compile(r'(\S+) \S+ \S+ \[([^\]]+)\] "((?:[^"\\]|\\.)*)" (\d{3}) (?:\d+|-) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"')
 ASKED = re.compile(r"([A-Z]{3,10}) (\S.*?)(?: HTTP/\d(?:\.\d)?)?$", re.S)
+#: The names under which web servers keep them: Apache, nginx, and OpenLiteSpeed with one for each site
+ACCESS_LOG = re.compile(r"access[._]log((\.\d+)?(\.gz)?|\.\d{4}_\d\d_\d\d(\.\d+)?)$")
 SAYS_IT_IS_A_ROBOT = re.compile(r"bot\b|bot/|crawl|spider|slurp|fetcher|preview|monitor|archiver|facebookexternalhit|mediapartners|feed", re.I)
 SILENCE = 1800.0
 #: What nginx writes if the visitor had left before the answer came. The site has refused nothing, and what it would have said is not known.
@@ -64,7 +69,7 @@ GONE = 499
 SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `repaired` is the second one with application.dead_links, which the first day of the shop led to
 #: `wider` has application.every_field as well, which the audit log led to
-METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "first": "data/models/meter.json"}
+METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
@@ -120,7 +125,8 @@ class Listening:
     def __init__(self) -> None:
         self.meters = {k: DualMeter.load(at).malice for k, at in METERS.items()}
         self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True),
-                         "wider": Dialect(names=True, second=True, dead_links=True, every_field=True), "first": Dialect(names=True, within=True)}
+                         "wider": Dialect(names=True, second=True, dead_links=True, every_field=True),
+                         "patient": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True), "first": Dialect(names=True, within=True)}
         self.limit = limit()
 
     def hear(self, v: Visit, r: Record) -> None:
@@ -134,37 +140,77 @@ class Listening:
         v.requests += 1
 
 
-def lines(file: Path, part: int, parts: int, days: str) -> Iterator[tuple[str, float, str, int, str] | None]:
-    """Those lines of the log that this worker looks after. None: one that cannot be read."""
-    opened = zipfile.ZipFile(file).open("access.log") if file.suffix == ".zip" else file.open("rb")
+def site_of_page(name: str) -> str:
+    return re.sub(r"(access[._]log)[\d._]*(\.gz)?$", r"\1", name)
+
+
+def pages_of(file: Path) -> list[str]:
+    """The access logs in an archive, one site after the other, and of each the oldest first. A number behind the name counts back (Apache), a date and a number count on (OpenLiteSpeed),
+    and the one with nothing behind its name is still being written."""
+    def age(name: str) -> tuple:
+        behind = name[len(site_of_page(name)):].removesuffix(".gz").strip(".")
+        return site_of_page(name), not behind, -int(behind) if behind.isdigit() else 0, behind
+    return sorted((n for n in zipfile.ZipFile(file).namelist() if ACCESS_LOG.search(n)), key=age)
+
+
+def raw_lines(file: Path) -> Iterator[tuple[str, str]]:
+    """(site, line)"""
+    if file.suffix != ".zip":
+        with file.open("rb") as raw:
+            for line in io.TextIOWrapper(raw, encoding="utf-8", errors="replace"):
+                yield "", line
+        return
+    with zipfile.ZipFile(file) as z:
+        for name in pages_of(file):
+            site = site_of_page(name)
+            with z.open(name) as raw:
+                for line in io.TextIOWrapper(gzip.GzipFile(fileobj=raw) if name.endswith(".gz") else raw, encoding="utf-8", errors="replace"):
+                    yield site, line
+
+
+def rules_of(file: Path) -> list[tuple[str, list[str]]]:
+    """What the makers of a log call an attack: (label, words that all have to stand in a line). Only the rules they call moderate: a strict one takes every redirect for an attack."""
+    if file.suffix != ".zip":
+        return []
+    with zipfile.ZipFile(file) as z:
+        found = [n for n in z.namelist() if re.search(r"/ground-truth/[^/]+\.ya?ml$", n)]
+        return [(r["ground_truth_label"], [str(w).lower() for w in r["filter"]]) for n in found for r in yaml.safe_load(z.read(n)) if r["sensitivity"] == "moderate"]
+
+
+def labels_of(rules: list[tuple[str, list[str]]], address: str, asked: str, status: int, page_before: str, browser: str) -> set[str]:
+    """Their rules are made for the line as log2timeline writes it."""
+    if not rules:
+        return set()
+    line = f"http_request: {asked} from: {address} code: {status} referer: {page_before} user_agent: {browser}".lower()
+    return {label for label, words in rules if all(w in line for w in words)}
+
+
+def lines(file: Path, part: int, parts: int, days: str) -> Iterator[tuple[str, float, str, int, str, str, str] | None]:
+    """Those lines of the log that this worker looks after. None: one that cannot be read. The first day is that of the first site, and what other sites wrote on it is not part of it."""
     first, seen = None, {}
-    with opened as raw:
-        for line in io.TextIOWrapper(raw, encoding="utf-8", errors="replace"):
-            if zlib.crc32(line.partition(" ")[0].encode()) % parts != part:
-                day = line[line.find("[") + 1:][:11]
-                first = first or day
-                if days == "first" and day != first and "/" in day:
-                    return
+    with contextlib.closing(raw_lines(file)) as every:
+        for site, line in every:
+            mine = zlib.crc32(line.partition(" ")[0].encode()) % parts == part
+            m = LINE.match(line) if mine else None
+            day = m[2][:11] if m else line[line.find("[") + 1:][:11]
+            if first is None and "/" in day:
+                first = (site, day)
+            if days == "first" and first and (site != first[0] or "/" in day and day != first[1]):
+                return
+            if not mine or days != "first" and (site, day) == first:
                 continue
-            m = LINE.match(line)
             if not m:
                 yield None
-                continue
-            day = m[2][:11]
-            first = first or day
-            if (day == first) != (days == "first"):
-                if days == "first":
-                    return
                 continue
             at = seen.get(m[2])
             if at is None:
                 seen = {m[2]: (at := datetime.strptime(m[2], "%d/%b/%Y:%H:%M:%S %z").timestamp())}
-            yield m[1], at, m[3], int(m[4]), m[6]
+            yield m[1], at, m[3], int(m[4]), m[6], m[5], site
 
 
 def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 0) -> dict:
     ears, key, open_, count, moved, others, rng = Listening(), secrets.token_bytes(16), {}, Counter(), [], [], random.Random(seed + part)
-    visits, longest, signs = Counter(), Counter(), Counter()
+    visits, longest, signs, rules, where = Counter(), Counter(), Counter(), rules_of(file), None
 
     def ends(v: Visit) -> None:
         visits[v.who, "visits"] += 1
@@ -190,7 +236,12 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
         if x is None:
             count["cannot be read"] += 1
             continue
-        address, at, asked, status, browser = x
+        address, at, asked, status, browser, page_before, site = x
+        if site != where:                                # nobody is on two sites with one cookie
+            for v in open_.values():
+                ends(v)
+            open_.clear()
+            where = site
         r = record_of(asked, status, browser)
         if r is None:
             count["no request in it"] += 1
@@ -207,6 +258,14 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
             for k in (kind, "any of these"):
                 if v.signs.get(k, [-1])[-1] != v.requests:
                     v.signs.setdefault(k, []).append(v.requests)
+        theirs = labels_of(rules, address, asked, status, page_before, browser)
+        if theirs:
+            typed = [any(injects(t, w) for t in typed_values(d.for_meter(r), names=w)) for w, d in ((False, ears.dialects["second"]), (True, ears.dialects["wider"]))]
+        for label in theirs:
+            v.signs.setdefault("their label: " + label, []).append(v.requests)
+            signs[label, "lines"] += 1
+            signs[label, "an injection for the second detector"] += typed[0]
+            signs[label, "... with every field looked at"] += typed[1]
         ears.hear(v, r)
         if len(v.over) > before:                        # what moved it, and by whom
             v.kept.append((f"{r.request.method} {r.request.path}" + (f"?{r.request.query}" if r.request.query else ""), ",".join(v.over), status))
@@ -303,7 +362,8 @@ def main() -> None:
     for i, m in enumerate(moved, 1):
         m["number"] = i
     out = {"log": args.log.name, "days": args.days, "lines": dict(total["count"]), "visits": {who: {k: total["visits"][who, k] for k in ("visits", "requests", *METERS)} | {"longest": max(g["longest"][who] for g in got)} for who in sorted({w for w, _ in total["visits"]})},
-           "attacks_anybody_can_see": {kind: {k: total["signs"][kind, k] for k in ("visits", "requests", *METERS, *(f"{m}: of these requests, before the one that moved the visitor" for m in METERS))} for kind in (*SIGNS, "any of these")},
+           "attacks_anybody_can_see": {kind: {k: total["signs"][kind, k] for k in ("visits", "requests", *METERS, *(f"{m}: of these requests, before the one that moved the visitor" for m in METERS))} for kind in (*SIGNS, "any of these", *sorted({k for k, _ in total["signs"] if k.startswith("their label: ")}))},
+           "lines_with_their_label": {label: {k: n for (x, k), n in sorted(total["signs"].items()) if x == label} for label in sorted({x for x, k in total["signs"] if k == "lines"})},
            "known_injections": {way: {k: total["heard"][way, k] for k in ("of", *METERS)} for way in ("in the query", "in the path")}, "seconds": round(time.monotonic() - began)}
     print(json.dumps(out, indent=1))
     if args.read:

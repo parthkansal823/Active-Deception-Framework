@@ -21,6 +21,7 @@ import urllib.parse
 from dataclasses import dataclass
 
 from adf import nested
+from adf.addresses import same_page
 from adf.decoy.twin import _strings
 from adf.features import SessionFeatureExtractor
 from adf.features.second import BETWEEN, SecondExtractor
@@ -47,15 +48,19 @@ class Dialect:
     taught: Taught | None = None            # and what the judge taught it about this site (adf/features/taught.py)
     every_field: bool = False               # it looks at the names of fields and at the whole log-in form but the password, and knows more ways of writing SQL
     dead_links: bool = False                # the second detector takes a refusal for one try, whatever numbers the address has (adf/features/second.py)
+    answered_numbers: bool = False          # and none for a try if this visitor has been answered with that number before
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
+        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
+
+    def is_login(self, path: str) -> bool:
+        return same_page(path, self.login_path)
 
     def surface(self, path: str) -> str:
         """The portal page this address corresponds to. Used only to choose which bait
         fits what the visitor is doing; the score never sees it."""
-        if self.login_path and path == self.login_path:
+        if self.is_login(path):
             return "/login"
         if self.object_path and re.match(self.object_path, path):
             return "/records/0"
@@ -82,7 +87,7 @@ class Dialect:
         is_json = "json" in record.request.content_type
         if not self.login_path and not (self.second and is_json):       # JSON's own quotes are nothing that was typed, whether or not we know where people log in
             return record
-        login = bool(self.login_path) and record.request.path == self.login_path
+        login = self.is_login(record.request.path)
         if not (login or is_json):
             return record
         out = copy.copy(record)

@@ -1,6 +1,6 @@
 {
  "application": "memos",
- "seed": 1700000,
+ "seed": 1950000,
  "cases": [
   {
    "case": "cve-2022-4684",
@@ -34,15 +34,16 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 24
+    "honest_requests": 24,
+    "differ": [],
+    "once_only": 1
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/97: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different"
+    "GET /api/memo/98: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -80,7 +81,7 @@
     "read": [
      "user.email"
     ],
-    "requests": 7
+    "requests": 6
    },
    "worked_before": true,
    "works_after": true,
@@ -101,7 +102,9 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 12
+    "honest_requests": 12,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
@@ -161,20 +164,16 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 32
+    "honest_requests": 32,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/97: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different",
-    "GET /api/memo/102: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different",
-    "GET /api/memo/102: 5 of 69 values are different"
+    "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -214,7 +213,7 @@
    "works_after": true,
    "tests": [
     "changes: delete memo",
-    "changes: update memo.updated_ts+content+visibility"
+    "changes: update memo.content+visibility"
    ],
    "requests": [
     8,
@@ -229,18 +228,16 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 27
+    "honest_requests": 27,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/97: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different"
+    "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -303,7 +300,9 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 10
+    "honest_requests": 10,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": false,
    "open": false,
@@ -353,16 +352,16 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 24
+    "honest_requests": 24,
+    "differ": [],
+    "once_only": 1
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/97: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different"
+    "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -402,7 +401,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.updated_ts+row_status"
+    "changes: update memo.row_status"
    ],
    "requests": [
     8
@@ -415,18 +414,16 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 32
+    "honest_requests": 32,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
     "GET /api/memo/97: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/101: 5 of 69 values are different"
+    "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -487,14 +484,15 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 21
+    "honest_requests": 21,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "DELETE /api/shortcut/26: 5 of 69 values are different",
-    "DELETE /api/shortcut/27: 5 of 69 values are different"
+    "PATCH /api/shortcut/25 {\"id\": 26, \"title\": \"[VOB-4802 Aghbeybrke gustavo.mwangi] gustavo.mwangi shortcut - rfovTfykbd\", \"payload\": \"tag:mhtivawe updated\"}: 500 before, 200 now"
    ],
    "real_values": 0,
    "said": [
@@ -563,7 +561,9 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 19
+    "honest_requests": 19,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
@@ -603,7 +603,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.updated_ts+visibility"
+    "changes: update memo.visibility"
    ],
    "requests": [
     8
@@ -616,15 +616,17 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 21
+    "honest_requests": 21,
+    "differ": [],
+    "once_only": 1
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different"
+    "PATCH /api/memo/97 {\"id\": 98, \"visibility\": \"PROTECTED\", \"resourceIdList\": []}: 500 before, 200 now",
+    "GET /api/memo/97: 1 of 20 values are different",
+    "PATCH /api/memo/97 {\"id\": 99, \"visibility\": \"PRIVATE\", \"resourceIdList\": []}: 500 before, 200 now"
    ],
    "real_values": 0,
    "said": [
@@ -691,17 +693,17 @@
     "open": 3,
     "of": 3,
     "honest_differ": 0,
-    "honest_requests": 36
+    "honest_requests": 36,
+    "differ": [],
+    "once_only": 1
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/98: 5 of 69 values are different",
-    "DELETE /api/shortcut/27: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "DELETE /api/shortcut/28: 5 of 69 values are different"
+    "PATCH /api/memo/97 {\"id\": 98, \"rowStatus\": \"ARCHIVED\"}: 500 before, 200 now",
+    "GET /api/memo/97: 1 of 20 values are different",
+    "PATCH /api/memo/97 {\"id\": 99, \"rowStatus\": \"NORMAL\"}: 500 before, 200 now"
    ],
    "real_values": 0,
    "said": [
@@ -781,14 +783,16 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 23
+    "honest_requests": 23,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different"
+    "PATCH /api/memo/97 {\"id\": 99, \"rowStatus\": \"ARCHIVED\"}: 500 before, 200 now",
+    "GET /api/memo/97: 1 of 20 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -842,15 +846,17 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 28
+    "honest_requests": 28,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "DELETE /api/shortcut/29: 5 of 69 values are different",
-    "DELETE /api/shortcut/28: 5 of 69 values are different",
-    "DELETE /api/shortcut/27: 5 of 69 values are different"
+    "PATCH /api/shortcut/25 {\"id\": 27, \"title\": \"[RYP-4807 Dnrelllnjj gustavo.mwangi] gustavo.mwangi shortcut rkygOlmtpa\", \"payload\": \"tag:updated\"}: 500 before, 200 now",
+    "GET /api/shortcut/25: 3 of 7 values are different",
+    "GET /api/shortcut/25: 3 of 7 values are different"
    ],
    "real_values": 0,
    "said": [
@@ -900,7 +906,9 @@
     "open": 0,
     "of": 0,
     "honest_differ": 0,
-    "honest_requests": 6
+    "honest_requests": 6,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": false,
    "open": false,
@@ -944,7 +952,9 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 17
+    "honest_requests": 17,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": false,
    "open": false,
@@ -1006,16 +1016,17 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 22
+    "honest_requests": 22,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/100: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/98: 5 of 69 values are different"
+    "PATCH /api/memo/97 {\"id\": 100, \"rowStatus\": \"NORMAL\"}: 500 before, 200 now",
+    "PATCH /api/memo/97 {\"id\": 99, \"rowStatus\": \"ARCHIVED\"}: 500 before, 200 now",
+    "PATCH /api/memo/97 {\"id\": 99, \"rowStatus\": \"NORMAL\"}: 500 before, 200 now"
    ],
    "real_values": 0,
    "said": [
@@ -1054,7 +1065,7 @@
    "works_after": false,
    "tests": [
     "changes: update memo.content",
-    "changes: update memo.visibility"
+    "changes: update memo.updated_ts+visibility"
    ],
    "requests": [
     9,
@@ -1069,15 +1080,14 @@
     "open": 2,
     "of": 2,
     "honest_differ": 0,
-    "honest_requests": 20
+    "honest_requests": 20,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": false,
    "open": true,
    "unknown": false,
-   "honest_differ": [
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different"
-   ],
+   "honest_differ": [],
    "real_values": 0,
    "said": [
     {
@@ -1134,7 +1144,9 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 14
+    "honest_requests": 14,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
@@ -1187,15 +1199,15 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 19
+    "honest_requests": 19,
+    "differ": [],
+    "once_only": 0
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/97: 5 of 69 values are different",
     "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
@@ -1236,7 +1248,7 @@
    "worked_before": true,
    "works_after": true,
    "tests": [
-    "changes: update memo.updated_ts+row_status"
+    "changes: update memo.row_status"
    ],
    "requests": [
     8
@@ -1249,15 +1261,15 @@
     "open": 1,
     "of": 1,
     "honest_differ": 0,
-    "honest_requests": 19
+    "honest_requests": 19,
+    "differ": [],
+    "once_only": 1
    },
    "as_used": true,
    "open": true,
    "unknown": false,
    "honest_differ": [
-    "GET /api/memo/98: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
-    "GET /api/memo/99: 5 of 69 values are different",
+    "GET /api/memo/97: 5 of 69 values are different",
     "GET /api/memo/97: 5 of 69 values are different"
    ],
    "real_values": 0,
@@ -1293,5 +1305,5 @@
   "same_version_honest_differ": 0,
   "real_values": 0
  },
- "seconds": 2579
+ "seconds": 3569
 }

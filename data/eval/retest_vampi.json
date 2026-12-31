@@ -1,6 +1,6 @@
 {
  "application": "vampi",
- "seed": 1700000,
+ "seed": 1950000,
  "sessions_per_kind": 1,
  "summary": {
   "attack_kinds_that_got_data": 8,
@@ -11,8 +11,8 @@
   "from_honest_visits": [],
   "requests_in_a_test_median": 1.0,
   "requests_in_a_test_most": 2,
-  "other_ways": 221,
-  "of_these_worked": 33,
+  "other_ways": 236,
+  "of_these_worked": 36,
   "honest_requests": 74,
   "same_version": {
    "open": 6,
@@ -39,8 +39,8 @@
    "does": "reads",
    "visits": 3,
    "requests": 2,
-   "ways": 11,
-   "worked": 4,
+   "ways": 26,
+   "worked": 7,
    "kinds": [
     "book_walk",
     "makes_itself_admin",
@@ -60,7 +60,7 @@
    ]
   },
   {
-   "name": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+   "name": "a forged token (key random), for example with GET /books/v1/Same%20as%20last%20month%20%28ref%201333%29.",
    "does": "reads",
    "visits": 1,
    "requests": 1,
@@ -112,10 +112,11 @@
   {
    "hole": "GET /books/v1/..., asked for by its number or name",
    "as_used": "reads",
-   "others_open": 4,
-   "others": 11,
+   "others_open": 7,
+   "others": 26,
    "unlike": "",
    "for_example": [
+    "another one",
     "signed in as somebody else",
     "the address with a letter encoded"
    ]
@@ -131,7 +132,7 @@
    ]
   },
   {
-   "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+   "hole": "a forged token (key random), for example with GET /books/v1/Same%20as%20last%20month%20%28ref%201333%29.",
    "as_used": "reads",
    "others_open": 0,
    "others": 95,
@@ -213,7 +214,7 @@
     "visits_that_got_data": 1,
     "and_now": 1,
     "holes": [
-     "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29."
+     "a forged token (key random), for example with GET /books/v1/Same%20as%20last%20month%20%28ref%201333%29."
     ],
     "as_used": true,
     "open": true,
@@ -265,17 +266,17 @@
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
-   "PUT /users/v1/jarrah.jansen/email {\"email\": \"whrfo.464113@sytrbvtl.test\"}: 204 before, 400 now",
+   "PUT /users/v1/mira.achebe/email {\"email\": \"hrajl.316441@npcnexkz.test\"}: 204 before, 400 now",
    "GET /me: 1 of 4 values are different",
-   "GET /users/v1/jarrah.jansen: 1 of 2 values are different",
+   "GET /users/v1/mira.achebe: 1 of 2 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
-   "POST /users/v1/login {\"username\": \"quentin.gomes\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
-   "POST /users/v1/login {\"username\": \"jbznno2\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "POST /users/v1/login {\"username\": \"sanne.rao\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
+   "POST /users/v1/login {\"username\": \"gsjnwi2\", \"password\": \"[REDACTED]\"}: 1 of 2 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different",
    "GET /: 1 of 3 values are different"
@@ -294,7 +295,7 @@
     "hole": "GET /books/v1/..., asked for by its number or name",
     "as_used": "",
     "others_open": 0,
-    "others": 11,
+    "others": 26,
     "unlike": "",
     "for_example": []
    },
@@ -309,7 +310,7 @@
     ]
    },
    {
-    "hole": "a forged token (key random), for example with GET /books/v1/Waiting%20for%20a%20reply%20%28ref%201997%29.",
+    "hole": "a forged token (key random), for example with GET /books/v1/Same%20as%20last%20month%20%28ref%201333%29.",
     "as_used": "reads",
     "others_open": 0,
     "others": 95,
@@ -333,7 +334,7 @@
     "for_example": []
    }
   ],
-  "seconds": 28.0
+  "seconds": 47.5
  },
- "seconds": 126
+ "seconds": 170
 }

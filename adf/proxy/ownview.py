@@ -77,15 +77,15 @@ import json
 import re
 import time
 from collections import Counter
-from fnmatch import fnmatchcase
 
 import httpx
 from fastapi import Request
 
 from adf import nested
+from adf.addresses import like, page_of, tidy
 from adf.decoy.since import Since
 from adf.decoy.twin import Own, _fields, _sha, _swap, words_of
-from adf.proxy import graphql, multipart
+from adf.proxy import graphql, letters, multipart
 from adf.proxy.shared import Members, Shared
 from adf.proxy.newborn import Newborn
 from adf.proxy.trial import Trial
@@ -108,7 +108,7 @@ def _with_text(answer: httpx.Response, text: str, header=None) -> httpx.Response
         return answer
     headers = [(k, header(v) if header and k.lower() == "location" else v) for k, v in answer.headers.multi_items() if k.lower() not in ("content-length", "content-encoding", "transfer-encoding")]
     content = answer.content if text == answer.text else text.encode(answer.charset_encoding or "utf-8", "replace")
-    return httpx.Response(answer.status_code, headers=headers, content=content, request=answer.request)
+    return letters.answer_with(answer.status_code, headers, content, answer.request)
 
 
 def _said(wrong: list) -> str:
@@ -184,23 +184,24 @@ class OwnView:
             at, _, name = page.rpartition(":")
             self._shows.setdefault(at or page, set()).update([name] if at else [])
         #: Pages with a part that can be anything. What such a page answers proves nothing: the part may be a statement for the database.
-        self._any = [re.compile("[^/]+".join(map(re.escape, p.removeprefix("=").split("{id}")))) for p in self._shows if "{id}" in p]
+        self._any = [re.compile("[^/]+".join(map(re.escape, tidy(p.removeprefix("=")).split("{id}"))), re.I) for p in self._shows if "{id}" in p]
         if any("{id}" in p and not p.startswith("=") for p in self._shows):
             raise ValueError("decoy.public_pages: a page with {id} can only show what is public (`=/page/{id}`), not say what is")
-        self.closed = set(_list(str(get("closed_pages", "") or "")))
+        self.closed = set(map(page_of, _list(str(get("closed_pages", "") or ""))))
         self.shared = Shared(str(get("live_database", "") or ""), str(get("shared_rows", "") or ""), proxy.twin)
         if self.shared.due():
             self.shared.read()
         self.members = Members(str(get("live_database", "") or ""), str(get("member_rows", "") or ""), proxy.twin)
         self.keys, self.asked = [k.lower() for k in _list(str(get("key_fields", "") or ""))], _list(str(get("reading_posts", "") or ""))
-        self._about = [re.compile("([^/]+)".join(map(re.escape, p.split("{name}")))) for p in self._shows if p.count("{name}") == 1]
+        self._about = [re.compile("([^/]+)".join(map(re.escape, tidy(p).split("{name}"))), re.I) for p in self._shows if p.count("{name}") == 1]
         # "=/path": its answers may show public values, but it is not a page to read them from
         self.pages = [p for p in self._shows if not p.startswith("=") and "{name}" not in p and "{id}" not in p]
-        self._open = {p.removeprefix("=") for p in self._shows}
+        self._open, self._among = {page_of(p.removeprefix("=")) for p in self._shows}, {page_of(p[1:]) for p in self._shows if p.startswith("=")}
         #: What each page shows to anybody. A page may show its own only, one with "=" those of all.
         self._public: dict[str, Own] = {p: Own(0) for p in self.pages}
-        self.paired, self.changing = _list(str(get("paired_pages", "") or "")), _list(str(get("changing_gets", "") or ""))
-        self.names, self.outside = _list(str(get("name_pages", "") or "")), _list(str(get("outside_pages", "") or ""))
+        self._shown = {page_of(p): own for p, own in self._public.items()}
+        self.paired, self.changing = _list(str(get("paired_pages", "") or "")), set(map(page_of, _list(str(get("changing_gets", "") or ""))))
+        self.names, self.outside = set(map(page_of, _list(str(get("name_pages", "") or "")))), _list(str(get("outside_pages", "") or ""))
         self.drawn = [(at or "*", name) for at, _, name in (x.rpartition(":") for x in _list(str(get("drawn_fields", "") or "")))]
         self.since = Since(proxy.twin.folder, proxy.twin)
         self.born = Newborn(proxy.twin.folder / "twin.sqlite", proxy.twin.plan, self.since.note_born, self.since.born())
@@ -234,7 +235,7 @@ class OwnView:
             own = self.proxy.twin.enters(key)
             if own is not None and not any(own is a for a in state.accounts):
                 state.accounts.append(own)
-        if request.url.path == self.proxy.dialect.login_path:
+        if self.proxy.dialect.is_login(request.url.path):
             await asyncio.to_thread(self.proxy.twin.recognise, multipart.typed_text(request, body))
 
     def _is_assistant(self, request: Request) -> bool:
@@ -265,18 +266,18 @@ class OwnView:
         """Everything real that this visitor may see on this page. A public name stays invented
         elsewhere, or a dump would tell which row, role and date belong to it. This holds for
         somebody who was caught as well: their own password still opens their own account (`confirm`)."""
-        p, path = self.proxy, request.url.path
+        p, path = self.proxy, page_of(request.url.path)
         if not hasattr(request.state, "adf_named"):
-            own = p.twin.proven(text) if path == p.dialect.login_path else None
+            own = p.twin.proven(text) if p.dialect.is_login(path) else None
             request.state.adf_named = own or (p.twin.named(request.url.query, text) if path in self.names else None)
         out = Own(state.own.key)
         named = getattr(request.state, "adf_named", None)
         closed = path in self.closed
         form = not closed and any(x.fullmatch(path) for x in self._any)
-        public = self._public.values() if f"={path}" in self._shows or form else [self._public[path]] if path in self._public else []
+        public = self._public.values() if path in self._among or form else [self._shown[path]] if path in self._shown else []
         if not closed and not self.is_about_somebody(path):         # there it is shown of that person only, below
             public = [*public, *self.shared.on(path, bool(state.accounts), path in self._open or form)]
-        about = [p.twin.shown_of(m[1], self._everything(path, bool(state.accounts))) for x in self._about if not closed and (m := x.fullmatch(path))]
+        about = [p.twin.shown_of(m[1], self._everything(path, bool(state.accounts))) for x in self._about if not closed and (m := x.fullmatch(tidy(request.url.path)))]
         for own in (state.own, *state.accounts, *map(self.members.of, state.accounts), *public, *about, getattr(request.state, "adf_taken", Own(0))):
             out.take(own)
         if named is not None:       # to be understood by the twin; their data is not opened by this
@@ -287,10 +288,10 @@ class OwnView:
     def hides(self, path: str) -> bool:
         """Is this a page whose answer must be searched for real values? On any other, the answer may not depend on
         whether a text is somebody's: whoever can make the page say something would learn it."""
-        return any(fnmatchcase(path, x) for x in self.outside)
+        return any(like(path, x) for x in self.outside)
 
     def is_about_somebody(self, path: str) -> bool:
-        return path not in self.closed and any(x.fullmatch(path) for x in self._about)
+        return page_of(path) not in self.closed and any(x.fullmatch(tidy(path)) for x in self._about)
 
     def _everything(self, path: str, signed_in: bool) -> Own:
         out = Own(0)
@@ -317,7 +318,7 @@ class OwnView:
         application itself would do so: the password may have been changed since, or not be enough. It is
         asked in our words, two fields and nothing else the visitor sent. Returns the account, if it is open."""
         p, text = self.proxy, multipart.typed_text(request, body)
-        if not p.dialect.login_path or request.url.path != p.dialect.login_path:
+        if not p.dialect.is_login(request.url.path):
             return None
         found = next(((own, name, field, password) for own, at, name, field, password in p.twin.proof(text)
                       if at == p.dialect.username_field and re.fullmatch(r"\w+", field)), None)
@@ -350,16 +351,16 @@ class OwnView:
         if self.members.rules and state.accounts:
             await asyncio.to_thread(self.members.look, list(state.accounts))
         text = multipart.typed_text(request, body)
-        changes = (request.method not in _READS and not self._asks(request, text)) or path in self.changing
+        changes = (request.method not in _READS and not self._asks(request, text)) or page_of(path) in self.changing
         if not changes:
-            if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired):
+            if request.method == "GET" and any(like(path, x) for x in self.paired):
                 async with self._alone():
                     return await self._paired(request, body, state)
             answer = await p._forward(request, body, self.upstream, state)
             return await self._explained(request, body, state, answer) if self.born.needed else answer, ""
         if p.closed and time.monotonic() < p._decoy_down_until:     # reading goes on asking the twin, and opens this again
             raise httpx.ConnectError("the twin did not answer a moment ago and would miss this change, so nobody makes it")
-        if p.dialect.login_path and path == p.dialect.login_path:
+        if p.dialect.is_login(path):
             own = p.twin.proven(text)
             if own is None:            # no real password: nothing here for the real application
                 self._opens_in_decoy(request, state, None, text)
@@ -436,7 +437,7 @@ class OwnView:
         return answer, f"contained: held, it would have changed what is not theirs: {what}"
 
     def _asks(self, request: Request, text: str) -> bool:
-        return request.method == "POST" and any(fnmatchcase(request.url.path, x) for x in self.asked) and graphql.only_reads(text)
+        return request.method == "POST" and any(like(request.url.path, x) for x in self.asked) and graphql.only_reads(text)
 
     def files(self, request: Request, body: bytes, state) -> dict[tuple[str, bytes], tuple[str, bytes]]:
         """(name, content) of every file in this request -> what the copies get instead. The same for each of them."""
@@ -471,9 +472,9 @@ class OwnView:
         p, path, new = self.proxy, request.url.path, None
         text, account = multipart.typed_text(request, body), self.speaker(request, state)
         opened = await self.confirm(request, body, state)
-        if p.dialect.login_path and path == p.dialect.login_path:
+        if p.dialect.is_login(path):
             self._opens_in_decoy(request, state, opened, text)
-        elif request.method not in _READS or path in self.changing:
+        elif request.method not in _READS or page_of(path) in self.changing:
             theirs = {k[1] if isinstance(k, tuple) else k for own in state.accounts for k in (*own.values, *own.names)}
             given = {(name, v) for v, (_, name) in state.paired_on.items()} | {(n, str(v)) for n, v in _fields(text or request.url.query) if str(v) in theirs}
             new = p.twin.learn(state.own, text or request.url.query, given)         # never into the account: that is the real one
@@ -482,7 +483,7 @@ class OwnView:
             self.let_in_decoy(opened, answer)
         if new is not None and answer.status_code < 400:
             p.twin.made_in_decoy(account, new)
-        if request.method == "GET" and any(fnmatchcase(path, x) for x in self.paired) and _json(answer) is not None:
+        if request.method == "GET" and any(like(path, x) for x in self.paired) and _json(answer) is not None:
             for name, v in _fields(answer.text):            # the answer to a puzzle is no secret when they type it
                 if isinstance(v, str) and len(state.paired_on) < _MOST_PAIRS:
                     state.paired_on[v] = path, name
@@ -497,7 +498,7 @@ class OwnView:
                 state.accounts.append(theirs)
 
     async def _change(self, request, body, state, text: str) -> tuple[httpx.Response, str]:
-        p, at = self.proxy, request.url.path.rstrip("/")
+        p, at = self.proxy, page_of(request.url.path)
         account = self.speaker(request, state)
         first, (taken, refused) = None, p.twin.taken([state.own, *state.accounts], text)
         tried, what = None, ""
@@ -529,14 +530,14 @@ class OwnView:
         if real.status_code < 400:
             self.shared.soon()
             self.members.soon()
-            named = next(map(p.twin.account, p.twin.named(text).names), None) if request.url.path in self.names else None
+            named = next(map(p.twin.account, p.twin.named(text).names), None) if at in self.names else None
             joins = account is None and named is None and bool(new.names) and bool(new.passwords)
             if joins and self.trial is not None:
                 state.made.append(new)
             p.twin.accepted(account or named, new, by_twin=by_twin)
             for name, invented, true in _differing(_json(twin), _json(real)) if by_twin else ():
                 if (isinstance(true, str) and _same_form(invented, true)
-                        and any(name == field and fnmatchcase(at, where) for where, field in self.drawn)):
+                        and any(name == field and like(at, where) for where, field in self.drawn)):
                     p.twin._pair(account or (new if joins else state.own), true, invented)
                     agreed[invented] = true
                     if name.lower() in self.keys:
@@ -552,9 +553,9 @@ class OwnView:
                 self._let_in(state, new, p.sessions.issued(real.headers.get_list("set-cookie"), real.content), answers[1:])
             # a new review, or a change to one: public from this moment on. A change to /people/7 changes the list /people
             above = {at[:i] for i, c in enumerate(at) if c == "/" and i}
-            touched = {request.url.path, *above, *(page for value, (page, _) in state.paired_on.items() if value in text)}
+            touched = {at, *above, *(page_of(page) for value, (page, _) in state.paired_on.items() if value in text)}
             if touched & self._open:
-                await self._read([page for page in self.pages if page in touched])
+                await self._read([page for page in self.pages if page_of(page) in touched])
             if self.born.needed:
                 for upstream, other in answers[1:]:
                     if isinstance(other, httpx.Response) and other.status_code < 400 and upstream != self.tried_on:         # the trial copy takes over the application's
@@ -634,7 +635,7 @@ class OwnView:
         if _json(twin) is not None:
             content = put(_swap(twin.text, list(agreed.items()))).encode()
         headers = [(k, put(v)) for k, v in twin.headers.multi_items() if k.lower() not in ("content-length", "content-encoding")]
-        return httpx.Response(twin.status_code, headers=headers, content=content, request=twin.request)
+        return letters.answer_with(twin.status_code, headers, content, twin.request)
 
     async def _paired(self, request, body, state) -> tuple[httpx.Response, str]:
         """The visitor sees the twin's page. The real one is read only to know what to say to the

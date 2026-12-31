@@ -22,6 +22,7 @@ import sqlite3
 import threading
 import time
 
+from adf.addresses import page_of
 from adf.decoy import let_in
 from adf.decoy.live import open_live
 from adf.decoy.twin import Own, _q
@@ -82,7 +83,7 @@ class Shared:
     def on(self, path: str, signed_in: bool, everywhere: bool = True) -> list[Own]:
         """What is shared on this page. `everywhere`: is it one of the open pages?"""
         return [own for (page, members), own in self._found.items() if (signed_in or not members) and
-                (everywhere if page is None else re.fullmatch("[^/]+".join(map(re.escape, page.split("{id}"))), path) is not None)]
+                (everywhere if page is None else re.fullmatch("[^/]+".join(map(re.escape, page_of(page).split("{id}"))), page_of(path)) is not None)]
 
 
 class Members:

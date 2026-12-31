@@ -42,10 +42,11 @@ from pathlib import Path
 import httpx
 
 from adf import nested
+from adf.addresses import same_page, without_dots
 from adf.decoy import let_in
 from adf.decoy import twin as twins
 from adf.decoy.twin import Plan, _Faker, _q
-from adf.proxy import multipart
+from adf.proxy import letters, multipart
 from adf.proxy.trial import _pattern, _ranks, _says_staff, ways
 
 _MOST = 20_000
@@ -76,7 +77,7 @@ class Lock:
 
 def parts(path: str) -> list[str]:
     """/A//b%2D1/ is /a/b-1 for many a server."""
-    return [p for p in urllib.parse.unquote(path).split("/") if p]
+    return [p for p in without_dots(urllib.parse.unquote(path)).split("/") if p]
 
 
 def fits(route: str, path: str) -> bool:
@@ -119,7 +120,7 @@ class Whose:
         self._shared = [re.match(r"(\w+)\.(\w+)>(\w+)", t.members).groups() for t in plan.tables.values() if t.members]
 
     def _one(self, columns: list[str], table: str, column: str, value: object):
-        return self.db.execute(f"SELECT {', '.join(f'CAST({_q(c)} AS TEXT)' for c in columns)} FROM {_q(table)} WHERE CAST({_q(column)} AS TEXT) = ?", (str(value),)).fetchone()
+        return self.db.execute(f"SELECT {', '.join(f'CAST({_q(c)} AS TEXT)' for c in columns)} FROM {_q(table)} WHERE CAST({_q(column)} AS TEXT) = ?", (nested.whole(str(value)),)).fetchone()
 
     def row(self, table: str, column: str, value: object) -> dict[str, str] | None:
         """The row this value names. An application takes 07 and an identifier in capitals for the same thing, so they are tried as well."""
@@ -268,12 +269,12 @@ class Locks:
 
     @staticmethod
     def _digest(token: str) -> str:
-        return hashlib.sha256(token.encode()).hexdigest()
+        return hashlib.sha256(nested.whole(token).encode()).hexdigest()
 
     def noticed(self, method: str, path: str, typed: list[tuple[str, object]], answer, before: list[str]) -> None:
         """Somebody has signed in: whatever the answer gives them is theirs from now on. `before`: the session they came with, which may be somebody else's now.
         Where the site can be asked who somebody is, it is asked. What was typed does not say it: ' OR 1=1 is nobody's name."""
-        if method != "POST" or path != self.login[0]:
+        if method != "POST" or not same_page(path, self.login[0]):
             return
         for token in before:
             self._signed_in.pop(self._digest(token), None)
@@ -337,7 +338,7 @@ class Locks:
     def _says_the_site(self, carried: dict[str, str]) -> tuple[str | None, bool]:
         """The page on which it tells a visitor who they are (`Locksmith.who_am_i`), opened with the session of this one."""
         with contextlib.suppress(httpx.HTTPError, ValueError):
-            answer = self._application.get(self.me["path"], headers=carried)
+            answer = self._application.get(self.me["path"], headers=letters.sent_on(carried))
             if answer.status_code in (401, 403):
                 return None, True                           # it does not know this session either
             if answer.status_code < 300:
@@ -372,12 +373,13 @@ class Locks:
         tokens = [t for t in (_bare(headers.get("authorization", "")), _bare(cookies.get(self.cookie, "") if self.cookie else "")) if t]
         return tokens, [v for n, v in urllib.parse.parse_qsl(query) if n.lower() in self.keys] + [_bare(headers[k]) for k in self.keys if headers.get(k)], carried
 
-    def instead(self, method: str, path: str, query: str, body: bytes, kind: str, tokens: list[str], keys: list[str], carried: dict[str, str] | None = None) -> tuple[Instead | None, str]:
-        """(what to ask instead, a remark for the log). May ask the database: call it in a thread."""
+    def instead(self, method: str, path: str, query: str, body: bytes, kind: str, tokens: list[str], keys: list[str], carried: dict[str, str] | None = None,
+                meant: set[str] | None = None) -> tuple[Instead | None, str]:
+        """(what to ask instead, a remark for the log). `meant`: every method the application may take this one for. May ask the database: call it in a thread."""
         if time.monotonic() >= self._due:
             self.read()
         method = "GET" if method == "HEAD" else method          # its answer says how long the page is
-        some = [x for x in self.locks if x.method == method and fits(x.route, path)]
+        some = [x for x in self.locks if x.method in (meant or {method}) and fits(x.route, path)]
         if not some:
             return None, ""
         with self._lock, self._db.at_once():

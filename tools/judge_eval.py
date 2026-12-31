@@ -19,6 +19,7 @@ from pathlib import Path
 
 from adf.config import costs
 from adf.decoy import twin
+from adf.logstore import lines_of
 from adf.meter import DualMeter
 from adf.protect.breach import Investigation, from_log
 from adf.protect.judge import Judge
@@ -52,7 +53,7 @@ def known(name: str, folder: Path, seed: int) -> tuple[Site, Learnt]:
 
 def moved(logs: list[Path], settings: dict[str, str]) -> dict[str, set[str]]:
     """Detector -> the sessions it would have moved, had it read this log."""
-    records = [Record.from_dict(json.loads(line)) for f in logs for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = [Record.from_dict(json.loads(line)) for f in logs for line in lines_of(f)]
     table, out = costs(), {}
     for which, path in METERS.items():
         meter = DualMeter.load(path)
@@ -68,7 +69,7 @@ def moved(logs: list[Path], settings: dict[str, str]) -> dict[str, set[str]]:
 
 def cases_of(name: str, met: list[dict], logs: list[Path]) -> list[dict]:
     """The sessions for a judge that reads (tools/llm_judge.py): what was sent and how it was answered, and not who is an attacker."""
-    records = sorted((Record.from_dict(json.loads(line)) for f in logs for line in f.read_text(encoding="utf-8").splitlines() if line.strip()), key=lambda r: r.ts)
+    records = sorted((Record.from_dict(json.loads(line)) for f in logs for line in lines_of(f)), key=lambda r: r.ts)
     return [{"case": f"{name}-{i}", "application": name,
              "requests": [{"method": r.request.method, "path": r.request.path, "query": r.request.query, "body": r.request.body, "status": r.response.status, "bytes": r.response.bytes,
                            "signed_in": next((w for w in ("not signed in", "signed in") if w in r.run.notes), "")} for r in records if r.session.session_id in m["sids"]]} for i, m in enumerate(met)]

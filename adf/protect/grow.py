@@ -42,6 +42,7 @@ from pathlib import Path
 import numpy as np
 
 from adf import nested
+from adf.addresses import same_page
 from adf.features.taught import _SECRET, Taught, kind_of
 from adf.protect.breach import Sent, from_log
 from adf.protect.learn import Learnt
@@ -318,7 +319,7 @@ def tonight(site: Site, now: Site, learnt: Learnt, folder: Path, logs: Iterable[
 def _since(sent: list[Sent], there: set[str], since: str, until: str, learnt: Learnt) -> list[Sent]:
     """Whoever was still there after the last night brings their sign-in along, or nobody would know who they are."""
     path = (learnt.login or {}).get("path")
-    return [s for s in sent if s.session in there and s.at <= until and (s.at > since or s.method == "POST" and s.path == path)]
+    return [s for s in sent if s.session in there and s.at <= until and (s.at > since or s.method == "POST" and same_page(s.path, path))]
 
 
 def current(path: Path) -> tuple[Taught, np.ndarray] | None:

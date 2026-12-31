@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from adf.decoy import twin
+from adf.logstore import lines_of
 from adf.protect.learn import Learner, Learnt, make_twin
 from adf.protect.serve import protected
 from adf.protect.site import Site
@@ -79,7 +80,7 @@ def main() -> None:
             plan, _ = make_twin(source, work / "twin", seed + 7, learnt.kinds())
             rows = breach_eval.sessions(name, site, plan, source, work, seed, args.sessions, args.kinds, learnt, front=lambda here: protected(
                 site, learnt.finish(), work / "twin", plan, real=here.url, live=str(here.database), logs=work, try_changes=how, **({"ADF_DECOY__MAY_CHANGE": args.may_change} if args.may_change else {})))
-            log = [json.loads(x) for f in sorted(work.glob("proxy*.jsonl")) for x in f.read_text(encoding="utf-8").splitlines()]
+            log = [json.loads(x) for f in sorted(work.glob("proxy*.jsonl")) for x in lines_of(f)]
             for r in rows:
                 n, whose = difference(r["database"], r["after"], plan)
                 mine = [x for x in log if x["session"]["session_id"] in r["sids"]]

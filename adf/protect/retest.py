@@ -37,6 +37,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
 
+from adf.addresses import same_page
 from adf.decoy import twin
 from adf.decoy.twin import Own, _q
 from adf.features.taught import ANY, Taught, kind_of
@@ -424,7 +425,7 @@ class Maker:
         """Who has come in by a command where one signs in, as the administrator, may open what is the administrator's. Then the test would stay open until the sign-in is repaired, however
         well this page was (a right repair of Juice Shop was refused for it, 2026-12-31). So it is tried by somebody who signs in as people do. Returned are those where that gets nothing."""
         commands = lambda s: any(kind_of(str(p.value)) in ("{sql}", "{quote}") for p in other_ways.places(s))
-        through = {h: [k for k, s in enumerate(steps[:-1]) if self.learnt.login and s.path == self.learnt.login["path"] and commands(s)] for h, steps in last.items()}
+        through = {h: [k for k, s in enumerate(steps[:-1]) if self.learnt.login and same_page(s.path, self.learnt.login["path"]) and commands(s)] for h, steps in last.items()}
         known, usual = self._known(tests) if any(through.values()) else None, {}
         for h, at in through.items():
             if at and (some := known.signs_in(last[h][at[0]])):
@@ -501,7 +502,7 @@ class Maker:
     def _other_ways(self, tests: Tests) -> None:
         known = self._known(tests)
         tests.honest += self._harmless(tests.honest)
-        signs_of = lambda hole: {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and s.path == self.learnt.login["path"] and s.came_in}
+        signs_of = lambda hole: {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and same_page(s.path, self.learnt.login["path"]) and s.came_in}
         tests.honest += [{"steps": steps, "answers": [], "typed": "", "rightful": hole.name} for hole in tests.holes if hole.form != FORGED for steps in other_ways.rightful(hole.steps, known, signs_of(hole))]
         visits, about_ = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, {}          # honest visitors first, see retest()
         for h, hole in enumerate(tests.holes):
@@ -537,7 +538,7 @@ class Maker:
         out, seen = [], set()
         fields = [(s.method != "GET", v["steps"], n) for v in honest for n, s in enumerate(v["steps"])]
         for _, steps, n in sorted(fields, key=lambda x: x[0]):                       # searches first: they show most of what a repair refuses
-            signs = [k for k, x in enumerate(steps[:n]) if self.learnt.login and x.method == "POST" and x.path == self.learnt.login["path"] and x.came_in]
+            signs = [k for k, x in enumerate(steps[:n]) if self.learnt.login and x.method == "POST" and same_page(x.path, self.learnt.login["path"]) and x.came_in]
             before = [x for x in steps[:signs[-1] + 1] if x.method != "GET"] if signs else []          # they may have joined a moment ago
             for name, some in other_ways.harmless([*before, steps[n]]):
                 field_ = self._look(steps[n]).form, name
@@ -586,7 +587,7 @@ class Maker:
             name, p = next((n for n, r in by_name.items() if r == whose), None), next((p for p in other_ways.places(signed) if p.name == login["name"]), None) if login else None
             return other_ways.put(signed, p, name) if whose is not None and name and p and whose not in self._mine else None
         by_name = {str(row[0]).lower(): r for row, r in zip(people, self._keys(), strict=True)} if login else {}
-        self._mine = {by_name[n] for h in tests.holes for s in h.steps if login and s.path == login["path"] for _, n in [("", self._name(s).lower())] if n in by_name}
+        self._mine = {by_name[n] for h in tests.holes for s in h.steps if login and same_page(s.path, login["path"]) for _, n in [("", self._name(s).lower())] if n in by_name}
 
         def signs_in(s: Sent) -> list[Sent]:
             """As somebody of the same rank. An administrator may do what the attacker might not, and that is no hole (memos 0.9.0, 2026-12-31)."""

@@ -41,9 +41,11 @@ from pathlib import Path
 
 import httpx
 
+from adf.addresses import same_page, without_dots
 from adf.decoy import let_in, stored_password, twin
 from adf.decoy.credential import honey_password
 from adf.decoy.twin import _q
+from adf.logstore import lines_of
 from adf.protect.learn import _JWT, _LATE, Browser, Learnt, People, make_twin
 from adf.protect.site import Copy, Site, free_ports
 
@@ -100,7 +102,7 @@ class Sent:
 
 
 def _records(files: Iterable[Path]) -> list[dict]:
-    return [json.loads(line) for f in files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for f in files for line in lines_of(f)]
 
 
 def _only_there(r: dict, before: bool) -> bool:
@@ -136,7 +138,7 @@ def from_log(files: Iterable[Path], sessions: Iterable[str] = (), everybody: boo
         if _only_there(r, before) and not (moved_too and "upstream error" not in notes and (ask["method"] in ("GET", "HEAD") or "signed in" in notes)):
             continue
         cookies = dict(c.strip().partition("=")[::2] for c in ask["headers"].get("cookie", "").split(";") if "=" in c)
-        out.append(Sent(who, ask["method"], ask["path"], ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
+        out.append(Sent(who, ask["method"], without_dots(ask["path"]), ask.get("query") or "", ask.get("body") or "", ask.get("content_type") or "", cookies,
                         "authorization" in (ask.get("header_order") or ()), ask["headers"].get("authorization", ""), r["response"]["status"], r.get("ts") or "", "not signed in" in notes, r["run"].get("seed") or 0))
     return out
 
@@ -385,7 +387,7 @@ class Investigation:
             self.names = {key: [str(v) for v in values if v not in (None, "")] for key, *values in
                           conn.execute(f"SELECT {', '.join(map(_q, [who.key, *(c for c, k in who.kinds.items() if k in ('username', 'email'))]))} FROM {_q(who.name)}")}
             by_name = {n.lower(): k for k, names in self.names.items() for n in names}
-            self.logins = {i: by_name.get(self._name_in(s).lower()) for i, s in enumerate(self.sent) if s.method == "POST" and login and s.path == login["path"]}
+            self.logins = {i: by_name.get(self._name_in(s).lower()) for i, s in enumerate(self.sent) if s.method == "POST" and login and same_page(s.path, login["path"])}
             entered = self._who_is_who(by_name)
             typed = self._typed()
             words = set(re.split(r"[\s&=,;:\"'{}\[\]()<>]+", typed.lower()))

@@ -557,10 +557,12 @@ The chat program says in a header for whom it asks, with that customer's own ses
 **Table 15: The parts of semester 8**
 
 | Part | File | What it does |
-|----------------|------------------------------|-----------------------------------------|
+|----------------|------------------------------|--------------------------------------------|
 | Containment | `adf/proxy/containment.py` | Rule 1, Rule 2 and the two sets of switches |
 | Clock | `adf/proxy/clock.py` | When an answer is due |
 | Dialect, names | `adf/proxy/dialect.py`, `names.py` | Restate a request for the frozen detector |
+| Which page | `adf/addresses.py` | One page is one page, however its address is written; dots and other hosts stay outside |
+| Letters | `adf/proxy/letters.py`, `adf/nested.py` | Bytes that are no letters pass through, and can be written down |
 | Own view | `adf/proxy/ownview.py` | Who somebody is, their pairs, the exchange |
 | Shared things | `adf/proxy/shared.py`, `adf/decoy/let_in.py` | For whom a row is, who was let in |
 | Trial copy | `adf/proxy/trial.py` | Which rows a change touches, and whose they are |
@@ -614,16 +616,17 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 **Table 16: What the automatic tests cover**
 
 | Kind | Example | Why it is there |
-|---------------|--------------------------------------------|-----------------------------------|
+|---------------|--------------------------------------------|--------------------------------------|
 | Frozen files | Fingerprints of the meter, the cost table, the record format | Semester 7 must stay repeatable |
 | Rules | Rule 1 fires only if every kind of answer leads to *divert* | The premise of Proposition 1 |
 | Attacks | A dump, a blind reading, a forged token, a slow query, a deep JSON body | Each fault we found has one that fails on the old code |
+| Odd requests | 150 at a time out of pieces that broke something once, in each of the three ways to run it | None may be missing in the log, and none may break the proxy |
 | Honest visitors | O'Brien, a mistyped password, a changed e-mail address | A repair may not cost them anything |
 | Applications | A small board, a clinic, VAmPI, memos | The whole path, over HTTP |
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,485 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,645 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 

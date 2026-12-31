@@ -18,6 +18,9 @@ numbers, and so were a picture that is gone and a product that is gone. So one r
 With `every_field` it looks where attackers on a real server had put their injections and it had not: into the names of fields, and into the fields of the log-in form that are neither the name
 nor the password (the dialect hands them over). And it knows four more ways of writing one (`wide` in adf/meter/sql_shape.py).
 
+With `answered_numbers` a number that this visitor has been answered with before is no try at one. An honest visitor of Juice Shop, recorded by others (tools/recorded_eval.py), wanted more of two things
+in the basket and was told "only up to 5" and "out of stock": two numbers refused. But the shop itself had shown both, a moment before.
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
@@ -51,13 +54,14 @@ def typed_values(record: Record, names: bool = False) -> list[str]:
 
 
 class SecondExtractor(SessionFeatureExtractor):
-    def __init__(self, dead_links: bool = False, every_field: bool = False) -> None:
+    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False) -> None:
         super().__init__()
         self._every_field = every_field
         self._injected = False
         self._probed = 0
         self._refused: set[str] = set()
         self._dead_links = dead_links
+        self._answered: set[tuple[str, tuple[str, ...]]] | None = set() if answered_numbers else None
         self._tries: dict[str, set[tuple[str, ...]]] = defaultdict(set)     # kind of address -> the numbers it was refused with
 
     def _numbers_tried(self) -> int:
@@ -71,10 +75,15 @@ class SecondExtractor(SessionFeatureExtractor):
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))
-        if refused:
+        if refused or self._answered is not None:
             parts = record.request.path.split("/")
-            numbers = [v for v in (*parts, *(v for given in record.request.query_params.values() for v in given)) if v.isdecimal()]
-            self._refused.update(numbers)
-            if numbers and record.response.status not in _DOWN:
-                self._tries["/".join(itertools.takewhile(lambda part: not part.isdecimal(), parts))].add(tuple(numbers))
+            numbers = tuple(v for v in (*parts, *(v for given in record.request.query_params.values() for v in given)) if v.isdecimal())
+            kind = "/".join(itertools.takewhile(lambda part: not part.isdecimal(), parts))
+            if not refused:
+                if numbers and 200 <= record.response.status < 400:
+                    self._answered.add((kind, numbers))
+            elif self._answered is None or (kind, numbers) not in self._answered:
+                self._refused.update(numbers)
+                if numbers and record.response.status not in _DOWN:
+                    self._tries[kind].add(numbers)
         return out | {"mal_param_mutation": float(self._numbers_tried()), "mal_error_ratio": self._probed / self._responses if self._responses else 0.0, "mal_input_length": 0.0, "mal_special_char_ratio": 0.0, "mal_db_keyword_hits": float(now), "mal_db_keyword_any": float(self._injected)}

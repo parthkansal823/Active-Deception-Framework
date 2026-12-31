@@ -37,6 +37,7 @@ import re
 import sqlite3
 import sys
 import time
+import traceback
 import urllib.parse
 from dataclasses import dataclass, field, replace
 from http.cookiejar import CookieJar, DefaultCookiePolicy
@@ -45,8 +46,10 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
+from starlette.routing import BaseRoute, Match
 
 from adf import nested
+from adf.addresses import at_the_door, leads_elsewhere, methods_of
 from adf.config import system
 from adf.features import SessionFeatureExtractor
 from adf.features.taught import Taught
@@ -56,7 +59,7 @@ from adf.policy.engine import DecisionPolicy, _logit, _sigmoid
 from adf.schema import Record, ReasonItem, PROVENANCE_HEADER
 from adf.decoy.credential import is_honey_login, planted_credential
 from adf.decoy.twin import Own, _fields, words_of
-from adf.proxy import bystander, etag, multipart
+from adf.proxy import bystander, etag, letters, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.clock import Clock
 from adf.proxy.containment import divert_is_certain
@@ -308,7 +311,8 @@ class Proxy:
                                bool(self.cfg.get("application.within_fitted", False)),
                                self.cfg.get("application.meter", "first") in ("second", "taught"),
                                Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None,
-                               dead_links=bool(self.cfg.get("application.dead_links", False)), every_field=bool(self.cfg.get("application.every_field", False)))
+                               dead_links=bool(self.cfg.get("application.dead_links", False)), every_field=bool(self.cfg.get("application.every_field", False)),
+                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)))
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0
@@ -454,7 +458,7 @@ class Proxy:
                 headers += [(k, v) for k, v in kept.items() if v and k not in names]
             except httpx.HTTPError:
                 self._decoy_down_until = time.monotonic() + self._decoy_retry_seconds
-        return httpx.Response(status, headers=headers, content=content)
+        return letters.answer_with(status, headers, content)
 
     def _announce(self, request: Request, state: SessionState, session_id: str, decision) -> str:
         """Once per caught session: write it down and tell somebody. The answer is ready by now,
@@ -480,9 +484,32 @@ class Proxy:
 
     async def handle(self, request: Request) -> Response:
         began = time.perf_counter()
-        response = await self._answer(request)
+        try:
+            response = await self._answer(request)
+        except Exception as exc:
+            response = self._stumbled(request, exc, began)
         if self.clock is not None:
             await self.clock.hold(self.clock.kind(request.method, request.url.path), began)
+        return response
+
+    def _stumbled(self, request: Request, exc: Exception, began: float) -> Response:
+        """Something in here broke, not in the application, which may have done what it was asked. The visitor gets nothing of its answer, and the request is written down all the same: one byte
+        that is no UTF-8 in a password had been enough to change something and stand in no log, where `breach` and `judge` look for it (docs/DECISIONS.md, 2027-01-01)."""
+        who = getattr(request.state, "adf_who", None)
+        if who is None or getattr(request.state, "adf_logged", False):          # nobody has asked yet (the visitor hung up), or it is written down
+            raise exc
+        traceback.print_exception(exc)
+        session_id, fingerprint, body = who
+        note = f"the proxy stumbled: {type(exc).__name__}"
+        for kept, more in ((body, ""), (b"", ", and its body cannot be written down")):
+            try:
+                self._log(request, kept, getattr(request.state, "adf_answer", None), self._state_of(session_id), session_id, fingerprint, decision=None, fail_open=False,
+                          elapsed_ms=(time.perf_counter() - began) * 1000.0, note=note + more)
+                break
+            except Exception as again:
+                traceback.print_exception(again)
+        response = Response(content=b"Internal Server Error", status_code=500, media_type="text/plain")
+        self.sessions.attach(response, session_id)
         return response
 
     def _after_a_pause(self, session_id: str, is_new: bool, request: Request) -> str:
@@ -506,6 +533,7 @@ class Proxy:
         session_id, fingerprint, is_new = self.sessions.resolve(request)
         if self.idle:
             session_id = self._after_a_pause(session_id, is_new, request)
+        request.state.adf_who = (session_id, fingerprint, body)
         state = self._state_of(session_id)
         if self.sessions.fingerprint_fallback and not is_new and self.sessions.is_guest(request):
             apart = bystander.stranger(state)
@@ -566,7 +594,8 @@ class Proxy:
         aside = ""
         if self.locks is not None and upstream == self.target_upstream:
             request.state.adf_instead, aside = await asyncio.to_thread(self.locks.instead, request.method, request.url.path, request.url.query, body, request.headers.get("content-type", ""),
-                                                                       *self.locks.brought(request.headers, request.cookies, request.url.query))
+                                                                       *self.locks.brought(request.headers, request.cookies, request.url.query),
+                                                                       meant=methods_of(request.method, request.headers, request.url.query, body))
             if self.locks.never_given(self.locks.brought(request.headers, request.cookies, "")[0]):
                 request.state.adf_forged, aside = True, "; ".join(filter(None, (aside, "locked: a token that this site has given to nobody")))
 
@@ -647,6 +676,7 @@ class Proxy:
                           decision=None, elapsed_ms=elapsed, fail_open=False,
                           note=("decoy unreachable: closed. " if closed else "") + f"upstream error: {exc}")
                 return self._closed() if closed else Response(content=b"upstream unavailable", status_code=502)
+        request.state.adf_answer = upstream_response
 
         # Only a request that actually reached the decoy proves it is back. On a
         # fallback `upstream` still names the decoy while the response came from
@@ -940,7 +970,7 @@ class Proxy:
         # them twice and is the deprecated httpx path. Headers alone is enough.
         fwd_headers = {k: v for k, v in request.headers.items()
                        if k.lower() not in _HOP_BY_HOP and k.lower() != "host"
-                       and k.lower() not in _INTERNAL_HEADERS and k.lower() != self.sessions.for_whom}
+                       and k.lower() not in _INTERNAL_HEADERS and k.lower() != self.sessions.for_whom and not leads_elsewhere(k, v, request.url.path)}
         if self.locks is not None and getattr(request.state, "adf_forged", False):
             fwd_headers = self.locks.broken(fwd_headers)
         # Vouch to the decoy that a diverted session was already authenticated
@@ -961,12 +991,12 @@ class Proxy:
         theirs = state.twin_tokens.setdefault(upstream, {}) if mine else {}
         if mine in theirs:
             fwd_headers = {k: v.replace(mine, theirs[mine]) if k.lower() == "cookie" else v for k, v in fwd_headers.items()}
-        answer = await self._client.request(
-            request.method, url, headers=fwd_headers, content=body,
+        answer = letters.as_it_came(await self._client.request(
+            request.method, url, headers=letters.sent_on(fwd_headers), content=body,
             follow_redirects=False,
-        )
+        ))
         if instead is not None and multipart.is_text(answer):
-            answer = httpx.Response(answer.status_code, headers=[(k, instead.back(v)) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")],
+            answer = letters.answer_with(answer.status_code, headers=[(k, instead.back(v)) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")],
                                     content=_encoded(instead.back(answer.text), answer.charset_encoding), request=answer.request)
         return self._with_kept_cookie(answer, mine, theirs) if mine else answer
 
@@ -1026,15 +1056,15 @@ class Proxy:
             copy = view._called[upstream]
             raw, query, body = born.for_copy(copy, raw), born.for_copy(copy, query), born.body_for_copy(copy, body)
             headers = {k: born.for_copy(copy, v) for k, v in headers.items()}
-        answer = await self._client.request(
+        answer = letters.as_it_came(await self._client.request(
             request.method, upstream.rstrip("/") + raw + (f"?{query}" if query else ""),
-            headers=headers, content=body, follow_redirects=False)
+            headers=letters.sent_on(headers), content=body, follow_redirects=False))
         words = multipart.is_text(answer)
         if inside and view is not None and request.method == "GET" and self.twin.files and answer.content:
             theirs = await view.own_file(request, state, answer.content)
             if theirs is not None:
-                return httpx.Response(answer.status_code, content=theirs, request=answer.request,
-                                      headers=[(k, v) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding", "etag")])
+                return letters.answer_with(answer.status_code, content=theirs, request=answer.request,
+                                           headers=[(k, v) for k, v in answer.headers.multi_items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding", "etag")])
         if not inside or not words and "location" not in answer.headers:
             return answer
         if not hide and words and self.twin.holds_real(known, answer.text, path, urllib.parse.unquote_plus(request.url.query), text):
@@ -1047,7 +1077,7 @@ class Proxy:
                  (born.for_visitor(copy, found) if born is not None else found) if k.lower() == "location" and (found := self.twin.for_owner(known, v, "text/uri-list", hide)) is not None else v)
                 for k, v in answer.headers.multi_items()
                 if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
-        return httpx.Response(answer.status_code, headers=kept, content=content, request=answer.request)
+        return letters.answer_with(answer.status_code, kept, content, answer.request)
 
     @staticmethod
     def _unless_known(request: Request, response: Response) -> Response:
@@ -1271,7 +1301,7 @@ class Proxy:
         # (adf.schema.NEVER_FEATURE_FIELDS); a real client never sends it.
         rec.session.provenance_id = request.headers.get(PROVENANCE_HEADER, "")
         rec.request.method = request.method
-        rec.request.path = request.url.path
+        rec.request.path = request.scope.get("adf_as_sent", request.url.path)
         rec.request.query = request.url.query
         rec.request.query_params = {k: request.query_params.getlist(k) for k in request.query_params}
         rec.request.headers = {k.lower(): v for k, v in request.headers.items() if k.lower() in _LOGGED_HEADERS}
@@ -1288,7 +1318,7 @@ class Proxy:
 
     def _came_in(self, request, answer) -> str:
         """Whether a login worked. Some applications refuse with status 200, and whoever reads the log later could not tell (adf/protect/judge.py)."""
-        if not self.dialect.login_path or request.method != "POST" or request.url.path != self.dialect.login_path or answer is None:
+        if request.method != "POST" or not self.dialect.is_login(request.url.path) or answer is None:
             return ""
         given = answer.headers.get_list("set-cookie")
         cookie = str(self.cfg.get("session.app_cookie_name", "") or "")         # the registry knows it only if sessions are linked
@@ -1355,6 +1385,7 @@ class Proxy:
             rec.bite.likelihood_ratio = round(bite.likelihood_ratio, 4)
 
         self.log.append(rec)
+        request.state.adf_logged = True
 
 
 _LOGGED_HEADERS = {
@@ -1390,6 +1421,19 @@ def _applicable_baits(content_type: str, json_notes: frozenset[str] = frozenset(
 
 #: The first is semester 7's, frozen. The second: docs/SEM8_PLAN.md, F.
 METERS = {"first": "data/models/meter.json", "second": "data/models/meter_second.json"}
+
+
+class _Everything(BaseRoute):
+    """Whatever is asked, however, is for the application to answer. A route of FastAPI knows seven methods, and no address with a line end in it (%0A): the framework answered both itself, in words that
+    are no application's, and they stood in no log (docs/DECISIONS.md, 2027-01-01)."""
+
+    def matches(self, scope):
+        return (Match.FULL if scope["type"] == "http" else Match.NONE), {}
+
+    async def handle(self, scope, receive, send) -> None:
+        request = Request(at_the_door(scope), receive)
+        response = await request.app.state.proxy.handle(request)
+        await response(scope, receive, send)
 
 
 def create_app(proxy: Proxy | None = None) -> FastAPI:
@@ -1429,11 +1473,7 @@ def create_app(proxy: Proxy | None = None) -> FastAPI:
     if proxy is not None:
         app.state.proxy = proxy
 
-    @app.api_route("/{full_path:path}",
-                   methods=["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
-    async def _catch_all(request: Request, full_path: str) -> Response:
-        return await request.app.state.proxy.handle(request)
-
+    app.router.routes.append(_Everything())
     return app
 
 

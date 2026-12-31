@@ -1745,6 +1745,10 @@ We had thought of the order of lists, and had asked honest visitors twice in a r
 
 The code has changed after the run, so by rule 4 everything is run again, from a new tag and on seed 1_950_000, with the same goals. The repairs of the language models are made from that tag too, since they had not begun.
 
+**The fourth run, and the goal is reached** (2027-01-01, seed 1_950_000, files of `sem8-eval-25`, `data/eval/retest_*.json`): **0 of 426 honest answers of the same memos differ**, and 0 on VAmPI (74) and Juice Shop (179). Everything else is as in the third run: 8 of 8, 12 of 12 and 19 of 19 kinds of attack have a test, all holes are found open in the same version,
+the verdict is that of the attacker's own client in 8 of 8 and 19 of 19 cases, all 18 verdicts on the repairs of Juice Shop are the same, and no real value stands in the files. One miss stays, and was explained above: a test for memos needs 8 requests and not 2. Two in 426 come out as none by luck as well, now and then, as the second run shows. What speaks for the
+repair is the case itself, asked 72 times (4 before, 0 after), and not this run alone.
+
 ### Fixed in advance: the site attacks itself, and the detector learns from it
 
 Written on 2026-12-31, after development on three days of VAmPI and memos (991_001, 992_001, 994_001) and before the seeds below were used.
@@ -2236,7 +2240,7 @@ The last line is a weakness that no test of ours had shown. It is meant like thi
 | "Web Server Log Dataset" (Zenodo 20001206, May 2026, MIT licence): *Organization X* and *Organization Y* | Logs of two public bodies in Indonesia, 2025. X was looked over and attacked for eight weeks, and into Y somebody broke in on 29 April. Its authors give rules that label the lines | The detectors on two real sites that nobody here has seen, with labels that are not ours |
 | "ARTEX Agentic Web Attack Dataset v1" (Zenodo 25038534, December 2026, CC BY 4.0) | 27 sessions against Juice Shop 16.0.0, recorded with every answer: 20 honest visits by a program, 3 scanners, **2 people who tested it by hand, 2 attacks by a group of AI agents** | What attackers who are not ours had received when our detectors would have moved them; and, asked again, what they get behind the proxy |
 
-**What is changed for them:** nothing in `adf/`. The detectors are `second`, `repaired` (`dead_links`), `wider` (`dead_links` and `every_field`) and `first`, as of the tag `sem8-eval-25`. Only the programs that read the files are new. If something in `adf/` has to be changed all the same, the numbers from before are kept and count.
+**What is changed for them:** nothing in `adf/` (but see below: `answered_numbers` and the repair of some faults, both before any of the data for the report had been opened). The detectors are `second`, `repaired` (`dead_links`), `wider` (`dead_links` and `every_field`) and `first`, as of the tag `sem8-eval-25`. Only the programs that read the files are new. If something in `adf/` has to be changed all the same, the numbers from before are kept and count.
 
 **Development and report.** X and Y: the first day of each is for making the reader work, the others are read once. ARTEX: one honest session and one of a scanner, the first of each by name, are for making it work. The people and the agents are not opened before the run.
 
@@ -2267,6 +2271,27 @@ The last line is a weakness that no test of ours had shown. It is meant like thi
 | A7 | `judge` on the log of this: attack sessions named that did get values of others: at least 9 of 10; honest sessions named: 0 of 20 |
 
 Expected to be difficult: A2 for a scanner that only looks for files, T1 on sites with many broken links, and A6, because the honest visitors were recorded on another version.
+
+*What the first day of X showed, before any other day was read.* All of its 16,934 requests come from one address: a proxy stands before the site and does not say who asked. So visitors can be told apart there by their browser only, and everybody with the same browser at the same time is one visitor to us, honest or not. That can only make the detectors look worse
+(whoever shares a browser with an attacker is moved with them) or the number of visits smaller. The goals stay, and X is reported apart from Y. Of the authors' rules those called *moderate* are used, word by word: a line has a label if it holds all words of a rule. The two *strict* ones would call every redirect of an ordinary Chrome an attack.
+
+*What the first day of Y showed.* It is a server with 17 sites. Somebody on two of them is two visitors, as cookies are, and "the first day" is that of the first site. The authors have no rule for injections into the database there, so T2 is about X alone.
+
+*What the two sessions of ARTEX for development showed (the first honest one, the first scanner).*
+
+- "2 people who tested it by hand" was wrong: the description that comes with the files says it was **one person, twice**.
+- Every request is in the recording twice, before and behind their proxy. The half behind it is used: a connection for each request, so a lost packet spoils one answer and not all after it. 3 of 819 answers and 4 of 4,791 are lost.
+- **The honest visitor would have been moved**, at request 732 of 819, by `second`, `repaired` and `wider`. They wanted more of two things in the basket, and the shop said "You can order only up to 5 items of this product" and "We are out of stock!". Two numbers refused, so for the detector somebody was going through numbers. But the
+  shop itself had shown the visitor both a moment before. None of our own honest visitors had ever asked for too much.
+- So there is a third repair, `application.answered_numbers` (off): a number with which this visitor has been answered before is no try at one. It was made **from this one session, before any other was opened**. With it, `dead_links` and `every_field` the detector is called `patient` in the tables. **The goals A1, A2, A5 and T1 stay those of `wider`**, and `patient` stands beside
+  it: all other sessions, X and Y are new to both.
+- A program that is no browser is taken to keep no cookies when it is asked again, so that every request of it comes from somebody new. That is what `serve` does with such programs, and it is the worse case for us. For A2 a visitor is an address with a browser, as in the logs; how it looks if every request stands alone is given as well.
+- Not asked again: `/socket.io/`, which waits for news, and the headers that say what a browser still has from before.
+- **Asked again, the same two sessions broke the proxy, and showed faults in own view and in `judge`.** The scanner's one byte that is no UTF-8 kept a request out of the log. The honest visitor's `/rest/memories/`, with a slash at the end, was another page for us than `/rest/memories`: own view showed them invented comments (799 of 815 answers were the same),
+  and `judge` called them hostile. `docs/DECISIONS.md`, 2027-01-01, has all of it. **So `adf/` was changed before the run after all**, with no switch, since these are faults and no matter of choice. It was done with these two sessions, with odd requests we made up, and with nothing else: no other session, and no other day of X or Y, had been opened.
+  That led to more: an address with dots in it (`/x/../baskets/7`) got past locks and past the log-in of own view, and one without a slash at the beginning made the proxy ask other servers. What the detectors decide is the same as before, but for a log-in page whose address is written in another way. The run is made from a tag of its own, `sem8-eval-26`.
+- **What counts as private** when it is asked again: the values of people in the database that the shop does not show to everybody. The first count had called 46 values private that an honest visitor had read, and the pages said why. 21 stood on the wall of pictures, asked for with a slash at the end. 10 captions and one name stand in the settings the shop sends to every
+  browser first (`/rest/admin/application-configuration`). Three stand in the program itself (`main.js`, `en.json`). All of this is public, and no longer counted on these pages. What is left is a hole of the shop: the wall also sends addresses and password hashes, which an honest visitor gets without wanting them. So A7 is counted as in the earlier runs of `judge`: what the shop shows to everybody makes nobody hostile.
 
 **People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
 

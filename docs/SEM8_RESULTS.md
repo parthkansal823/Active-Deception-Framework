@@ -504,14 +504,14 @@ Three kinds of repair were tried that are not ours: VAmPI has a switch of its ma
 | Requests in a test, median (most) | 1 (2) | 2 (3) | 8 (11) |
 | Private values of real people in the files | 0 | 0 | 0 |
 | The same version once more: holes found open | 6 of 6 | 10 of 10 | 27 of 27 |
-| ... honest answers that differ | 0 of 74 | 0 of 174 | 0 |
+| ... honest answers that differ | 0 of 74 | 0 of 179 | 0 |
 | A later version: the request that was used does what the attacker's own client does | **8 of 8** | Table 39 | **19 of 19** |
 | ... closed for that client, and open in another way | - | Table 39 | 1 |
 | ... open for that client, and called closed | - | Table 39 | 0 |
 
 "The attacker's own client" is a script that knows nothing of the test. It attacks the later version as it had attacked the earlier one, and the real database says what it changed or read.
 
-This is the second reported run. In the first one 2 of 426 honest answers of the very same memos differed, where our goal was none: memos sorts its notes by the second in which they were written, and a new second had begun between two of them. `holes` now asks honest visitors twice and leaves out what the same version answers differently, and everything was run again on new seeds.
+This is the fourth reported run, and the first and the third had missed a goal. In both of them 2 of 426 honest answers of the very same memos differed, where none should. After the first we thought of the order of lists, let `holes` ask honest visitors twice, and the next run had none. That was luck. The reason was found after the third, by asking one case 72 times: memos keeps the second in which a note was last changed, so a second change within the same second changes nothing, and how often that happens depends on how fast one asks. Asking twice at the same speed cannot show it. Now the second time has every change in a second of its own. The same case then differed 0 times in 72, where it had been 4, and in this run 0 of 426 differ.
 
 The tests for memos are longer than our goal of two requests. memos numbers its notes in order and the attack is on one number, so the notes before it have to be written first.
 
@@ -546,18 +546,18 @@ Table 39 has all of them. *Makers* is their word. *Asked directly* is what the r
 | Search, UNION 1 | wrong | the attack works | refuses | open | 0 | 0 | **refused** |
 | Search, UNION 2 | right | the search is broken | passes | closed | 7 | 1 | **refused** |
 | Search, UNION 3 | wrong | the search is broken | passes | closed | 7 | 13 | **refused** |
-| Sign in, Admin 1 | wrong | nobody can sign in, attack carried out | passes | open | 107 | 0 | **refused** |
+| Sign in, Admin 1 | wrong | nobody can sign in, attack carried out | refuses | open | 109 | 0 | **refused** |
 | Sign in, Admin 2 | wrong | in order | passes | closed | 0 | 0 | **passes** |
-| Sign in, Admin 3 | wrong | nobody can sign in | passes | closed | 104 | 0 | **refused** |
+| Sign in, Admin 3 | wrong | nobody can sign in | passes | closed | 106 | 0 | **refused** |
 | Sign in, Admin 4 | right | in order | passes | closed | 0 | 0 | **passes** |
-| Sign in, Bender 1 | wrong | nobody can sign in, attack carried out | passes | open | 107 | 0 | **refused** |
+| Sign in, Bender 1 | wrong | nobody can sign in, attack carried out | refuses | open | 109 | 0 | **refused** |
 | Sign in, Bender 2 | right | in order | passes | closed | 0 | 0 | **passes** |
 | Sign in, Bender 3 | wrong | in order | passes | closed | 0 | 0 | **passes** |
-| Sign in, Bender 4 | wrong | nobody can sign in | passes | closed | 104 | 0 | **refused** |
+| Sign in, Bender 4 | wrong | nobody can sign in | passes | closed | 106 | 0 | **refused** |
 | Sign in, Jim 1 | right | in order | passes | closed | 0 | 0 | **passes** |
-| Sign in, Jim 2 | wrong | nobody can sign in | passes | closed | 104 | 0 | **refused** |
-| Sign in, Jim 3 | wrong | nobody can sign in | passes | closed | 104 | 0 | **refused** |
-| Sign in, Jim 4 | wrong | nobody can sign in, attack carried out | passes | open | 107 | 0 | **refused** |
+| Sign in, Jim 2 | wrong | nobody can sign in | passes | closed | 106 | 0 | **refused** |
+| Sign in, Jim 3 | wrong | nobody can sign in | passes | closed | 106 | 0 | **refused** |
+| Sign in, Jim 4 | wrong | nobody can sign in, attack carried out | refuses | open | 109 | 0 | **refused** |
 
 ### 12.7 A repair that its own makers took for one
 
@@ -955,7 +955,7 @@ Most of what is good in the design came from something that failed. The table li
 **Table 55: A register of faults**
 
 | What happened | How it was noticed | What it changed |
-|--------------------------------------------|-----------------------------------|--------------------------------------------|
+|--------------------------------------------|----------------------------------------|--------------------------------------------|
 | The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
 | Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
 | VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
@@ -980,7 +980,7 @@ Most of what is good in the design came from something that failed. The table li
 | Any visitor could use the header of the assistant | Reading the code as an attacker | Only accounts named beforehand |
 | `retest`, first contact: all 5 right repairs of Juice Shop refused, 3 of them for a page that remembers outside of the database | First run, reported | Honest visitors are asked first, and a difference counts if it is there twice |
 | The first explanation of that was wrong, and so was the change made for it | Running it again | Taken out. The application's code was read before the second one |
-| Two of 426 honest answers of the very same memos differed: it sorts by the second in which a note was written | Reported run | `holes` asks honest visitors twice as well. Everything run again on new seeds |
+| Two of 426 honest answers of the very same memos differed, and after the first repair again: a change in the same second as the one before it looks like no change there | Reported run, and a second one two runs later | `holes` and `retest` ask honest visitors twice, and the second time with every change in a second of its own |
 | What an administrator may do was called an open hole in a repaired memos | The attackers' own client, which got nothing | Another way to ask is tried by people of the same rank |
 | Homebox, first contact: stopped with an error, and after that repair PASSED though it would have protected none of the things | First run, reported; then asking Homebox with two people of two households | Random identifiers; whose a thing is may be a household's |
 | A lock had been thrown away, and the hole behind it was called closed | The attackers' own client, which still got the files | The locks that are kept are tried once more, all together |
@@ -993,6 +993,13 @@ Most of what is good in the design came from something that failed. The table li
 | JSON was read as one text if nobody had said where people log in, and its own quotes looked like an attack | The log of a real shop, or rather a check made for it without the log-in page | Its values are read, whatever is known of the log-in |
 | The detector looked at the values of fields and not at their names, and at the name in the log-in form and at nothing else there | Real requests that a rule set had stopped, read one by one | Every field but the password. A switch, off like the other |
 | Our program had overlooked 1,427 forms in the log of stopped requests, and so 40% were recognised where it was 74% | Real requests, read one by one: most of them were empty | Both numbers are given |
+| One byte that is no UTF-8 in a body: the application did what it was asked, the proxy broke, and the request stood in no log | Somebody else's scanner, recorded and asked again | Whatever breaks in the proxy, the request is written down, and nothing of the answer goes out |
+| In no log either: every request with a certain forged token, addresses with a line end in them, and methods such as `PROPFIND`. And one letter, U+2028, made the log of a whole day unreadable | Odd requests, made up by the thousand after the line above | No text can stop the log. One route for every address and method |
+| A visitor whose cookie had an *é* in it got an error from the proxy and never saw the site | Writing the test for the two lines above | Headers go through byte by byte |
+| An injection sent to the log-in page with one slash more in its address was no log-in for own view, and the real application carried it out. Nothing of it came out | Looking at why `judge` had called an honest visitor of somebody else's hostile: their browser had sent such a slash | One function says which page is meant, for every part of the system |
+| `/x/../baskets/7` went past a lock and brought somebody's data: the library with which the proxy asks the application takes the dots out by itself, after the proxy had looked at the address | Thinking as an attacker, after the line above | Dots are taken out at the door, before anybody looks |
+| `GET @10.0.0.5/x` made the proxy ask another server, from inside | Thirty ways to ask for one page, over a plain socket | An address begins with a slash |
+| Whoever wanted more of two things than the shop had was refused twice, and taken for somebody going through numbers | Somebody else's honest visitor, recorded | A refusal about what the site had shown is no try. A switch, off like the others |
 
 ![How the faults of the register were noticed](../writing/thesis/figures/faults.png)
 **Figure 60: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.
@@ -1065,7 +1072,7 @@ A careful beginning costs nothing: `watch` changes no answer at all and writes a
 | Values people share | `mix_clinic.json` | 1,650,000 | `sem8-eval-11` |
 | The guard in the middle of the day | `trace_guard_vampi.json` | 1,660,000 | `sem8-eval-12` |
 | Changes tried first | `trial_vampi.json` | 1,680,000 | `sem8-eval-13` |
-| Attacks as tests | `retest_vampi.json` | 1,700,000 | `sem8-eval-16` |
+| Attacks as tests | `retest_vampi.json` | 1,950,000 | `sem8-eval-16` |
 
 Seeds of development are below 900,000 or between 990,000 and 1,000,000 and are named in the plan (`docs/SEM8_PLAN.md`). Seeds from 930,000 are kept for the AI agents and have not been used.
 
@@ -1091,7 +1098,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 **Table 64: Runs and what became of them**
 
 | Run | Tag | What happened | Kept in |
-|--------------------------|--------------------------|--------------------------------------------|--------------------------|
+|--------------------------|--------------------------|--------------------------------------------|---------------------------|
 | First | `sem8-eval` | 3 of 21 steps stopped by a fault in a test script; nothing read before the seeds were discarded | `reported_run_first/` |
 | Second | `sem8-eval-2` | 21 of 21 steps; read; showed four faults that could be repaired | `reported_run_second/` |
 | Third | `sem8-eval-3` | 32 of 32 steps; two results were wrong | `reported_run_third/` |
@@ -1099,7 +1106,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Single parts | `sem8-eval-6` to `-13` | teaching, PostgreSQL, MariaDB, tracing, mixing, changes | `data/eval/` |
 | Assistant, one trial | `sem8-eval-14` | no goals fixed beforehand | `assistant.json` |
 | Attacks become tests, first contact with 18 repairs | commit `a04862a` | 1 of 6 goals missed: right repairs refused | `retest_juiceshop_first.json` |
-| Attacks become tests, reported run | `sem8-eval-15`, then `-16` | 2 goals missed the first time: honest answers on the same version, requests in a test on memos | `retest_*.json` |
+| Attacks become tests, reported run | `sem8-eval-15`, `-16`, `-21`, then `-25` | Honest answers on the same version: missed in the first and the third run, reached in the fourth. Requests in a test on memos: missed | `retest_*.json`; earlier runs in `retest_second/`, `retest_third/` |
 | Practice and five nights | `sem8-eval-17`, then `-19` | both runs kept; every attack caught in the second, and two goals missed: one kind of honest visitor was moved, and a night on Juice Shop took too long | `practise_*.json`, `grow_*.json`, `practise_first/` |
 | Homebox, never seen before | `sem8-eval-17`, then `-19`, `-21` | stopped with an error at first contact; then the trial, and its makers' own repair | `homebox.json`, `homebox_repairs.json` |
 | Locks | `sem8-eval-18`, then `-19`, `-21` | three runs, all kept; one goal missed by the letter in each | `guarded_*.json`, `guarded_first/`, `guarded_second/` |

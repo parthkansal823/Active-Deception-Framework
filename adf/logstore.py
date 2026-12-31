@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
+from adf.nested import all_whole
 from adf.schema import Record, SCHEMA_VERSION
 
 GENESIS_HASH = "0" * 64
@@ -54,6 +55,24 @@ def _sanitise_features(record: Record) -> None:
         record.features[k] = 0.0
     note = f"non-finite features zeroed: {','.join(sorted(bad))}"
     record.run.notes = f"{record.run.notes}; {note}" if record.run.notes else note
+
+
+def _writable(record: Record) -> Record:
+    """Half a letter cannot be written into a file, and a request that is not written down has not been. Three bytes in a forged token had been enough for that."""
+    try:
+        record.canonical_json().encode("utf-8")
+        return record
+    except UnicodeEncodeError:
+        return Record.from_dict(all_whole(record.to_dict()))
+
+
+def lines_of(path: Path | str) -> Iterator[str]:
+    """The lines of a log. Not `splitlines`: that also ends one at U+2028 and U+0085, which stand in a line as they are if a visitor has typed them. One such letter in an address, and
+    nobody could have read the log of that day (docs/DECISIONS.md, 2027-01-01)."""
+    with open(path, encoding="utf-8", newline="\n") as fh:
+        for line in fh:
+            if line.strip():
+                yield line
 
 
 class LogStore:
@@ -125,6 +144,7 @@ class LogStore:
                 record.ts = datetime.now(timezone.utc).isoformat(timespec="microseconds")
             record.schema_version = SCHEMA_VERSION
             _sanitise_features(record)
+            record = _writable(record)
 
             if self.hash_chain:
                 record.integrity.prev_hash = self._prev_hash

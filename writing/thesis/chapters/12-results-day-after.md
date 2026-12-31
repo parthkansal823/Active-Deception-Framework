@@ -81,7 +81,7 @@ Three kinds of repair were tried that are not ours: VAmPI has a switch of its ma
 
 "The attacker's own client" is a script that knows nothing of the test. It attacks the later version as it had attacked the earlier one, and the real database says what it changed or read.
 
-This is the second reported run. In the first one 2 of 426 honest answers of the very same memos differed, where our goal was none: memos sorts its notes by the second in which they were written, and a new second had begun between two of them. `holes` now asks honest visitors twice and leaves out what the same version answers differently, and everything was run again on new seeds.
+This is the fourth reported run, and the first and the third had missed a goal. In both of them 2 of 426 honest answers of the very same memos differed, where none should. After the first we thought of the order of lists, let `holes` ask honest visitors twice, and the next run had none. That was luck. The reason was found after the third, by asking one case 72 times: memos keeps the second in which a note was last changed, so a second change within the same second changes nothing, and how often that happens depends on how fast one asks. Asking twice at the same speed cannot show it. Now the second time has every change in a second of its own. The same case then differed 0 times in 72, where it had been 4, and in this run {{read("retest_memos").summary.same_version_honest_differ}} of 426 differ.
 
 The tests for memos are longer than our goal of two requests. memos numbers its notes in order and the attack is on one number, so the notes before it have to be written first.
 

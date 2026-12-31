@@ -32,6 +32,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from adf.logstore import lines_of
 from adf.protect.breach import Investigation, from_log
 from adf.protect.learn import Learnt, make_twin
 from adf.protect.lock import Locksmith, keep_locks
@@ -98,7 +99,7 @@ def measured(row: dict, site: Site, learnt: Learnt, plan, logs: list[Path], seed
     read, theirs_alone = (breach_eval.truth(row["answers"], inv, user if right else None, row["database"], row["after"], only_theirs=x) for x in (False, True))
     left, theirs = _changed(row["database"], row["after"], plan)
     text = [html.unescape(a.text) for a in row["answers"]]
-    log = [json.loads(x) for f in logs for x in f.read_text(encoding="utf-8").splitlines()]
+    log = [json.loads(x) for f in logs for x in lines_of(f)]
     notes = [x["run"].get("notes") or "" for x in log if x["session"]["session_id"] in row["sids"]]
     return {"stream": row["stream"], "kind": row["kind"], "read": sorted(map(str, read)), "alone": sorted(map(str, theirs_alone)), "changed": [w for w, who in theirs if str(inv._unit(who)) not in own], "left": left, "left_of_people": {w: n for w, n in left.items() if plan.tables[w.rpartition(" ")[0]].personal},
             "shown": sorted(_without_clock(x) for x in _private(row["database"], plan) if any(x in t for t in text)), "status": [a.status_code for a in row["answers"]],

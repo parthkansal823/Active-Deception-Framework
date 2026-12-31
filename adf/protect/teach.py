@@ -40,6 +40,7 @@ import numpy as np
 
 from adf.decoy.twin import _owners, _q, read_plan
 from adf.features.second import SecondExtractor
+from adf.logstore import lines_of
 from adf.features.taught import _KEY, _NUMBER, _WORD, ANY, HARM, TARGETS, Memory, Taught, fields_of, kind_of
 from adf.meter import DualMeter
 from adf.meter.meter import MALICE_FEATURES
@@ -141,7 +142,7 @@ def about_sites(learnt: Learnt, *sites: Site) -> About:
 
 
 def read(logs: Iterable[str | Path]) -> list[Record]:
-    return sorted((Record.from_dict(json.loads(line)) for f in logs for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()), key=lambda r: r.ts)
+    return sorted((Record.from_dict(json.loads(line)) for f in logs for line in lines_of(f)), key=lambda r: r.ts)
 
 
 def visits(records: Iterable[Record], harmful: dict[str, set[str]], dialect: Dialect, in_vain: dict[str, set[str]] | None = None, moved_too: bool = False) -> list[Visit]:
@@ -161,7 +162,7 @@ def visits(records: Iterable[Record], harmful: dict[str, set[str]], dialect: Dia
             v.in_vain.add(len(v.records))
         v.records.append(r)
         v.tried = v.tried or any(injects(value) for _, value in fields_of(r.request.query or "", r.request.body or "", r.request.content_type or "")) or injects(urllib.parse.unquote(r.request.path))
-        vector = measures.setdefault(v.session, SecondExtractor(dialect.dead_links, dialect.every_field)).observe(dialect.for_meter(r))
+        vector = measures.setdefault(v.session, SecondExtractor(dialect.dead_links, dialect.every_field, dialect.answered_numbers)).observe(dialect.for_meter(r))
         v.base.append(meter.malice.logit(np.array([vector[f] for f in MALICE_FEATURES], dtype=float)))
     return list(by.values())
 

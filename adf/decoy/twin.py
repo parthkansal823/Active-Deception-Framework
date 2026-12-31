@@ -403,7 +403,7 @@ class _Faker:
         self.seed, self.domain, self.places = seed, domain, places or {}
 
     def rng(self, *parts) -> random.Random:
-        message = "\x1f".join(str(p) for p in parts).encode()
+        message = nested.whole("\x1f".join(str(p) for p in parts)).encode()
         return random.Random(hmac.new(f"twin:{self.seed}".encode(), message, hashlib.sha256).digest())
 
     def person(self, uid) -> tuple[str, str]:
@@ -1057,7 +1057,7 @@ class Overlay:
         return False
 
     def _quick(self, password: str) -> str:
-        return hmac.new(self._key, password.encode(), hashlib.sha256).hexdigest()
+        return hmac.new(self._key, nested.whole(password).encode(), hashlib.sha256).hexdigest()
 
     def recognise(self, body: str) -> None:
         """`proof`, for a thread of its own: everything slow in it is remembered. An unknown name takes as
@@ -1162,7 +1162,7 @@ class Overlay:
             elif (own.key, v) not in self.typed:
                 fake = self._unused(own.values | new.values, own.key, kind, value)
                 if kind == "email" and _ORDINARY["email"].fullmatch(v):         # must not be somebody's already
-                    n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
+                    n = int(hashlib.sha256(nested.whole(f"{own.key}:{v}").encode()).hexdigest()[:6], 16)
                     fake = fake.replace("@", f"{n}@")
                 self._pair(new, v, fake)
                 if kind in ("email", "username"):
@@ -1203,7 +1203,7 @@ class Overlay:
             if v not in mine and v not in leave:
                 kind = self._kinds[v]
                 fake = self._unused(known.values | own.values, f"{own.key}:typed", kind, v)
-                n = int(hashlib.sha256(f"{own.key}:{v}".encode()).hexdigest()[:6], 16)
+                n = int(hashlib.sha256(nested.whole(f"{own.key}:{v}").encode()).hexdigest()[:6], 16)
                 self._pair(own, v, fake.replace("@", f"{n}@"))
 
     def holds_real(self, known: Own, answer: str, *sent: str) -> bool:
@@ -1374,7 +1374,7 @@ class Overlay:
         mails = [(real, invented) for real, invented in pairs if "@" in real]
         # a few digests are found faster by themselves than by a pattern for any digest, which costs a long page 0.6 ms
         for real, invented in mails if len(mails) < 50 or self._holds_a_digest(text) else ():
-            back += [tuple(hashlib.new(a, v.encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
+            back += [tuple(hashlib.new(a, nested.whole(v).encode()).hexdigest() for v in (invented, real)) for a in ("md5", "sha256")]
         text = self.for_visitor(known.values, text, write, [(a, b) for a, b in back if a in text], hide)
 
         def unmask(hidden: str) -> str:
@@ -1421,7 +1421,7 @@ class Overlay:
 
     def _hashes(self, value: str) -> list[str]:
         """A password in every form this application stores one in."""
-        return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, value.encode()).hexdigest()
+        return [value if not a else self._quick(value) if a == "salted" else hashlib.new(a, nested.whole(value).encode()).hexdigest()
                 for a in self._algorithms]
 
     def for_visitor(self, seen: set[str], text: str, write=None, typed: list[tuple[str, str]] = (), hide: bool = True) -> str:
@@ -1582,7 +1582,7 @@ def _sha(content: bytes) -> str:
 
 
 def _number(value: str) -> int:
-    return int(hashlib.sha256(value.encode()).hexdigest()[:7], 16)
+    return int(hashlib.sha256(nested.whole(value).encode()).hexdigest()[:7], 16)
 
 
 def _in_json(value) -> str:
@@ -1621,14 +1621,14 @@ def _writer(kind: str):
 
 
 #: The ways to write a value inside an address, by Python, PHP, a browser and by hand.
-_IN_ADDRESSES = [lambda v, how=how, safe=safe: how(str(v), safe=safe) for how in (urllib.parse.quote_plus, urllib.parse.quote)
+_IN_ADDRESSES = [lambda v, how=how, safe=safe: how(nested.whole(str(v)), safe=safe) for how in (urllib.parse.quote_plus, urllib.parse.quote)
                  for safe in ("", "@", "!'()*")]
 
 
 def _quoted_like(raw: str, value: str) -> str:
     """`value` for an address, with those signs left as they are that `raw` leaves."""
     left = "".join(c for c in set(raw) if not c.isalnum() and c not in "%+")
-    return (urllib.parse.quote if "%20" in raw else urllib.parse.quote_plus)(value, safe=left)
+    return (urllib.parse.quote if "%20" in raw else urllib.parse.quote_plus)(nested.whole(value), safe=left)
 
 
 def _bounded(value: str) -> re.Pattern:

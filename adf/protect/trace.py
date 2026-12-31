@@ -35,6 +35,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+from adf.addresses import page_of, same_page, tidy
 from adf.decoy import twin
 from adf.decoy.twin import Plan
 from adf.protect.breach import Breach, Investigation, Sent, from_log
@@ -238,22 +239,24 @@ class Visitor:
 
 def _real_there(settings: dict[str, str], called: dict) -> Callable[[str, Piece], bool]:
     """Does own view leave this, which is no secret, as it is on this page? As in adf/proxy/ownview.py and shared.py."""
-    about = [re.compile("([^/]+)".join(map(re.escape, p.split("{name}")))) for p in map(str.strip, settings.get("ADF_DECOY__PUBLIC_PAGES", "").split(",")) if p.count("{name}") == 1 and p[0] != "="]
+    about = [re.compile("([^/]+)".join(map(re.escape, tidy(p).split("{name}"))), re.I) for p in map(str.strip, settings.get("ADF_DECOY__PUBLIC_PAGES", "").split(",")) if p.count("{name}") == 1 and p[0] != "="]
     pages = Declared(settings.get("ADF_DECOY__PUBLIC_PAGES", ""), settings.get("ADF_DECOY__CLOSED_PAGES", ""))
     rules = []
     for rule in filter(None, map(str.strip, settings.get("ADF_DECOY__SHARED_ROWS", "").split(","))):
         what, _, page = rule.partition("@")
         table, column = re.match(r"(\w+)(?:\[[^\]]*\])?(?:\.(\w+))?", what).groups()
-        rules.append((table, column, re.compile("[^/]+".join(map(re.escape, page.split("{id}")))) if page else None))
+        rules.append((table, column, re.compile("[^/]+".join(map(re.escape, tidy(page).split("{id}"))), re.I) if page else None))
 
     def there(path: str, piece: Piece) -> bool:
         table, _, column = piece[1].partition(".")
-        if path in pages.closed:
+        path = tidy(path)
+        if page_of(path) in pages.closed:
             return False
         if whose := [m[1] for x in about if (m := x.fullmatch(path))]:          # a page about one person has the real ones of this one only
             return any({name, urllib.parse.unquote(name)} & set(called.get(piece[0], "").split(" / ")) for name in whose)
-        anywhere = path in pages.whole or any(p.fullmatch(path) for p in pages.among)
-        return path in pages.whole or any(t == table and c in (None, column) and (anywhere if page is None else page.fullmatch(path) is not None) for t, c, page in rules)
+        whole = page_of(path) in pages.whole
+        anywhere = whole or any(p.fullmatch(path) for p in pages.among)
+        return whole or any(t == table and c in (None, column) and (anywhere if page is None else page.fullmatch(path) is not None) for t, c, page in rules)
     return there
 
 
@@ -275,7 +278,7 @@ def visitors(site: Site, learnt: Learnt, sent: list[Sent], known: Known, *, seed
     by, every, pages = defaultdict(list), defaultdict(list), defaultdict(list)
     for s in sent:
         every[s.session].append(s)
-        if counts(s) or s.path == learnt.login.get("path"):
+        if counts(s) or same_page(s.path, learnt.login.get("path")):
             by[s.session].append(s)
     if not any(map(counts, sent)):
         return [], 0

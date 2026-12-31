@@ -36,7 +36,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Single parts | `sem8-eval-6` to `-13` | teaching, PostgreSQL, MariaDB, tracing, mixing, changes | `data/eval/` |
 | Assistant, one trial | `sem8-eval-14` | no goals fixed beforehand | `assistant.json` |
 | Attacks become tests, first contact with 18 repairs | commit `a04862a` | 1 of 6 goals missed: right repairs refused | `retest_juiceshop_first.json` |
-| Attacks become tests, reported run | `sem8-eval-15`, then `-16` | 2 goals missed the first time: honest answers on the same version, requests in a test on memos | `retest_*.json` |
+| Attacks become tests, reported run | `sem8-eval-15`, `-16`, `-21`, then `-25` | Honest answers on the same version: missed in the first and the third run, reached in the fourth. Requests in a test on memos: missed | `retest_*.json`; earlier runs in `retest_second/`, `retest_third/` |
 | Practice and five nights | `sem8-eval-17`, then `-19` | both runs kept; every attack caught in the second, and two goals missed: one kind of honest visitor was moved, and a night on Juice Shop took too long | `practise_*.json`, `grow_*.json`, `practise_first/` |
 | Homebox, never seen before | `sem8-eval-17`, then `-19`, `-21` | stopped with an error at first contact; then the trial, and its makers' own repair | `homebox.json`, `homebox_repairs.json` |
 | Locks | `sem8-eval-18`, then `-19`, `-21` | three runs, all kept; one goal missed by the letter in each | `guarded_*.json`, `guarded_first/`, `guarded_second/` |

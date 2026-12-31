@@ -31,6 +31,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from adf import nested
+from adf.addresses import same_page
 from adf.decoy import twin
 from adf.decoy.twin import _q
 from adf.features.taught import kind_of
@@ -130,7 +131,7 @@ class Sparring(Maker):
         return out
 
     def _is_login(self, s: Sent) -> bool:
-        return bool(self.learnt.login) and s.method == "POST" and s.path == self.learnt.login["path"]
+        return bool(self.learnt.login) and s.method == "POST" and same_page(s.path, self.learnt.login["path"])
 
     def _judged(self, tests: list[tuple[str, list[Sent]]], seed: int) -> tuple[list[Found], int]:
         if not tests:

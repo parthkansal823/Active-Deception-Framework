@@ -39,6 +39,7 @@ from datetime import datetime
 from pathlib import Path
 
 from adf import nested
+from adf.addresses import page_of, tidy
 from adf.decoy.twin import _q
 from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _otherwise, _short, _shows, _steady, _telling, _used_up, codes
 from adf.protect.learn import _LATE
@@ -190,19 +191,19 @@ class Declared:
     """The pages that show something to everybody."""
 
     def __init__(self, pages: str, closed: str = "") -> None:
-        self.whole, self.among, self.closed = set(), [], set(filter(None, map(str.strip, closed.split(","))))
+        self.whole, self.among, self.closed = set(), [], {page_of(p.strip()) for p in closed.split(",") if p.strip()}
         for page in filter(None, expand(pages)):
             only_may, path = page.startswith("="), page.lstrip("=").partition(":")[0]
             if "{" in path or only_may:
-                self.among.append(re.compile(r"[\w.@-]+".join(map(re.escape, re.split(r"\{\w+\}", path)))))
+                self.among.append(re.compile(r"[\w.@-]+".join(map(re.escape, re.split(r"\{\w+\}", tidy(path)))), re.I))
             else:
-                self.whole.add(path)
+                self.whole.add(page_of(path))
 
     def shows(self, s: Sent) -> bool:
-        return s.method == "GET" and not s.query and s.path in self.whole
+        return s.method == "GET" and not s.query and page_of(s.path) in self.whole
 
     def shows_among_others(self, s: Sent) -> bool:
-        return s.method == "GET" and not s.query and s.path not in self.closed and any(p.fullmatch(s.path) for p in self.among)
+        return s.method == "GET" and not s.query and page_of(s.path) not in self.closed and any(p.fullmatch(tidy(s.path)) for p in self.among)
 
 
 class Judge(Investigation):

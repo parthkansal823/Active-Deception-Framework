@@ -76,6 +76,19 @@ _given = itertools.count()
 _one_at_a_time = threading.Lock()
 
 
+def _on_its_own() -> None:
+    """A process made by `fork` begins as a copy of this one, and would go on with the ports of the same block."""
+    global _given, _one_at_a_time
+    for s in _held:
+        s.close()                   # it stays held by the one we were copied from
+    _held.clear()
+    _given, _one_at_a_time = itertools.count(), threading.Lock()
+
+
+if hasattr(os, "register_at_fork"):             # not on Windows, which has no `fork`
+    os.register_at_fork(after_in_child=_on_its_own)
+
+
 def _another_block() -> bool:
     starts = list(_PORTS[::_BLOCK])
     random.SystemRandom().shuffle(starts)

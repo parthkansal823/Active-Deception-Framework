@@ -609,7 +609,8 @@ def faults() -> None:
     text = (Path("writing/thesis/chapters") / "14-discussion.md").read_text(encoding="utf-8")
     rows = [r.split("|")[2].strip().lower() for r in text.split("{tab:wrong}", 1)[1].strip().split("\n\n", 1)[0].split("\n")[2:]]
     groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("the attackers' own client", "two identities", "two worlds", "a test of speed", "counting"),
-              "The log of real visitors": ("the log of a real shop", "real requests"), "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair")}
+              "The log of real visitors": ("the log of a real shop", "real requests"), "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair", "writing the test"),
+              "Attackers and visitors of others": ("somebody else's",), "Odd requests, made up for it": ("odd requests", "thirty ways")}
     count = {g: sum(r.startswith(w) for r in rows) for g, w in groups.items()}
     if sum(count.values()) != len(rows):
         raise SystemExit(f"a fault without a group: {[r for r in rows if not any(r.startswith(w) for w in groups.values())]}")

@@ -1,5 +1,6 @@
 """The reader of real logs (tools/real_log_eval.py), on a log made up for it."""
 
+import gzip
 import json
 import zipfile
 from pathlib import Path
@@ -82,3 +83,47 @@ def test_what_a_rule_set_had_stopped(tmp_path):
     count, missed = real.recognised(at, "rest")
     assert count["entries"] == 4 and count["stopped by a rule against SQL injection"] == 3 and count["... and an injection for the second detector"] == 2, "a form sent in parts is under I"
     assert [m["asked"] for m in missed] == ["POST /wp-login.php"] and "198.51" not in json.dumps(missed) and real.recognised(at, "first")[0]["entries"] == 1
+
+
+def test_a_log_in_several_files_and_the_labels_of_its_makers(tmp_path):
+    rules = """
+- {id: a, ground_truth_label: sql, sensitivity: moderate, filter: ["UNION%"]}
+- {id: b, ground_truth_label: scan, sensitivity: moderate, filter: ["code: 404", "Go-http-client"]}
+- {id: c, ground_truth_label: everybody, sensitivity: strict, filter: ["%GET%"]}
+"""
+    inject = "GET /list?id=1%27%20UNION%20SELECT%201,2--%20- HTTP/1.1"
+    at = tmp_path / "site.zip"
+    with zipfile.ZipFile(at, "w") as z:
+        z.writestr("site/log/web-access.log", _line("198.51.100.1", "10:00:00", "GET /last HTTP/1.1", day="25"))
+        z.writestr("site/log/web-access.log.1", _line("198.51.100.1", "10:00:00", inject, day="24"))
+        z.writestr("site/log/web-access.log.10.gz", gzip.compress(_line("198.51.100.1", "10:00:00", "GET /first HTTP/1.1", day="21").encode()))
+        z.writestr("site/log/web-access.log.2.gz", gzip.compress(_line("198.51.100.9", "10:00:00", "GET /x HTTP/1.1", 404, "Go-http-client/1.1", day="23").encode()))
+        z.writestr("site/log/auth.log", "somebody signed in\n")
+        z.writestr("site/ground-truth/site.yaml", rules)
+    assert [n.rsplit("/", 1)[1] for n in real.pages_of(at)] == ["web-access.log.10.gz", "web-access.log.2.gz", "web-access.log.1", "web-access.log"], "the oldest first, and nothing but access logs"
+    assert real.listen(at, 0, 1, "first", 1)["count"]["lines"] == 1
+    got = real.listen(at, 0, 1, "rest", 1)
+    signs = got["signs"]
+    assert got["count"]["lines"] == 3 and signs["sql", "lines"] == signs["sql", "an injection for the second detector"] == 1 and signs["their label: sql", "second"] == 1
+    assert signs["scan", "lines"] == 1 and signs["their label: scan", "second"] == 0 and not signs["everybody", "lines"]
+
+
+def test_what_a_line_must_hold_for_a_label():
+    rules = [("scan", ["code: 404", "python"]), ("shell", ["cmd="])]
+    assert real.labels_of(rules, "a", "GET /?CMD=id HTTP/1.1", 404, "-", "Python-urllib/3.9") == {"scan", "shell"} and real.labels_of(rules, "a", "GET /404 HTTP/1.1", 200, "-", "python") == set()
+
+
+def test_several_sites_of_one_server(tmp_path):
+    ask = lambda n: f"GET /page{n} HTTP/1.1"
+    at = tmp_path / "sites.zip"
+    with zipfile.ZipFile(at, "w") as z:
+        z.writestr("y/home/b/logs/b.access_log", _line("198.51.100.1", "10:00:00", ask(1), day="21"))
+        z.writestr("y/home/a/logs/a.access_log", _line("198.51.100.1", "10:09:00", ask(5), day="23"))
+        z.writestr("y/home/a/logs/a.access_log.2025_01_22.01", _line("198.51.100.1", "10:00:00", ask(4), day="22"))
+        z.writestr("y/home/a/logs/a.access_log.2025_01_22", _line("198.51.100.1", "10:00:00", ask(2), day="21") + _line("198.51.100.1", "10:01:00", ask(3), day="22"))
+        z.writestr("y/home/a/logs/a.error_log", "no request")
+    assert [n.rsplit("/", 1)[1] for n in real.pages_of(at)] == ["a.access_log.2025_01_22", "a.access_log.2025_01_22.01", "a.access_log", "b.access_log"]
+    asked = lambda days: [x[2].split()[1] for x in real.lines(at, 0, 1, days)]
+    assert asked("first") == ["/page2"] and asked("rest") == ["/page3", "/page4", "/page5", "/page1"], "the day of the first site only, and nothing is lost"
+    got = real.listen(at, 0, 1, "rest", 1)
+    assert sum(n for (_, what), n in got["visits"].items() if what == "visits") == 3, "a day later, and on another site at the same moment"
