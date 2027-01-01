@@ -45,7 +45,7 @@ from adf.protect.practise import OwnHoles
 from adf.protect.retest import Maker, judge_day
 from adf.protect.retest import retest as try_again
 from adf.protect.serve import locked, protected, start_proxy, watching
-from adf.protect.site import Site
+from adf.protect.site import NoRoom, Site
 from adf.protect.teach import Lesson, about_sites, read, save, site_dialect, verdicts_on, visits
 from adf.protect.teach import teach as learn_from
 from adf.protect.trace import Known, read_leak, remember, settle, there_for
@@ -358,7 +358,7 @@ def holes(args) -> int:
 
 
 def retest(args) -> int:
-    """Is it closed now, and does everything else still work? 0: yes. 1: no. 2: it does not run with these data."""
+    """Is it closed now, and does everything else still work? 0: yes. 1: no. 2: it does not run with these data. 3: nothing can be said, the disk is full."""
     folder = Path(args.holes)
     if not (folder / "tests.json").exists():
         raise SystemExit(f"There are no tests in {folder}: python -m adf.protect holes")
@@ -513,7 +513,11 @@ def main() -> int:
     p.set_defaults(do=trace)
     args = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))      # told to stop, a command stops the copies it has started
-    return args.do(args)
+    try:
+        return args.do(args)
+    except NoRoom as e:                                          # no verdict, and not "no" either
+        print(e, file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":

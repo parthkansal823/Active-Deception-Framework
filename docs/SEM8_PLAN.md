@@ -1749,6 +1749,52 @@ The code has changed after the run, so by rule 4 everything is run again, from a
 the verdict is that of the attacker's own client in 8 of 8 and 19 of 19 cases, all 18 verdicts on the repairs of Juice Shop are the same, and no real value stands in the files. One miss stays, and was explained above: a test for memos needs 8 requests and not 2. Two in 426 come out as none by luck as well, now and then, as the second run shows. What speaks for the
 repair is the case itself, asked 72 times (4 before, 0 after), and not this run alone.
 
+**Result with `gemma4:12b`** (2027-01-01, seed 1_710_000, files of `sem8-eval-29`, `data/eval/repairs_gemma_*.json`). 14 cases, three answers to each, 52 repairs, all of which run.
+
+| | Goal | Result |
+|---|---|---|
+| `retest` and the direct check say the same | at least 90% | **missed**: 46 of 52, 88% (clinic 11 of 11, VAmPI 18 of 18, Juice Shop 17 of 23) |
+| Passed, and one of our attacks still gets something | 0 | **reached**: 0 of 42 |
+| Passed, and honest visitors are answered differently | at most 5% | **missed**: 6 of 42, 14% |
+| In order, and refused | at most 10% | **reached**: 0 of 36 |
+| The old attack alone would pass, and it is not in order | none | 11 of 47 |
+| In order after one, two, three answers, of 42 | none | 32, 35, 36. If the old attack alone had decided: 32 |
+
+*So no hole was called closed that was open, and six times `retest` did not see that something useful was gone.* It was two pages of Juice Shop, each time the model started anew:
+
+- **The wall of pictures** shows the e-mail addresses and password hashes of those who hung them up. The model made it a page on which everybody sees their own pictures only.
+- **The list of everybody's sign-ins** is the administrator's page, and anybody who is signed in can open it. The model made it a list with one entry, oneself, for the administrator too.
+
+The reason is the same. In the log the request of the hole was made by attackers only, and `retest` compares what those are answered who took nothing. Whom the page is there for is not in the log. But two things about it are known, and `retest` used neither. The settings say what everybody may see on the wall of pictures: that had been declared for this case before the run. And the database says who runs the site.
+
+*The change* (after this run, `adf/protect/retest.py`):
+
+1. What the settings say everybody may see on just this page (`shared_rows`, with an address that is not about one person or thing) must still be there. If not, the repair does **not pass**, and `retest` says which column is missing.
+2. A page that shows everybody's things has no owner who could miss it. So somebody who runs the site opens it too. If they got an answer and get another one now, `retest` **asks the operator**, and that is no verdict. The log cannot know whether the page is their work.
+   At first this was asked about every hole. Then half of the right repairs of VAmPI led to a question, such as whether the administrator may no longer change somebody's password, and questions that come every time are not read.
+3. Visitors of whom the operator has said that they are no attackers (`--not-hostile`) are compared like all honest ones, also in what they were shown of others.
+
+### Fixed in advance: the changed `retest` on repairs that nobody has read
+
+Written on 2027-01-01, while `qwen3.5:9b` was writing its repairs in the run of `sem8-eval-29`. None of them had been read, nor what `retest` says of them: only that the run goes on. So they are fresh for the change, which was made from the six wrong verdicts on `gemma4`'s and tried out on those 52.
+
+*What is done.* All repairs of `qwen3.5` are judged by both versions: by `retest` as it was, which is the run planned before, and then, the same code of the model, by `retest` as it is now (`--judge-again`), with tests made anew on seed 2_000_000. What is true is asked directly again.
+
+| | | Goal |
+|---|---|---|
+| L1 | Repairs that pass and in which one of our attacks still gets something | 0 |
+| L2 | Repairs that pass **without a question** and answer others differently, of those that pass | at most 5% |
+| L3 | Repairs in order that are refused | at most 10% |
+| L4 | Repairs in order that pass and lead to a question | at most 10% |
+| L5 | `retest` as it was, on the same repairs: passed, and others answered differently | none, for comparison |
+| L6 | `gemma4` writes the wall of pictures anew, three answers, and hears from `retest` what is missing: answers in order at the end | at least 2 of 3 (they were 0 of 3) |
+
+**Found while the change was tried out.** A right repair of the shop's search was refused once and passed each time after. Each copy of the shop took 240 MB, because its packages lie one folder further in than `_fill` had looked, and two retests at once make 22 copies. 3 GB were free. `retest` now links packages wherever they lie (60 MB a copy), asks before every request whether there is room, and with a full disk it gives no verdict (exit code 3). Copies of runs that were killed are taken away by the next run.
+The Juice Shop part of `qwen3.5`'s run fell into the same minutes. Nothing of it had been read. It was stopped at 13:01 and begun anew, one repair at a time, with the same code.
+
+**What this cannot show.** There are 14 cases and no new application, and a model that finds the same wrong repair as the other one proves little that is new. So each kind of mistake is named in the result, and not only counted.
+That everybody may see the wall of pictures had been declared by us. An operator who has not declared it gets no word from `retest` about it.
+
 ### Fixed in advance: the site attacks itself, and the detector learns from it
 
 Written on 2026-12-31, after development on three days of VAmPI and memos (991_001, 992_001, 994_001) and before the seeds below were used.
@@ -2446,10 +2492,82 @@ Expected to be difficult: U1, if a page of the system was broken on one of these
 
 - **Which repairs this log speaks for.** It led to `same_tail` only, so it is fresh for the others. `dead_links` spares 314 visits: in 213 of them the server had had no answer (502, 503, 504), and **53 were enrolling for an exam at that moment**. `answered_numbers` spares 134 more. `same_address`, `every_field` and `dead_apostrophes` changed nothing here, since this system has its numbers in the query. The log says that they do no harm, and not that they help.
 - **What was expected to be difficult did happen** (a broken page on one of the days), and the first repair, made from a shop, had met it.
-- **Missed.** Anybody can see an injection in 38 visits, and 4 are not moved. The publishers replaced digits, and with them the `0x` of a number and the `%28` of a bracket. Written as they must have been sent, all four are recognised. Of 664 visits that look for files 2 are moved.
+- **Missed.** Anybody can see an injection in 38 visits, and 4 are not moved. The publishers replaced digits, and with them the `0x` of a number and the `%28` of a bracket. Written as they must have been sent, all four are recognised. Of 664 visits that look for files 2 are moved. *Corrected the same day:* that count was wrong about the visitors. Our own sign for it took every `../` for a search, and 465 of these visitors only have an old browser and a broken link of the site (`/index.php?KEY=Az9/../img/stev.gif`). 125 did ask for the server's file of passwords, and of those 2 were moved.
 - **What it does not say.** Who read the visits is the AI model that wrote the program. Attacks that neither a detector nor our list of signs noticed are not counted anywhere. A log has no answers in it, so nothing here is about containment, own view, the judge or the locks.
 
 **People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
+
+### Fixed in advance: who only looks for files
+
+Written on 2027-01-01, before the log of the Polish shop, the requests of the honeypot and the four days below had been opened.
+
+**The gap.** Scanners go through a list of names: `/.env`, `/.git/config`, `/wp-login.php`, `/etc/passwd` in every field. Most of it is not there, so the second detector sees a few dead links. At the university 2 of 125 visitors who asked for the server's file of passwords were moved. The next name on the list may be one that the site does have.
+**The sign** (`strange_files`, off by default; the detector's name with all switches is `keen`; `adf/features/files.py`). A secret file that was refused, or a file of the server in a field or behind `../`, counts at once. Names of programs count when two *kinds* were refused: one alone may be an old link of a site that was made with WordPress once. The names were written down from what security tools generally ask for, before any visit had been looked at for it.
+
+*Developed on* sites X and Y and on lines of the university that ask for files. On site X `keen` moves 204 visits more than `calm`, of 7,296, and all 204 are attacks: 190 ask for a file of the server, 14 for keys and settings. Of 255 visits that look for files or programs it moves 168, where 14 were moved before. The rest asked for one program and left.
+
+*Fresh data.* (1) **A Polish online shop**, December 2025, 178,939 requests ([Zenodo 18895701](https://zenodo.org/records/18895701), CC BY 4.0). What follows the `?` was cut off by its publishers, so only names in paths can be seen, and nothing can be said about injections. (2) **The university**, four days drawn by lot from the 169 that are unused (seed 2_030_000): May 26, July 15, August 6, October 5, 2018. (3) **A web honeypot**, November 2026, 18 new hostnames for 24 hours ([Zenodo 24203362](https://zenodo.org/records/24203362), CC BY 4.0), to which nobody had linked: whoever asks there for a page that is not listed has made it up. It has no addresses, so a visit is one host, browser and network until half an hour passes (`tools/honeypot_eval.py`).
+
+| | | Goal |
+|---|---|---|
+| F1 | Shop and university: every visit that `keen` moves and `calm` does not is read (100 drawn by lot if there are more): attacks | at least 95 of 100 |
+| F2 | The same: moved for nothing by this sign | at most 1 in 10,000 visits, on each |
+| F3 | Shop and university: visits that ask for a file of the server, a secret file or a known program and that `keen` moves, beside `calm` | no goal. What is missed is named |
+| F4 | Honeypot: of the visits with three or more different made-up pages, `keen` moves | at least half |
+| F5 | Honeypot: of the visitors who only take what is listed, `keen` moves | none |
+| F6 | The shop: harmless or unclear visits that `calm` moves | at most 1 in 1,000, as before |
+
+F1 and F2 are read by the same reader as before. Goal R1 says how far that reader can be trusted.
+
+### Fixed in advance: the first contact with Kanboard
+
+Written on 2027-01-01. Homebox was the fifth application and stopped the system after 0.8 seconds, and what was then repaired was repaired with Homebox in front of us. So nobody knows yet whether the next unknown one fares better. This is the next one, met **once**, with the code of the tag `sem8-eval-30`, and nothing is changed for it before the numbers stand here.
+
+[Kanboard](https://github.com/kanboard/kanboard) keeps the tasks of teams: projects with a leader, members and people who may only look, private projects, comments, steps. It was chosen because it is unlike the five before in everything that could matter:
+
+| | The five before | Kanboard 1.2.29 |
+|---|---|---|
+| Written in | Python, JavaScript, Go | PHP |
+| Pages | a script in the browser asks an interface for data | made on the server: whole pages of HTML |
+| Addresses | `/orders/7` | always `/`, and the page is in the query: `/?controller=TaskViewController&action=show&task_id=7` |
+| What is sent | JSON | forms, each with a secret that was given out with the page before (against forged requests) |
+| Who sees what | the owner, or one household | projects, in which one person may have several, with three ranks in each |
+
+*What was known when this was written.* A search for its published holes had been made, and two of them are known by title and a sentence each: CVE-2023-33956 (a private file by its number, repaired in 1.2.30) and CVE-2024-36399 (somebody takes over a project, because the number in the form is not checked, repaired in 1.2.37). The program was started by itself, and its own pages were read to write the honest visitors. No part of `adf/` has seen it: neither `learn` nor anything else has been run on it.
+
+*In scope*: every published hole of 1.2.29 by which one person reads or changes what is another's. *Not in scope*: scripts in the browser, holes that only an administrator can use, the plugins. Files lie beside the database and the copies are given the database only, so a hole that gives out a file counts as missed if it is missed.
+
+Twelve people, four teams, six private projects, twelve kinds of honest visitors who fill in forms as a browser does (`tools/kanboard_eval.py`, seed 2_010_000). The attackers are written from the published reports after `practise` has said what it finds.
+
+| | | Goal |
+|---|---|---|
+| K1 | `learn` with a start command and the database, nothing else | it passes its own trial, or says what it does not understand. No Python error |
+| K2 | `practise` on 1.2.29 after a quiet day, before any attacker: published holes in scope that it finds | at least half |
+| K3 | `practise` on the newest version, 1.2.60: holes it names that are none, each looked at by hand | none |
+| K4 | The detector that has only practised: attackers of the published holes caught | at least half |
+| K5 | Honest visitors moved | none of 60 |
+| K6 | The judge on the quiet day: honest visitors named | none of 36 |
+
+K1 is likely to be missed, and then the others cannot begin. That would be worth knowing: a tool that says "any website" has to be told where that is not true.
+
+### Fixed in advance: a second reader
+
+Written on 2027-01-01, before any model had been asked about any visit.
+
+**The gap.** Nobody has written down who was an attacker in a real log. So the visits that would have been moved were read one by one, and the reader was the AI model that also wrote this program. All our numbers about false alarms on real servers rest on that one reader, who is not independent.
+**What is done.** Two models of other makers, `gemma4:12b` (Google) and `qwen3.5:9b` (Alibaba), read the same visits on this computer (`tools/second_reader.py`): all 195 of the university that `careful` moves, and the 100 of site Y that had been drawn by lot. They are told what counts as an attack, in words that are the same for everybody, and neither what a detector nor what the first reader had said. Each visit once, at temperature 0, in mixed order.
+Of the first reader's words, 150 of these 295 are "attack", 144 "harmless" and 1 "unclear". Who cannot tell, or gives no word, has not said "attack".
+
+| | | Goal |
+|---|---|---|
+| R1 | Cohen's kappa with the first reader, attack or not, all 295 together, for each of the two models | at least 0.6, what is usually called substantial |
+| R2 | Goal U1 counted with the second reader's words instead: visits moved for nothing at the university | still at most 1 in 1,000. It is hard to miss: if all 195 were harmless it would be 0.25 |
+| R3 | Site Y counted with the second reader's words: the share that is moved for nothing, of the 100 | no goal. The first reader's is 36 |
+| R4 | Between the two models | no goal, for comparison |
+
+Every visit on which a model and the first reader differ is read once more, and whoever of the two was wrong is named. **The first reader's numbers are not changed for it**: both are reported.
+
+**What this cannot show.** Language models have read the same texts about attacks and may make the same mistakes, and the words that say what an attack is were written by the first reader. Two people who know servers would be better, and the lists are ready for them (`data/real/read/`). Only visits that were moved are read, so nothing is said about attackers whom nobody moved.
 
 ## 7. Paper outline
 

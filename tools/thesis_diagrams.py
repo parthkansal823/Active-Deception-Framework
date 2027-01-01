@@ -289,10 +289,10 @@ def trace() -> Diagram:
 def retest() -> Diagram:
     d = flow("An attack becomes a test", [
         [("a", "x", "The log of the day,\nand which version ran")], [("b", "p", "The judge: which request obtained or\nchanged what is somebody else's?", 300, 60)], [("c", "p", "Leave out one request after the other,\nas long as the last one still does it", 300, 60)],
-        [("d", "p", "Database and requests with\ninvented people instead", 250, 60), ("e", "p", "Many other ways to ask\nfor the same", 250, 60), ("f", "p", "What honest visitors asked,\nand what they were answered", 250, 60)],
+        [("d", "p", "Database and requests with\ninvented people instead", 250, 60), ("e", "p", "Many other ways to ask\nfor the same", 250, 60), ("f", "p", "What honest visitors asked, and\nwhat everybody there may see", 250, 60)],
         [("g", "s", "The test", 200, 74)], [("i", "p", "All of it on copies of the repaired version,\nin which half of the people have other private data", 360, 60)],
-        [("j", "d", "Does an answer still\ndepend on others?", 230, 110), ("k", "d", "Are honest visitors\nanswered as before?", 230, 110)],
-        [("l", "w", "Still open: by the old way,\nor only by another one", 230, 60), ("m", "g", "Repaired", 170, 60), ("n", "w", "Something else\nis broken", 230, 60)]],
+        [("j", "d", "Does an answer still\ndepend on others?", 230, 110), ("k", "d", "Does everybody else\nget what they did?", 230, 110)],
+        [("l", "w", "Still open: by the old way,\nor only by another one", 230, 60), ("m", "g", "Repaired, or a question\nto the operator", 200, 60), ("n", "w", "Something else\nis broken", 230, 60)]],
         [("a", "b"), ("b", "c"), ("c", "d", "", {"exit_": "0,0.5", "entry": "0.5,0"}), ("c", "e"), ("c", "f", "", {"exit_": "1,0.5", "entry": "0.5,0"}), ("d", "g", "", {"exit_": "0.5,1", "entry": "0,0.5"}), ("e", "g"), ("f", "g", "", {"exit_": "0.5,1", "entry": "1,0.5"}),
          ("g", "i"), ("i", "j"), ("i", "k"), ("j", "l", "yes", {"exit_": "0,0.5", "entry": "0.5,0"}), ("j", "m", "no"), ("k", "m", "yes"), ("k", "n", "no", {"exit_": "1,0.5", "entry": "0.5,0"})])
     d.node("h", "The repaired\nversion", style=STYLES["x"], w=150, h=60, x=60, y=630)

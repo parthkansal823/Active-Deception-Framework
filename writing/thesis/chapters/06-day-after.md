@@ -74,6 +74,8 @@ The log can do better, because the judge knows which request obtained what belon
 
 **4. With honest visitors beside them.** What honest visitors asked that day is asked again. Otherwise the best repair would be to switch the page off.
 
+**5. With those whose page it was.** If only attackers opened the page that day, no honest visitor misses it. Two things are known of it all the same. What the operator has declared as visible to everybody there must still be visible, or the repair does not pass. And a page that shows everybody's things, a list of all sign-ins for example, has no owner who could miss it, so somebody who runs the site opens it as well. If they are answered differently now, `retest` asks the operator whether that is right. It is a question and not a verdict, because the log cannot know whose work a page is. Both were added after repairs by a language model had taken such pages away unnoticed (@sec:res-model-repairs).
+
 **Table: What `retest` can say of a hole** {tab:retest-words}
 
 | Word | Meaning |

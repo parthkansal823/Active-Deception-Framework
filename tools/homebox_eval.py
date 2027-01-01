@@ -369,10 +369,11 @@ def _make(proxy: str, beside: str, shop: str, source: Path, i: int, stream: str)
     return Visitor(proxy, i), "here", ("GET", "/status")
 
 
-def day(folder: Path, seed: int, many: int, only: str, keep: Path) -> dict:
+def day(folder: Path, seed: int, many: int, only: str, keep: Path, application: tuple = ()) -> dict:
     """As in tools/teach_eval.py, with the settings `learn` has found and no others."""
     import sys
-    breach_eval.VISITORS["homebox"] = (_make, __name__)
+    name, make, module = application or ("homebox", _make, __name__)
+    breach_eval.VISITORS[name] = (make, module)
     sys.modules.setdefault(__name__, sys.modules["__main__"])
     site, learnt = Site.load(folder / "site" / "site.json"), Learnt.load(folder / "site" / "learnt.json")
     if not keep.exists():
@@ -382,7 +383,7 @@ def day(folder: Path, seed: int, many: int, only: str, keep: Path) -> dict:
             site.snapshot(source)
             with contextlib.closing(sqlite3.connect(source)) as conn:
                 plan = twin.read_plan(conn, overrides=learnt.overrides)
-            met = breach_eval.sessions("homebox", site, plan, source, work, seed, many, only, learnt)
+            met = breach_eval.sessions(name, site, plan, source, work, seed, many, only, learnt)
             logs = sorted(work.glob("proxy*.jsonl"))
             sent = from_log(logs, [s for r in met for s in r["sids"]])
             judge = judge_day(Site(**{**vars(site), "database": str(source), "inside": site.inside}), learnt, sent, seed=seed + 100)

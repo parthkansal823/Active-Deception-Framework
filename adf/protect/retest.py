@@ -16,6 +16,13 @@ The judge has said which requests obtained data of others. From each kind of the
 
 Requests of visitors who took nothing are made as well. Where they are answered differently than by the version the tests were made on, the repair has changed more than the hole.
 
+The request of the hole itself may have been of use to somebody, and then the log does not say so: whoever made it is an attacker there. Six of 42 repairs by a language model were passed that took
+away a public wall of pictures, or the administrator's list (2027-01-01). Two things are known even so:
+
+  * What the settings say everybody may see on that page (`shared_rows`) must still be shown there.
+  * A page that shows everybody's has no owner who could miss it. So somebody who runs the site opens it too. If they got it and do not get it any more, that is a QUESTION to the operator
+    and no verdict: the log cannot know whether it is their work.
+
 Making recorded requests again with a repair and without it is POIROT's (Kim et al., OSDI 2012), to find out who had used the hole.
 """
 
@@ -37,7 +44,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
 
-from adf.addresses import same_page
+from adf.addresses import same_page, tidy
 from adf.decoy import twin
 from adf.decoy.twin import Own, _q
 from adf.features.taught import ANY, Taught, kind_of
@@ -45,11 +52,11 @@ from adf.protect import ways as other_ways
 from adf.protect.breach import _HIDDEN, Sent
 from adf.protect.forge import WAYS as FORGERIES
 from adf.protect.forge import forged
-from adf.protect.judge import Judge, _as_answered
+from adf.protect.judge import Judge, _as_answered, _plain
 from adf.protect.learn import Learnt, make_twin
 from adf.protect.site import Copy, Site
 from adf.protect.teach import Visit, about, shape_of
-from adf.proxy.trial import Trial
+from adf.proxy.trial import Trial, ranks_of_staff, staff_in
 
 #: So many kinds of holes, examples of each, requests tried of each example, and requests before one that are looked at.
 MOST, EXAMPLES, TRIED, LONG = 12, 3, 3, 40
@@ -69,6 +76,7 @@ class Tester(Judge):
         self.apart, self._rules, self._trial = apart, (may, settings.get("ADF_DECOY__MEMBER_ROWS", ""), staff), None
         #: Every change in a second of its own. memos sorts by the second in which something was written: two notes of the same second come in one order and two of different seconds in the other
         self.slowly, self._changed_at = slowly, 0.0
+        self._for_all = [r.strip() for r in settings.get("ADF_DECOY__SHARED_ROWS", "").split(",") if "@" in r]
         self.changes: dict[int, list[str]] = {}                 # request -> what it has changed that is somebody else's
         self.whose: dict[int, set[tuple[str | None, str]]] = {} # the same, with the account it belonged to
         self.does: dict[int, list[str]] = {}                    # request -> all it has changed
@@ -191,6 +199,23 @@ class Tester(Judge):
         return out
 
 
+    def for_all(self, test: str) -> dict[str, list[str]]:
+        """Column -> the values in the last answer that everybody may see on just this page, each as a hash. A page about one person or one thing (`{id}`) may rightly be refused to others."""
+        i, out = self.at[test][-1], {}
+        status, there = self.first[i]
+        rules = [r.partition("@")[0] for r in self._for_all if "{" not in r and tidy(r.partition("@")[2]) == tidy(self.sent[i].path)]
+        if status >= 400 or not rules:
+            return out
+        shown = {" ".join(filter(None, words))[:80] for words in there.values()}
+        with contextlib.closing(sqlite3.connect(self.site.database)) as conn:
+            for table, flag, value, column in (re.match(r"(\w+)(?:\[(\w+)=([^\]]*)\])?(?:\.(\w+))?", r).groups() for r in rules):
+                for c in ([column] if column else self.plan.tables[table].kinds) if table in self.plan.tables else ():
+                    rows = conn.execute(f"SELECT DISTINCT {_q(c)} FROM {_q(table)}" + (f" WHERE CAST({_q(flag)} AS TEXT) = ?" if flag else ""), (value,) if flag else ())
+                    if found := {x for (v,) in rows if v is not None and len(x := _plain(str(v))) >= 3} & shown:
+                        out[f"{table}.{c}"] = sorted(hashlib.sha256(x.encode()).hexdigest()[:12] for x in found)
+        return out
+
+
 def judge_day(site: Site, learnt: Learnt, sent: list[Sent], *, seed: int, settings: dict[str, str] | None = None, may: str = "", staff: str = "", **more) -> Tester:
     """The judge of a whole day who also says who has changed what is others'. `Judge` alone looks at answers only. On Homebox (2026-12-31) three kinds of attackers wrote into other people's
     things and deleted them, were shown nothing, and were cleared. For `teach` they were even examples of honest people."""
@@ -284,6 +309,7 @@ class Hole:
     status: list[int]
     ways: list[Way] = field(default_factory=list)
     through: bool = False           # the attacker had to come in by another hole, a command where one signs in: closed with that one, or by itself
+    for_all: dict[str, list[str]] = field(default_factory=dict)         # column -> what of the answer everybody may see there, as the settings say
 
     def used(self) -> str:
         return f"{self.visits} visit{'s' * (self.visits > 1)}" if self.visits else "found by practice, used by nobody yet"
@@ -351,6 +377,12 @@ class Maker:
             known = about(self.learnt, source)
             self.invented = Invented(source, Path(d) / "twin" / "twin.sqlite", plan, [*known.words, *self.learnt.pages])
             (self.folder / "people.sqlite").write_bytes((Path(d) / "twin" / "twin.sqlite").read_bytes())
+            #: A role that only one of them has is replaced in the copy, for it tells who they are. Then nobody runs the site there, and nobody can ask for what is only theirs.
+            with contextlib.closing(sqlite3.connect(source)) as real, contextlib.closing(sqlite3.connect(self.folder / "people.sqlite")) as conn:
+                who = plan.tables[plan.identity]
+                for key, column, value in ranks_of_staff(real, plan, self.rules["staff"]):
+                    conn.execute(f"UPDATE {_q(who.name)} SET {_q(column)} = ? WHERE {_q(who.key)} = ?", (value, key))
+                conn.commit()
         self.plan, self.people = plan, self.folder / "people.sqlite"
         self.small = Learnt(settings=self.learnt.finish(), overrides=overrides, login=self.learnt.login)
         self.small.save(self.folder / "learnt.json")
@@ -419,6 +451,7 @@ class Maker:
             steps, what = last[h], t.changes.get(t.at[str(h)][-1], ())
             name = f"a forged token ({self.forgeries[0]}), for example with {steps[-1].method} {steps[-1].path}" if form == FORGED else self._called(steps[-1])
             tests.holes.append(Hole(name, form, f"{does}{': ' + ', '.join(what) if what else ''}", len(found[form]), steps, [t.first[i][0] for i in t.at[str(h)]], through=h in through))
+            tests.holes[-1].for_all = t.for_all(str(h))
         self.say(f"{len(tests.holes)} kinds of holes, {len(tests.lost)} without a test.")
 
     def _by_themselves(self, tests: Tests, last: dict[int, list[Sent]]) -> set[int]:
@@ -504,6 +537,7 @@ class Maker:
         tests.honest += self._harmless(tests.honest)
         signs_of = lambda hole: {k for k, s in enumerate(hole.steps[:-1]) if self.learnt.login and not s.session and s.method == "POST" and same_page(s.path, self.learnt.login["path"]) and s.came_in}
         tests.honest += [{"steps": steps, "answers": [], "typed": "", "rightful": hole.name} for hole in tests.holes if hole.form != FORGED for steps in other_ways.rightful(hole.steps, known, signs_of(hole))]
+        tests.honest += self._staff(tests, signs_of)
         visits, about_ = {f"honest/{k}": v["steps"] for k, v in enumerate(tests.honest)}, {}          # honest visitors first, see retest()
         for h, hole in enumerate(tests.holes):
             forgeries = [(f"forged with: {how}", [replace(hole.steps[0], forged=how)]) for how in FORGERIES if how != hole.steps[0].forged] if hole.form == FORGED else None
@@ -519,7 +553,7 @@ class Maker:
         self.unlike = [(s.status, a["status"], _one_line(s)) for v in tests.honest if "typed" not in v for s, a in zip(v["steps"], v["answers"], strict=True) if s.status and s.status != a["status"]]
         #: whoever turns out to depend on others here (a page that shows how many they are) says nothing about a repair
         for k, v in enumerate(tests.honest):
-            if any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) or "typed" in v and v["answers"][-1]["status"] >= 400:
+            if not v.get("staff") and not v.get("office") and any(i in t.reads or i in t.changes for i in t.at[f"honest/{k}"]) or "typed" in v and v["answers"][-1]["status"] >= 400:
                 v["not_compared"] = True                        # and still asked, for the sake of those that come after it
         while tests.honest and tests.honest[-1].get("not_compared"):
             tests.honest.pop()
@@ -532,6 +566,31 @@ class Maker:
         self.say(f"{sum(len(h.ways) for h in tests.holes)} other ways to ask, of which {sum(w.worked for h in tests.holes for w in h.ways)} got something as well. "
                  f"{sum(len(v['steps']) for v in whole)} requests of {len(whole)} honest visits beside them, {len(self.unlike)} answered with another status than in the log, "
                  f"{len(typed)} times something harmless that looks like an attack, and {len(rightful)} times the request of an attack by the one it belongs to.")
+
+    def _staff(self, tests: Tests, signs_of: Callable[[Hole], set[int]]) -> list[dict]:
+        """The pages that show everybody's, opened by somebody who runs the site. What is asked for by its number or name has an owner, and the owner's turn is taken already (`rightful`). A list of
+        everybody has none: it is for whoever runs the site, or for nobody. Asked about every hole, half of the right repairs of VAmPI led to a question (2027-01-01), and nobody reads those.
+        Left out are commands, which nobody's work needs, and pages of which the settings say what everybody may see there."""
+        if not (login := self.learnt.login):
+            return []
+        with contextlib.closing(sqlite3.connect(self.people)) as conn:
+            who, runs = self.plan.tables[self.plan.identity], staff_in(conn, self.plan, self.rules["staff"])
+            people = conn.execute(f"SELECT {_q(who.key)}, {_q(login['column'])} FROM {_q(who.name)} ORDER BY rowid").fetchall()
+        names = [str(name) for key, name in people if key in runs and name]
+        usual = next((s for v in tests.honest for s in v["steps"] if s.method == "POST" and same_page(s.path, login["path"])), None)
+        if not names or len(runs) == len(people):
+            return []
+        out = []
+        for hole in tests.holes:
+            *before, s = hole.steps
+            at = signs_of(hole)
+            comes_in = before[max(at)] if at else usual
+            field_ = next((p for p in other_ways.places(comes_in) if p.name == login["name"]), None) if comes_in else None
+            if hole.form == FORGED or hole.for_all or not hole.does.startswith("reads") or self._look(s).target or field_ is None or any(kind_of(str(p.value)) in ("{sql}", "{quote}") for k, x in enumerate(hole.steps) if not x.session and k not in at for p in other_ways.places(x)):
+                continue
+            steps = [*(x for k, x in enumerate(before) if k not in at), replace(other_ways.put(comes_in, field_, names[0]), session=""), replace(s, signed=True, claims="", status=0)]
+            out.append({"steps": steps, "answers": [], "typed": "", "staff": hole.name})
+        return out
 
     def _harmless(self, honest: list[dict]) -> list[dict]:
         """A repair may forbid a sign or a word, and nobody has typed it that day. So it is typed into the fields in which honest visitors have written something."""
@@ -611,7 +670,7 @@ class Maker:
     def _honest(self, day: Tester, tests: Tests) -> None:
         """Of the visits that took nothing those that ask for the most different things."""
         self.came_from: list[list[int]] = []
-        left = {v: at for v, at in day.at.items() if len(at) <= LONG and not {*day.reads, *day.changes} & set(at)
+        left = {v: at for v, at in day.at.items() if len(at) <= LONG and (v in self.not_hostile or not {*day.reads, *day.changes} & set(at))
                 and not any(kind_of(str(p.value)) in ("{sql}", "{quote}") for i in at for p in other_ways.places(self.sent[i]))}
         forms = {v: {self._look(self.sent[i]).form for i in at if self.sent[i].status < 400} for v, at in left.items()}
         seen, many = set(), 0
@@ -623,7 +682,7 @@ class Maker:
             seen |= forms[v]
             many += len(at)
             self.came_from.append(at)
-            tests.honest.append({"steps": [replace(self.invented.honest(self._signed(day, i, True), self.taught), session="") for i in at], "answers": []})
+            tests.honest.append({"steps": [replace(self.invented.honest(self._signed(day, i, True), self.taught), session="") for i in at], "answers": []} | ({"office": True} if v in self.not_hostile else {}))           # whose work it is to see others
 
     def _new_numbers(self, day: Tester, tests: Tests) -> None:
         """Whoever joined on that day got basket 15. In a test of their own, on a fresh database, they get basket 6, and 15 is nobody's: a right repair refuses it (Juice Shop, 2026-12-31)."""
@@ -731,6 +790,7 @@ class Result:
     as_used: str                    # reads, changes or nothing
     open: list[tuple[Way, str]]     # the other ways that got something, and what they did
     unlike: str = ""                # why the test says nothing about this hole
+    hidden: dict[str, tuple[int, int]] = field(default_factory=dict)    # column -> so many values that everybody may see there are not shown any more, of so many
 
     @property
     def closed(self) -> bool:
@@ -750,6 +810,8 @@ class Report:
     denied: list[str] = field(default_factory=list)             # what the one it belongs to asks for or changes in the way of the attack, and is answered differently
     rightful: int = 0                                           # of so many
     once: int = 0                                               # answers that were different the first time and not the second
+    asks: list[str] = field(default_factory=list)               # what whoever runs the site got before and does not get now: a question, no verdict
+    staff: int = 0                                              # of so many
 
     @property
     def open(self) -> list[Result]:
@@ -757,7 +819,7 @@ class Report:
 
     @property
     def passed(self) -> bool:
-        return all(r.closed for r in self.results) and not self.differ and not self.words and not self.denied
+        return all(r.closed and not r.hidden for r in self.results) and not self.differ and not self.words and not self.denied
 
     def lines(self) -> list[str]:
         out = []
@@ -777,6 +839,7 @@ class Report:
                 out += [f"              {w.how}: {_one_line(w.steps[-1])}" for w, _ in sorted(r.open, key=lambda x: len(_one_line(x[0].steps[-1])))[:3]]
             elif not r.unlike:
                 out.append(f"            nor does any of {len(r.hole.ways)} other ways to ask, of which {old} had worked before.")
+            out += [f"            But everybody may see {column} there, as the settings say, and {gone} of {of} are not shown any more." for column, (gone, of) in r.hidden.items()]
         out += [f"NO TEST     {x}" for x in self.lost]
         out += ["", f"{self.asked - len(self.differ)} of {self.asked} requests of honest visitors are answered as before." + (" Not these:" if self.differ else "")]
         same = Counter(self.differ)                         # a new version says its number on a page that everybody opens: that is one line and not twenty
@@ -785,6 +848,8 @@ class Report:
         if self.rightful:
             out += [f"{self.rightful - len(self.denied)} of {self.rightful} times the one it belongs to may still do what the attacker did with it." + (" Not these:" if self.denied else "")]
             out += [f"  {x}" for x in self.denied[:10]]
+        if self.asks:
+            out += ["A QUESTION. This shows what belongs to everybody, and whoever runs the site is answered differently now. Is it their work? The log does not say:", *(f"  {x}" for x in self.asks[:10])]
         if self.typed:
             out += [f"{self.typed - len(self.words)} of {self.typed} harmless texts that look like an attack are answered as before." + (" Not these:" if self.words else "")]
             out += [f"  {x}" for x in self.words[:10]] + ([f"  and {len(self.words) - 10} more"] if len(self.words) > 10 else [])
@@ -849,13 +914,16 @@ def retest(folder: Path, site: Site, *, seed: int | None = None, only: Callable[
         if not used and (k := next((k for k, i in enumerate(t.at[f"{h}/used"][:-1]) if (t.first[i][0] < 400) != (hole.status[k] < 400)), None)) is not None:
             unlike = f"its request {k + 1} was answered with {hole.status[k]} and is answered with {t.first[t.at[f'{h}/used'][k]][0]} now: {_one_line(hole.steps[k])}"
         results.append(Result(hole, used, [(w, does) for n, w in enumerate(hole.ways) if (does := t.harm(f"{h}/{n}"))], unlike))
+        if hole.for_all:
+            there = t.for_all(f"{h}/used")
+            results[-1].hidden = {c: (len(gone), len(x)) for c, x in hole.for_all.items() if (gone := {*x} - {*there.get(c, ())})}
     differs = _differing(tests, t)
     once = len(differs)
     if differs:                                                 # by chance, or always? Slowly this time: if the tests hold the order of notes written in different seconds, that is the order now
         again = _differing(tests, ask(honest, slowly=True))
         differs = {k: v for k, v in differs.items() if k in again}
-    kind = ["rightful" if v.get("rightful") else "typed" if "typed" in v else "honest" for v in tests.honest]
+    kind = ["staff" if v.get("staff") else "rightful" if v.get("rightful") else "typed" if "typed" in v else "honest" for v in tests.honest]
     many = Counter(k for k, v in zip(kind, tests.honest, strict=True) if not v.get("not_compared"))
     asked = sum(len(v["steps"]) for v in tests.honest if "typed" not in v and not v.get("not_compared"))
-    differ, words, denied = ([v for (k, _), v in differs.items() if kind[k] == x] for x in ("honest", "typed", "rightful"))
-    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, many["typed"], denied, many["rightful"], once - len(differs))
+    differ, words, denied, asks = ([v for (k, _), v in differs.items() if kind[k] == x] for x in ("honest", "typed", "rightful", "staff"))
+    return Report(results, asked, differ, t.copies, time.monotonic() - began, tests.lost, words, many["typed"], denied, many["rightful"], once - len(differs), asks, many["staff"])

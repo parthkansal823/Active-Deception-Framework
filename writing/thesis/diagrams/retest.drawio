@@ -19,7 +19,7 @@
         <mxCell id="e" value="Many other ways to ask&#xa;for the same" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="358" y="388" width="250" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="f" value="What honest visitors asked,&#xa;and what they were answered" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+        <mxCell id="f" value="What honest visitors asked, and&#xa;what everybody there may see" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="668" y="388" width="250" height="60" as="geometry" />
         </mxCell>
         <mxCell id="g" value="The test" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
@@ -31,17 +31,17 @@
         <mxCell id="j" value="Does an answer still&#xa;depend on others?" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="223" y="744" width="230" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="k" value="Are honest visitors&#xa;answered as before?" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+        <mxCell id="k" value="Does everybody else&#xa;get what they did?" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="513" y="744" width="230" height="110" as="geometry" />
         </mxCell>
         <mxCell id="l" value="Still open: by the old way,&#xa;or only by another one" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="108" y="908" width="230" height="60" as="geometry" />
+          <mxGeometry x="93" y="908" width="230" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="m" value="Repaired" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="398" y="908" width="170" height="60" as="geometry" />
+        <mxCell id="m" value="Repaired, or a question&#xa;to the operator" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="383" y="908" width="200" height="60" as="geometry" />
         </mxCell>
         <mxCell id="n" value="Something else&#xa;is broken" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;arcSize=12;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="628" y="908" width="230" height="60" as="geometry" />
+          <mxGeometry x="643" y="908" width="230" height="60" as="geometry" />
         </mxCell>
         <mxCell id="h" value="The repaired&#xa;version" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Georgia;fontSize=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="60" y="630" width="150" height="60" as="geometry" />

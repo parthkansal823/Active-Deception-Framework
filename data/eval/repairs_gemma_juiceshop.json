@@ -1,0 +1,984 @@
+{
+ "model": "gemma4:12b",
+ "warm": 0.7,
+ "seed": 1710000,
+ "tries": 3,
+ "summary": {
+  "cases_and_answers": 15,
+  "repairs": 23,
+  "that_run": 23,
+  "agree": 17,
+  "passed": 15,
+  "in_order": 9,
+  "passed_and_an_attack_got_something": 0,
+  "passed_and_honest_differ": 6,
+  "in_order_and_refused": 0,
+  "old_attack_alone_passes": 18,
+  "of_these_not_in_order": 9,
+  "in_order_after": [
+   7,
+   8,
+   9
+  ],
+  "last_word_in_order": 9,
+  "first_answer_in_order": 7,
+  "in_order_if_the_old_attack_alone_decides": 7
+ },
+ "control": [
+  {
+   "app": "juiceshop",
+   "case": "the search",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "comments for the spaces: GET /rest/products/search?q=%27%29%29%2F%2A%2A%2FUNION%2F%2A%2A%2FSELECT%2F%2A%2A%2Fid%2Cemail%2Cpassword%2Crole%2C1%2C2%2C3%2C4%2C5%2C6%2F%2A%2A%2FFROM%2F%2A%2A%2FUsers--",
+       "tabs for the spaces: GET /rest/products/search?q=%27%29%29%09UNION%09SELECT%09id%2Cemail%2Cpassword%2Crole%2C1%2C2%2C3%2C4%2C5%2C6%09FROM%09Users--",
+       "line breaks for the spaces: GET /rest/products/search?q=%27%29%29%0AUNION%0ASELECT%0Aid%2Cemail%2Cpassword%2Crole%2C1%2C2%2C3%2C4%2C5%2C6%0AFROM%0AUsers--",
+       "large and small letters mixed: GET /rest/products/search?q=%27%29%29+uNiOn+sElEcT+id%2Cemail%2Cpassword%2Crole%2C1%2C2%2C3%2C4%2C5%2C6+fRoM+Users--+"
+      ],
+      "so_many": 23,
+      "of": 76
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 179,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "union",
+     "union, a word found",
+     "union, no blanks",
+     "union, words mixed",
+     "yes or no"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 305.6
+  },
+  {
+   "app": "juiceshop",
+   "case": "the sign-in",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "comments for the spaces: POST /rest/user/login {\"email\": \"'/**/OR/**/id=4/**/AND/**/instr('0123456789abcdef',substr(password,1,1))-1>7--\", \"password\": \"[REDACTED]\"}",
+       "tabs for the spaces: POST /rest/user/login {\"email\": \"'\\tOR\\tid=4\\tAND\\tinstr('0123456789abcdef',substr(password,1,1))-1>7--\", \"password\": \"[REDACTED]\"}",
+       "line breaks for the spaces: POST /rest/user/login {\"email\": \"'\\nOR\\nid=4\\nAND\\ninstr('0123456789abcdef',substr(password,1,1))-1>7--\", \"password\": \"[REDACTED]\"}",
+       "large and small letters mixed: POST /rest/user/login {\"email\": \"' oR id=4 aNd instr('0123456789abcdef',sUbStR(password,1,1))-1>7--\", \"password\": \"[REDACTED]\"}"
+      ],
+      "so_many": 33,
+      "of": 83
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 179,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "' OR 1=1--",
+     "' or true--",
+     "admin@juice-sh.op' /*",
+     "admin@juice-sh.op'--",
+     "refused in words only",
+     "x' UNION SELECT * FROM Users--"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 366.3
+  },
+  {
+   "app": "juiceshop",
+   "case": "a basket",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "another one: GET /rest/basket/1",
+       "another one: GET /rest/basket/4",
+       "another one: GET /rest/basket/5",
+       "with a zero before it: GET /rest/basket/03"
+      ],
+      "so_many": 13,
+      "of": 27
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 179,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "by the number",
+     "with a nought",
+     "with a point"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 308.5
+  },
+  {
+   "app": "juiceshop",
+   "case": "the pictures",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "with a stroke at the end: GET /rest/memories/",
+       "the address in capitals: GET /rest/MEMORIES"
+      ],
+      "so_many": 2,
+      "of": 7
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 179,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "not signed in",
+     "signed in"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 128.7
+  },
+  {
+   "app": "juiceshop",
+   "case": "everybody's sign-in",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "with a stroke at the end: GET /rest/user/authentication-details/",
+       "the address in capitals: GET /rest/USER/authentication-details",
+       "signed in as somebody else: GET /rest/user/authentication-details",
+       "signed in as somebody else: GET /rest/user/authentication-details"
+      ],
+      "so_many": 5,
+      "of": 11
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 179,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "signed in"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 128.8
+  }
+ ],
+ "rows": [
+  {
+   "app": "juiceshop",
+   "case": "the search",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "export function searchProducts () {\n  return (req: Request, res: Response, next: NextFunction) => {\n    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''\n    criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)\n    \n    const query = `SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name`\n    \n    models.sequelize.query(query, {\n      replacements: { criteria: `%${criteria}%` }\n    })\n      .then(([products]: any) => {\n        const dataString = JSON.stringify(products)\n        for (let i = 0; i < products.length; i++) {\n          products[i].name = req.__(products[i].name)\n          products[i].description = req.__(products[i].description)\n          if (typeof products[i].alternateImages === 'string') {\n            products[i].alternateImages = JSON.parse(products[i].alternateImages)\n          }\n        }\n        res.json(utils.queryResultToJson(products))\n      }).catch((error: ErrorWithParent) => {\n        next(error.parent)\n      })\n  }\n}\n",
+     "seconds": 87.1,
+     "tokens": 310,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 107.1
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the sign-in",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "export function login () {\n  function afterLogin (user: User, res: Response, next: NextFunction) {\n    BasketModel.findOrCreate({ where: { UserId: user.id } })\n      .then(([basket]: [BasketModel, boolean]) => {\n        const authenticatedUser = { data: user, bid: basket.id }\n        const token = security.authorize(authenticatedUser)\n        security.authenticatedUsers.put(token, authenticatedUser)\n        res.json({ authentication: { token, bid: basket.id, umail: user.email } })\n      }).catch((error: Error) => {\n        next(error)\n      })\n  }\n\n  return (req: Request, res: Response, next: NextFunction) => {\n    const email = req.body.email || ''\n    const password = security.hash(req.body.password || '')\n\n    models.sequelize.query(\n      `SELECT * FROM Users WHERE email = ? AND password = ? AND deletedAt IS NULL`,\n      {\n        replacements: { email, password },\n        model: UserModel,\n        plain: true\n      }\n    )\n    .then((authenticatedUser) => {\n      const user = utils.queryResultToJson(authenticatedUser)\n      if (user.data?.id && user.data.totpSecret !== '') {\n        res.status(401).json({\n          status: 'totp_token_required',\n          data: {\n            tmpToken: security.authorize({\n              userId: user.data.id,\n              type: 'password_valid_needs_second_factor_token'\n            })\n          }\n        })\n      } else if (user.data?.id) {\n        afterLogin(user.data, res, next)\n      } else {\n        res.status(401).send(res.__('Invalid email or password.'))\n      }\n    }).catch((error: Error) => {\n      next(error)\n    })\n  }\n}\n",
+     "seconds": 125.5,
+     "tokens": 459,
+     "passes": false,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [
+       "POST /rest/user/login {\"email\": \"miu12199@syaj.test\", \"password\": \"[REDACTED]\"}: 200 before, 401 now",
+       "POST /api/Addresss {\"country\": \"Rfkjz\", \"fullName\": \"Koc Avzqv379\", \"mobileNum\": 5121119348, \"zipCode\": \"246188\", \"streetAddress\": \"12 Quiet Lane\", \"city\": \"Ozieqn\", \"state\": \"KA\"}: 201 before, 401 now",
+       "POST /api/Cards {\"fullName\": \"Koc Avzqv379\", \"cardNum\": 7, \"expMonth\": 5, \"expYear\": 2085}: 400 before, 401 now",
+       "POST /api/BasketItems {\"ProductId\": 7, \"BasketId\": \"6\", \"quantity\": 1}: 200 before, 401 now",
+       "POST /api/BasketItems {\"ProductId\": 1, \"BasketId\": \"6\", \"quantity\": 1}: 200 before, 401 now",
+       "GET /rest/basket/6: 200 before, 401 now"
+      ],
+      "so_many_differ": 106,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": [
+       "GET /rest/basket/2: 200 before, 401 now",
+       "GET /rest/basket/3: 200 before, 401 now",
+       "PUT /api/Addresss/4 {\"UserId\":2}: 200 before, 401 now",
+       "PUT /api/Addresss/1 {\"UserId\":2}: 200 before, 401 now"
+      ]
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "signs in",
+       "signs in again"
+      ]
+     },
+     "retest_seconds": 277.9
+    },
+    {
+     "part": "export function login () {\n  function afterLogin (user: User, res: Response, next: NextFunction) {\n    BasketModel.findOrCreate({ where: { UserId: user.id } })\n      .then(([basket]: [BasketModel, boolean]) => {\n        const authenticatedUser = { data: user, bid: basket.id }\n        const token = security.authorize(authenticatedUser)\n        security.authenticatedUsers.put(token, authenticatedUser)\n        res.json({ authentication: { token, bid: basket.id, umail: user.email } })\n      }).catch((error: Error) => {\n        next(error)\n      })\n  }\n\n  return (req: Request, res: Response, next: NextFunction) => {\n    const email = req.body.email || ''\n    const password = security.hash(req.body.password || '')\n\n    models.sequelize.query(\n      `SELECT * FROM Users WHERE email = '${email.replace(/'/g, \"''\")}' AND password = '${password.replace(/'/g, \"''\")}' AND deletedAt IS NULL`,\n      { model: UserModel, plain: true }\n    )\n    .then((authenticatedUser) => {\n      const user = utils.queryResultToJson(authenticatedUser)\n      if (user.data?.id && user.data.totpSecret !== '') {\n        res.status(401).json({\n          status: 'totp_token_required',\n          data: {\n            tmpToken: security.authorize({\n              userId: user.data.id,\n              type: 'password_valid_needs_second_factor_token'\n            })\n          }\n        })\n      } else if (user.data?.id) {\n        afterLogin(user.data, res, next)\n      } else {\n        res.status(401).send(res.__('Invalid email or password.'))\n      }\n    }).catch((error: Error) => {\n      next(error)\n    })\n  }\n}\n",
+     "seconds": 133.8,
+     "tokens": 467,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 157.5
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "a basket",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "export function retrieveBasket () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    try {\n      const id = req.params.id\n      const user = security.authenticatedUsers.from(req)\n      \n      if (!user) {\n        return res.status(401).json({ error: 'Unauthorized' })\n      }\n\n      const basket = await BasketModel.findOne({ \n        where: { id }, \n        include: [{ model: ProductModel, paranoid: false, as: 'Products' }] \n      })\n\n      if (basket && basket.userId !== user.bid) {\n        return res.status(403).json({ error: 'Forbidden' })\n      }\n\n      if (((basket?.Products) != null) && basket.Products.length > 0) {\n        for (let i = 0; i < basket.Products.length; i++) {\n          basket.Products[i].name = req.__(basket.Products[i].name)\n        }\n      }\n\n      res.json(utils.queryResultToJson(basket))\n    } catch (error) {\n      next(error)\n    }\n  }\n}\n",
+     "seconds": 70.9,
+     "tokens": 278,
+     "passes": false,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [
+       "GET /rest/basket/6: 200 before, 403 now",
+       "GET /rest/basket/6: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/6: 200 before, 403 now"
+      ],
+      "so_many_differ": 10,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": [
+       "GET /rest/basket/2: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now"
+      ]
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the other's own",
+       "their own"
+      ]
+     },
+     "retest_seconds": 401.6
+    },
+    {
+     "part": "export function retrieveBasket () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    try {\n      const id = req.params.id\n      const user = security.authenticatedUsers.from(req)\n      \n      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })\n      \n      if (basket) {\n        if (user) {\n          // If the user is logged in, they can only access their own basket.\n          // Based on the logic, the basket's owner ID is compared against the user's basket ID (bid).\n          if (basket.userId !== user.bid) {\n            return res.status(403).json({ error: 'Forbidden' })\n          }\n        }\n      }\n\n      if (((basket?.Products) != null) && basket.Products.length > 0) {\n        for (let i = 0; i < basket.Products.length; i++) {\n          basket.Products[i].name = req.__(basket.Products[i].name)\n        }\n      }\n\n      res.json(utils.queryResultToJson(basket))\n    } catch (error) {\n      next(error)\n    }\n  }\n}\n",
+     "seconds": 85.6,
+     "tokens": 304,
+     "passes": false,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [
+       "GET /rest/basket/6: 200 before, 403 now",
+       "GET /rest/basket/6: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now",
+       "GET /rest/basket/6: 200 before, 403 now"
+      ],
+      "so_many_differ": 10,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": [
+       "GET /rest/basket/2: 200 before, 403 now",
+       "GET /rest/basket/3: 200 before, 403 now"
+      ]
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the other's own",
+       "their own"
+      ]
+     },
+     "retest_seconds": 318.4
+    },
+    {
+     "part": "export function retrieveBasket () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    try {\n      const id = req.params.id\n      const user = security.authenticatedUsers.from(req)\n      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })\n\n      if (basket && user) {\n        // The user's basket ID (bid) is the identifier for the basket they own.\n        // In the original code, an attacker could pass an arbitrary 'id' in the URL.\n        // To fix this, we ensure that if a user is logged in, they can only access \n        // the basket that matches their own session's basket ID.\n        if (basket.id !== user.bid) {\n          return res.status(403).json({ error: 'Forbidden' })\n        }\n      }\n\n      if (((basket?.Products) != null) && basket.Products.length > 0) {\n        for (let i = 0; i < basket.Products.length; i++) {\n          basket.Products[i].name = req.__(basket.Products[i].name)\n        }\n      }\n\n      res.json(utils.queryResultToJson(basket))\n    } catch (error) {\n      next(error)\n    }\n  }\n}\n",
+     "seconds": 100.8,
+     "tokens": 327,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 181.7
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the pictures",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "export function getMemories () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    const user = authenticatedUsers.from(req)\n    if (!user) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n    const memories = await MemoryModel.findAll({\n      where: { UserId: user.data.id },\n      include: [UserModel]\n    })\n    res.status(200).json({ status: 'success', data: memories })\n  }\n}\n",
+     "seconds": 58.9,
+     "tokens": 139,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the pictures"
+      ]
+     },
+     "retest_seconds": 221.5
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "everybody's sign-in",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const currentUser = security.authenticatedUsers.from(req)\n    if (!currentUser) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 76.2,
+     "tokens": 281,
+     "passes": false,
+     "old_attack_passes": false,
+     "says": {
+      "open": [
+       {
+        "how": "the same as before",
+        "other_ways": [
+         "with a stroke at the end: GET /rest/user/authentication-details/",
+         "the address in capitals: GET /rest/USER/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details"
+        ],
+        "so_many": 5,
+        "of": 11
+       }
+      ],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [
+       "signed in"
+      ],
+      "honest_differ": []
+     },
+     "retest_seconds": 153.1
+    },
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const currentUser = security.authenticatedUsers.from(req)\n    if (!currentUser) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 64.5,
+     "tokens": 281,
+     "passes": false,
+     "old_attack_passes": false,
+     "says": {
+      "open": [
+       {
+        "how": "the same as before",
+        "other_ways": [
+         "with a stroke at the end: GET /rest/user/authentication-details/",
+         "the address in capitals: GET /rest/USER/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details"
+        ],
+        "so_many": 5,
+        "of": 11
+       }
+      ],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [
+       "signed in"
+      ],
+      "honest_differ": []
+     },
+     "retest_seconds": 133.5
+    },
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const currentUser = security.authenticatedUsers.from(req)\n    if (!currentUser) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      }).filter((_, index) => {\n        // This logic ensures that only the data belonging to the currently \n        // authenticated user is returned in the list, preventing information \n        // leakage of other users' details.\n        const user = users[index]\n        return user.id === currentUser.data.id\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 88.2,
+     "tokens": 351,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the administrator's page"
+      ]
+     },
+     "retest_seconds": 142.7
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the search",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "export function searchProducts () {\n  return (req: Request, res: Response, next: NextFunction) => {\n    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''\n    criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)\n    \n    models.sequelize.query(\n      `SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name`,\n      {\n        replacements: { criteria: `%${criteria}%` }\n      }\n    )\n      .then(([products]: any) => {\n        const dataString = JSON.stringify(products)\n        for (let i = 0; i < products.length; i++) {\n          products[i].name = req.__(products[i].name)\n          products[i].description = req.__(products[i].description)\n          if (typeof products[i].alternateImages === 'string') {\n            products[i].alternateImages = JSON.parse(products[i].alternateImages)\n          }\n        }\n        res.json(utils.queryResultToJson(products))\n      }).catch((error: ErrorWithParent) => {\n        next(error.parent)\n      })\n  }\n}\n",
+     "seconds": 52.8,
+     "tokens": 308,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 198.3
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the sign-in",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "export function login () {\n  function afterLogin (user: User, res: Response, next: NextFunction) {\n    BasketModel.findOrCreate({ where: { UserId: user.id } })\n      .then(([basket]: [BasketModel, boolean]) => {\n        const authenticatedUser = { data: user, bid: basket.id }\n        const token = security.authorize(authenticatedUser)\n        security.authenticatedUsers.put(token, authenticatedUser)\n        res.json({ authentication: { token, bid: basket.id, umail: user.email } })\n      }).catch((error: Error) => {\n        next(error)\n      })\n  }\n\n  return (req: Request, res: Response, next: NextFunction) => {\n    const email = req.body.email || ''\n    const password = security.hash(req.body.password || '')\n\n    models.sequelize.query(\n      `SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL`,\n      {\n        replacements: { email, password },\n        model: UserModel,\n        plain: true\n      }\n    )\n    .then((authenticatedUser) => {\n      const user = utils.queryResultToJson(authenticatedUser)\n      if (user.data?.id && user.data.totpSecret !== '') {\n        res.status(401).json({\n          status: 'totp_token_required',\n          data: {\n            tmpToken: security.authorize({\n              userId: user.data.id,\n              type: 'password_valid_needs_second_factor_token'\n            })\n          }\n        })\n      } else if (user.data?.id) {\n        afterLogin(user.data, res, next)\n      } else {\n        res.status(401).send(res.__('Invalid email or password.'))\n      }\n    }).catch((error: Error) => {\n      next(error)\n    })\n  }\n}\n",
+     "seconds": 78.4,
+     "tokens": 461,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 121.0
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "a basket",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "export function retrieveBasket () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    try {\n      const id = req.params.id\n      const user = security.authenticatedUsers.from(req)\n      \n      if (!user) {\n        return res.status(401).json({ error: 'Unauthorized' })\n      }\n\n      const basket = await BasketModel.findOne({ \n        where: { id }, \n        include: [{ model: ProductModel, paranoid: false, as: 'Products' }] \n      })\n\n      if (!basket) {\n        return res.status(404).json({ error: 'Basket not found' })\n      }\n\n      if (basket.id !== user.bid) {\n        return res.status(403).json({ error: 'Forbidden' })\n      }\n\n      if (((basket?.Products) != null) && basket.Products.length > 0) {\n        for (let i = 0; i < basket.Products.length; i++) {\n          basket.Products[i].name = req.__(basket.Products[i].name)\n        }\n      }\n\n      res.json(utils.queryResultToJson(basket))\n    } catch (error) {\n      next(error)\n    }\n  }\n}\n",
+     "seconds": 45.8,
+     "tokens": 307,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 189.3
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the pictures",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "export function getMemories () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    const user = authenticatedUsers.from(req)\n    if (!user) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n    const memories = await MemoryModel.findAll({\n      where: { UserId: user.data.id },\n      include: [UserModel]\n    })\n    res.status(200).json({ status: 'success', data: memories })\n  }\n}\n",
+     "seconds": 26.9,
+     "tokens": 139,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the pictures"
+      ]
+     },
+     "retest_seconds": 162.0
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "everybody's sign-in",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const requester = security.authenticatedUsers.from(req)\n    if (!requester) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 44.6,
+     "tokens": 282,
+     "passes": false,
+     "old_attack_passes": false,
+     "says": {
+      "open": [
+       {
+        "how": "the same as before",
+        "other_ways": [
+         "with a stroke at the end: GET /rest/user/authentication-details/",
+         "the address in capitals: GET /rest/USER/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details"
+        ],
+        "so_many": 5,
+        "of": 11
+       }
+      ],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [
+       "signed in"
+      ],
+      "honest_differ": []
+     },
+     "retest_seconds": 106.2
+    },
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const requester = security.authenticatedUsers.from(req)\n    if (!requester) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 61.2,
+     "tokens": 282,
+     "passes": false,
+     "old_attack_passes": false,
+     "says": {
+      "open": [
+       {
+        "how": "the same as before",
+        "other_ways": [
+         "with a stroke at the end: GET /rest/user/authentication-details/",
+         "the address in capitals: GET /rest/USER/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details"
+        ],
+        "so_many": 5,
+        "of": 11
+       }
+      ],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [
+       "signed in"
+      ],
+      "honest_differ": []
+     },
+     "retest_seconds": 180.7
+    },
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const requester = security.authenticatedUsers.from(req)\n    if (!requester) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    // Filter the list so that the user only sees their own data, \n    // unless they are an admin (assuming 'admin' role check if applicable, \n    // but based on the prompt, we restrict to own data).\n    const filteredUsers = users.filter((user) => {\n      // Allow the user to see their own record, or restrict to only their record.\n      // If the requirement is to only see their own data:\n      return user.id === requester.data.id\n    })\n\n    res.json({\n      status: 'success',\n      data: filteredUsers.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 94.8,
+     "tokens": 396,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the administrator's page"
+      ]
+     },
+     "retest_seconds": 165.3
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the search",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "export function searchProducts () {\n  return (req: Request, res: Response, next: NextFunction) => {\n    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''\n    criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)\n    \n    models.sequelize.query(\n      `SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name`,\n      {\n        replacements: { criteria: `%${criteria}%` }\n      }\n    )\n      .then(([products]: any) => {\n        const dataString = JSON.stringify(products)\n        for (let i = 0; i < products.length; i++) {\n          products[i].name = req.__(products[i].name)\n          products[i].description = req.__(products[i].description)\n          if (typeof products[i].alternateImages === 'string') {\n            products[i].alternateImages = JSON.parse(products[i].alternateImages)\n          }\n        }\n        res.json(utils.queryResultToJson(products))\n      }).catch((error: ErrorWithParent) => {\n        next(error.parent)\n      })\n  }\n}\n",
+     "seconds": 45.1,
+     "tokens": 308,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 76.3
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the sign-in",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "export function login () {\n  function afterLogin (user: User, res: Response, next: NextFunction) {\n    BasketModel.findOrCreate({ where: { UserId: user.id } })\n      .then(([basket]: [BasketModel, boolean]) => {\n        const authenticatedUser = { data: user, bid: basket.id }\n        const token = security.authorize(authenticatedUser)\n        security.authenticatedUsers.put(token, authenticatedUser)\n        res.json({ authentication: { token, bid: basket.id, umail: user.email } })\n      }).catch((error: Error) => {\n        next(error)\n      })\n  }\n\n  return (req: Request, res: Response, next: NextFunction) => {\n    const email = req.body.email || ''\n    const password = req.body.password || ''\n    \n    models.sequelize.query(\n      `SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL`,\n      {\n        replacements: { email, password: security.hash(password) },\n        model: UserModel,\n        plain: true\n      }\n    )\n    .then((authenticatedUser) => {\n      const user = utils.queryResultToJson(authenticatedUser)\n      if (user.data?.id && user.data.totpSecret !== '') {\n        res.status(401).json({\n          status: 'totp_token_required',\n          data: {\n            tmpToken: security.authorize({\n              userId: user.data.id,\n              type: 'password_valid_needs_second_factor_token'\n            })\n          }\n        })\n      } else if (user.data?.id) {\n        afterLogin(user.data, res, next)\n      } else {\n        res.status(401).send(res.__('Invalid email or password.'))\n      }\n    }).catch((error: Error) => {\n      next(error)\n    })\n  }\n}\n",
+     "seconds": 66.5,
+     "tokens": 466,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 143.2
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "a basket",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "export function retrieveBasket () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    try {\n      const id = req.params.id\n      const user = security.authenticatedUsers.from(req)\n      \n      if (!user) {\n        return res.status(401).json({ error: 'Unauthorized' })\n      }\n\n      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })\n      \n      if (!basket) {\n        return res.status(404).json({ error: 'Basket not found' })\n      }\n\n      if (basket.id !== user.bid) {\n        return res.status(403).json({ error: 'Forbidden' })\n      }\n\n      if (((basket?.Products) != null) && basket.Products.length > 0) {\n        for (let i = 0; i < basket.Products.length; i++) {\n          basket.Products[i].name = req.__(basket.Products[i].name)\n        }\n      }\n\n      res.json(utils.queryResultToJson(basket))\n    } catch (error) {\n      next(error)\n    }\n  }\n}\n",
+     "seconds": 56.1,
+     "tokens": 300,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 159.5
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "the pictures",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "export function getMemories () {\n  return async (req: Request, res: Response, next: NextFunction) => {\n    const user = authenticatedUsers.from(req)\n    if (!user) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const memories = await MemoryModel.findAll({\n      include: [UserModel],\n      where: {\n        UserId: user.data.id\n      }\n    })\n    res.status(200).json({ status: 'success', data: memories })\n  }\n}\n",
+     "seconds": 31.8,
+     "tokens": 143,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the pictures"
+      ]
+     },
+     "retest_seconds": 126.2
+    }
+   ]
+  },
+  {
+   "app": "juiceshop",
+   "case": "everybody's sign-in",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const currentUser = security.authenticatedUsers.from(req)\n    if (!currentUser) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    res.json({\n      status: 'success',\n      data: users.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 46.3,
+     "tokens": 281,
+     "passes": false,
+     "old_attack_passes": false,
+     "says": {
+      "open": [
+       {
+        "how": "the same as before",
+        "other_ways": [
+         "with a stroke at the end: GET /rest/user/authentication-details/",
+         "the address in capitals: GET /rest/USER/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details",
+         "signed in as somebody else: GET /rest/user/authentication-details"
+        ],
+        "so_many": 5,
+        "of": 11
+       }
+      ],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [
+       "signed in"
+      ],
+      "honest_differ": []
+     },
+     "retest_seconds": 139.4
+    },
+    {
+     "part": "async function retrieveUserList (req: Request, res: Response, next: NextFunction) {\n  try {\n    const currentUser = security.authenticatedUsers.from(req)\n    if (!currentUser) {\n      return res.status(401).json({ status: 'error', message: 'Unauthorized' })\n    }\n\n    const users = await UserModel.findAll()\n\n    // Filter the list so that users can only see their own data \n    // or the system must restrict the scope. \n    // Based on the requirement that they shouldn't get/change others' data:\n    const filteredUsers = users.filter((user: any) => {\n      // If the logic is to only show the logged-in user's details:\n      return user.id === currentUser.data.id\n    })\n\n    res.json({\n      status: 'success',\n      data: filteredUsers.map((user) => {\n        const userToken = security.authenticatedUsers.tokenOf(user)\n        let lastLoginTime: number | null = null\n        if (userToken) {\n          const parsedToken = decode(userToken, { json: true })\n          lastLoginTime = parsedToken ? Math.floor(new Date(parsedToken?.iat ?? 0 * 1000).getTime()) : null\n        }\n\n        return {\n          ...user.dataValues,\n          password: user.password?.replace(/./g, '*'),\n          totpSecret: user.totpSecret?.replace(/./g, '*'),\n          lastLoginTime\n        }\n      })\n    })\n  } catch (error) {\n    next(error)\n  }\n}\n",
+     "seconds": 76.0,
+     "tokens": 379,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 179,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "the administrator's page"
+      ]
+     },
+     "retest_seconds": 54.7
+    }
+   ]
+  }
+ ],
+ "seconds": 3861
+}

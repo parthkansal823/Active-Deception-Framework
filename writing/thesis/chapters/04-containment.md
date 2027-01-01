@@ -90,9 +90,9 @@ The first detector is that of semester 7 and stays the default. Two rules restat
 
 The second detector asks a parser instead of a list of words. It pastes the input into a few typical places (`= '...'`, `LIKE '%...%'`, inside brackets, as a number) and lets a real SQL parser read the statement without running it. An input is dangerous if it leaves the quotes it is pasted into *and what comes out is still SQL*. `O'Brien` leaves the quotes and is no SQL. `x' OR '1'='1` is. Letters of filler change nothing about it. And no sign of an attack may ever speak for the visitor: every weight is at least 0.
 
-**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed seven things that none of them had ever done (@sec:res-real to @sec:res-university). Each became a switch of its own, and a switch is never judged by the log that led to it.
+**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed eight things that none of them had ever done (@sec:res-real to @sec:res-university). Each became a switch of its own, and a switch is never judged by the log that led to it.
 
-**Table: Seven switches, and where each comes from** {tab:switches}
+**Table: Eight switches, and where each comes from** {tab:switches}
 
 | Switch | What it changes | What led to it |
 |---|---|---|
@@ -103,7 +103,8 @@ The second detector asks a parser instead of a list of words. It pastes the inpu
 | `same_address` | Numbers count together only if nothing else in the path changes | Another public site, full of dead links with dates in them |
 | `same_tail` | The same odd end behind one field after the other is an attack, though it is no SQL and nothing was refused | A scanner at a university |
 | `dead_apostrophes` | A page that is not there is no error that the apostrophe of a word has caused | The same public site: dead links with an apostrophe, `/what-did-jessie's-dad-do` |
+| `strange_files` | Whoever asks for the secrets of a server (`/.env`, `/etc/passwd`), or for programs of two kinds that are not there, is an attacker | The university and both public sites: scanners that go through a list of names |
 
-Nobody has to know seven switches: `application.meter: calm` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five, *watchful* with the first six and *calm* with all.
+Nobody has to know eight switches: `application.meter: keen` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five, *watchful* with the first six, *calm* with the first seven and *keen* with all.
 
 **What this chapter has shown.** Two rules close the gap of the deciding request. The harder work is around them: a visitor who is signed in, a token that was won, a decoy that is made slow, and the time of an answer.

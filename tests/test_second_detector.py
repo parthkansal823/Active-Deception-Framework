@@ -324,7 +324,7 @@ def test_one_name_turns_on_the_detector_with_all_its_switches(tmp_path, monkeypa
             assert app.state.proxy.meter is not None
             return app.state.proxy.dialect
     on = lambda d: {s for s in ALL_SWITCHES if getattr(d, s)}
-    assert [len(x) for x in SWITCHES.values()] == list(range(8))
+    assert [len(x) for x in SWITCHES.values()] == list(range(len(ALL_SWITCHES) + 1))
     assert not dialect().second and on(dialect()) == set()
     for name, switches in SWITCHES.items():
         assert dialect(name).second and on(dialect(name)) == set(switches)

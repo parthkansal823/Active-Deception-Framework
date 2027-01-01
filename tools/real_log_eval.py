@@ -73,6 +73,7 @@ SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `careful` has application.same_address on top of `all`, which site Y led to
 #: `watchful` has application.same_tail on top of `careful`, which the first day of the university's log led to
 #: `calm` has application.dead_apostrophes on top of `watchful`, which what was left of site Y led to
+#: `keen` has application.strange_files on top of `calm`, for the visitors of all these logs who only look for files
 METERS = dict.fromkeys(SWITCHES, SECOND) | {"first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
@@ -86,7 +87,8 @@ FIELDS = {"do": "list", "code": "X1", "year": "2018"}
 #: Attacks that anybody can see in a line, whatever our detectors think of it: so that those they do not move are counted as well. Written after the days had been read; nothing is fitted to it.
 SIGNS = {"SQL injection": re.compile(r"union(\s|/\*|\+)+(all\s+)?select|sleep\(\d|benchmark\(|information_schema|'\s*(or|and)\s+['\d%(]|waitfor\s+delay|extractvalue\(|updatexml\(", re.I),
          "a command for the server": re.compile(r"invokefunction|shell_exec|login\.cgi\?cli=|\beval\(|;\s*wget\s", re.I),
-         "looking for a file or a program": re.compile(r"\.\./|/etc/passwd|\.env\b|/\.git/|wp-login|phpmyadmin", re.I),
+         # until 2027-01-01 one `../` was enough, and at a university most of the visitors counted here were people with an old browser and a broken link (`/index.php?KEY=Az9/../img/stev.gif`)
+         "looking for a file or a program": re.compile(r"(\.\.[/\\]+){2}|/etc/passwd|\.env\b|/\.git/|wp-login|phpmyadmin", re.I),
          "a script for a browser": re.compile(r"<script", re.I)}
 
 

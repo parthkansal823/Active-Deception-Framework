@@ -26,6 +26,8 @@ With `same_tail` the same odd end behind the values of three fields, one after t
 With `dead_apostrophes` a page that is not there (404, 410) is no error that the apostrophe of a word has caused. /what-did-jessie's-dad-do is a dead link, and a robot that followed it was moved at its
 first request. Any other quote counts as before, at the first one: on a public site 73 of 242 attackers sent a single request, with a quote in it, for a page that was not there.
 
+With `strange_files` whoever asks for the secrets of a server (/.env, /etc/passwd), or for programs of two kinds that are not there, counts as somebody who injects (adf/features/files.py).
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
@@ -38,6 +40,7 @@ from collections import defaultdict
 
 from adf.decoy.xml_body import fields, is_xml
 from adf.features.extractor import _AUTH_PATHS, SessionFeatureExtractor
+from adf.features.files import Files
 from adf.features.tails import BETWEEN, Ends
 from adf.meter.sql_shape import breaks, injects
 from adf.schema import Record
@@ -73,12 +76,13 @@ def typed_values(record: Record, names: bool = False) -> list[str]:
 
 class SecondExtractor(SessionFeatureExtractor):
     def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False, same_address: bool = False,
-                 same_tail: bool = False, dead_apostrophes: bool = False) -> None:
+                 same_tail: bool = False, dead_apostrophes: bool = False, strange_files: bool = False) -> None:
         super().__init__()
         self._every_field = every_field or sql_anywhere     # an injection where a name stands is often in the name of a field
         self._anywhere = sql_anywhere
         self._injected = False
         self._ends = Ends() if same_tail else None
+        self._files = Files() if strange_files else None
         self._probed = 0
         self._dead_apostrophes = dead_apostrophes
         self._refused: set[str] = set()
@@ -100,6 +104,7 @@ class SecondExtractor(SessionFeatureExtractor):
         typed = typed_values(record)
         now = any(injects(v, self._every_field, self._anywhere) for v in itertools.islice(dict.fromkeys(typed_values(record, names=True) if self._every_field else typed), _MOST))
         now = now or self._ends is not None and self._ends.add(record)
+        now = now or self._files is not None and self._files.add(record, typed)
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)) and not self._a_dead_link(record.response.status, typed))

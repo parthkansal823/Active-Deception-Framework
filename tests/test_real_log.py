@@ -46,7 +46,8 @@ def test_an_attack_that_anybody_can_see_is_counted_even_if_nobody_is_moved(log):
     assert got["SQL injection", "visits"] == got["any of these", "visits"] == 1 and got["SQL injection", "second"] == 1
     assert got["SQL injection", "second: of these requests, before the one that moved the visitor"] == 0, "the request that decides is the attack itself"
     with zipfile.ZipFile(log, "w") as z:
-        z.writestr("access.log", _line("198.51.100.1", "10:00:00", "GET / HTTP/1.1", day="22") + _line("198.51.100.3", "10:00:00", "GET /a?file=../../b%3Cscript%3E HTTP/1.1") + _line("198.51.100.3", "10:00:01", "GET /a?file=../c HTTP/1.1"))
+        z.writestr("access.log", _line("198.51.100.1", "10:00:00", "GET / HTTP/1.1", day="22") + _line("198.51.100.3", "10:00:00", "GET /a?file=../../b%3Cscript%3E HTTP/1.1") + _line("198.51.100.3", "10:00:01", "GET /a?file=../..//c HTTP/1.1")
+                   + _line("203.0.113.9", "10:00:02", "GET /index.php?KEY=Az9/../img/a.gif HTTP/1.1"))          # an old browser and a broken link
     got = real.listen(log, 0, 1, "rest", 1)["signs"]
     assert got["any of these", "visits"] == 1 and got["any of these", "requests"] == 2 and got["a script for a browser", "requests"] == 1 and got["any of these", "second"] == 0
     assert got["any of these", "second: of these requests, before the one that moved the visitor"] == 2, "whoever is not moved gets all of them answered"

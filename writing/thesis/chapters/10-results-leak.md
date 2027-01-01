@@ -148,9 +148,15 @@ The shop and the two public sites are read by guests, and nobody has a name ther
 
 **The scanner was there on other days too.** {{university("watchful") - university("careful")}} visits are moved for the same odd end behind one field after the other and for nothing else, and every one of them is an attack. But nearly all are one scanner with the same browser of 2009, which came from 314 addresses in June and 556 in October. So the sixth switch is right about this scanner on days that it was not made from. Whether it knows another one when it sees it, only our own ends say that were put in.
 
-**What was missed.** In 38 visits anybody can see an injection in the log, and 4 of them are not moved. The publishers replaced digits to hide numbers, and with them the `0x` of a hexadecimal number. Written as they must have been sent, the detector knows all four. Who only looks for files is still not seen: of 664 such visits it moves 2. And nobody knows how many attacks there are in this log that neither a detector nor our list of signs has noticed.
+**What was missed.** In 38 visits anybody can see an injection in the log, and 4 of them are not moved. The publishers replaced digits to hide numbers, and with them the `0x` of a hexadecimal number. Written as they must have been sent, the detector knows all four. Who only looks for files is still not seen: 125 visitors asked for the server's file of passwords, and 2 of them are moved (@sec:res-files has what we did about it). We had first counted 664 such visits. But our sign for them was a single `../`, and most of those were people with an old browser that had followed a broken link of the site. And nobody knows how many attacks there are in this log that neither a detector nor our list of signs has noticed.
 
 **How far this goes.** The log says whom the detector would have moved, and nothing about what an answer held. The visits were read by the AI model that also wrote the program. A visitor is an address with a browser and a user, which is close to what a cookie would say and not the same.
+
+## Who only looks for files {#sec:res-files}
+
+Scanners go through a list of names: `/.env`, `/.git/config`, `/wp-login.php`, `/etc/passwd` in every field. Most of it is not there, and then the second detector sees a few dead links, as it does with a search engine. What tells the two apart is the names. So the eighth switch, `strange_files`, knows them. A secret file that was refused, or a file of the server in any field, counts at once. Names of programs count only when two kinds of them were refused: one alone may be an old link of a site that was made with another program once.
+
+It was developed on the two public sites. On the smaller one it moves 204 visits more than the seven switches before it, and all of them are attacks: 190 ask for a file of the server and 14 for keys and settings. Of 255 visits that look for files or programs, 168 are moved now, where 14 were. The others asked for one program and left.
 
 ## Filler that hides an attack {#sec:res-filler}
 

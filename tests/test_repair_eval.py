@@ -67,15 +67,19 @@ def test_what_the_model_is_told_when_it_is_not_right_yet():
     assert "3 of 70 other ways" in told and "-- at its end" in told and "6 of 20 requests of honest visitors" in told and "The same requests" not in told and "Harmless" not in told
     assert "The same requests still" in E.again(none | {"open": [{"how": "the same as before", "other_ways": [], "so_many": 0, "of": 70}]})
     assert "belongs to may do this" in E.again(none | {"owner_denied": ["DELETE /api/notes/4: 200 before, 404 now"]})
+    hidden = E.again(none | {"hidden": ["Memories.caption: 7 of 7"], "asks": ["GET /everybody: 3 of 9 values are different"]})
+    assert "Everybody may see this" in hidden and "Memories.caption: 7 of 7" in hidden and "/everybody" not in hidden, "a question is for the operator, who knows the answer"
     assert "does not run" in E.again({"error": "SyntaxError: line 3"}) and "line 3" in E.again({"error": "SyntaxError: line 3"})
 
 
 def test_the_summary_counts_both_words():
-    t = lambda passes, old, got=(), differ=(), runs=True: {"passes": passes, "old_attack_passes": old, "in_order": runs and not got and not differ, "true": {"runs": runs, "attacks_that_got_something": list(got), "honest_differ": list(differ)}}
+    t = lambda passes, old, got=(), differ=(), runs=True, asks=(): {"passes": passes, "says": {"asks": list(asks)}, "old_attack_passes": old, "in_order": runs and not got and not differ, "true": {"runs": runs, "attacks_that_got_something": list(got), "honest_differ": list(differ)}}
     s = E.summary([{"tries": [t(False, True, got=["union"]), t(True, True)]}, {"tries": [t(True, True, differ=["Heart"])]}, {"tries": [t(False, False, runs=False), t(False, True), t(True, True, got=["yes or no"])]}])
     assert (s["repairs"], s["that_run"], s["agree"], s["passed"], s["in_order"]) == (6, 5, 3, 3, 2)
     assert (s["passed_and_an_attack_got_something"], s["passed_and_honest_differ"], s["in_order_and_refused"]) == (1, 1, 1)
     assert (s["old_attack_alone_passes"], s["of_these_not_in_order"]) == (5, 3)
+    asked = E.summary([{"tries": [t(True, True, differ=["the administrator's page"], asks=["GET /everybody"])]}, {"tries": [t(True, True, asks=["GET /basket/2"])]}, {"tries": [t(True, True, differ=["Heart"])]}])
+    assert (asked["passed_and_honest_differ"], asked["passed_without_a_question_and_honest_differ"], asked["passed_with_a_question"], asked["of_these_in_order"]) == (2, 1, 2, 1)
     assert s["in_order_after"] == [0, 2, 2] and s["last_word_in_order"] == 1 and s["in_order_if_the_old_attack_alone_decides"] == 1
 
 

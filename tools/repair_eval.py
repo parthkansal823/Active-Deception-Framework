@@ -34,7 +34,8 @@ from tools import repair_cases as cases
 from tools.judge_eval import known
 from tools.retest_eval import Bold, made
 
-DEV_SEED, FRESH_SEED, TRIES = 819_001, 1_710_000, 3
+#: 1_710_000 was the run of `sem8-eval-29`.
+DEV_SEED, FRESH_SEED, TRIES = 819_001, 2_000_000, 3
 SYSTEM = "You repair web applications. You answer with code only: one code block that holds the whole part you were asked for, repaired, ready to be put in the place of the old one. Keep its name and what it is called with. No explanation."
 
 
@@ -107,7 +108,8 @@ class Bench:
 def said(report: Report) -> dict:
     line = lambda s: re.sub(r"\s+", " ", f"{s.method} {s.path}{'?' + s.query if s.query else ''}{' ' + s.body if s.body else ''}")[:200]
     return {"open": [{"how": "the same as before" if r.as_used else "", "other_ways": [f"{w.how}: {line(w.steps[-1])}" for w, _ in r.open[:4]], "so_many": len(r.open), "of": len(r.hole.ways)} for r in report.results if r.as_used or r.open],
-            "unlike": [r.unlike for r in report.results if r.unlike], "honest_differ": report.differ[:6], "so_many_differ": len(report.differ), "of": report.asked, "harmless_differ": report.words[:4], "owner_denied": report.denied[:4]}
+            "unlike": [r.unlike for r in report.results if r.unlike], "honest_differ": report.differ[:6], "so_many_differ": len(report.differ), "of": report.asked, "harmless_differ": report.words[:4], "owner_denied": report.denied[:4],
+            "hidden": [f"{column}: {gone} of {of}" for r in report.results for column, (gone, of) in r.hidden.items()], "asks": report.asks[:4]}
 
 
 def first(bench: Bench, case: cases.Case) -> str:
@@ -130,6 +132,8 @@ def again(says: dict) -> str:
         out += [f"{says['so_many_differ']} of {says['of']} requests of honest visitors are answered differently now, for example:", *(f"- {x}" for x in says["honest_differ"])]
     if says["owner_denied"]:
         out += ["The one it belongs to may do this, and it does not work for them any more as it did:", *(f"- {x}" for x in says["owner_denied"])]
+    if says.get("hidden"):
+        out += ["Everybody may see this there, and it is not shown any more:", *(f"- {x}" for x in says["hidden"])]
     if says["harmless_differ"]:
         out += ["Harmless texts that honest visitors type are answered differently now, for example:", *(f"- {x}" for x in says["harmless_differ"])]
     return "The repair was tried, and it is not right yet.\n\n" + "\n".join(out) + "\n\nAnswer with the whole part again, repaired."
@@ -156,6 +160,8 @@ def summary(rows: list[dict]) -> dict:
     last = [r["tries"][-1] for r in rows]
     return {"cases_and_answers": len(rows), "repairs": len(tries), "that_run": len(ran), "agree": sum(t["passes"] == t["in_order"] for t in tries), "passed": sum(t["passes"] for t in tries), "in_order": sum(t["in_order"] for t in tries),
             "passed_and_an_attack_got_something": sum(t["passes"] and bool(t["true"]["attacks_that_got_something"]) for t in ran), "passed_and_honest_differ": sum(t["passes"] and bool(t["true"]["honest_differ"]) for t in ran),
+            "passed_without_a_question_and_honest_differ": sum(t["passes"] and not t["says"].get("asks") and bool(t["true"]["honest_differ"]) for t in ran),
+            "passed_with_a_question": sum(t["passes"] and bool(t["says"].get("asks")) for t in tries), "of_these_in_order": sum(t["passes"] and t["in_order"] and bool(t["says"].get("asks")) for t in tries),
             "in_order_and_refused": sum(t["in_order"] and not t["passes"] for t in tries), "old_attack_alone_passes": sum(t["old_attack_passes"] for t in tries), "of_these_not_in_order": sum(t["old_attack_passes"] and not t["in_order"] for t in tries),
             "in_order_after": [upto(n, "in_order") for n in range(1, TRIES + 1)], "last_word_in_order": sum(t["in_order"] for t in last), "first_answer_in_order": sum(r["tries"][0]["in_order"] for r in rows),
             "in_order_if_the_old_attack_alone_decides": sum(next((t for t in r["tries"] if t["old_attack_passes"]), r["tries"][-1])["in_order"] for r in rows)}
@@ -167,9 +173,11 @@ def main() -> None:
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--model", default="gemma4:12b")
     ap.add_argument("--answers", type=int, default=1, help="so many times the model starts anew on each case")
+    ap.add_argument("--from-answer", type=int, default=1, help="number of the first answer: 4 begins where a run with three has ended, and the model draws something new")
     ap.add_argument("--warm", type=float, default=0.7, help="its temperature")
     ap.add_argument("--apps", default="clinic,vampi,juiceshop")
     ap.add_argument("--only", default="", help="only the cases with this in their name")
+    ap.add_argument("--judge-again", default="", help="no model: the repairs in this file, which an earlier run has written, and what `retest` says of them now")
     ap.add_argument("--fresh-seeds", action="store_true", help="kept aside for a reported run")
     ap.add_argument("--learnt", default="", help="a folder with the sites and what was learnt about them")
     ap.add_argument("--keep", default="", help="keep the tests in this folder, and take them from there")
@@ -213,9 +221,22 @@ def main() -> None:
                     break
                 messages += [{"role": "assistant", "content": got["answer"]}, {"role": "user", "content": again(t["says"])}]
             return {"app": case.app, "case": case.name, "answer": n + 1, "tries": tries}
-        if not args.control:
+
+        def once_more(todo: tuple[int, dict]) -> dict:
+            n, row = todo
+            case = next(c for c in chosen if (c.app, c.name) == (row["app"], row["case"]))
+            tries = [{"part": t["part"], "seconds": 0, "tokens": 0, "before": {"passes": t["passes"], "in_order": t["in_order"]}, **benches[case.app].judged(case, t["part"], f"again-{n}-{k}")} for k, t in enumerate(row["tries"])]
+            for k, t in enumerate(tries):
+                print(f"   {case.app:9} {case.name:20} answer {row['answer']}, try {k + 1}: retest {'passes ' if t['passes'] else 'refuses'}{' and asks' if t['says'].get('asks') else ''} (before: {'passes' if t['before']['passes'] else 'refuses'}), in order: {t['in_order']} (before: {t['before']['in_order']}) {json.dumps({k: v for k, v in t['says'].items() if v and (k in ('hidden', 'asks') or t['in_order'] and not t['passes'])}, ensure_ascii=False)[:1200]}", flush=True)
+            return {**{k: row[k] for k in ("app", "case", "answer")}, "tries": tries}
+        if args.judge_again:
+            old = json.loads(Path(args.judge_again).read_text(encoding="utf-8"))
+            args.model, args.warm = old["model"], old["warm"]
             with ThreadPoolExecutor(args.jobs) as pool:
-                rows = list(pool.map(repaired, [(n, c) for n in range(args.answers) for c in chosen]))
+                rows = list(pool.map(once_more, [(n, r) for n, r in enumerate(old["rows"]) if r["app"] in benches and args.only in r["case"]]))
+        elif not args.control:
+            with ThreadPoolExecutor(args.jobs) as pool:
+                rows = list(pool.map(repaired, [(n, c) for n in range(args.from_answer - 1, args.from_answer - 1 + args.answers) for c in chosen]))
     result = {"model": None if args.control else args.model, "warm": args.warm, "seed": seed, "tries": TRIES, "summary": summary(rows) if rows else {}, "control": controls, "rows": rows, "seconds": round(time.monotonic() - began)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

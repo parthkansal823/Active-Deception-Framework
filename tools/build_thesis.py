@@ -147,7 +147,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "recorded": recorded, "university": university, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "recorded": recorded, "university": university, "model_repairs": model_repairs, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -395,6 +395,26 @@ def table_retest() -> Rows:
             ["A later version: the request that was used does what the attacker's own client does", f"**{f.agree} of {f.of}**", "@tab:repairs", f"**{m.agree} of {m.with_a_test}**"],
             ["... closed for that client, and open in another way", "-", "@tab:repairs", len(m.closed_said_open)],
             ["... open for that client, and called closed", "-", "@tab:repairs", len(m.open_said_closed)]]
+
+
+REPAIRED = ("clinic", "vampi", "juiceshop")
+
+
+def model_repairs(model: str, key: str, app: str = "", again: bool = False) -> int | list[int]:
+    """Repairs by a language model (tools/repair_eval.py), of one application or of all. `again`: the same repairs, judged by `retest` as it is now."""
+    some = [read(f"repairs_{model}_{a}{'_again' if again else ''}")["summary"][key] for a in REPAIRED if app in ("", a)]
+    return [sum(x) for x in zip(*some, strict=True)] if isinstance(some[0], list) else sum(some)
+
+
+def table_model_repairs() -> Rows:
+    heads = {("gemma", False): "gemma4, as it was run", ("gemma", True): "... judged again", ("qwen", False): "qwen3.5, as it was run", ("qwen", True): "... judged again"}
+    ways = [(m, g) for m, g in heads if all((DATA / f"repairs_{m}_{a}{'_again' if g else ''}.json").exists() for a in REPAIRED)]       # as far as they have been run
+    rows = [["", *(heads[w] for w in ways)]]
+    for text, key, of in (("Repairs judged", "repairs", ""), ("Passed", "passed", ""), ("... and an attack of ours still gets something (goal 0)", "passed_and_an_attack_got_something", "passed"),
+                          ("... and others are answered differently", "passed_and_honest_differ", "passed"), ("... the same, and no question is asked (goal: at most 5%)", "passed_without_a_question_and_honest_differ", "passed"),
+                          ("In order, and refused (goal: at most 10%)", "in_order_and_refused", "in_order"), ("In order, passed, and a question is asked", "of_these_in_order", "in_order")):
+        rows.append([text, *("-" if key not in read(f"repairs_{m}_clinic{'_again' if g else ''}")["summary"] else f"{model_repairs(m, key, again=g)}" + (f" of {model_repairs(m, of, again=g)}" if of else "") for m, g in ways)])
+    return [r for r in rows if {*r[1:]} != {"-"}]
 
 
 def table_repairs() -> Rows:

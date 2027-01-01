@@ -36,9 +36,9 @@ _SECRET = re.compile(r"pass|pwd", re.I)
 
 #: The second detector with its switches turned on one after the other, in the order in which real logs led to them. `application.meter` takes each of these names as well as `second`.
 SWITCHES: dict[str, tuple[str, ...]] = {"second": ()}
-for _name, _switch in (("repaired", "dead_links"), ("wider", "every_field"), ("patient", "answered_numbers"), ("all", "sql_anywhere"), ("careful", "same_address"), ("watchful", "same_tail"), ("calm", "dead_apostrophes")):
+for _name, _switch in (("repaired", "dead_links"), ("wider", "every_field"), ("patient", "answered_numbers"), ("all", "sql_anywhere"), ("careful", "same_address"), ("watchful", "same_tail"), ("calm", "dead_apostrophes"), ("keen", "strange_files")):
     SWITCHES[_name] = (*list(SWITCHES.values())[-1], _switch)
-ALL_SWITCHES = SWITCHES["calm"]
+ALL_SWITCHES = SWITCHES["keen"]
 
 
 @dataclass(frozen=True)
@@ -60,6 +60,7 @@ class Dialect:
     same_address: bool = False              # numbers are gone through only if nothing but the number changes in the path
     same_tail: bool = False                 # the same odd end behind three fields, one after the other, is an attack (adf/features/tails.py)
     dead_apostrophes: bool = False          # a page that is not there is no error that the apostrophe of a word has caused
+    strange_files: bool = False             # who asks for a server's secrets, or for programs of two kinds that are not there, is an attacker (adf/features/files.py)
 
     @property
     def switches(self) -> dict[str, bool]:

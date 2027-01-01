@@ -105,8 +105,13 @@ def _says_staff(column: str, value: object, pattern: re.Pattern) -> bool:
 
 def staff_in(conn: sqlite3.Connection, plan: Plan, words: str = "") -> set:
     """The accounts that run the site: `is_admin` is set, or their role is called admin, staff, moderator or by one of these words."""
+    return {key for key, *_ in ranks_of_staff(conn, plan, words)}
+
+
+def ranks_of_staff(conn: sqlite3.Connection, plan: Plan, words: str = "") -> list[tuple]:
+    """(account, column, value) of each word that says so."""
     who, pattern = plan.tables[plan.identity], _pattern(words, plan)
-    return {row[0] for c in _ranks(plan) for row in conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)}") if _says_staff(c, row[1], pattern)}
+    return [(key, c, value) for c in _ranks(plan) for key, value in conn.execute(f"SELECT {_q(who.key)}, {_q(c)} FROM {_q(who.name)}") if _says_staff(c, value, pattern)]
 
 
 class Trial:

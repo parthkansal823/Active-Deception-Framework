@@ -202,7 +202,7 @@ The proxy writes down which private values a session has been shown, and puts ba
 
 ### 4.6 A decoy that does not answer
 
-What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.11). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
+What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.12). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
 
 ### 4.7 One clock for everybody
 
@@ -221,9 +221,9 @@ The first detector is that of semester 7 and stays the default. Two rules restat
 
 The second detector asks a parser instead of a list of words. It pastes the input into a few typical places (`= '...'`, `LIKE '%...%'`, inside brackets, as a number) and lets a real SQL parser read the statement without running it. An input is dangerous if it leaves the quotes it is pasted into *and what comes out is still SQL*. `O'Brien` leaves the quotes and is no SQL. `x' OR '1'='1` is. Letters of filler change nothing about it. And no sign of an attack may ever speak for the visitor: every weight is at least 0.
 
-**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed seven things that none of them had ever done (Section 10.5 to Section 10.7). Each became a switch of its own, and a switch is never judged by the log that led to it.
+**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed eight things that none of them had ever done (Section 10.5 to Section 10.7). Each became a switch of its own, and a switch is never judged by the log that led to it.
 
-**Table 9: Seven switches, and where each comes from**
+**Table 9: Eight switches, and where each comes from**
 
 | Switch | What it changes | What led to it |
 |----------------|--------------------------------------------|--------------------------------------------|
@@ -234,8 +234,9 @@ The second detector asks a parser instead of a list of words. It pastes the inpu
 | `same_address` | Numbers count together only if nothing else in the path changes | Another public site, full of dead links with dates in them |
 | `same_tail` | The same odd end behind one field after the other is an attack, though it is no SQL and nothing was refused | A scanner at a university |
 | `dead_apostrophes` | A page that is not there is no error that the apostrophe of a word has caused | The same public site: dead links with an apostrophe, `/what-did-jessie's-dad-do` |
+| `strange_files` | Whoever asks for the secrets of a server (`/.env`, `/etc/passwd`), or for programs of two kinds that are not there, is an attacker | The university and both public sites: scanners that go through a list of names |
 
-Nobody has to know seven switches: `application.meter: calm` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five, *watchful* with the first six and *calm* with all.
+Nobody has to know eight switches: `application.meter: keen` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five, *watchful* with the first six, *calm* with the first seven and *keen* with all.
 
 **What this chapter has shown.** Two rules close the gap of the deciding request. The harder work is around them: a visitor who is signed in, a token that was won, a decoy that is made slow, and the time of an answer.
 
@@ -406,6 +407,8 @@ The log can do better, because the judge knows which request obtained what belon
 **3. In many forms.** Beside the request that was used stand others that ask for the same: another person's number, the same in another notation, comments for spaces, each quote twice, a field given two times, another method, another address for the same page. They are taken from what testers generally try, and not from any repair we have seen.
 
 **4. With honest visitors beside them.** What honest visitors asked that day is asked again. Otherwise the best repair would be to switch the page off.
+
+**5. With those whose page it was.** If only attackers opened the page that day, no honest visitor misses it. Two things are known of it all the same. What the operator has declared as visible to everybody there must still be visible, or the repair does not pass. And a page that shows everybody's things, a list of all sign-ins for example, has no owner who could miss it, so somebody who runs the site opens it as well. If they are answered differently now, `retest` asks the operator whether that is right. It is a question and not a verdict, because the log cannot know whose work a page is. Both were added after repairs by a language model had taken such pages away unnoticed (Section 12.7).
 
 **Table 13: What `retest` can say of a hole**
 
@@ -643,7 +646,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,844 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,905 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -830,7 +833,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 64: The commands of `python -m adf.protect`**
+**Table 65: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |----------|--------------------------|----------------------------------------|--------------------------|
@@ -848,7 +851,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 65: Options of `serve`**
+**Table 66: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|----------|
@@ -860,7 +863,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 66: Options of `grow`**
+**Table 67: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -870,7 +873,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 67: Settings of the proxy that are new in semester 8**
+**Table 68: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|

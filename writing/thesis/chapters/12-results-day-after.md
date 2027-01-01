@@ -110,6 +110,22 @@ One wrong repair forbids every search with "or" in it. The attack no longer work
 
 {{table:repairs}}
 
+## When a language model writes the repair {#sec:res-model-repairs}
+
+Makers ask a language model for a repair now, and the old attack is the test they have at hand. So `gemma4`, a model with 12 billion parameters that runs on a laptop, was given the hole, the code around it and the requests of the attacker, and wrote repairs for 14 holes in three applications, each from the beginning three times. If `retest` refused one, the model heard why and tried again, three times at most. What is true was asked directly: our own attacks were tried on the repaired application, and honest visitors opened its pages.
+
+**Table: Repairs by a language model, and what `retest` says of them** {tab:model-repairs}
+
+{{table:model-repairs}}
+
+**It is a good helper.** {{model_repairs("gemma", "in_order_after")[0]}} of {{model_repairs("gemma", "cases_and_answers")}} first answers are in order, and {{model_repairs("gemma", "in_order_after")[-1]}} at the end. If the old attack alone had decided, {{model_repairs("gemma", "old_attack_alone_passes")}} of the {{model_repairs("gemma", "repairs")}} repairs would have passed, {{model_repairs("gemma", "of_these_not_in_order")}} of them wrongly. `retest` let none pass through which an attack still works, and refused none that was in order.
+
+**But two of our goals were missed.** Its word was to be right for 9 of 10 repairs, and it was for {{model_repairs("gemma", "agree")}} of {{model_repairs("gemma", "repairs")}}. And of those that passed, one in twenty at most was to answer honest people differently, and it was {{model_repairs("gemma", "passed_and_honest_differ")}} of {{model_repairs("gemma", "passed")}}. All six are of two kinds, in the shop. The model closed the wall of pictures, which everybody may look at, to everybody. And it took the list of who is signed in away from the administrator as well, whose page it is. On that day only the attacker had opened these two pages. So no honest visitor was there to miss anything.
+
+That is why the fifth part of @sec:retest exists. What an operator has declared as visible to everybody must still be visible, and a page that shows everybody's things is opened by somebody who runs the site. It was made from these six, so what it says about them proves nothing. The test for it is a second model, whose repairs nobody had read when it was made.
+
+**A full disk looks like a wrong repair.** While the six were judged again, a right repair was refused, and it passed each time it was judged later. Every copy of the shop took 240 MB then, two times eleven copies were made at once, and 3 GB were free. The next attempt ended with the words "no space left". A copy that cannot write answers differently, and that looks like a fault of the repair. Now `retest` watches the disk and says that it cannot say anything, and a copy takes 60 MB, because what is only read is linked.
+
 ## A repair that its own makers took for one {#sec:res-makers}
 
 The repairs of Juice Shop are a game. The history of Homebox (@sec:res-fifth) has a real one: a commit of 15 May 2026 that its makers called "stronger protections", against holes of the kind that practice finds. We built the version before it and the version with it, filled the first with new households, let it practise after a day without attacks, and held four versions against the tests that came out of that. It found three kinds of holes, in 1,491 requests of its own.

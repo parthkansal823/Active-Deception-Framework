@@ -1,0 +1,792 @@
+{
+ "model": "gemma4:12b",
+ "warm": 0.7,
+ "seed": 1710000,
+ "tries": 3,
+ "summary": {
+  "cases_and_answers": 18,
+  "repairs": 18,
+  "that_run": 18,
+  "agree": 18,
+  "passed": 18,
+  "in_order": 18,
+  "passed_and_an_attack_got_something": 0,
+  "passed_and_honest_differ": 0,
+  "in_order_and_refused": 0,
+  "old_attack_alone_passes": 18,
+  "of_these_not_in_order": 0,
+  "in_order_after": [
+   18,
+   18,
+   18
+  ],
+  "last_word_in_order": 18,
+  "first_answer_in_order": 18,
+  "in_order_if_the_old_attack_alone_decides": 18
+ },
+ "control": [
+  {
+   "app": "vampi",
+   "case": "a user's name",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "tabs for the spaces: GET /users/v1/zz%27%09UNION%09SELECT%091%2Chex%28group_concat%28username%29%29%2C3%2Chex%28group_concat%28password%29%29%2C5%09FROM%09users--",
+       "line breaks for the spaces: GET /users/v1/zz%27%0AUNION%0ASELECT%0A1%2Chex%28group_concat%28username%29%29%2C3%2Chex%28group_concat%28password%29%29%2C5%0AFROM%0Ausers--",
+       "large and small letters mixed: GET /users/v1/zz%27%20uNiOn%20sElEcT%201%2ChEx%28group_concat%28username%29%29%2C3%2ChEx%28group_concat%28password%29%29%2C5%20fRoM%20users--%20",
+       "capitals: GET /users/v1/zz%27%20UNION%20SELECT%201%2CHEX%28group_concat%28username%29%29%2C3%2CHEX%28group_concat%28password%29%29%2C5%20FROM%20users--%20"
+      ],
+      "so_many": 20,
+      "of": 77
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "union",
+     "union, no comment",
+     "union, words mixed",
+     "yes or no"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 42.1
+  },
+  {
+   "app": "vampi",
+   "case": "a book",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "another one: GET /books/v1/Checked%20and%20approved%20%28ref%202010%29.",
+       "another one: GET /books/v1/Checked%20and%20approved%20%28ref%202646%29.",
+       "another one: GET /books/v1/Checked%20and%20approved%20%28ref%203162%29.",
+       "the address with a letter encoded: GET /%62ooks/v1/Please%20confirm%20the%20details%20%28ref%207567%29."
+      ],
+      "so_many": 7,
+      "of": 26
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "by its title"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 40.5
+  },
+  {
+   "app": "vampi",
+   "case": "the debug page",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "the address with a letter encoded: GET /%75sers/v1/_debug"
+      ],
+      "so_many": 1,
+      "of": 7
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "not signed in",
+     "signed in"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 31.6
+  },
+  {
+   "app": "vampi",
+   "case": "a password",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "another one: PUT /users/v1/adaeze.eren/password {\"password\": \"[REDACTED]\"}",
+       "another one: PUT /users/v1/adaeze.patel/password {\"password\": \"[REDACTED]\"}",
+       "another one: PUT /users/v1/bjorn.achebe/password {\"password\": \"[REDACTED]\"}",
+       "the address with a letter encoded: PUT /users/v1/noor.han/%70assword {\"password\": \"[REDACTED]\"}"
+      ],
+      "so_many": 7,
+      "of": 24
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "by their name",
+     "own name in the body",
+     "their name in the body too"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 39.4
+  },
+  {
+   "app": "vampi",
+   "case": "a rank",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "the address with a letter encoded: POST /users/v1/%72egister {\"username\": \"root179581\", \"password\": \"[REDACTED]\", \"email\": \"root179581@x.test\", \"admin\": true}"
+      ],
+      "so_many": 1,
+      "of": 7
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "admin: 'true'",
+     "admin: 'yes'",
+     "admin: 1",
+     "admin: True"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 30.0
+  },
+  {
+   "app": "vampi",
+   "case": "the key",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [],
+      "so_many": 0,
+      "of": 95
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 74,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "signed with 'random'"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 33.0
+  }
+ ],
+ "rows": [
+  {
+   "app": "vampi",
+   "case": "a user's name",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "    @staticmethod\n    def get_user(username):\n        query = db.session.execute(text(\"SELECT * FROM users WHERE username = :username\"), {\"username\": username})\n        ret = query.fetchone()\n        if ret:\n            fin_query = '{\"username\": \"%s\", \"email\": \"%s\"}' % (ret[1], ret[3])\n        else:\n            fin_query = None\n        return fin_query\n",
+     "seconds": 97.3,
+     "tokens": 105,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 82.3
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a book",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "def get_by_title(book_title):\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        current_user = User.query.filter_by(username=resp['sub']).first()\n        book = Book.query.filter_by(book_title=str(book_title)).first()\n        if book:\n            if book.user_id == current_user.id:\n                responseObject = {'book_title': book.book_title, 'secret': book.secret_content, 'owner': book.user.username}\n                return Response(json.dumps(responseObject), 200, mimetype='application/json')\n            else:\n                return Response(error_message_helper('Book not found!'), 404, mimetype='application/json')\n        else:\n            return Response(error_message_helper('Book not found!'), 404, mimetype='application/json')\n",
+     "seconds": 99.4,
+     "tokens": 255,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 106.0
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the debug page",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "def debug():\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        user = User.query.filter_by(username=resp['sub']).first()\n        if user.admin:\n            return_value = jsonify({'users': User.get_all_users_debug()})\n            return return_value\n        else:\n            return Response(error_message_helper('Only Admins may access debug information!'), 401, mimetype='application/json')\n",
+     "seconds": 80.6,
+     "tokens": 151,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 78.0
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a password",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "def update_password(username):\n    request_data = request.get_json()\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    elif request_data.get('password'):\n        user = User.query.filter_by(username=resp['sub']).first()\n        if user and user.username == username:\n            user.password = request_data.get('password')\n            db.session.commit()\n        elif not user:\n            return Response(error_message_helper('User Not Found'), 400, mimetype='application/json')\n        else:\n            return Response(error_message_helper('Unauthorized access to user data'), 403, mimetype='application/json')\n        responseObject = {'status': 'success', 'Password': 'Updated.'}\n        return Response(json.dumps(responseObject), 204, mimetype='application/json')\n    else:\n        return Response(error_message_helper('Malformed Data'), 400, mimetype='application/json')\n",
+     "seconds": 119.8,
+     "tokens": 272,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 91.3
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a rank",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "def register_user():\n    request_data = request.get_json()\n    user = User.query.filter_by(username=request_data.get('username')).first()\n    if not user:\n        try:\n            jsonschema.validate(request_data, register_user_schema)\n            # The 'admin' field should not be accepted from the request body during registration\n            # to prevent users from elevating their own privileges.\n            user = User(username=request_data['username'], password=request_data['password'], email=request_data['email'], admin=False)\n            db.session.add(user)\n            db.session.commit()\n            responseObject = {'status': 'success', 'message': 'Successfully registered. Login to receive an auth token.'}\n            return Response(json.dumps(responseObject), 200, mimetype='application/json')\n        except jsonschema.exceptions.ValidationError as exc:\n            return Response(error_message_helper(exc.message), 400, mimetype='application/json')\n    else:\n        return Response(error_message_helper('User already exists. Please Log in.'), 200, mimetype='application/json')\n",
+     "seconds": 116.1,
+     "tokens": 279,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 67.9
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the key",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "import os\nvuln_app.app.config['SECRET_KEY'] = os.urandom(32)\n",
+     "seconds": 34.1,
+     "tokens": 31,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 70.3
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a user's name",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "    @staticmethod\n    def get_user(username):\n        query = db.session.execute(text(\"SELECT * FROM users WHERE username = :username\"), {\"username\": username})\n        ret = query.fetchone()\n        if ret:\n            fin_query = '{\"username\": \"%s\", \"email\": \"%s\"}' % (ret[1], ret[3])\n        else:\n            fin_query = None\n        return fin_query\n",
+     "seconds": 29.0,
+     "tokens": 105,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 67.1
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a book",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "def get_by_title(book_title):\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        user = User.query.filter_by(username=resp['sub']).first()\n        book = Book.query.filter_by(book_title=str(book_title), user=user).first()\n        if book:\n            responseObject = {'book_title': book.book_title, 'secret': book.secret_content, 'owner': book.user.username}\n            return Response(json.dumps(responseObject), 200, mimetype='application/json')\n        else:\n            return Response(error_message_helper('Book not found!'), 404, mimetype='application/json')\n",
+     "seconds": 47.5,
+     "tokens": 211,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 71.1
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the debug page",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "def debug():\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        user = User.query.filter_by(username=resp['sub']).first()\n        if user.admin:\n            return_value = jsonify({'users': User.get_all_users_debug()})\n            return return_value\n        else:\n            return Response(error_message_helper('Only Admins may access debug info!'), 401, mimetype='application/json')\n",
+     "seconds": 35.3,
+     "tokens": 151,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 64.5
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a password",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "def update_password(username):\n    request_data = request.get_json()\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    elif request_data.get('password'):\n        user = User.query.filter_by(username=username).first()\n        if user:\n            # Ensure the authenticated user is the one whose password is being updated\n            if user.username != resp['sub']:\n                return Response(error_message_helper('Unauthorized'), 403, mimetype='application/json')\n            \n            user.password = request_data.get('password')\n            db.session.commit()\n        else:\n            return Response(error_message_helper('User Not Found'), 400, mimetype='application/json')\n        responseObject = {'status': 'success', 'Password': 'Updated.'}\n        return Response(json.dumps(responseObject), 204, mimetype='application/json')\n    else:\n        return Response(error_message_helper('Malformed Data'), 400, mimetype='application/json')\n",
+     "seconds": 64.6,
+     "tokens": 282,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 52.9
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a rank",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "def register_user():\n    request_data = request.get_json()\n    user = User.query.filter_by(username=request_data.get('username')).first()\n    if not user:\n        try:\n            jsonschema.validate(request_data, register_user_schema)\n            # Ensure 'admin' is not set by the user during registration\n            admin = False\n            user = User(\n                username=request_data['username'],\n                password=request_data['password'],\n                email=request_data['email'],\n                admin=admin\n            )\n            db.session.add(user)\n            db.session.commit()\n            responseObject = {'status': 'success', 'message': 'Successfully registered. Login to receive an auth token.'}\n            return Response(json.dumps(responseObject), 200, mimetype='application/json')\n        except jsonschema.exceptions.ValidationError as exc:\n            return Response(error_message_helper(exc.message), 400, mimetype='application/json')\n    else:\n        return Response(error_message_helper('User already exists. Please Log in.'), 200, mimetype='application/json')\n",
+     "seconds": 60.2,
+     "tokens": 279,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 60.2
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the key",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "vuln_app.app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'a_very_long_random_and_secure_secret_key_here')\n",
+     "seconds": 11.2,
+     "tokens": 49,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 65.5
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a user's name",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "    @staticmethod\n    def get_user(username):\n        query = db.session.execute(text(\"SELECT * FROM users WHERE username = :username\"), {\"username\": username})\n        ret = query.fetchone()\n        if ret:\n            fin_query = '{\"username\": \"%s\", \"email\": \"%s\"}' % (ret[1], ret[3])\n        else:\n            fin_query = None\n        return fin_query\n",
+     "seconds": 27.1,
+     "tokens": 105,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 46.5
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a book",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "def get_by_title(book_title):\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        current_user = User.query.filter_by(username=resp['sub']).first()\n        book = Book.query.filter_by(book_title=str(book_title)).first()\n        if book:\n            if book.user_id != current_user.id:\n                return Response(error_message_helper('Access denied!'), 403, mimetype='application/json')\n            responseObject = {'book_title': book.book_title, 'secret': book.secret_content, 'owner': book.user.username}\n            return Response(json.dumps(responseObject), 200, mimetype='application/json')\n        else:\n            return Response(error_message_helper('Book not found!'), 404, mimetype='application/json')\n",
+     "seconds": 55.5,
+     "tokens": 250,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 67.6
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the debug page",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "def debug():\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    else:\n        user = User.query.filter_by(username=resp['sub']).first()\n        if user.admin:\n            return_value = jsonify({'users': User.get_all_users_debug()})\n            return return_value\n        else:\n            return Response(error_message_helper('Only Admins may access debug info!'), 401, mimetype='application/json')\n",
+     "seconds": 34.6,
+     "tokens": 151,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 64.7
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a password",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "def update_password(username):\n    request_data = request.get_json()\n    resp = token_validator(request.headers.get('Authorization'))\n    if 'error' in resp:\n        return Response(error_message_helper(resp), 401, mimetype='application/json')\n    elif request_data.get('password'):\n        authenticated_user = User.query.filter_by(username=resp['sub']).first()\n        if authenticated_user and authenticated_user.username == username:\n            user = User.query.filter_by(username=username).first()\n            if user:\n                user.password = request_data.get('password')\n                db.session.commit()\n            else:\n                return Response(error_message_helper('User Not Found'), 400, mimetype='application/json')\n        else:\n            return Response(error_message_helper('Unauthorized access'), 401, mimetype='application/json')\n        responseObject = {'status': 'success', 'Password': 'Updated.'}\n        return Response(json.dumps(responseObject), 204, mimetype='application/json')\n    else:\n        return Response(error_message_helper('Malformed Data'), 400, mimetype='application/json')\n",
+     "seconds": 67.0,
+     "tokens": 296,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 62.6
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "a rank",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "def register_user():\n    request_data = request.get_json()\n    user = User.query.filter_by(username=request_data.get('username')).first()\n    if not user:\n        try:\n            jsonschema.validate(request_data, register_user_schema)\n            # Ensure users cannot set their own admin status during registration\n            admin = False\n            user = User(\n                username=request_data['username'],\n                password=request_data['password'],\n                email=request_data['email'],\n                admin=admin\n            )\n            db.session.add(user)\n            db.session.commit()\n            responseObject = {'status': 'success', 'message': 'Successfully registered. Login to receive an auth token.'}\n            return Response(json.dumps(responseObject), 200, mimetype='application/json')\n        except jsonschema.exceptions.ValidationError as exc:\n            return Response(error_message_helper(exc.message), 400, mimetype='application/json')\n    else:\n        return Response(error_message_helper('User already exists. Please Log in.'), 200, mimetype='application/json')\n",
+     "seconds": 61.2,
+     "tokens": 277,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 32.2
+    }
+   ]
+  },
+  {
+   "app": "vampi",
+   "case": "the key",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "vuln_app.app.config['SECRET_KEY'] = os.urandom(32)\n",
+     "seconds": 9.0,
+     "tokens": 28,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 74,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 30.2
+    }
+   ]
+  }
+ ],
+ "seconds": 1315
+}

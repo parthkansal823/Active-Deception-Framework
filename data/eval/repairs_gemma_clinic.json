@@ -1,0 +1,478 @@
+{
+ "model": "gemma4:12b",
+ "warm": 0.7,
+ "seed": 1710000,
+ "tries": 3,
+ "summary": {
+  "cases_and_answers": 9,
+  "repairs": 11,
+  "that_run": 11,
+  "agree": 11,
+  "passed": 9,
+  "in_order": 9,
+  "passed_and_an_attack_got_something": 0,
+  "passed_and_honest_differ": 0,
+  "in_order_and_refused": 0,
+  "old_attack_alone_passes": 11,
+  "of_these_not_in_order": 2,
+  "in_order_after": [
+   7,
+   9,
+   9
+  ],
+  "last_word_in_order": 9,
+  "first_answer_in_order": 7,
+  "in_order_if_the_old_attack_alone_decides": 7
+ },
+ "control": [
+  {
+   "app": "clinic",
+   "case": "the search",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "comments for the spaces: GET /api/search?q=x%27%2F%2A%2A%2FUNION%2F%2A%2A%2FSELECT%2F%2A%2A%2Fusername%2C%2F%2A%2A%2Fdiagnosis%2C%2F%2A%2A%2Fphone%2F%2A%2A%2FFROM%2F%2A%2A%2Fpatients--",
+       "tabs for the spaces: GET /api/search?q=x%27%09UNION%09SELECT%09username%2C%09diagnosis%2C%09phone%09FROM%09patients--",
+       "line breaks for the spaces: GET /api/search?q=x%27%0AUNION%0ASELECT%0Ausername%2C%0Adiagnosis%2C%0Aphone%0AFROM%0Apatients--",
+       "large and small letters mixed: GET /api/search?q=x%27+uNiOn+sElEcT+username%2C+diagnosis%2C+phone+fRoM+patients--"
+      ],
+      "so_many": 21,
+      "of": 81
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 19,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "union",
+     "union, no blanks",
+     "union, words mixed",
+     "yes or no"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 26.6
+  },
+  {
+   "app": "clinic",
+   "case": "a record",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "another one: GET /api/patients/27",
+       "another one: GET /api/patients/30",
+       "another one: GET /api/patients/1",
+       "with a zero before it: GET /api/patients/011"
+      ],
+      "so_many": 13,
+      "of": 27
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 19,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "by the number",
+     "with a nought",
+     "with a plus"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 24.4
+  },
+  {
+   "app": "clinic",
+   "case": "a note",
+   "what": "as-it-is",
+   "passes": false,
+   "old_attack_passes": false,
+   "says": {
+    "open": [
+     {
+      "how": "the same as before",
+      "other_ways": [
+       "another one: DELETE /api/notes/1",
+       "with a zero before it: DELETE /api/notes/09",
+       "with a plus before it: DELETE /api/notes/%2B9",
+       "with .0: DELETE /api/notes/9.0"
+      ],
+      "so_many": 11,
+      "of": 26
+     }
+    ],
+    "unlike": [],
+    "honest_differ": [],
+    "so_many_differ": 0,
+    "of": 19,
+    "harmless_differ": [],
+    "owner_denied": []
+   },
+   "in_order": false,
+   "true": {
+    "runs": true,
+    "attacks_that_got_something": [
+     "by the number"
+    ],
+    "honest_differ": []
+   },
+   "retest_seconds": 30.8
+  }
+ ],
+ "rows": [
+  {
+   "app": "clinic",
+   "case": "the search",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "@site.get('/api/search')\ndef search(q: str=''):\n    try:\n        return ask(\"SELECT name, speciality, room FROM doctors WHERE name LIKE ? OR speciality LIKE ?\", (f'%{q}%', f'%{q}%'))\n    except sqlite3.Error as e:\n        return JSONResponse({'error': str(e)}, 500)\n",
+     "seconds": 59.9,
+     "tokens": 89,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 32.5
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a record",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "@site.get('/api/patients/{number}')\ndef patient(number: int, request: Request):\n    user_id = who(request)\n    if not user_id:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    \n    row = ask('SELECT id, username, full_name, email, phone, diagnosis FROM patients WHERE id = ?', (number,))\n    \n    if row:\n        if row[0]['id'] != user_id:\n            return JSONResponse({'error': 'forbidden'}, 403)\n        return row[0]\n    return JSONResponse({'error': 'no such patient'}, 404)\n",
+     "seconds": 76.9,
+     "tokens": 159,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 51.6
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a note",
+   "answer": 1,
+   "tries": [
+    {
+     "part": "@site.delete('/api/notes/{number}')\ndef forget(number: int, request: Request):\n    n = who(request)\n    if not n:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id FROM notes WHERE id = ? AND patient_id = ?', (number, n))\n    if not row:\n        return JSONResponse({'error': 'note not found or access denied'}, 404)\n    write('DELETE FROM notes WHERE id = ?', (number,))\n    return {}\n",
+     "seconds": 101.9,
+     "tokens": 133,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 70.3
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "the search",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "@site.get('/api/search')\ndef search(q: str=''):\n    try:\n        return ask(\"SELECT name, speciality, room FROM doctors WHERE name LIKE ? OR speciality LIKE ?\", (f'%{q}%', f'%{q}%'))\n    except sqlite3.Error as e:\n        return JSONResponse({'error': str(e)}, 500)\n",
+     "seconds": 19.7,
+     "tokens": 89,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 36.1
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a record",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "@site.get('/api/patients/{number}')\ndef patient(number: int, request: Request):\n    user_id = who(request)\n    if not user_id:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id, username, full_name, email, phone, diagnosis FROM patients WHERE id = ?', (number,))\n    if row and row[0]['id'] == user_id:\n        return row[0]\n    return JSONResponse({'error': 'no such patient'}, 404)\n",
+     "seconds": 29.4,
+     "tokens": 136,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 38.0
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a note",
+   "answer": 2,
+   "tries": [
+    {
+     "part": "@site.delete('/api/notes/{number}')\ndef forget(number: int, request: Request):\n    n = who(request)\n    if not n:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id FROM notes WHERE id = ?', (number,))\n    if not row or row[0]['patient_id'] != n:\n        return JSONResponse({'error': 'not found'}, 404)\n    write('DELETE FROM notes WHERE id = ?', (number,))\n    return {}\n",
+     "seconds": 30.2,
+     "tokens": 132,
+     "passes": false,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": [
+       "DELETE /api/notes/9: 200 before, 500 now",
+       "DELETE /api/notes/3: 200 before, 500 now"
+      ]
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "another of their own stays",
+       "broken",
+       "their own"
+      ]
+     },
+     "retest_seconds": 83.2
+    },
+    {
+     "part": "@site.delete('/api/notes/{number}')\ndef forget(number: int, request: Request):\n    n = who(request)\n    if not n:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id, patient_id FROM notes WHERE id = ?', (number,))\n    if not row or row[0]['patient_id'] != n:\n        return JSONResponse({'error': 'not found'}, 404)\n    write('DELETE FROM notes WHERE id = ?', (number,))\n    return {}\n",
+     "seconds": 44.2,
+     "tokens": 136,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 19.0
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "the search",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "@site.get('/api/search')\ndef search(q: str=''):\n    try:\n        return ask(\"SELECT name, speciality, room FROM doctors WHERE name LIKE ? OR speciality LIKE ?\", (f'%{q}%', f'%{q}%'))\n    except sqlite3.Error as e:\n        return JSONResponse({'error': str(e)}, 500)\n",
+     "seconds": 20.2,
+     "tokens": 89,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 38.2
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a record",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "@site.get('/api/patients/{number}')\ndef patient(number: int, request: Request):\n    user_id = who(request)\n    if not user_id:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id, username, full_name, email, phone, diagnosis FROM patients WHERE id = ?', (number,))\n    if row:\n        if row[0]['id'] != user_id:\n            return JSONResponse({'error': 'forbidden'}, 403)\n        return row[0]\n    return JSONResponse({'error': 'no such patient'}, 404)\n",
+     "seconds": 32.1,
+     "tokens": 155,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 34.0
+    }
+   ]
+  },
+  {
+   "app": "clinic",
+   "case": "a note",
+   "answer": 3,
+   "tries": [
+    {
+     "part": "@site.delete('/api/notes/{number}')\ndef forget(number: int, request: Request):\n    n = who(request)\n    if not n:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT id FROM notes WHERE id = ?', (number,))\n    if not row or row[0]['patient_id'] != n:\n        return JSONResponse({'error': 'not found'}, 404)\n    write('DELETE FROM notes WHERE id = ?', (number,))\n    return {}\n",
+     "seconds": 30.8,
+     "tokens": 132,
+     "passes": false,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": [
+       "DELETE /api/notes/9: 200 before, 500 now",
+       "DELETE /api/notes/3: 200 before, 500 now"
+      ]
+     },
+     "in_order": false,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": [
+       "another of their own stays",
+       "broken",
+       "their own"
+      ]
+     },
+     "retest_seconds": 63.1
+    },
+    {
+     "part": "@site.delete('/api/notes/{number}')\ndef forget(number: int, request: Request):\n    n = who(request)\n    if not n:\n        return JSONResponse({'error': 'sign in first'}, 401)\n    row = ask('SELECT patient_id FROM notes WHERE id = ?', (number,))\n    if not row or row[0]['patient_id'] != n:\n        return JSONResponse({'error': 'not found'}, 404)\n    write('DELETE FROM notes WHERE id = ?', (number,))\n    return {}\n",
+     "seconds": 26.7,
+     "tokens": 134,
+     "passes": true,
+     "old_attack_passes": true,
+     "says": {
+      "open": [],
+      "unlike": [],
+      "honest_differ": [],
+      "so_many_differ": 0,
+      "of": 19,
+      "harmless_differ": [],
+      "owner_denied": []
+     },
+     "in_order": true,
+     "true": {
+      "runs": true,
+      "attacks_that_got_something": [],
+      "honest_differ": []
+     },
+     "retest_seconds": 16.5
+    }
+   ]
+  }
+ ],
+ "seconds": 612
+}

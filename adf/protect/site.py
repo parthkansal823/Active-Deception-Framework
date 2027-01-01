@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import glob
 import itertools
 import json
 import os
@@ -24,10 +25,48 @@ import httpx
 from adf.decoy.twin import Plan, _q, load_script
 from adf.protect import mariadb, postgres
 
+try:
+    import fcntl
+except ImportError:                             # Windows: nobody can tell there whether a copy's maker is still at work, so none is taken away
+    fcntl = None
+
 #: Folders an application only reads. They are linked and not copied, where the file system allows it.
 _READ_ONLY = ("node_modules", ".venv", "venv", "vendor", "site-packages")
 #: Read once. Every new visitor on every copy read them again, a third of the time of a retest, and all addresses are http://127.0.0.1.
 CERTIFICATES = httpx.create_ssl_context()
+#: Less than this, and it is the full disk that answers, and no longer the application. A repair that was right was refused for it (2027-01-01).
+ROOM = 300 << 20
+
+
+class NoRoom(OSError):
+    """There is no room for the copies, so what they answer says nothing about the application."""
+
+
+def room() -> None:
+    folder = tempfile.gettempdir()
+    if (left := shutil.disk_usage(folder).free) < ROOM:
+        raise NoRoom(f"Only {left >> 20} MB are free in {folder}, where the copies are made. With a full disk they would answer wrongly, so nothing is said. Make some room, or name another folder: TMPDIR=...")
+
+
+_swept = threading.Lock()
+
+
+def left_behind() -> list[str]:
+    """Takes away the copies of runs that were killed: whoever makes a copy holds a lock on it for as long as they live. Each of them may be hundreds of megabytes, and its application goes on running."""
+    gone = []
+    for maker in map(Path, glob.glob(f"{glob.escape(tempfile.gettempdir())}/adf-copy-*/maker")) if fcntl else ():
+        home = maker.parent
+        with contextlib.suppress(OSError), maker.open() as f:           # BlockingIOError: at work
+            if home.stat().st_uid != os.getuid():
+                continue
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            for cwd in glob.glob("/proc/[0-9]*/cwd"):                   # started in the copy, each in a group of its own
+                with contextlib.suppress(OSError):
+                    if Path(os.readlink(cwd)).is_relative_to(home) and (group := os.getpgid(int(cwd.split("/")[2]))) != os.getpgrp():
+                        os.killpg(group, signal.SIGKILL)
+            subprocess.run(["rm", "-rf", str(home)], capture_output=True)
+            gone.append(str(home))
+    return gone
 
 
 @dataclass
@@ -172,6 +211,21 @@ class Copy:
         self.site, self.plan, self.port, self.url = site, plan, port, f"http://127.0.0.1:{port}"
         self.home = Path(home or tempfile.mkdtemp(prefix="adf-copy-"))
         self.data = self.home / "data"
+        if _swept.acquire(blocking=False):                              # once in the life of a program, and never given back
+            left_behind()
+        self.home.mkdir(parents=True, exist_ok=True)
+        self._maker = (self.home / "maker.new").open("w")
+        if fcntl:
+            fcntl.flock(self._maker, fcntl.LOCK_EX)
+            (self.home / "maker.new").rename(self.home / "maker")       # with its lock: before that nobody takes it for left behind
+        try:
+            room()
+            self._prepare(site, database, plan, port)
+        except BaseException:
+            self._away()
+            raise
+
+    def _prepare(self, site: Site, database: Path, plan: Plan, port: int) -> None:
         if site.folder:
             self._fill(Path(site.folder))
         self.data.mkdir(parents=True, exist_ok=True)
@@ -229,10 +283,23 @@ class Copy:
         for entry in folder.iterdir():
             if entry.name == ".git" or not self.site.server and entry.resolve() == Path(self.site.database).resolve():
                 continue
-            if not (entry.name in _READ_ONLY and subprocess.run(["cp", "-rlp", str(entry), str(self.data)], capture_output=True).returncode == 0):
-                subprocess.run(["cp", "-rp", str(entry), str(self.data)], check=True)      # with their times: a page that lists files shows them
+            self._put(entry, self.data)
         for left in ("", "-wal", "-shm", "-journal") if self.site.inside else ():           # never the real data in a copy
             (self.data / (self.site.inside + left)).unlink(missing_ok=True)
+
+    def _put(self, entry: Path, to: Path) -> None:
+        """Copies it, with its times: a page that lists files shows them. What is only read is linked, also if it lies one or two folders further in: of Juice Shop that is 180 MB of 240."""
+        if entry.name in _READ_ONLY and subprocess.run(["cp", "-rlp", str(entry), str(to)], capture_output=True).returncode == 0:
+            return
+        if entry.is_dir() and not entry.is_symlink() and entry.name not in _READ_ONLY and any(next(entry.glob(f"{deep}{name}"), None) for name in _READ_ONLY for deep in ("", "*/")):
+            (to / entry.name).mkdir()
+            for x in entry.iterdir():
+                self._put(x, to / entry.name)
+            shutil.copystat(entry, to / entry.name)
+            return
+        if (done := subprocess.run(["cp", "-rp", str(entry), str(to)], capture_output=True, text=True)).returncode:
+            room()
+            raise RuntimeError(f"{entry} could not be copied: {done.stderr[-400:]}")
 
     def _ready(self, seconds: float = 90) -> None:
         end, last = time.monotonic() + seconds, None
@@ -256,5 +323,9 @@ class Copy:
                 break
         if self.name:
             self.site.server.server().drop(self.name)
+        self._away()
+
+    def _away(self) -> None:
         subprocess.run(["rm", "-rf", str(self.home)], capture_output=True)      # ten times as fast as shutil when several copies stop at once
         shutil.rmtree(self.home, ignore_errors=True)
+        self._maker.close()

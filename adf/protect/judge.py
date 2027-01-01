@@ -43,7 +43,7 @@ from adf.addresses import page_of, tidy
 from adf.decoy.twin import _q
 from adf.protect.breach import _SAME, _WORDS, Investigation, Sent, _otherwise, _short, _shows, _steady, _telling, _used_up, codes
 from adf.protect.learn import _LATE
-from adf.protect.site import Copy, free_ports
+from adf.protect.site import Copy, free_ports, room
 from adf.proxy.ownview import expand
 
 #: c572aaf9-51a9-48ff-b0a8-6711a19eaa7b, 65f1c0a2b7e4d91f3a5b6c7d, 01J9ZK3V5T8Q2W4E6R7Y9XABCD: drawn by the program for each thing, and never the same again
@@ -376,6 +376,7 @@ class Judge(Investigation):
                     cookie = self.learnt.login.get("called", "") if self.learnt.login and self.learnt.login.get("gives") == "cookie" else ""
                     self._begin(copies, stores, at_first)
                     for i, s in enumerate(self.sent):
+                        room()
                         if self._next(i):
                             version = [x.version() for x in stores]
                         if [x.version() for x in stores] != version:            # written after the last answer: nobody's evidence, but all copies start from the same
