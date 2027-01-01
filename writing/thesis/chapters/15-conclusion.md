@@ -29,7 +29,7 @@ What connects the five is a question that we would put to any system that report
 | 2 | A larger language model as a second judge | Ours had 9 billion parameters | Notebook ready |
 | 3 | A sixth application, nobody of us having seen it | First contact is the only honest test of RQ6, and the fifth stopped the program | Open |
 | 4 | Repairs written by a language model, tried with `retest` and written again until they hold | The test of @sec:retest needs no person to judge, so it can say "not yet" by itself | Open |
-| 5 | Real traffic for the whole system, with `watch` first | The log of a shop judged the detector only (@sec:res-real), and showed at once what our own visitors had never done | Needs an operator who agrees |
+| 5 | Real traffic for the whole system, with `watch` first | The logs of four sites judged the detector only (@sec:res-real to @sec:res-university), and each showed something that our own visitors had never done | Needs an operator who agrees |
 | 6 | A study with people as attackers | "Is it believed?" was asked of models only | Needs time and consent |
 | 7 | Copies of large databases that share unchanged blocks | `learn` copies everything | Open |
 | 8 | Changes that leave no row: mails, payments | The trial copy sees rows only | Open; the mail would have to be held back |

@@ -147,7 +147,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "recorded": recorded, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "recorded": recorded, "university": university, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -506,6 +506,34 @@ def table_others_sites() -> Rows:
     y = hand["y"]
     return [*rows, ["Read by hand, of the last but one", f"all {hand['x']['moved']}", f"{sum(y['read'].values())} by lot"], ["... attacks", str(hand["x"]["read"]["attack"]), str(y["read"]["attack"])],
             ["**... moved, harmless or unclear, of 1,000 visits**", f"**{1000 * (hand['x']['read']['harmless'] + hand['x']['read']['unclear']) / hand['x']['visits']:.1f}**", f"**{y['harmless_per_1000_visits']['estimate']:.1f}** ({y['harmless_per_1000_visits']['interval_95'][0]:.1f} to {y['harmless_per_1000_visits']['interval_95'][1]:.1f})"]]
+
+
+def university(key: str, part: str = "") -> int:
+    """Fourteen days of a university's system. `part`: june, october, or both together. `key`: lines, visits, requests, or what a detector would have moved."""
+    days = [read(f"real/university_{p}") for p in ("june", "october") if part in ("", p)]
+    return sum(d["lines"]["lines"] for d in days) if key == "lines" else sum(v[key] for d in days for v in d["visits"].values())
+
+
+def put_in(detector: str, block: str, ways: tuple[str, ...] = (), part: str = "") -> tuple[int, int]:
+    """(moved, of): attacks that we put into visits of the university which `detector` had not moved."""
+    found = [v for p in ("june", "october") if part in ("", p) for way, v in read(f"real/university_{p}")[block].items() if not ways or way in ways]
+    return sum(v[detector] for v in found), sum(v["of"] for v in found)
+
+
+def table_university() -> Rows:
+    parts = ("june", "october", "")
+    rows = [["", "June, 7 days", "October, 7 days", "Together"], ["Requests", *(f"{university('lines', p):,}" for p in parts)], ["Visits", *(f"{university('visits', p):,}" for p in parts)]]
+    for k, text in (("first", "Moved by the first detector (semester 7)"), ("second", "... the second"), ("careful", "... with five switches (*careful*)"), ("watchful", "... with six (*watchful*)"), ("calm", "... with all seven (*calm*)")):
+        rows.append([text, *(f"{university(k, p):,}" for p in parts)])
+    numbers, ends = ("numbers in the path", "numbers in the query"), ("one field after the other",)
+    for text, block, ways in (("Injections put in, moved by *calm*", "known_injections", ()), ("Six numbers gone through, put in", "going_through_numbers", numbers), ("The same odd end behind three fields, put in", "going_through_numbers", ends)):
+        rows.append([text, *("{:,} of {:,}".format(*put_in("calm", block, ways, p)) for p in parts)])
+    hand = read("real/read_by_hand_university")
+    months = [hand[p or "together"] for p in parts]
+    rows.append(["Read by hand, of *calm*: attacks", *(f"{m['careful']['attack'] + m['only watchful']['attack']:,}" for m in months)])
+    harmless = [m["careful"]["moved"] - m["careful"]["attack"] for m in months]
+    rows.append(["... harmless or unclear", *map(str, harmless)])
+    return [*rows, ["**... of 1,000 visits** (goal: at most 1)", *(f"**{1000 * n / university('visits', p):.2f}**" for n, p in zip(harmless, parts, strict=True))]]
 
 
 def recorded(arm: str, who: str, key: str) -> int:

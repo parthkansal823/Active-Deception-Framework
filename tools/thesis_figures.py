@@ -560,9 +560,9 @@ def others() -> None:
     """Sites and attackers that nobody here had made: what the goal of false alarms came to, and what the recorded attackers got."""
     shop, sites = read("real/read_by_hand")["harmless_or_unclear_per_1000_visits"]["repaired"], read("real/read_by_hand_indonesia")
     x, y = sites["x"], sites["y"]["harmless_per_1000_visits"]
-    fig, axes = plt.subplots(1, 2, figsize=(8.0, 2.9), width_ratios=(1, 1.5))
-    values = [shop["estimate"], 1000 * (x["read"]["harmless"] + x["read"]["unclear"]) / x["visits"], y["estimate"]]
-    spans = [shop["interval_95"], None, y["interval_95"]]
+    fig, axes = plt.subplots(1, 2, figsize=(8.0, 2.9), width_ratios=(1.15, 1.5))
+    values = [shop["estimate"], 1000 * (x["read"]["harmless"] + x["read"]["unclear"]) / x["visits"], y["estimate"], read("real/read_by_hand_university")["together"]["harmless_per_1000_visits"]]
+    spans = [shop["interval_95"], None, y["interval_95"], None]
     for i, (v, span) in enumerate(zip(values, spans, strict=True)):
         axes[0].bar(i, v, 0.6, color=ADDED, zorder=3)
         if span:
@@ -570,7 +570,7 @@ def others() -> None:
         axes[0].text(i, max(span[1] if span else v, 1) + 0.4, f"{v:.1f}", ha="center", fontsize=8.5, color=INK)
     axes[0].axhline(1, color=INK, lw=1, ls="--", zorder=4)
     axes[0].text(0.5, 1.25, "goal", ha="center", va="bottom", fontsize=7.5, color=INK)
-    axes[0].set_xticks(range(3), ["a shop\n(2019)", "site X", "site Y"])
+    axes[0].set_xticks(range(4), ["a shop\n(2019)", "site X", "site Y", "a uni-\nversity"])
     axes[0].set_ylim(0, 19)
     axes[0].set_title("moved, harmless or unclear,\nof 1,000 visits", fontsize=9.5)
     axes[0].grid(axis="x", visible=False)

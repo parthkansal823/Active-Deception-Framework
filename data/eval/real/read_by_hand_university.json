@@ -1,0 +1,62 @@
+{
+ "what": "Every visit of the fourteen days that `careful` moves, and every one that only `watchful` moves, read one by one. The reader was the AI model that also wrote the program: one reader, and not an independent one. No example is kept here.",
+ "tag": "sem8-eval-29",
+ "june": {
+  "careful": {
+   "moved": 71,
+   "attack": 29,
+   "a search engine at pages that are gone": 32,
+   "a browser at people or pages that are not there": 10,
+   "unclear": 0
+  },
+  "only watchful": {
+   "moved": 230,
+   "attack": 230
+  },
+  "watchful and not calm": 0,
+  "calm and not watchful": 0,
+  "visits": 371194
+ },
+ "october": {
+  "careful": {
+   "moved": 124,
+   "attack": 57,
+   "a search engine at pages that are gone": 42,
+   "a browser at people or pages that are not there": 24,
+   "unclear": 1
+  },
+  "only watchful": {
+   "moved": 303,
+   "attack": 303
+  },
+  "watchful and not calm": 0,
+  "calm and not watchful": 0,
+  "visits": 394961
+ },
+ "together": {
+  "careful": {
+   "moved": 195,
+   "attack": 86,
+   "a search engine at pages that are gone": 74,
+   "a browser at people or pages that are not there": 34,
+   "unclear": 1
+  },
+  "only watchful": {
+   "moved": 533,
+   "attack": 533
+  },
+  "visits": 766155,
+  "harmless_or_unclear": 109,
+  "harmless_per_1000_visits": 0.14
+ },
+ "only watchful, what they are": "all 533 ask for addresses with the same odd end behind one field after the other: 528 with 'A=0, 5 with a single quote. Nearly all are one scanner: the same browser of 2009 from some hundred addresses",
+ "moved by `second` and not by `repaired`": {
+  "visits": 314,
+  "the server had no answer (502, 503, 504)": 213,
+  "of them at the moment of enrolling for an exam": 53
+ },
+ "injections that can be seen and were not moved": {
+  "visits": 4,
+  "why": "the publishers replaced digits, and with them the 0x of a hexadecimal number and the %28 of a bracket. Written as they are sent, `careful` takes all of them for injections"
+ }
+}

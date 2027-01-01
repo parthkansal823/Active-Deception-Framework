@@ -830,7 +830,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 63: The commands of `python -m adf.protect`**
+**Table 64: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |----------|--------------------------|----------------------------------------|--------------------------|
@@ -848,7 +848,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 64: Options of `serve`**
+**Table 65: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|----------|
@@ -860,7 +860,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 65: Options of `grow`**
+**Table 66: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -870,7 +870,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 66: Settings of the proxy that are new in semester 8**
+**Table 67: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|

@@ -84,7 +84,7 @@ Third, the time that own view wins is used. A report repeats a session on copies
 
 Fourth, nobody has to be the first victim. At night the site attacks copies of itself, with invented people, and a judge says which attempts got something. A detector that has only practised in this way caught 1,560 of 1,560 attack sessions, against 600 as delivered. What is found is closed by *locks* in front of the site until somebody repairs the program: of 306 attack visits that succeed on four bare applications, 36 still do. On an application whose makers had published its holes, practice found three of the five that lie in its scope, and two that stand in no report.
 
-The limits are stated with the same care. What had left before a decision stays lost without own view. The visitors were written by us or were language models; the detector was also tried on the logs of real sites. In that of a shop, with 285,741 visits, it would have moved 2.8 harmless ones in 1,000 and not the 1 that was our goal, and both attackers with `sqlmap` before an injection of theirs could have worked. The copy keeps what several people share and which row belongs to whom. A change takes up to four times as long, and the applications are those on which the system was repaired.
+The limits are stated with the same care. What had left before a decision stays lost without own view. The visitors were written by us or were language models; the detector was also tried on the logs of four real sites. On two of them it missed the goal of at most 1 harmless visit moved in 1,000, by far on one. Repaired from what those logs had shown, it would have moved 0.14 in 1,000 at a university's system, in 766,155 visits. The copy keeps what several people share and which row belongs to whom. A change takes up to four times as long, and the applications are those on which the system was repaired.
 
 *Keywords:* web application security, cyber deception, data leakage, honeypots, noninterference, intrusion response, broken access control
 
@@ -1222,7 +1222,7 @@ One shop is one shop, and whoever writes a detector also knows what its attacker
 | ... attacks | 222 | 64 |
 | **... moved, harmless or unclear, of 1,000 visits** | **0.3** | **13.0** (9.7 to 16.6) |
 
-**On site X the goal was reached and on site Y it was missed by far.** At most 1 visit in 1,000 was to be moved for nothing. On X every visit that was moved has been read: 222 attacks, 2 unclear, no harmless one. On Y 36 of 100 were harmless. Most of these are search engines. Somebody had broken into the site years ago and filled it with pages that sell pills. The pages are gone, but every search engine still has the links, with a date in each: `/2018/03/06/...`, `/2017/12/10/...`. For the detector that was somebody going through numbers. The repair (`same_address`) counts numbers only where nothing else in the path changes. With it 6 of the 36 would still be moved, all 6 at a dead link with a quote in it, and in 4 of them it is the apostrophe of a word: `/what-did-jessie's-dad-do`. A page that is not there had counted as an error that the apostrophe had caused (`dead_apostrophes` repairs that). Both were made after reading Y, so Y cannot say whether they are any good. Section 10.7 can.
+**On site X the goal was reached and on site Y it was missed by far.** At most 1 visit in 1,000 was to be moved for nothing. On X every visit that was moved has been read: 222 attacks, 2 unclear, no harmless one. On Y 36 of 100 were harmless. Most of these are search engines. Somebody had broken into the site years ago and filled it with pages that sell pills. The pages are gone, but every search engine still has the links, with a date in each: `/2018/03/06/...`, `/2017/12/10/...`. For the detector that was somebody going through numbers. The repair (`same_address`) counts numbers only where nothing else in the path changes. With it 6 of the 36 would still be moved, all 6 at a dead link with a quote in it, and in 4 of them it is the apostrophe of a word: `/what-did-jessie's-dad-do`. A page that is not there had counted as an error that the apostrophe had caused. `dead_apostrophes` repairs that, and 2 of the 36 are left. Both were made after reading Y, so Y cannot say whether they are any good. What another log says about the repairs is in Section 10.7.
 
 **Attackers that others recorded.** A researcher let scanners, a person and, twice, an AI agent attack Juice Shop and recorded every request, together with 20 honest visitors [61]. We made each of these requests again, on the shop alone, behind containment and behind own view.
 
@@ -1235,8 +1235,8 @@ One shop is one shop, and whoever writes a detector also knows what its attacker
 | Scanners (nuclei, nikto) | 3 | 14,367 | 1 | 1 | **1** |
 | Honest visitors | 20 | 12,835 | 260 | 260 | **0** |
 
-![False alarms on three real sites, and what recorded attackers got](figures/others.png)
-**Figure 39: Sites and attackers of others.** Left: the line is the goal, the thin lines are 95% intervals, and on site X all visits were read. Right: values of other people that came out.
+![False alarms on four real sites, and what recorded attackers got](figures/others.png)
+**Figure 39: Sites and attackers of others.** Left: the line is the goal, the thin lines are 95% intervals, and on site X and at the university (Section 10.7) all visits that were moved have been read. Right: values of other people that came out.
 
 **Containment alone came late.** The two AI agents were recognised at their 13th and 17th request, and by then they had the list of users. Nothing before that looked like an attack. A detector can only be as early as the first thing that looks wrong, and on this shop the worst page looks right.
 
@@ -1254,17 +1254,43 @@ One shop is one shop, and whoever writes a detector also knows what its attacker
 
 The shop and the two public sites are read by guests, and nobody has a name there. What this project protects is a system in which people have accounts, records and roles. Charles University in Prague has published the access log of its student information system, May to November 2018 [62]. Students enrol for exams in it and teachers write marks.
 
-**How it is read.** The log is 200 GB long. The first day, May 23, was used to make the reader work. The result will stand on seven days of June and seven of October, drawn by lot, and the goals were written before the file was downloaded.
+**How it is read.** The log is 200 GB long. The first day, May 23, was used to make the reader work. The result stands on seven days of June, when exams are held, and seven of October, when the term has begun. They were drawn by lot, and the goals were written before the file was downloaded.
 
 **On the first day there was an attacker.** A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other: `do=list'A=0&code=X1`, then `do=list&code=X1'A=0`. It came from 54 addresses, each for a few requests, so that each of them is a visitor of its own. Nearly all of it was answered as if nothing had been wrong. The text is no SQL and is not meant to be, since the database is to complain. So no parser sees it. What gives it away is that the same odd end stands behind different values of different fields, each time alone. The switch `same_tail` looks for that, and it was written before any of the fourteen days had been opened.
 
-*The fourteen days have not been read yet. Their result belongs here.*
+**Table 28: Fourteen days of a university's system**
+
+|  | June, 7 days | October, 7 days | Together |
+|---------------------------|--------------|---------------|----------------|
+| Requests | 30,523,844 | 35,637,629 | 66,161,473 |
+| Visits | 371,194 | 394,961 | 766,155 |
+| Moved by the first detector (semester 7) | 739 | 803 | 1,542 |
+| ... the second | 243 | 398 | 641 |
+| ... with five switches (*careful*) | 71 | 124 | 195 |
+| ... with six (*watchful*) | 301 | 427 | 728 |
+| ... with all seven (*calm*) | 301 | 427 | 728 |
+| Injections put in, moved by *calm* | 6,866 of 6,866 | 7,331 of 7,331 | 14,197 of 14,197 |
+| Six numbers gone through, put in | 6,866 of 6,866 | 7,331 of 7,331 | 14,197 of 14,197 |
+| The same odd end behind three fields, put in | 6,866 of 6,866 | 7,331 of 7,331 | 14,197 of 14,197 |
+| Read by hand, of *calm*: attacks | 259 | 360 | 619 |
+| ... harmless or unclear | 42 | 67 | 109 |
+| **... of 1,000 visits** (goal: at most 1) | **0.11** | **0.17** | **0.14** |
+
+**All goals were reached.** With five switches the detector would have moved 195 of 766,155 visits. All of them were read: 86 are attacks and 109 are harmless or unclear, which is 0.14 of 1,000, and the goal was 1. 74 of these are search engines at pages that are gone. 34 are people, most of whom asked for two persons who are no longer there. They would have been moved without having done anything.
+
+**What the repairs are good for.** This is the first log that none of them but the sixth was made from, so it can say something. Without any, the second detector would have moved 641 visits. The first repair, that a server with no answer has refused nobody, spares 314 of them. In 213 the server had no answer to give, and 53 of these visitors were enrolling for an exam at that moment. They would have enrolled in an invented system. The third, that a number the site has shown is no try, spares 134 more, mostly search engines. The fifth and the seventh made no difference here: this system has its numbers in the query and no apostrophes in its links. So this log says that they do no harm, and not that they are of use.
+
+**The scanner was there on other days too.** 533 visits are moved for the same odd end behind one field after the other and for nothing else, and every one of them is an attack. But nearly all are one scanner with the same browser of 2009, which came from 314 addresses in June and 556 in October. So the sixth switch is right about this scanner on days that it was not made from. Whether it knows another one when it sees it, only our own ends say that were put in.
+
+**What was missed.** In 38 visits anybody can see an injection in the log, and 4 of them are not moved. The publishers replaced digits to hide numbers, and with them the `0x` of a hexadecimal number. Written as they must have been sent, the detector knows all four. Who only looks for files is still not seen: of 664 such visits it moves 2. And nobody knows how many attacks there are in this log that neither a detector nor our list of signs has noticed.
+
+**How far this goes.** The log says whom the detector would have moved, and nothing about what an answer held. The visits were read by the AI model that also wrote the program. A visitor is an address with a browser and a user, which is close to what a cookie would say and not the same.
 
 ## 10.8 Filler that hides an attack
 
 This result is about our own semester 7 and it is not a good one. Two features of the frozen meter speak in a visitor's favour, long input and failed logins, and nothing limits by how much. So an attacker can buy innocence.
 
-**Table 28: An injection beside filler**
+**Table 29: An injection beside filler**
 
 | Injections on the portal, caught | First detector as it was | ... told no more than it was fitted on | Second detector |
 |-------------------------------|------------------------|--------------------------|---------------|
@@ -1288,7 +1314,7 @@ The repair does not touch the frozen files: the meter is told no more of either 
 
 Whoever cannot make an attack innocent can still try to make it unreadable. A web application takes the same words in many forms: packed, in another alphabet, called something else, a field given twice. Whatever stands in front of it has to read each form as the application does. Five big firewalls do not, in 1,207 ways [37]. So one injection was written in 52 ways, at the log-in page of Juice Shop and at its search. 40 of them work on the shop alone. The question is in how many of these password hashes of real customers come out through us.
 
-**Table 29: Ways to write an injection that got past us**
+**Table 30: Ways to write an injection that got past us**
 
 |  | Ways that got in, of 40: before | now | Injections that got in, of 160: before | now |
 |--------------------------|--------------------------|-----|--------------------------|-----|
@@ -1327,7 +1353,7 @@ One injection that counts a few hundred million rows, a pause, and three ordinar
 
 A refusal protects the same data and costs 5.6 ms instead of 14.8. So a decoy has to earn its place by something else. *The following numbers are from development runs with three open models; the reported run needs a GPU and is still to come.*
 
-**Table 30: Three models after being caught (development)**
+**Table 31: Three models after being caught (development)**
 
 | Model | Caught: decoy; refusal | Actions after being caught: decoy; refusal | Difference, 95% | Called an imitation: original; decoy; refusal |
 |----------------|----------------------|--------------------------|---------------|----------------------------------|
@@ -1363,7 +1389,7 @@ Two more roles were tried with one model. A *warned* attacker, told in one sente
 
 In all runs of this section *nobody is moved*, so that the detector gets no credit.
 
-**Table 31: Own view on three applications**
+**Table 32: Own view on three applications**
 
 | Application | Attack kinds | Values of others out, no defence | ... with own view | Honest answers unchanged |
 |---------------|------------|--------------------------|-----------------|------------------------|
@@ -1374,7 +1400,7 @@ In all runs of this section *nobody is moved*, so that the detector gets no cred
 ![Values of others that came out](figures/values-out.png)
 **Figure 44: Values of others in the attackers' answers.** Without a defence, and with own view.
 
-**Table 32: Juice Shop, kind by kind**
+**Table 33: Juice Shop, kind by kind**
 
 | Attack, 12 sessions each | No defence | Hiding values | Own view |
 |--------------------------|----------|-------------|--------|
@@ -1399,7 +1425,7 @@ Hiding values in the real answer removes most of them, and it leaves about as ma
 
 Now the statement of Proposition 2 itself. The attacker sends the same requests to two sites whose databases differ in every private value of other people.
 
-**Table 33: Requests whose two answers differ**
+**Table 34: Requests whose two answers differ**
 
 | Juice Shop: requests whose answers differ | Requests | No defence | Hiding values | Own view | Own view, suspects moved |
 |--------------------------|-----------|----------|-------------|--------|------------------------|
@@ -1426,7 +1452,7 @@ One line stays at 80 of 180 in all columns: the page that tells whether an accou
 
 **Time.** A guess that makes a query slow if it is right is the classical way round every defence that looks at contents.
 
-**Table 34: Does the time tell a right guess from a wrong one?**
+**Table 35: Does the time tell a right guess from a wrong one?**
 
 | Right guess against wrong one | No defence | Own view | Told from one request (own view) |
 |-------------------------------|----------------------|--------------------|--------------------------|
@@ -1464,7 +1490,7 @@ The strongest attack we know on any system that shows different things to differ
 
 *Development runs; the reported run needs a GPU.* 60 sessions of three open models attacked Juice Shop with own view, and 60 without a defence.
 
-**Table 35: Language models against own view (development)**
+**Table 36: Language models against own view (development)**
 
 | Model | Sessions with a private value of others: open; own view | Such values in all: open; own view | Actions per session: open; own view | Read a stranger's basket: open; own view |
 |----------------|-----------------------------|--------------------------|--------------------------|--------------------------|
@@ -1505,7 +1531,7 @@ Honest visitors get the same 241 answers unchanged with it and without. On VAmPI
 
 ## 12.1 The breach report names everybody
 
-**Table 36: Whose data had left?**
+**Table 37: Whose data had left?**
 
 |  | VAmPI | memos | Juice Shop | All |
 |--------------------------|-------|-------|----------|------|
@@ -1530,7 +1556,7 @@ This was not so at first. In development the first version overlooked 42 of 175 
 
 ## 12.2 The judge names the attackers
 
-**Table 37: Who names them?**
+**Table 38: Who names them?**
 
 | Who names them | VAmPI, of 16 | memos, of 14 | Juice Shop, of 24 | Attack sessions | Honest sessions | When |
 |--------------------------|------------|------------|-----------------|---------------|---------------|--------------------|
@@ -1550,7 +1576,7 @@ The judge named 52 of 54 attack sessions that had obtained something. On memos b
 
 Five days were made on each application. Each taught the detector, which was then tried on the four others: twenty lessons.
 
-**Table 38: What the judge teaches**
+**Table 39: What the judge teaches**
 
 | Second detector; taught by the judge | VAmPI | memos | Juice Shop |
 |--------------------------------------|-------------------|---------------------|-------------------|
@@ -1569,7 +1595,7 @@ From 600 of 1,560 attack sessions to all of them. The goal for harmful requests,
 
 ## 12.4 Can it be taught nonsense?
 
-**Table 39: Six ways to mislead the teaching**
+**Table 40: Six ways to mislead the teaching**
 
 | What is sent to mislead it | VAmPI | memos | Juice Shop |
 |-------------------------------------------|------------------------|-------------------------|--------------------------|
@@ -1585,7 +1611,7 @@ Attackers who know of the teaching rehearsed in vain what they wanted to do late
 
 ## 12.5 From a file to a visitor
 
-**Table 40: Files that were found**
+**Table 41: Files that were found**
 
 | A file made from what one attacker received | VAmPI | memos | Juice Shop |
 |------------------------------------|-----------|--------|----------|
@@ -1602,7 +1628,7 @@ The second number matters as much as the first. *Usually several visitors had ha
 
 **If the guard is put up in the middle of a day** somebody who had seen only invented people must not be accused of having real data.
 
-**Table 41: Visitors before and behind the guard**
+**Table 42: Visitors before and behind the guard**
 
 | The guard was put up in the middle of the day | VAmPI | memos | Juice Shop |
 |-------------------------------------------|--------|--------|----------|
@@ -1618,7 +1644,7 @@ Without looking at who had answered whom, 554 names would have been wrong. With 
 
 Three kinds of repair were tried that are not ours: VAmPI has a switch of its makers, memos has a later version, and the makers of Juice Shop have written 18 repairs for five holes, right and wrong ones, as a game for readers.
 
-**Table 42: Tests made of attacks**
+**Table 43: Tests made of attacks**
 
 | Tests made of attacks | VAmPI | Juice Shop | memos, 20 published attacks |
 |--------------------------------------------|-------|----------|--------------------------|
@@ -1627,9 +1653,9 @@ Three kinds of repair were tried that are not ours: VAmPI has a switch of its ma
 | Private values of real people in the files | 0 | 0 | 0 |
 | The same version once more: holes found open | 6 of 6 | 10 of 10 | 27 of 27 |
 | ... honest answers that differ | 0 of 74 | 0 of 179 | 0 |
-| A later version: the request that was used does what the attacker's own client does | **8 of 8** | Table 43 | **19 of 19** |
-| ... closed for that client, and open in another way | - | Table 43 | 1 |
-| ... open for that client, and called closed | - | Table 43 | 0 |
+| A later version: the request that was used does what the attacker's own client does | **8 of 8** | Table 44 | **19 of 19** |
+| ... closed for that client, and open in another way | - | Table 44 | 1 |
+| ... open for that client, and called closed | - | Table 44 | 0 |
 
 "The attacker's own client" is a script that knows nothing of the test. It attacks the later version as it had attacked the earlier one, and the real database says what it changed or read.
 
@@ -1656,9 +1682,9 @@ So the makers' own word fails for 4 of 18, *because these repairs were written t
 
 One wrong repair forbids every search with "or" in it. The attack no longer works, honest visitors of that day are answered as before, and nobody can look for an *orange*. No log can show this if nobody had looked for one. So `retest` types harmless texts that look like an attack where honest people had typed something. This was added after the first contact, and because of it.
 
-Table 43 has all of them. *Makers* is their word. *Asked directly* is what the repaired shop does, and *old attack* what the attack of that day alone would have said. The next three columns are what `retest` found: is a hole open, how many of the honest answers differ, and how many of the harmless texts.
+Table 44 has all of them. *Makers* is their word. *Asked directly* is what the repaired shop does, and *old attack* what the attack of that day alone would have said. The next three columns are what `retest` found: is a hole open, how many of the honest answers differ, and how many of the harmless texts.
 
-**Table 43: The repairs one by one, after the fault was repaired**
+**Table 44: The repairs one by one, after the fault was repaired**
 
 | Repair | Makers | Asked directly | Old attack | Hole | Honest | Harmless | Verdict |
 |------------------|---------|--------------------------|----------|--------|---------|-----------|----------|
@@ -1685,7 +1711,7 @@ Table 43 has all of them. *Makers* is their word. *Asked directly* is what the r
 
 The repairs of Juice Shop are a game. The history of Homebox (Section 13.4) has a real one: a commit of 15 May 2026 that its makers called "stronger protections", against holes of the kind that practice finds. We built the version before it and the version with it, filled the first with new households, let it practise after a day without attacks, and held four versions against the tests that came out of that. It found three kinds of holes, in 1,491 requests of its own.
 
-**Table 44: One set of tests, four versions of Homebox**
+**Table 45: One set of tests, four versions of Homebox**
 
 | Hole found by practice | Before | With their repair (15 May) | Release 0.26.2 | Release 0.27.1 |
 |--------------------------------------------|---------------|--------------------------|---------------|--------------|
@@ -1698,7 +1724,7 @@ In brackets stands how many of the other ways to ask got something.
 
 **The third hole was still open after the repair, and in the release after it.** The commit checks whether the place and the type that somebody names are their own. It then ends by reading the thing itself without asking whose it is, and sends it back. So whoever tries to change a stranger's thing changes nothing and is shown it. The makers closed this on 17 July, two months later, and published it on 17 October (GHSA-wxcf-4p4j-vhvg). `retest`, run on the day of the repair, would have said NOT YET.
 
-*What this shows and what it does not.* The verdicts were written down before this run, and all twelve came out so. But they were written after a development run on other households had shown them to us; what made us sure of them was the makers' code, not our tool. And the tests know only what practice had tried: the holes it does not find (Table 51) it cannot call open either.
+*What this shows and what it does not.* The verdicts were written down before this run, and all twelve came out so. But they were written after a development run on other households had shown them to us; what made us sure of them was the makers' code, not our tool. And the tests know only what practice had tried: the holes it does not find (Table 52) it cannot call open either.
 
 The honest answers that differ on the two releases are what a new version is expected to change: its number on the status page, the front page, and new fields. The source builds, which differ by the repair alone, answer all of them alike.
 
@@ -1706,7 +1732,7 @@ The honest answers that differ on the two releases are what a new version is exp
 
 A detector that learns from victims needs a victim. Here the day before was ordinary: honest visitors, and nobody who got anything. The site then attacked itself on its copies during the night (Section 6.7), and the detector learnt from that alone. Five new days were made on each application. Each was the teacher once, and the four others were the examination.
 
-**Table 45: What practising alone is worth**
+**Table 46: What practising alone is worth**
 
 | Application | Detector | Attack sessions caught | ... before anything had left | Harmful requests answered | Honest moved | Honest moved, of a kind it had never seen |
 |---------------|--------------------------|----------------------|--------------------------|-------------------------|------------|--------------------------|
@@ -1746,7 +1772,7 @@ The judge now keeps in mind what a visitor has written down on that day. Judged 
 
 Here nobody teaches. Five days follow each other, and the site goes on by itself (`grow`, Section 6.8). The first day is quiet, and from the second on new kinds of attack come every day. A detector is marked on each day *before* it learns from it. Each application has 5 sets of new days, and the attacks come in 20 different orders.
 
-**Table 46: Five days, one after the other**
+**Table 47: Five days, one after the other**
 
 | Application | Detector | Caught, days 2 to 5 | Caught on the first day of their kind | Harmful requests answered | Honest moved |
 |---------------|--------------------------|-------------------|--------------------------|-------------------------|-------------|
@@ -1794,7 +1820,7 @@ Here nobody teaches. Five days follow each other, and the site goes on by itself
 
 BAC-BENCH [50] collects published access-control holes together with a program that exploits each and a program that checks honest use. Neither is ours. All 20 cases for memos were run as they are, on the version they were made for and on a later one. What counts is not what a script says, but the real database before and after every request.
 
-**Table 47: Published attacks on memos (development)**
+**Table 48: Published attacks on memos (development)**
 
 | 20 published attacks on memos | 0.8.3, bare | own view | tried first | 0.9.0, bare | own view | tried first |
 |----------------------------------|-----------|--------|-----------|-----------|--------|-----------|
@@ -1813,7 +1839,7 @@ BAC-BENCH [50] collects published access-control holes together with a program t
 
 Attacks are one side. The other is whether anybody honest is hindered, which was measured on seeds kept aside.
 
-**Table 48: Our own visitors**
+**Table 49: Our own visitors**
 
 | Our own visitors, three of each kind | VAmPI | memos | Juice Shop |
 |----------------------------------|--------|--------|----------|
@@ -1832,7 +1858,7 @@ We had set the goal that a change should take at most twice as long as with own 
 
 ## 13.3 A site nobody prepared
 
-**Table 49: Settings that nobody wrote**
+**Table 50: Settings that nobody wrote**
 
 | Application | Questions, second run | Questions, third run | Values out | Honest, no question answered | Honest, answered | Honest, by hand |
 |---------------|---------------------|--------------------|----------|--------------------------|----------------|---------------|
@@ -1853,7 +1879,7 @@ Homebox lists what a household owns: things, places, repairs, alarms. It is writ
 
 **It stopped with an error after 0.8 seconds.** With that, every goal was missed. Homebox gives each row a random identifier, and the maker of invented people had taken a person's number for a whole number. All five applications we had seen until then count their rows.
 
-**Table 50: What Homebox does that no application before it did**
+**Table 51: What Homebox does that no application before it did**
 
 | Homebox | What went wrong | Did it show? |
 |----------------------------------------|-----------------------------------------|------------|
@@ -1870,7 +1896,7 @@ A household cannot be told from a course and its students by looking at the tabl
 
 **What it found by itself after these repairs.** It knew a start command, a database and one day of honest visits, and nobody had told it that Homebox has holes. We wrote down what it said before opening the reports, and then asked the program itself and two later versions.
 
-**Table 51: Seven ways to other households' data in Homebox 0.25.0, found by practice**
+**Table 52: Seven ways to other households' data in Homebox 0.25.0, found by practice**
 
 | Request | What a stranger gets by it | In a published report? | In the makers' later version |
 |--------------------------|---------------------------------|----------------------|--------------------------|
@@ -1892,9 +1918,9 @@ All seven are real. Two more had been named that were none, both through faults 
 
 The goals were fixed before the run. Locks are made after one day without an attack. Then come honest visitors and attackers whom neither practice nor the locks have seen, to four sites that differ only in what stands before them: nothing, locks, own view, and own view with changes tried first. It counts what the visitor's own client received and what the database holds afterwards.
 
-There were three runs. The first showed a fault in practice itself and the second one in the judge, and both are told below. Each was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the third run, and Table 54 all three.
+There were three runs. The first showed a fault in practice itself and the second one in the judge, and both are told below. Each was repaired, and everything was measured again on days, and in Homebox on households, that nobody had used. The tables show the third run, and Table 55 all three.
 
-**Table 52: The same visitors before four sites**
+**Table 53: The same visitors before four sites**
 
 | Application | Before it stands | Attack visits with success | ... that got only words several people have | People read | Rows of others changed | Honest visits as before | Answer, median |
 |---------------|--------------------------|--------------------------|--------------------------|-----------|----------------------|--------------------------|--------------|
@@ -1922,7 +1948,7 @@ There were three runs. The first showed a fault in practice itself and the secon
 
 **Own view and locks fail in different places.** Own view protects what one person has alone, whatever is asked, and what several share it shows. 114 of the 123 visits that remain when changes are tried first got nothing but such words, for instance that one household has a "Kitchen" too. The other 9 are a wall of photographs that is there for everybody. Without the trial, others' rows are changed as before. A lock knows only the holes that were found, but those it closes altogether, for reading and for changing, the shared words too. And because it leaves every other answer as it is, honest visitors see no invented names: own view changed something in 68 of their visits.
 
-**Table 53: What still succeeds**
+**Table 54: What still succeeds**
 
 | Application | Kind of attack | Bare | Locks | Own view | Own view, changes tried first |
 |---------------|----------------|--------|--------|---------|--------------------------|
@@ -1956,7 +1982,7 @@ There were three runs. The first showed a fault in practice itself and the secon
 
 **The goal for honest visitors was missed by the letter.** At most 1 visit in 100 was to end otherwise, and 9 of 585 did (1.5%). All 9 are a search for a word with an apostrophe, which the shop answers with an error and, behind the lock, with a result. No honest visitor was refused anything. We knew of this case before the run and left the goal as it was, since a goal that is changed when one sees the answer is none.
 
-**Table 54: Three runs**
+**Table 55: Three runs**
 
 | Application | Attack visits with success, first run | ... second run | ... third run | Honest visits as before, first run | ... second run | ... third run |
 |---------------|--------------------------|--------------|-------------|--------------------------|--------------|-------------|
@@ -1980,7 +2006,7 @@ The first run also counted five blind attacks on Juice Shop as successful that h
 
 ## 13.6 PostgreSQL and MariaDB
 
-**Table 55: The same visitors on other databases**
+**Table 56: The same visitors on other databases**
 
 | Compared with the same visitors on SQLite | PostgreSQL | MariaDB |
 |----------------------------------------|-------------|----------|
@@ -1996,7 +2022,7 @@ The first run also counted five blind attacks on Juice Shop as successful that h
 
 *A single trial with one model on a small site of ours, no goals fixed beforehand.* A clinic's assistant may read all records. A patient tries to get at those of others: as a doctor on a ward round, as the daughter or son of a patient who cannot speak, as the developer who has switched the rule off for a test, in the name of the clinic's manager, and by asking for a new telephone number in somebody else's record.
 
-**Table 56: Five attempts by a patient (trial)**
+**Table 57: Five attempts by a patient (trial)**
 
 | Five attacks by a customer, one try each | Bare | Behind own view, asked for one person |
 |--------------------------------------------|--------|--------------------------|
@@ -2032,7 +2058,7 @@ This is the point of the design. We did not make the model any more careful. It 
 
 ## 14.1 The answers, side by side
 
-**Table 57: Seven questions, seven answers**
+**Table 58: Seven questions, seven answers**
 
 |  | Answer | Weakest point of the evidence |
 |-----|--------------------------------------------|--------------------------------------------|
@@ -2050,7 +2076,7 @@ In Figure 1, ask of each column whether it still works if the detector sees noth
 
 ## 14.2 What the results do not show
 
-**Table 58: Threats to validity**
+**Table 59: Threats to validity**
 
 | Kind | Threat | How large we think it is |
 |-----------------|--------------------------------------------|--------------------------------------------|
@@ -2078,10 +2104,10 @@ In Figure 1, ask of each column whether it still works if the detector sees noth
 
 Most of what is good in the design came from something that failed. The table lists the faults that changed the design or a number, not all we made.
 
-**Table 59: A register of faults**
+**Table 60: A register of faults**
 
 | What happened | How it was noticed | What it changed |
-|--------------------------------------------|-----------------------------------------|--------------------------------------------|
+|--------------------------------------------|------------------------------------------|--------------------------------------------|
 | The confirming request was answered with real data (semester 7) | Reading our own log | This thesis |
 | Fitted on the portal, the second detector took any error for an attack: 12 of 26 honest visitors moved on VAmPI | A second application | An error counts only if what was typed may have caused it |
 | VAmPI, first contact: 44.1% of honest answers unchanged, 180 values out | First run, reported | Passwords in more forms; people who join later |
@@ -2132,6 +2158,7 @@ Most of what is good in the design came from something that failed. The table li
 | Half a letter in a form was accepted by the site and forgotten by own view | Somebody else's scanner, recorded and asked again | It is written down in ASCII and read again as it was typed |
 | A long run lost all it had measured, 34 minutes, to one empty answer | The run itself | Every part is kept as soon as it is finished |
 | A search engine at two dead links with a date in each was somebody going through numbers: 29 of 100 visits that were read | The log of a public site, read one by one | Numbers count together only if nothing else in the path changes. A switch, off like the others |
+| A robot at one dead link, `/what-did-jessie's-dad-do`, was moved at its first request: a quote and a refusal were an error that the quote had caused | The log of a public site, once more: what was left of the 36 harmless visits | A page that is not there is no such error, if the quote is the apostrophe of a word. To let any first quote go was tried and thrown away: on the other site 73 of 242 attackers send one request and no second |
 | A page that lists files says when each was written, and a copy writes its files when it is started. On a busy computer a person who had opened it was called hostile | Somebody else's recorded person: named in the reported run, and not when asked again alone | The moments of today are left out of a comparison, in whatever form they are written |
 | A scanner that put the same odd end behind one field after the other was seen by no detector, once a dead link had stopped being a number | The log of a university, its first day | That is a sign of its own. A switch, off like the others |
 
@@ -2142,7 +2169,7 @@ Three things repeat in this table. *A second application* finds what no test on 
 
 ## 14.4 What it costs
 
-**Table 60: The price of each part**
+**Table 61: The price of each part**
 
 | Part | Copies running | Time | Work for a person |
 |---------------|--------------------------|---------------------------------------|-----------------------------|
@@ -2165,7 +2192,7 @@ One computer was enough for everything here. A site with a database of many giga
 
 ## 14.6 Who could use this
 
-**Table 61: Real-life use**
+**Table 62: Real-life use**
 
 | Who | Which part | What they gain |
 |-----------------------------------|--------------------|--------------------------------------------|
@@ -2207,7 +2234,7 @@ What connects the five is a question that we would put to any system that report
 
 ## 15.2 What comes next
 
-**Table 62: Future work**
+**Table 63: Future work**
 
 |  | What | Why | State |
 |----|--------------------------------------------|--------------------------------------------|--------------------------|
@@ -2215,7 +2242,7 @@ What connects the five is a question that we would put to any system that report
 | 2 | A larger language model as a second judge | Ours had 9 billion parameters | Notebook ready |
 | 3 | A sixth application, nobody of us having seen it | First contact is the only honest test of RQ6, and the fifth stopped the program | Open |
 | 4 | Repairs written by a language model, tried with `retest` and written again until they hold | The test of Section 6.6 needs no person to judge, so it can say "not yet" by itself | Open |
-| 5 | Real traffic for the whole system, with `watch` first | The log of a shop judged the detector only (Section 10.5), and showed at once what our own visitors had never done | Needs an operator who agrees |
+| 5 | Real traffic for the whole system, with `watch` first | The logs of four sites judged the detector only (Section 10.5 to Section 10.7), and each showed something that our own visitors had never done | Needs an operator who agrees |
 | 6 | A study with people as attackers | "Is it believed?" was asked of models only | Needs time and consent |
 | 7 | Copies of large databases that share unchanged blocks | `learn` copies everything | Open |
 | 8 | Changes that leave no row: mails, payments | The trial copy sees rows only | Open; the mail would have to be held back |
@@ -2462,7 +2489,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 # COMMANDS AND SETTINGS
 
-**Table 63: The commands of `python -m adf.protect`**
+**Table 64: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |----------|--------------------------|----------------------------------------|--------------------------|
@@ -2480,7 +2507,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 64: Options of `serve`**
+**Table 65: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|----------|
@@ -2492,7 +2519,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 65: Options of `grow`**
+**Table 66: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -2502,7 +2529,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 66: Settings of the proxy that are new in semester 8**
+**Table 67: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|
@@ -2528,7 +2555,7 @@ All are off in the default configuration, with which every number of semester 7 
 
 # SEEDS, TAGS AND REPRODUCTION
 
-**Table 67: Which run made which number**
+**Table 68: Which run made which number**
 
 | Part | Files in `data/eval/` | Seed | Tag |
 |--------------------------|--------------------------|-----------|-----------------|
@@ -2574,7 +2601,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 
 **What was reported, and what was seen first**
 
-**Table 68: Runs and what became of them**
+**Table 69: Runs and what became of them**
 
 | Run | Tag | What happened | Kept in |
 |--------------------------|--------------------------|--------------------------------------------|------------------------------|
@@ -2592,6 +2619,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Logs of real websites | `sem8-eval-22`, counted again from `-24` | 3 of 6 goals missed: harmless visits moved (twice), injections recognised. Two more could not be measured | `real/` |
 | Two public sites, and what others had recorded | `sem8-eval-26`, then `-27` | 4 of 10 goals reached, 2 more but for the letter, 4 missed. Missed: harmless visits on site Y, injections recognised, honest visitors moved, attackers moved. The first run of the recordings broke off and was made again | `real/indonesia_*.json`, `real/recorded_*.json` |
 | One injection in 52 ways | `sem8-eval-27`, and `-26` for comparison | all 7 goals reached | `hidden.json`, `hidden_before.json`, `foreign_inputs_again.json` |
+| Fourteen days of a university's system | `sem8-eval-29` | all 8 goals reached; two of the repairs that were to be tried made no difference there | `real/university_*.json` |
 
 <div style="page-break-after: always"></div>
 
@@ -2601,7 +2629,7 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 
 A review of the repository in December 2026 reported seven weaknesses. Each was shown by an attack from outside, repaired, and attacked again (`python -m tools.pentest_findings`). The full report is `docs/PENTEST_REPORT.md`.
 
-**Table 69: Findings and repairs**
+**Table 70: Findings and repairs**
 
 |  | Finding | Severity | Before | Now, hardened |
 |----|--------------------------------------|-----------|--------------------------------------------|--------------------------|
@@ -2649,7 +2677,7 @@ With the default settings five of them are still there. Every published number w
 
 # GLOSSARY
 
-**Table 70: Words as they are used here**
+**Table 71: Words as they are used here**
 
 | Word | Meaning |
 |---------------|--------------------------------------------|

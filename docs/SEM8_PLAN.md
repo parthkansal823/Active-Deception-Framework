@@ -2389,7 +2389,9 @@ still be moved for nothing (1.0 to 4.5), against 13 before and a goal of 1. `wat
 
 **What the 6 have in common, and a fifth repair, `application.dead_apostrophes` (off).** Each is a dead link with a quote in it, and in 4 of them it is the apostrophe of a word: `/what-did-jessie's-dad-do-...`. The detector does not take that for SQL. But it counts an error when a quote has been typed and the request refused, and a page that is not there was such an error, so a robot was moved at
 its first request. Whatever stumbles over a quote says something else, 500 as a rule. So with this switch a 404 or 410 is no such error if every quote is an apostrophe inside a word. With it on top of `watchful` the detector is called `calm`. *A wider rule was tried first and thrown away:* to let the first address with any quote go would have freed the other 2 as well, and on site X 73 of 242 attackers,
-who send one request each.
+who send one request each. With the rule as it is now `calm` moves all 242 that `watchful` moves there.
+
+*Site Y with all seven (tag `sem8-eval-29`, an improvement and no evidence).* `calm` moves 1,813 visits, 76 fewer than `watchful`. All 76 were read: each is a dead link with an apostrophe in it, and none is an attack. Of the 100 visits read before, 2 of the 36 harmless ones are left and the same 55 attacks: 0.7 of 1,000 visits by this sample (0.2 to 2.5).
 
 **What `judge` named beyond that (looked at after the reported run).** *The person's request was a fault of ours.* `GET /ftp` shows a list of files to everybody, with the time of each, and every copy had written its files when it was started. It is repaired (`docs/DECISIONS.md`): on a busy computer 2 of 3 tries named it before and 0 of 3 since. *The scanner's two requests were none.* `GET /metrics` of the shop is a page for
 machines, open to everybody, and on it stands the sum of all customers' money (`wallet_balance_total`). That is private data of others, added up. Our own count of values had missed it, since no single value stands there, and so had we when we read the shop.
@@ -2428,6 +2430,24 @@ one scanner**: it came from 54 addresses, each for a few requests (375 in all), 
 **Before anything in it was read (2027-01-01).** The log begins on May 23 and not on May 1, so May 23 is the day for the reader. June is 46 GB and October 47 GB, far more than 50 million lines each, so seven days were drawn: **June 2, 8, 12, 13, 26, 27, 30** and **October 1, 9, 10, 13, 14, 21, 29**. They are unpacked block by block, since a whole month would take the better part of a day.
 
 Expected to be difficult: U1, if a page of the system was broken on one of these days. The file is treated as the other logs are: it stays in `data/real/`, users and addresses become a keyed hash whose key is thrown away, and nothing is quoted from which a person could be known.
+
+**Result (2027-01-01, tag `sem8-eval-29`, `data/eval/real/university_june.json`, `university_october.json`, `read_by_hand_university.json`).** Fourteen days, 66,161,473 lines, 766,155 visits. All 195 visits that `careful` moves were read, not only 100 by lot, and all 533 that only `watchful` moves.
+
+| | Goal | Result |
+|---|---|---|
+| U1 | at most 1 in 1,000 moved for nothing by `careful` | **reached**: 109 of 766,155, which is 0.14 (June 0.11, October 0.17). 86 of the 195 are attacks. Of the 109, 74 are search engines at pages that are gone, 34 are people, most of whom asked for two persons who are no longer there, and 1 is unclear |
+| U2 | none | `first` 1,542, `second` 641, `repaired` and `wider` 327, `patient` 193, `all` and `careful` 195, `watchful` and `calm` 728 |
+| U3 | known injections, `careful` at least 99 of 100 | **reached**: 14,197 of 14,197 (`first` 7,151) |
+| U4 | six numbers gone through, `careful` at least 95 of 100 | **reached**: 14,197 of 14,197 |
+| U5 | at least 999 of 1,000 lines readable | **reached**: all but 519 |
+| U6 | of those only `watchful` moves, at least 9 of 10 attacks; for nothing at most 1 in 10,000 visits | **reached**: 533 of 533, none for nothing. *But* 528 have the end `'A=0`, and nearly all are one scanner with one browser, from 314 addresses in June and 556 in October. It is the one the switch was made from, on other days |
+| U7 | the same odd end put behind three fields: `watchful` at least 95 of 100 | **reached**: 14,197 of 14,197 |
+| U8 | `calm`: as U1, U3, U4, U7, and nobody who got an answer let go | **reached**, and it says little: `calm` and `watchful` move the same visits. There was no dead link with an apostrophe in it in these days |
+
+- **Which repairs this log speaks for.** It led to `same_tail` only, so it is fresh for the others. `dead_links` spares 314 visits: in 213 of them the server had had no answer (502, 503, 504), and **53 were enrolling for an exam at that moment**. `answered_numbers` spares 134 more. `same_address`, `every_field` and `dead_apostrophes` changed nothing here, since this system has its numbers in the query. The log says that they do no harm, and not that they help.
+- **What was expected to be difficult did happen** (a broken page on one of the days), and the first repair, made from a shop, had met it.
+- **Missed.** Anybody can see an injection in 38 visits, and 4 are not moved. The publishers replaced digits, and with them the `0x` of a number and the `%28` of a bracket. Written as they must have been sent, all four are recognised. Of 664 visits that look for files 2 are moved.
+- **What it does not say.** Who read the visits is the AI model that wrote the program. Attacks that neither a detector nor our list of signs noticed are not counted anywhere. A log has no answers in it, so nothing here is about containment, own view, the judge or the locks.
 
 **People in these logs** are treated as those of the shop: addresses become a keyed hash whose key is thrown away, only counts leave `data/real/`, and nothing is quoted from which somebody, or the two public bodies, could be known. The recorded attacks are data and are run against our own copies only.
 
