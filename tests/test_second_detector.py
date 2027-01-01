@@ -8,14 +8,16 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+import adf.config
 from adf.features import ALL_FEATURES, MALICE_FEATURES
 from adf.features.second import SecondExtractor, typed_values
 from adf.meter import DualMeter
 from adf.config import costs
 from adf.meter.sql_shape import breaks, injects
-from adf.proxy.dialect import Dialect
-from adf.proxy.proxy import METERS
+from adf.proxy.dialect import SWITCHES, Dialect
+from adf.proxy.proxy import METERS, create_app
 from adf.schema import Record
 from tools import train_second
 from tools.attack_traffic import SQLI_PAYLOADS
@@ -308,3 +310,24 @@ def test_nobody_can_fill_the_memory_or_the_time_with_ends():
     for i in range(8):
         measure.observe(dialect.for_meter(_record("/x", query_params={f"n{j}": ["v'" + "'" * (i * 40 + j % 30) + "(" * (j % 7)] for j in range(400)})))
     assert time.perf_counter() - began < 15 and len(measure._ends._seen) <= 60
+
+
+def test_one_name_turns_on_the_detector_with_all_its_switches(tmp_path, monkeypatch):
+    """Nobody should have to know six switches. Each can still be turned on alone, beside any of the names."""
+    def dialect(meter="first", **more):
+        for k in SWITCHES["watchful"]:
+            monkeypatch.setenv(f"ADF_APPLICATION__{k.upper()}", more.get(k, "false"))
+        for k, v in {"ADF_APPLICATION__METER": meter, "ADF_LOGGING__LOG_DIR": str(tmp_path), "ADF_MODE": "b4_full"}.items():
+            monkeypatch.setenv(k, v)
+        monkeypatch.setattr(adf.config, "_SYSTEM", None)
+        with TestClient(app := create_app()):
+            assert app.state.proxy.meter is not None
+            return app.state.proxy.dialect
+    on = lambda d: {s for s in SWITCHES["watchful"] if getattr(d, s)}
+    assert [len(x) for x in SWITCHES.values()] == list(range(7))
+    assert not dialect().second and on(dialect()) == set()
+    for name, switches in SWITCHES.items():
+        assert dialect(name).second and on(dialect(name)) == set(switches)
+    assert on(dialect("second", same_tail="true")) == {"same_tail"} and on(dialect("repaired", same_tail="true")) == {"dead_links", "same_tail"}
+    with pytest.raises(ValueError, match="watchful"):
+        dialect("watchfull")

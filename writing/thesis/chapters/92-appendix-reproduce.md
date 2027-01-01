@@ -41,3 +41,5 @@ python -m tools.build_thesis                # this document: Markdown, PDF and W
 | Homebox, never seen before | `sem8-eval-17`, then `-19`, `-21` | stopped with an error at first contact; then the trial, and its makers' own repair | `homebox.json`, `homebox_repairs.json` |
 | Locks | `sem8-eval-18`, then `-19`, `-21` | three runs, all kept; one goal missed by the letter in each | `guarded_*.json`, `guarded_first/`, `guarded_second/` |
 | Logs of real websites | `sem8-eval-22`, counted again from `-24` | 3 of 6 goals missed: harmless visits moved (twice), injections recognised. Two more could not be measured | `real/` |
+| Two public sites, and what others had recorded | `sem8-eval-26`, then `-27` | 4 of 10 goals reached, 2 more but for the letter, 4 missed. Missed: harmless visits on site Y, injections recognised, honest visitors moved, attackers moved. The first run of the recordings broke off and was made again | `real/indonesia_*.json`, `real/recorded_*.json` |
+| One injection in 52 ways | `sem8-eval-27`, and `-26` for comparison | all 7 goals reached | `hidden.json`, `hidden_before.json`, `foreign_inputs_again.json` |

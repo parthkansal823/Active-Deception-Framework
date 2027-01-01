@@ -53,7 +53,7 @@ from adf.features.second import typed_values
 from adf.meter.meter import DualMeter
 from adf.meter.sql_shape import injects
 from adf.protect.teach import SECOND, limit
-from adf.proxy.dialect import Dialect
+from adf.proxy.dialect import SWITCHES, Dialect
 from adf.schema import Record
 
 #: address, time, request, status, size, page before, browser. nginx writes a quote inside a field as \x22
@@ -72,7 +72,7 @@ SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `all` has application.sql_anywhere on top of `patient`, which site X of the two in Indonesia led to
 #: `careful` has application.same_address on top of `all`, which site Y led to
 #: `watchful` has application.same_tail on top of `careful`, which the first day of the university's log led to
-METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "all": SECOND, "careful": SECOND, "watchful": SECOND, "first": "data/models/meter.json"}
+METERS = dict.fromkeys(SWITCHES, SECOND) | {"first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
@@ -131,12 +131,7 @@ class Listening:
 
     def __init__(self) -> None:
         self.meters = {k: DualMeter.load(at).malice for k, at in METERS.items()}
-        self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True),
-                         "wider": Dialect(names=True, second=True, dead_links=True, every_field=True),
-                         "patient": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True),
-                         "all": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True),
-                         "careful": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True, same_address=True),
-                         "watchful": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True, same_address=True, same_tail=True), "first": Dialect(names=True, within=True)}
+        self.dialects = {name: Dialect(names=True, second=True, **dict.fromkeys(switches, True)) for name, switches in SWITCHES.items()} | {"first": Dialect(names=True, within=True)}
         self.limit = limit()
 
     def hear(self, v: Visit, r: Record) -> None:

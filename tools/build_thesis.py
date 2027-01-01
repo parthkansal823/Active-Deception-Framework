@@ -554,7 +554,7 @@ def table_seeds() -> Rows:
     for part, name, tag in (("Containment, portal", "containment/summary", "sem8-eval-3"), ("Containment, second detector", "containment_second/summary", "sem8-eval-3"), ("Containment, Juice Shop", "twin_juiceshop", "sem8-eval-3"), ("O'Brien on the portal", "apostrophe_portal", "sem8-eval-3"),
                             ("Own view, Juice Shop", "own_view_nobody_moved", "sem8-eval-3"), ("Hiding values", "redaction", "sem8-eval-3"), ("Two worlds, Juice Shop", "two_worlds", "sem8-eval-3"), ("Two worlds, VAmPI", "two_worlds_vampi", "sem8-eval-4"), ("Own view, memos", "own_view_memos", "sem8-eval-3"),
                             ("Breach report", "breach_vampi", "sem8-eval-5"), ("Judge", "judge_vampi", "sem8-eval-5"), ("PostgreSQL", "postgres_view", "sem8-eval-7"), ("Teaching misled", "poison_vampi", "sem8-eval-8, -9"), ("MariaDB", "mariadb", "sem8-eval-8"), ("A file is found", "trace_vampi", "sem8-eval-10"),
-                            ("Values people share", "mix_clinic", "sem8-eval-11"), ("The guard in the middle of the day", "trace_guard_vampi", "sem8-eval-12"), ("Changes tried first", "trial_vampi", "sem8-eval-13"), ("Attacks as tests", "retest_vampi", "sem8-eval-16")):
+                            ("Values people share", "mix_clinic", "sem8-eval-11"), ("The guard in the middle of the day", "trace_guard_vampi", "sem8-eval-12"), ("Changes tried first", "trial_vampi", "sem8-eval-13"), ("Attacks as tests", "retest_vampi", "sem8-eval-16"), ("One injection in 52 ways", "hidden", "sem8-eval-27")):
         d = read(name)
         seed = d.get("seed_base", d.get("seed", d.get("seeds")))
         rows.append([part, f"`{name}.json`", f"{seed if not isinstance(seed, list) else seed[0]:,}", f"`{tag}`"])

@@ -34,6 +34,12 @@ from adf.schema import Record
 _SECRET = re.compile(r"pass|pwd", re.I)
 
 
+#: The second detector with its switches turned on one after the other, in the order in which real logs led to them. `application.meter` takes each of these names as well as `second`.
+SWITCHES: dict[str, tuple[str, ...]] = {"second": ()}
+for _name, _switch in (("repaired", "dead_links"), ("wider", "every_field"), ("patient", "answered_numbers"), ("all", "sql_anywhere"), ("careful", "same_address"), ("watchful", "same_tail")):
+    SWITCHES[_name] = (*list(SWITCHES.values())[-1], _switch)
+
+
 @dataclass(frozen=True)
 class Dialect:
     login_path: str = ""

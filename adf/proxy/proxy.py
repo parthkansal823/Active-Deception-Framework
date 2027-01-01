@@ -64,7 +64,7 @@ from adf.proxy import bystander, etag, letters, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.clock import Clock
 from adf.proxy.containment import divert_is_certain
-from adf.proxy.dialect import Dialect
+from adf.proxy.dialect import SWITCHES, Dialect
 from adf.proxy.ownview import OwnView
 from adf.proxy.remember import CaughtStore
 from adf.proxy.session import SessionRegistry
@@ -305,16 +305,15 @@ class Proxy:
         self.block = self._containment("block")
         if self.block:
             self.live_decoy = self._replay_enabled = False
+        which = self.cfg.get("application.meter", "first")
         self.dialect = Dialect(str(self.cfg.get("application.login_path", "") or ""),
                                str(self.cfg.get("application.username_field", "username")),
                                str(self.cfg.get("application.object_path", "") or ""),
                                bool(self.cfg.get("application.names_with_apostrophe", False)),
                                bool(self.cfg.get("application.within_fitted", False)),
-                               self.cfg.get("application.meter", "first") in ("second", "taught"),
-                               Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None,
-                               dead_links=bool(self.cfg.get("application.dead_links", False)), every_field=bool(self.cfg.get("application.every_field", False)),
-                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)), sql_anywhere=bool(self.cfg.get("application.sql_anywhere", False)),
-                               same_address=bool(self.cfg.get("application.same_address", False)), same_tail=bool(self.cfg.get("application.same_tail", False)))
+                               which in SWITCHES or which == "taught",
+                               Taught.load(self.cfg.get("application.taught", "")) if which == "taught" else None,
+                               **{switch: switch in SWITCHES.get(which, ()) or bool(self.cfg.get(f"application.{switch}", False)) for switch in SWITCHES["watchful"]})
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0
@@ -1473,7 +1472,7 @@ def create_app(proxy: Proxy | None = None) -> FastAPI:
             policy = None
             which = system().get("application.meter", "first")
             # the third is made for one site, by `python -m adf.protect teach`
-            meters = METERS | {"taught": str(system().get("application.taught", "") or "application.taught is not set")}
+            meters = METERS | dict.fromkeys(SWITCHES, METERS["second"]) | {"taught": str(system().get("application.taught", "") or "application.taught is not set")}
             if which not in meters:
                 raise ValueError(f"application.meter is {which!r}; it can be {' or '.join(meters)}")
             model_path = Path(meters[which])

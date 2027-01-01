@@ -221,6 +221,21 @@ The first detector is that of semester 7 and stays the default. Two rules restat
 
 The second detector asks a parser instead of a list of words. It pastes the input into a few typical places (`= '...'`, `LIKE '%...%'`, inside brackets, as a number) and lets a real SQL parser read the statement without running it. An input is dangerous if it leaves the quotes it is pasted into *and what comes out is still SQL*. `O'Brien` leaves the quotes and is no SQL. `x' OR '1'='1` is. Letters of filler change nothing about it. And no sign of an attack may ever speak for the visitor: every weight is at least 0.
 
+**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed six things that none of them had ever done (Section 10.5 to Section 10.7). Each became a switch of its own, and a switch is never judged by the log that led to it.
+
+**Table 9: Six switches, and where each comes from**
+
+| Switch | What it changes | What led to it |
+|----------------|--------------------------------------------|-------------------------------------------|
+| `dead_links` | One refused request is one try at a number, however many numbers its address has | A shop: a product that was gone, with two numbers in its address |
+| `every_field` | The names of fields are looked at, and the log-in form but for the password | What a rule set had stopped on a real server |
+| `answered_numbers` | A number that this visitor has been answered with before is no try at one | An honest visitor recorded by others, who wanted a sixth juice |
+| `sql_anywhere` | SQL is known where a name belongs (`?sort=name AND (SELECT ...)`), not only a value | A public site |
+| `same_address` | Numbers count together only if nothing else in the path changes | Another public site, full of dead links with dates in them |
+| `same_tail` | The same odd end behind one field after the other is an attack, though it is no SQL and nothing was refused | A scanner at a university |
+
+Nobody has to know six switches: `application.meter: watchful` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five and *watchful* with all.
+
 **What this chapter has shown.** Two rules close the gap of the deciding request. The harder work is around them: a visitor who is signed in, a token that was won, a decoy that is made slow, and the time of an answer.
 
 ---
@@ -245,9 +260,9 @@ The *pairs* of a visitor are found by the references between the tables: every r
 
 ### 5.3 Why not simply hide foreign values?
 
-It is the obvious alternative, and FlowWatcher [24] does it: let the real application answer, and black out what belongs to others. Table 9 says why we do not, and Chapter 11 measures it.
+It is the obvious alternative, and FlowWatcher [24] does it: let the real application answer, and black out what belongs to others. Table 10 says why we do not, and Chapter 11 measures it.
 
-**Table 9: Two directions**
+**Table 10: Two directions**
 
 |  | Hide what is foreign | Own view |
 |--------------------------|--------------------|--------------------------|
@@ -290,7 +305,7 @@ Own view must know which pages are public, which addresses change something, how
 
 It compares what is shown to nobody, to one person and to another. What both see and no secret is, is *public*. What only those see who stand together in a table is *shared*. What it cannot decide becomes a question with the answers yes and no, and until the operator says yes, it is hidden. Then it attacks its own result: does anything of others come out, is anything of one's own missing? `serve` refuses to start if that trial was not passed.
 
-**Table 10: Rules of the program**
+**Table 11: Rules of the program**
 
 | Rule | Why |
 |--------------------------------------------|---------------------------|
@@ -342,7 +357,7 @@ The judge turns the question round. All sessions of a log are repeated together 
 ![Flowchart of the judge](../writing/thesis/figures/dia-judge.png)
 **Figure 19: The judge.** An attack is defined by what it obtains. For somebody who signed in, only the copies count in which their own data is unchanged: for every other person there is one among these in which that person's data is changed, since no half contains another.
 
-**Table 11: Difficulties of repeating a day, and what is done about them**
+**Table 12: Difficulties of repeating a day, and what is done about them**
 
 | Difficulty | Answer |
 |--------------------------------------------|--------------------------------------------|
@@ -391,7 +406,7 @@ The log can do better, because the judge knows which request obtained what belon
 
 **4. With honest visitors beside them.** What honest visitors asked that day is asked again. Otherwise the best repair would be to switch the page off.
 
-**Table 12: What `retest` can say of a hole**
+**Table 13: What `retest` can say of a hole**
 
 | Word | Meaning |
 |----------|--------------------------------------------|
@@ -412,7 +427,7 @@ What Section 6.4 teaches has a price: somebody must have been the first victim. 
 
 The judge does not need an attacker, though. It needs requests, and says of each what it got. So `practise` makes the requests itself. It takes an ordinary day on which perhaps nobody did anything wrong, takes one honest request of each kind, lets an invented person ask it on a copy, and then asks for what somebody would want who wants more than their own:
 
-**Table 13: How the site is attacked on its copy**
+**Table 14: How the site is attacked on its copy**
 
 | What an honest visitor asked | What is asked instead |
 |--------------------------|--------------------------------------------|
@@ -466,7 +481,7 @@ What practice finds says more than "this visitor is bad". It says *which place o
 
 Some holes have nothing to do with an owner. They get simpler locks, and only if the question of the owner does not close them:
 
-**Table 14: Five kinds of locks**
+**Table 15: Five kinds of locks**
 
 | Kind | What it does | Example |
 |---------|--------------------------------------------|---------------------------|
@@ -554,7 +569,7 @@ The chat program says in a header for whom it asks, with that customer's own ses
 ![Packages](../writing/thesis/figures/dia-packages.png)
 **Figure 28: Packages.** The upper three were written in semester 8, except for parts of `adf/proxy` and `adf/decoy`. The frozen packages of semester 7 are below; nothing in them was changed for this thesis.
 
-**Table 15: The parts of semester 8**
+**Table 16: The parts of semester 8**
 
 | Part | File | What it does |
 |----------------|-----------------------------|--------------------------------------------|
@@ -614,7 +629,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 
 ### 8.6 Tests
 
-**Table 16: What the automatic tests cover**
+**Table 17: What the automatic tests cover**
 
 | Kind | Example | Why it is there |
 |---------------|--------------------------------------------|--------------------------------------|
@@ -627,7 +642,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,645 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,829 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 
@@ -653,7 +668,7 @@ Three kinds of number appear in this thesis, and the text says which:
 
 ### 9.2 The applications
 
-**Table 17: Applications**
+**Table 18: Applications**
 
 |  | Portal | Juice Shop [51] | VAmPI [52] | memos [53] | Vikunja [54] |
 |----------|--------------------------|--------------------------|--------------------------|--------------------------|--------------------------|
@@ -700,7 +715,7 @@ The test must also be able to fail. So it was run without a defence, with values
 
 ### 9.7 What a reader should distrust
 
-**Table 18: Where our own measurements could mislead**
+**Table 19: Where our own measurements could mislead**
 
 | Danger | What was done | What remains |
 |------------------------------|--------------------------------------------|------------------------------|
@@ -814,7 +829,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 62: The commands of `python -m adf.protect`**
+**Table 63: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |----------|--------------------------|----------------------------------------|--------------------------|
@@ -832,7 +847,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 63: Options of `serve`**
+**Table 64: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|----------|
@@ -844,7 +859,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 64: Options of `grow`**
+**Table 65: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -854,7 +869,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 65: Settings of the proxy that are new in semester 8**
+**Table 66: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|

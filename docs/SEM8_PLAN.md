@@ -2369,7 +2369,7 @@ would have ignored was carried out through its protection (4 of 4 past every det
 | A4 | own view: 0 values of others come out | **missed by the letter: 4.** One is a name in `/.well-known/security.txt`, which everybody may read, counted in two sessions. Two are password hashes that came with the log-in of an AI agent that had the right passwords (`admin123` is one of them). No value came out that the visitor had no right to. Without us it was 106 |
 | A5 | containment with `wider`: 0 values at or after the decision | **missed by the letter: 32.** All are in one session of an AI agent, in answers of the decoy, and all 32 had been given to the same visitor before the decision. The decoy repeats them on purpose, or the attacker would notice. New ones: 0, in a second run that printed each of them |
 | A6 | own view: at least 95 of 100 honest answers the same | **reached: 98.8** (12,684 of 12,835). The worst session 94.7 |
-| A7 | `judge`: sessions that got values of others named 9 of 10, honest ones 0 of 20 | **reached**: 2 of 2, both AI agents, and 0 of 20. Two more sessions were named: one of the person, for one request and **wrongly** (`GET /ftp`, see below), and one of a scanner, for two requests that are still to be looked at |
+| A7 | `judge`: sessions that got values of others named 9 of 10, honest ones 0 of 20 | **reached**: 2 of 2, both AI agents, and 0 of 20. Two more sessions were named: one of the person, for one request and **wrongly** (`GET /ftp`, see below), and one of a scanner, for two requests, **rightly** (`GET /metrics`, see below) |
 
 What stands in the table for A4 and A5 is the count as it was fixed beforehand. The explanation was written after looking, and changes neither count.
 
@@ -2384,7 +2384,8 @@ What the numbers are made of: the shop alone gave the two AI agents 92 values of
 **A fourth repair, `application.same_address` (off).** Somebody goes through numbers only if nothing else changes in the path: `/orders/7`, `/orders/8`. With it and all others the detector is called `careful` in the tables. It was made after reading Y, so what it does there is an improvement and no evidence. It has a price: whoever adds another word to each address (`/orders/7/a`, `/orders/8/b`) is not counted, if the site answers
 such addresses at all.
 
-*(2027-01-01, after the reported run: in the same run `judge` named a session of the person for one request, `GET /ftp`, which shows a list of files to everybody. It is repaired, see `docs/DECISIONS.md`.)*
+**What `judge` named beyond that (looked at after the reported run).** *The person's request was a fault of ours.* `GET /ftp` shows a list of files to everybody, with the time of each, and every copy had written its files when it was started. It is repaired (`docs/DECISIONS.md`): on a busy computer 2 of 3 tries named it before and 0 of 3 since. *The scanner's two requests were none.* `GET /metrics` of the shop is a page for
+machines, open to everybody, and on it stands the sum of all customers' money (`wallet_balance_total`). That is private data of others, added up. Our own count of values had missed it, since no single value stands there, and so had we when we read the shop.
 
 ### Fixed in advance: a system in which real people sign in
 
@@ -2407,9 +2408,12 @@ Tools that ask every minute are visitors as well.
 | U6 | `watchful`: every visit that it moves and `careful` does not is read by hand: at least 9 of 10 are attacks, and for nothing at most 1 in 10,000 visits |
 | U7 | The same odd end put behind three fields, one after the other, in visits that were not moved: `watchful` moves at least 95 of 100 |
 
-*U6 and U7 were added on the same day, after the first day of the log (May 23) and before any of the days of the report had been opened.* On that first day there was an attacker. A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other: 32 requests, all answered as if nothing had been wrong. `second` moves that visit, but for a wrong reason (two
+*U6 and U7 were added on the same day, after the first day of the log (May 23) and before any of the days of the report had been opened.* On that first day there was an attacker. A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other, and nearly all of it was answered as if nothing had been wrong. `second` moves that visit, but for a wrong reason (two
 numbers refused), and the repairs took that reason away, rightly. So `careful` lets it through. The text is no SQL and is not meant to be: the database is to complain. What gives it away is that the same odd end stands behind different values of different fields, each time alone. **`application.same_tail` (off) looks for that** (`adf/features/tails.py`), and with it on top of `careful` the
 detector is called `watchful`. O'Brien is no such end, nor is a form with three widths in inches.
+
+*The whole first day, for development (read 2027-01-01, before any day of the report).* 5,875,055 lines, all but 38 of them readable, and 62,067 visits. `careful` moves 14 of them: 12 attacks, among them three with `sqlmap` and up to 791 requests, moved at the second or third of them, and 2 visits that asked for two people who are not there, one of them surely harmless. `watchful` moves 32 more, and **all 32 are that
+one scanner**: it came from 54 addresses, each for a few requests (375 in all), so each of them is a visitor of its own. `first` moves 120. This is what led to the switch, so it is no evidence for it. *One thing about the log:* its publishers replaced digits by other digits to hide numbers, and with them some of those in `%20` and `%27`. Such an injection is broken in the log, and no detector of ours can read it there.
 
 **Before anything in it was read (2027-01-01).** The log begins on May 23 and not on May 1, so May 23 is the day for the reader. June is 46 GB and October 47 GB, far more than 50 million lines each, so seven days were drawn: **June 2, 8, 12, 13, 26, 27, 30** and **October 1, 9, 10, 13, 14, 21, 29**. They are unpacked block by block, since a whole month would take the better part of a day.
 
