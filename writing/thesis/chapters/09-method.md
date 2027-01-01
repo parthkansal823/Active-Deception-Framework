@@ -34,7 +34,7 @@ Three kinds of number appear in this thesis, and the text says which:
 
 **Attackers** inject (openly, blind, in hexadecimal, in a header, at the login), walk through other people's records, forge tokens, read by writing, use public pages that show too much, work with two accounts, hide an injection behind filler, make the decoy slow, and try to mislead the teaching. Twenty attacks were written by others (BAC-BENCH), and so were {{FI.attacks.inputs}} injections and {{FI.harmless.inputs}} harmless texts from the collection of libinjection [@libinjection], half of which was set aside unseen. Three open language models attack without a script.
 
-**Real visitors stand in two logs that others published**, one of a shop and one of what a rule set had stopped (@sec:res-real). They judge the detectors and nothing else, because a log does not say what an answer held.
+**Real visitors stand in logs that others published**: of a shop, of what a rule set had stopped (@sec:res-real), of two public sites (@sec:res-others) and of a university (@sec:res-university). They judge the detectors and nothing else, because a log does not say what an answer held. **Attackers of others** stand in a collection with every answer, so their requests could be made again in front of each defence (@sec:res-others).
 
 **What they are not:** people who knew of the experiment. No person has judged the decoy, and we make no claim about what people believe.
 

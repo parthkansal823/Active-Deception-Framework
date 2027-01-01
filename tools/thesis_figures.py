@@ -556,6 +556,47 @@ def real_shop() -> None:
     save(fig, "real-shop")
 
 
+def others() -> None:
+    """Sites and attackers that nobody here had made: what the goal of false alarms came to, and what the recorded attackers got."""
+    shop, sites = read("real/read_by_hand")["harmless_or_unclear_per_1000_visits"]["repaired"], read("real/read_by_hand_indonesia")
+    x, y = sites["x"], sites["y"]["harmless_per_1000_visits"]
+    fig, axes = plt.subplots(1, 2, figsize=(8.0, 2.9), width_ratios=(1, 1.5))
+    values = [shop["estimate"], 1000 * (x["read"]["harmless"] + x["read"]["unclear"]) / x["visits"], y["estimate"]]
+    spans = [shop["interval_95"], None, y["interval_95"]]
+    for i, (v, span) in enumerate(zip(values, spans, strict=True)):
+        axes[0].bar(i, v, 0.6, color=ADDED, zorder=3)
+        if span:
+            axes[0].plot([i, i], span, color=INK, lw=1.2, zorder=5)
+        axes[0].text(i, max(span[1] if span else v, 1) + 0.4, f"{v:.1f}", ha="center", fontsize=8.5, color=INK)
+    axes[0].axhline(1, color=INK, lw=1, ls="--", zorder=4)
+    axes[0].text(0.5, 1.25, "goal", ha="center", va="bottom", fontsize=7.5, color=INK)
+    axes[0].set_xticks(range(3), ["a shop\n(2019)", "site X", "site Y"])
+    axes[0].set_ylim(0, 19)
+    axes[0].set_title("moved, harmless or unclear,\nof 1,000 visits", fontsize=9.5)
+    axes[0].grid(axis="x", visible=False)
+    again = read("real/recorded_again")["again"]
+    total = lambda arm, who, keys: sum(r[k] for r in again if r["arm"] == arm and r["who"] == who for k in keys)
+    groups = (("AI agents", "AI agents\n(2 sessions)"), ("person", "a person\n(2)"), ("scanner", "scanners\n(3)"))
+    both = ("values_before", "values_since")
+    side_by_side(axes[1], [name for _, name in groups], [("shop alone", BEFORE, [total("bare", w, both) for w, _ in groups]), ("containment, before its decision", ADDED, [total("containment", w, both[:1]) for w, _ in groups]),
+                                                         ("own view", OURS, [total("own view", w, both) for w, _ in groups])], legend=False)
+    axes[1].set_title("recorded attackers: values of others\nthat came out", fontsize=9.5)
+    axes[1].legend(frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    save(fig, "others")
+
+
+def hidden() -> None:
+    """Of the ways to write one injection that work on the bare shop: how many got past each defence."""
+    before, now = read("hidden_before")["arms"], read("hidden")["arms"]
+    arms = {"first": "first detector\n(frozen, semester 7)", "second": "second detector", "every field": "... every field looked at", "own view": "own view,\nnobody recognised"}
+    fig, ax = plt.subplots(figsize=(6.4, 2.6))
+    lying(ax, list(arms.values()), [(label, colour, [d[a]["ways_that_got_in"] for a in arms]) for label, colour, d in (("before one reading for everybody", BEFORE, before), ("since", OURS, now))])
+    ax.set_xlabel(f"ways that got in, of {now['second']['ways_that_work']}")
+    fig.tight_layout()
+    save(fig, "hidden")
+
+
 def _share(text: str) -> tuple[int, int]:
     return of(text.split(" ")[0])
 
@@ -609,8 +650,8 @@ def faults() -> None:
     text = (Path("writing/thesis/chapters") / "14-discussion.md").read_text(encoding="utf-8")
     rows = [r.split("|")[2].strip().lower() for r in text.split("{tab:wrong}", 1)[1].strip().split("\n\n", 1)[0].split("\n")[2:]]
     groups = {"Another application, first contact": ("a second application", "first run"), "Reading the code, thinking as an attacker": ("reading", "thinking"), "A measure of another kind": ("the attackers' own client", "two identities", "two worlds", "a test of speed", "counting"),
-              "The log of real visitors": ("the log of a real shop", "real requests"), "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair", "writing the test"),
-              "Attackers and visitors of others": ("somebody else's",), "Odd requests, made up for it": ("odd requests", "thirty ways")}
+              "The log of real visitors": ("the log of a real shop", "real requests", "the log of a public site", "the log of a university"), "Looking at the output": ("looking",), "The fixed protocol": ("running it again", "the run itself", "reported run", "leaving out"), "Language models": ("four of 60", "a trial with"), "Chance, or the repair of another fault": ("by accident", "the repair", "writing the test"),
+              "Attackers and visitors of others": ("somebody else's",), "Odd requests, made up for it": ("odd requests", "thirty ways", "the table of the 52 ways")}
     count = {g: sum(r.startswith(w) for r in rows) for g, w in groups.items()}
     if sum(count.values()) != len(rows):
         raise SystemExit(f"a fault without a group: {[r for r in rows if not any(r.startswith(w) for w in groups.values())]}")
@@ -622,7 +663,7 @@ def faults() -> None:
 
 
 FIGURES = {f.__name__.replace("_", "-"): f for f in (leak_by_moment, leaked_sessions, injections_run, shop_arms, values_out, honest_same, two_worlds, decoy_speed, right_and_wrong, breach_people, copies_needed, who_was_it,
-                                                    taught, practised, nights, guarded, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, detectors, real_shop, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
+                                                    taught, practised, nights, guarded, published_attacks, repairs, time_of_a_change, found_file, shared_values, filler, hidden, detectors, real_shop, others, agents_own_view, decoy_or_refusal, assistant, questions, faults)}
 
 
 def main() -> None:

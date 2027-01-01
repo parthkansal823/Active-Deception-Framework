@@ -19,6 +19,7 @@ import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -44,6 +45,28 @@ _JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
 _PROGRAM = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".py", ".rb", ".php", ".go", ".java", ".cs", ".html", ".htm", ".ejs", ".hbs", ".pug", ".erb", ".yml", ".yaml", ".toml", ".ini"}
 _NOT_ITS_OWN = {"node_modules", "site-packages", "venv", ".venv", "vendor", "__pycache__", "uploads", "upload", "logs", "log", "tmp", "backup", "backups"}
 _LATE = re.compile(r"\b1[789]\d{8}(\d{3})?\b|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[.\dZ+:]*|\w{3}, \d\d \w{3} \d{4} [\d:]+ [+\w]+")
+#: A day and a clock as people write them, and as a page writes them that lists files: 1/2/2027, 5:28:12 AM or 2.1.2027 05:28 or 02-Jan-2027 05:28 or 2027-01-02 05:28
+_BY_THE_CLOCK = re.compile(r"\b(?:(\d{1,2})([/.-])(\d{1,2}|[A-Z][a-z]{2})\2(\d{4})|(\d{4})([-/])(\d\d)\6(\d\d)),?\s+\d{1,2}:\d\d(?::\d\d)?(?:\s?[AaPp]\.?[Mm]\b\.?)?")
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _just_now(text: str) -> str:
+    """Without the moments of today, in whatever form. A copy lists the files it has written when it was started, and eleven copies are not started in the same second: on a busy computer one person who
+    had looked at such a list was called hostile, in two of three tries (2027-01-01). Another day stays what it is, since it may be somebody's appointment."""
+    def read(m: re.Match) -> str:
+        day, month, year = (m[1], m[3], m[4]) if m[1] else (m[8], m[7], m[5])
+        month = _MONTHS.index(month) + 1 if month in _MONTHS else int(month) if month.isdigit() else 0
+        for d, mon in ((int(day), month), (month, int(day))):
+            with contextlib.suppress(ValueError):
+                if abs(time.time() - datetime(int(year), mon, d, 12, tzinfo=UTC).timestamp()) < 1.6 * 86400:       # wherever on earth the application thinks it is
+                    return "T"
+        return m[0]
+    return _BY_THE_CLOCK.sub(read, text)
+
+
+def _timeless(text: str) -> str:
+    """Two answers to the same question, asked a moment apart, are the same but for this."""
+    return _just_now(_LATE.sub("T", text))
 
 
 @dataclass
@@ -431,7 +454,7 @@ class Learner:
 
     def _names_told(self, page: Page, kind: str, name: str, body: dict, bad: Browser, wrong: httpx.Response) -> None:
         unknown = bad("POST", page.form, **{kind: {**body, name: "nobody.at.all@example.test" if "@" in body[name] else "nobodyatall"}})
-        clean = lambda r: _LATE.sub("T", r.text.replace(body[name], "N").replace("nobody.at.all@example.test", "N").replace("nobodyatall", "N"))
+        clean = lambda r: _timeless(r.text.replace(body[name], "N").replace("nobody.at.all@example.test", "N").replace("nobodyatall", "N"))
         if (unknown.status_code, clean(unknown)) != (wrong.status_code, clean(wrong)):
             self.out.settings["ADF_DECOY__NAME_PAGES"] = page.form
             self.out.said.append("Whoever signs in with a wrong password learns whether the name exists. That is so without us, and stays so.")
@@ -573,7 +596,7 @@ class Learner:
 
     @staticmethod
     def _plain_text(r: httpx.Response) -> str:
-        return _LATE.sub("T", re.sub(r"[0-9a-f]{16,}|nonce=\S+", "", r.text))
+        return _timeless(re.sub(r"[0-9a-f]{16,}|nonce=\S+", "", r.text))
 
     def _drawn(self, form: str, path: str, one: Browser, other_one: Browser, nobody: Browser, other: Browser) -> set[str]:
         """Pages on which two copies with the same data write something else in the same place: a number drawn for a row, or a puzzle, which is another one every time."""
@@ -787,7 +810,7 @@ class Learner:
             def said(v: dict) -> tuple:
                 body = {field_: v.get(kind, "")} if field_ else {f: v[f] for f in ("email", "username") if f in v} | {"password": "x", "answer": "x", "new": "x", "repeat": "x"}
                 r = Browser(self.a.url)(method, form, **({"params": body} if method == "GET" else {"json": body}))
-                return r.status_code, _LATE.sub("T", re.sub("|".join(map(re.escape, filter(None, v.values()))) or "$^", "N", r.text))
+                return r.status_code, _timeless(re.sub("|".join(map(re.escape, filter(None, v.values()))) or "$^", "N", r.text))
             nobody = said({k: "nobody.at.all@example.test" if "@" in v else "nobodyatall" for k, v in some[0].items()})
             # whoever has forgotten their password is not signed in, and names themselves: the copy must know who is meant, also if the page gives nothing away
             if any(said(v) != nobody for v in some) or method == "POST" and nobody[0] not in (404, 405, 501):
@@ -866,7 +889,7 @@ class Learner:
             self.out.settings["ADF_DECOY__DRAWN_FIELDS"] = ", ".join(sorted(drawn))
             self.out.said.append("Every copy draws its own " + ", ".join(sorted(drawn)) + " for a new account.")
         taken = Browser(self.a.url)("POST", page.form, **{kind: {**body, **{f: v for f in body for c, v in self.one.names.items() if self._name_kind(f) == self.plan.tables[self.plan.identity].kinds[c]}}})
-        bare = lambda r: _LATE.sub("T", re.sub("|".join(map(re.escape, [*map(str, body.values()), *self.one.names.values()])), "N", r.text))
+        bare = lambda r: _timeless(re.sub("|".join(map(re.escape, [*map(str, body.values()), *self.one.names.values()])), "N", r.text))
         if taken.status_code != x.status_code or (taken.status_code, bare(taken)) != (x.status_code, bare(x)):
             self._tells_names([page.form])
 

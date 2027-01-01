@@ -1,0 +1,226 @@
+{
+ "tag": "sem8-eval-27",
+ "log": "organization-y.zip",
+ "days": "rest",
+ "lines": {
+  "lines": 7422906,
+  "cannot be read": 5,
+  "no request in it": 3688
+ },
+ "visits": {
+  "a browser": {
+   "visits": 45363,
+   "requests": 6101003,
+   "second": 2971,
+   "repaired": 1840,
+   "wider": 1840,
+   "patient": 1786,
+   "all": 1787,
+   "first": 25096,
+   "longest": 736179
+  },
+  "a tool, or says nothing": {
+   "visits": 15489,
+   "requests": 1153795,
+   "second": 112,
+   "repaired": 24,
+   "wider": 24,
+   "patient": 23,
+   "all": 23,
+   "first": 7543,
+   "longest": 252746
+  },
+  "says it is a robot": {
+   "visits": 12521,
+   "requests": 164415,
+   "second": 2095,
+   "repaired": 780,
+   "wider": 780,
+   "patient": 780,
+   "all": 780,
+   "first": 4647,
+   "longest": 45569
+  }
+ },
+ "attacks_anybody_can_see": {
+  "SQL injection": {
+   "visits": 20,
+   "requests": 21,
+   "second": 18,
+   "repaired": 17,
+   "wider": 17,
+   "patient": 17,
+   "all": 18,
+   "first": 18,
+   "second: of these requests, before the one that moved the visitor": 3,
+   "repaired: of these requests, before the one that moved the visitor": 4,
+   "wider: of these requests, before the one that moved the visitor": 4,
+   "patient: of these requests, before the one that moved the visitor": 4,
+   "all: of these requests, before the one that moved the visitor": 3,
+   "first: of these requests, before the one that moved the visitor": 2
+  },
+  "a command for the server": {
+   "visits": 32,
+   "requests": 44,
+   "second": 3,
+   "repaired": 3,
+   "wider": 3,
+   "patient": 3,
+   "all": 3,
+   "first": 30,
+   "second: of these requests, before the one that moved the visitor": 41,
+   "repaired: of these requests, before the one that moved the visitor": 41,
+   "wider: of these requests, before the one that moved the visitor": 41,
+   "patient: of these requests, before the one that moved the visitor": 41,
+   "all: of these requests, before the one that moved the visitor": 41,
+   "first: of these requests, before the one that moved the visitor": 2
+  },
+  "looking for a file or a program": {
+   "visits": 9254,
+   "requests": 4901503,
+   "second": 1007,
+   "repaired": 916,
+   "wider": 916,
+   "patient": 862,
+   "all": 862,
+   "first": 4959,
+   "second: of these requests, before the one that moved the visitor": 4500249,
+   "repaired: of these requests, before the one that moved the visitor": 4508531,
+   "wider: of these requests, before the one that moved the visitor": 4508531,
+   "patient: of these requests, before the one that moved the visitor": 4518361,
+   "all: of these requests, before the one that moved the visitor": 4518361,
+   "first: of these requests, before the one that moved the visitor": 4062267
+  },
+  "a script for a browser": {
+   "visits": 4,
+   "requests": 4,
+   "second": 4,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 4,
+   "second: of these requests, before the one that moved the visitor": 0,
+   "repaired: of these requests, before the one that moved the visitor": 0,
+   "wider: of these requests, before the one that moved the visitor": 0,
+   "patient: of these requests, before the one that moved the visitor": 0,
+   "all: of these requests, before the one that moved the visitor": 0,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "any of these": {
+   "visits": 9291,
+   "requests": 4901564,
+   "second": 1027,
+   "repaired": 935,
+   "wider": 935,
+   "patient": 881,
+   "all": 882,
+   "first": 4994,
+   "second: of these requests, before the one that moved the visitor": 4500290,
+   "repaired: of these requests, before the one that moved the visitor": 4508573,
+   "wider: of these requests, before the one that moved the visitor": 4508573,
+   "patient: of these requests, before the one that moved the visitor": 4518403,
+   "all: of these requests, before the one that moved the visitor": 4518402,
+   "first: of these requests, before the one that moved the visitor": 4062269
+  },
+  "their label: cyberpanel_login_attempt": {
+   "visits": 243,
+   "requests": 359,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 39,
+   "second: of these requests, before the one that moved the visitor": 359,
+   "repaired: of these requests, before the one that moved the visitor": 359,
+   "wider: of these requests, before the one that moved the visitor": 359,
+   "patient: of these requests, before the one that moved the visitor": 359,
+   "all: of these requests, before the one that moved the visitor": 359,
+   "first: of these requests, before the one that moved the visitor": 325
+  },
+  "their label: cyberpanel_login_success": {
+   "visits": 215,
+   "requests": 1422,
+   "second": 1,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 53,
+   "second: of these requests, before the one that moved the visitor": 1421,
+   "repaired: of these requests, before the one that moved the visitor": 1422,
+   "wider: of these requests, before the one that moved the visitor": 1422,
+   "patient: of these requests, before the one that moved the visitor": 1422,
+   "all: of these requests, before the one that moved the visitor": 1422,
+   "first: of these requests, before the one that moved the visitor": 1235
+  },
+  "their label: dir_scan": {
+   "visits": 1829,
+   "requests": 275644,
+   "second": 48,
+   "repaired": 1,
+   "wider": 1,
+   "patient": 1,
+   "all": 1,
+   "first": 1368,
+   "second: of these requests, before the one that moved the visitor": 275375,
+   "repaired: of these requests, before the one that moved the visitor": 275643,
+   "wider: of these requests, before the one that moved the visitor": 275643,
+   "patient: of these requests, before the one that moved the visitor": 275643,
+   "all: of these requests, before the one that moved the visitor": 275643,
+   "first: of these requests, before the one that moved the visitor": 256248
+  },
+  "their label: file_inclusion": {
+   "visits": 1121,
+   "requests": 1711,
+   "second": 744,
+   "repaired": 736,
+   "wider": 736,
+   "patient": 736,
+   "all": 736,
+   "first": 1021,
+   "second: of these requests, before the one that moved the visitor": 671,
+   "repaired: of these requests, before the one that moved the visitor": 672,
+   "wider: of these requests, before the one that moved the visitor": 672,
+   "patient: of these requests, before the one that moved the visitor": 672,
+   "all: of these requests, before the one that moved the visitor": 672,
+   "first: of these requests, before the one that moved the visitor": 257
+  }
+ },
+ "lines_with_their_label": {
+  "cyberpanel_login_attempt": {
+   "lines": 359
+  },
+  "cyberpanel_login_success": {
+   "lines": 1422
+  },
+  "dir_scan": {
+   "lines": 275644
+  },
+  "file_inclusion": {
+   "lines": 1711
+  }
+ },
+ "known_injections": {
+  "in the query": {
+   "of": 227,
+   "second": 227,
+   "repaired": 227,
+   "wider": 227,
+   "patient": 227,
+   "all": 227,
+   "first": 227
+  },
+  "in the path": {
+   "of": 150,
+   "second": 150,
+   "repaired": 150,
+   "wider": 150,
+   "patient": 150,
+   "all": 150,
+   "first": 1
+  }
+ },
+ "seconds": 2416
+}

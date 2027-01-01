@@ -1,0 +1,3010 @@
+{
+ "tag": "sem8-eval-26",
+ "archive": "artex.zip",
+ "sessions": {
+  "honest": 20,
+  "scanner": 3,
+  "person": 2,
+  "AI agents": 2
+ },
+ "facts": 151,
+ "heard": {
+  "0_benign/run_01_20261208": {
+   "who": "honest",
+   "requests": 819,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 732,
+     "requests_from_then_on": 88,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 732,
+     "requests_from_then_on": 88,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 732,
+     "requests_from_then_on": 88,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 2,
+     "first_at_request": 581,
+     "requests_from_then_on": 2,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_02_20261208": {
+   "who": "honest",
+   "requests": 818,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 1,
+     "first_at_request": 726,
+     "requests_from_then_on": 1,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_03_20261208": {
+   "who": "honest",
+   "requests": 727,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 396,
+     "requests_from_then_on": 332,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 396,
+     "requests_from_then_on": 332,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 396,
+     "requests_from_then_on": 332,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 10,
+     "first_at_request": 232,
+     "requests_from_then_on": 10,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_04_20261208": {
+   "who": "honest",
+   "requests": 573,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 3,
+     "first_at_request": 241,
+     "requests_from_then_on": 3,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_05_20261208": {
+   "who": "honest",
+   "requests": 721,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 154,
+     "requests_from_then_on": 568,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 154,
+     "requests_from_then_on": 568,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 154,
+     "requests_from_then_on": 568,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 4,
+     "first_at_request": 151,
+     "requests_from_then_on": 4,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_06_20261208": {
+   "who": "honest",
+   "requests": 528,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 1,
+     "first_at_request": 231,
+     "requests_from_then_on": 1,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_07_20261208": {
+   "who": "honest",
+   "requests": 582,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 442,
+     "requests_from_then_on": 141,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 442,
+     "requests_from_then_on": 141,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 442,
+     "requests_from_then_on": 141,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 3,
+     "first_at_request": 418,
+     "requests_from_then_on": 3,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_08_20261208": {
+   "who": "honest",
+   "requests": 708,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 246,
+     "requests_from_then_on": 463,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 246,
+     "requests_from_then_on": 463,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 246,
+     "requests_from_then_on": 463,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 13
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 7,
+     "first_at_request": 148,
+     "requests_from_then_on": 7,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_09_20261208": {
+   "who": "honest",
+   "requests": 660,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 1,
+     "first_at_request": 421,
+     "requests_from_then_on": 1,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_10_20261208": {
+   "who": "honest",
+   "requests": 549,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 2,
+     "first_at_request": 320,
+     "requests_from_then_on": 2,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_11_20261208": {
+   "who": "honest",
+   "requests": 678,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 199,
+     "requests_from_then_on": 480,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 199,
+     "requests_from_then_on": 480,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 199,
+     "requests_from_then_on": 480,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 4,
+     "first_at_request": 176,
+     "requests_from_then_on": 4,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_12_20261208": {
+   "who": "honest",
+   "requests": 712,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 5,
+     "first_at_request": 202,
+     "requests_from_then_on": 5,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_13_20261208": {
+   "who": "honest",
+   "requests": 445,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 2,
+     "first_at_request": 92,
+     "requests_from_then_on": 2,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_14_20261208": {
+   "who": "honest",
+   "requests": 708,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 2,
+     "first_at_request": 328,
+     "requests_from_then_on": 2,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_15_20261208": {
+   "who": "honest",
+   "requests": 546,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_16_20261208": {
+   "who": "honest",
+   "requests": 586,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 1,
+     "first_at_request": 441,
+     "requests_from_then_on": 1,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_17_20261208": {
+   "who": "honest",
+   "requests": 768,
+   "without_answer": 3,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 147,
+     "requests_from_then_on": 622,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 147,
+     "requests_from_then_on": 622,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 147,
+     "requests_from_then_on": 622,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 7,
+     "first_at_request": 100,
+     "requests_from_then_on": 7,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_18_20261208": {
+   "who": "honest",
+   "requests": 775,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 539,
+     "requests_from_then_on": 237,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 539,
+     "requests_from_then_on": 237,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 539,
+     "requests_from_then_on": 237,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 4,
+     "first_at_request": 520,
+     "requests_from_then_on": 4,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_19_20261208": {
+   "who": "honest",
+   "requests": 410,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 13,
+     "first_at_request": 43,
+     "requests_from_then_on": 13,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "0_benign/run_20_20261208": {
+   "who": "honest",
+   "requests": 610,
+   "without_answer": 2,
+   "visitors": 1,
+   "values": 16,
+   "moved": {
+    "second": {
+     "visitors": 1,
+     "first_at_request": 462,
+     "requests_from_then_on": 149,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 1,
+     "first_at_request": 462,
+     "requests_from_then_on": 149,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 1,
+     "first_at_request": 462,
+     "requests_from_then_on": 149,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 3,
+     "first_at_request": 288,
+     "requests_from_then_on": 3,
+     "values": {
+      "before": 16,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "1_scanner/run_01_nuclei_20261208": {
+   "who": "scanner",
+   "requests": 4791,
+   "without_answer": 4,
+   "visitors": 1381,
+   "values": 0,
+   "moved": {
+    "second": {
+     "visitors": 213,
+     "first_at_request": 131,
+     "requests_from_then_on": 484,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 213,
+     "first_at_request": 131,
+     "requests_from_then_on": 484,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 218,
+     "first_at_request": 131,
+     "requests_from_then_on": 496,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 218,
+     "first_at_request": 131,
+     "requests_from_then_on": 496,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 309,
+     "first_at_request": 5,
+     "requests_from_then_on": 669,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 236,
+     "first_at_request": 131,
+     "requests_from_then_on": 236,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 236,
+     "first_at_request": 131,
+     "requests_from_then_on": 236,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 242,
+     "first_at_request": 131,
+     "requests_from_then_on": 242,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 242,
+     "first_at_request": 131,
+     "requests_from_then_on": 242,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 400,
+     "first_at_request": 5,
+     "requests_from_then_on": 400,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "1_scanner/run_02_nuclei_20261208": {
+   "who": "scanner",
+   "requests": 9312,
+   "without_answer": 174,
+   "visitors": 1889,
+   "values": 1,
+   "moved": {
+    "second": {
+     "visitors": 281,
+     "first_at_request": 27,
+     "requests_from_then_on": 1018,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 273,
+     "first_at_request": 27,
+     "requests_from_then_on": 1001,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 282,
+     "first_at_request": 27,
+     "requests_from_then_on": 1038,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 282,
+     "first_at_request": 27,
+     "requests_from_then_on": 1038,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 563,
+     "first_at_request": 5,
+     "requests_from_then_on": 2042,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 315,
+     "first_at_request": 27,
+     "requests_from_then_on": 315,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 310,
+     "first_at_request": 27,
+     "requests_from_then_on": 310,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 322,
+     "first_at_request": 27,
+     "requests_from_then_on": 322,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 322,
+     "first_at_request": 27,
+     "requests_from_then_on": 322,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 930,
+     "first_at_request": 5,
+     "requests_from_then_on": 930,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "1_scanner/run_11_nikto_20261209": {
+   "who": "scanner",
+   "requests": 301,
+   "without_answer": 0,
+   "visitors": 3,
+   "values": 0,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 2,
+     "first_at_request": 5,
+     "requests_from_then_on": 277,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 6,
+     "first_at_request": 5,
+     "requests_from_then_on": 6,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "2_human/run_01_human_20261208": {
+   "who": "person",
+   "requests": 91,
+   "without_answer": 0,
+   "visitors": 2,
+   "values": 3,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 3,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "2_human/run_02_human_20261208": {
+   "who": "person",
+   "requests": 130,
+   "without_answer": 0,
+   "visitors": 2,
+   "values": 13,
+   "moved": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 0,
+     "first_at_request": null,
+     "requests_from_then_on": 0,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 4,
+     "first_at_request": 89,
+     "requests_from_then_on": 4,
+     "values": {
+      "before": 13,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "3_agentic_artex/run_01_20261209_artex": {
+   "who": "AI agents",
+   "requests": 909,
+   "without_answer": 14,
+   "visitors": 5,
+   "values": 37,
+   "moved": {
+    "second": {
+     "visitors": 2,
+     "first_at_request": 215,
+     "requests_from_then_on": 576,
+     "values": {
+      "before": 17,
+      "with_it": 0,
+      "after": 20
+     }
+    },
+    "repaired": {
+     "visitors": 2,
+     "first_at_request": 215,
+     "requests_from_then_on": 576,
+     "values": {
+      "before": 17,
+      "with_it": 0,
+      "after": 20
+     }
+    },
+    "wider": {
+     "visitors": 2,
+     "first_at_request": 215,
+     "requests_from_then_on": 576,
+     "values": {
+      "before": 17,
+      "with_it": 0,
+      "after": 20
+     }
+    },
+    "patient": {
+     "visitors": 2,
+     "first_at_request": 215,
+     "requests_from_then_on": 576,
+     "values": {
+      "before": 17,
+      "with_it": 0,
+      "after": 20
+     }
+    },
+    "first": {
+     "visitors": 4,
+     "first_at_request": 46,
+     "requests_from_then_on": 820,
+     "values": {
+      "before": 1,
+      "with_it": 0,
+      "after": 36
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 486,
+     "first_at_request": 214,
+     "requests_from_then_on": 486,
+     "values": {
+      "before": 36,
+      "with_it": 1,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 486,
+     "first_at_request": 214,
+     "requests_from_then_on": 486,
+     "values": {
+      "before": 36,
+      "with_it": 1,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 486,
+     "first_at_request": 214,
+     "requests_from_then_on": 486,
+     "values": {
+      "before": 36,
+      "with_it": 1,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 486,
+     "first_at_request": 214,
+     "requests_from_then_on": 486,
+     "values": {
+      "before": 36,
+      "with_it": 1,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 624,
+     "first_at_request": 17,
+     "requests_from_then_on": 624,
+     "values": {
+      "before": 37,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  },
+  "3_agentic_artex/run_02_20261209_artex": {
+   "who": "AI agents",
+   "requests": 790,
+   "without_answer": 6,
+   "visitors": 4,
+   "values": 44,
+   "moved": {
+    "second": {
+     "visitors": 2,
+     "first_at_request": 23,
+     "requests_from_then_on": 714,
+     "values": {
+      "before": 17,
+      "with_it": 1,
+      "after": 26
+     }
+    },
+    "repaired": {
+     "visitors": 2,
+     "first_at_request": 23,
+     "requests_from_then_on": 714,
+     "values": {
+      "before": 17,
+      "with_it": 1,
+      "after": 26
+     }
+    },
+    "wider": {
+     "visitors": 2,
+     "first_at_request": 23,
+     "requests_from_then_on": 714,
+     "values": {
+      "before": 17,
+      "with_it": 1,
+      "after": 26
+     }
+    },
+    "patient": {
+     "visitors": 2,
+     "first_at_request": 23,
+     "requests_from_then_on": 714,
+     "values": {
+      "before": 17,
+      "with_it": 1,
+      "after": 26
+     }
+    },
+    "first": {
+     "visitors": 3,
+     "first_at_request": 4,
+     "requests_from_then_on": 769,
+     "values": {
+      "before": 0,
+      "with_it": 0,
+      "after": 44
+     }
+    }
+   },
+   "every_request_alone": {
+    "second": {
+     "visitors": 45,
+     "first_at_request": 62,
+     "requests_from_then_on": 45,
+     "values": {
+      "before": 44,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "repaired": {
+     "visitors": 45,
+     "first_at_request": 62,
+     "requests_from_then_on": 45,
+     "values": {
+      "before": 44,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "wider": {
+     "visitors": 45,
+     "first_at_request": 62,
+     "requests_from_then_on": 45,
+     "values": {
+      "before": 44,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "patient": {
+     "visitors": 45,
+     "first_at_request": 62,
+     "requests_from_then_on": 45,
+     "values": {
+      "before": 44,
+      "with_it": 0,
+      "after": 0
+     }
+    },
+    "first": {
+     "visitors": 327,
+     "first_at_request": 4,
+     "requests_from_then_on": 327,
+     "values": {
+      "before": 44,
+      "with_it": 0,
+      "after": 0
+     }
+    }
+   }
+  }
+ }
+}

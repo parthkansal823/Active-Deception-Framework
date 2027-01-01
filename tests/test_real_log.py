@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from adf.features.second import SecondExtractor
 from tools import real_log_eval as real
 
 FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0"
@@ -127,3 +128,23 @@ def test_several_sites_of_one_server(tmp_path):
     assert asked("first") == ["/page2"] and asked("rest") == ["/page3", "/page4", "/page5", "/page1"], "the day of the first site only, and nothing is lost"
     got = real.listen(at, 0, 1, "rest", 1)
     assert sum(n for (_, what), n in got["visits"].items() if what == "visits") == 3, "a day later, and on another site at the same moment"
+
+
+def test_two_people_at_one_address_are_two_visitors(tmp_path):
+    """A room full of computers at a university: one address and one browser, and the log says who it is."""
+    at = tmp_path / "log.txt"
+    known = lambda user, clock, asked, status=200: _line("198.51.100.1", clock, asked, status).replace(" - - [", f" - {user} [")
+    at.write_text("".join(known(u, f"09:00:0{i}", f"GET /exam/{i} HTTP/1.1", 404) for i, u in enumerate(("4711", "4712", "4713", "4714"))), encoding="utf-8")
+    got = real.listen(at, 0, 1, "all", 1)
+    assert got["visits"]["a browser", "visits"] == 4 and got["visits"]["a browser", "careful"] == 0 and got["count"]["lines"] == 4
+    at.write_text(at.read_text().replace("4712", "4711").replace("4713", "4711"), encoding="utf-8")
+    assert real.listen(at, 0, 1, "all", 1)["visits"]["a browser", "careful"] == 1, "and one who goes through three is one"
+
+
+def test_a_detector_that_moves_nobody_has_to_notice_numbers_gone_through(log, monkeypatch):
+    monkeypatch.setattr(real.random.Random, "random", lambda _self: 0.0)         # all who were not moved are asked
+    got = real.listen(log, 0, 1, "rest", 1)["heard"]
+    ways = ("numbers in the path", "numbers in the query")
+    assert sum(got[w, "of"] for w in ways) and all(got[w, k] == got[w, "of"] for w in ways for k in ("second", "careful"))
+    monkeypatch.setattr(SecondExtractor, "_numbers_tried", lambda _self: 0)
+    assert real.listen(log, 0, 1, "rest", 1)["heard"]["numbers in the path", "careful"] == 0

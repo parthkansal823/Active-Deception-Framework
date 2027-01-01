@@ -23,6 +23,7 @@ import contextlib
 import json
 import multiprocessing
 import re
+import signal
 import sqlite3
 import sys
 import tempfile
@@ -298,11 +299,12 @@ def group(job: tuple, file: Path, site: Site, learnt, settings: dict[str, str], 
             name, m = names_of[row["kind"]], measured(row, site, learnt, plan, logs, SEED + 100 + n, work / f"m{n}")
             seen, log = made[name], _contained(logs, row["sids"])[1:]           # without the greeting
             moved = [x for _, x in log] if len(log) == len(seen) else None
-            before, since = set(), set()
+            before, since, new = set(), set(), set()            # `new`: told after the move and never before. The decoy repeats what this visitor has seen, or they would notice
             for s, there in zip(seen, moved or [False] * len(seen), strict=True):
+                new |= set(s["foreign"]) - before - since if there else set()
                 (since if there else before).update(s["foreign"])
             out.append({"arm": arm, "session": name, "who": who, "asked": len(seen), "errors": Counter(s["error"] for s in seen if s["error"]), "log_fits": moved is not None,
-                        "moved_at": None if not moved or True not in moved else moved.index(True) + 1, "requests_moved": sum(moved or []), "values_before": len(before), "values_since": len(since), "since": sorted({facts[0].get(v, "") for v in since}),
+                        "moved_at": None if not moved or True not in moved else moved.index(True) + 1, "requests_moved": sum(moved or []), "values_before": len(before), "values_since": len(since), "new_values_since": len(new), "since": sorted({facts[0].get(v, "") for v in since}),
                         "what": Counter(f"{column} at {page}" for _, column, page in {(v, facts[0].get(v, ""), re.sub(r"\d+", "{n}", page_of(s["path"].partition("?")[0]))[:80]) for s in seen for v in s["foreign"]}).most_common(40),
                         "same": sum(s["same"] for s in seen), "status_as_then": sum(s["status"][0] == s["then"] or {s["status"][0], s["then"]} == {200, 304} for s in seen), "people_read": len(m["read"]), "people_alone": len(m["alone"]), "rows_changed": len(m["changed"]),
                         "unlike": [[s["path"][:120], s["status"]] for s in seen if not s["same"]][:12]})
@@ -316,7 +318,13 @@ def group(job: tuple, file: Path, site: Site, learnt, settings: dict[str, str], 
     return out
 
 
+def _stops_its_copies() -> None:
+    """Told to stop, a worker goes the way out and takes the copies of the shop with it. 49 of them had outlived runs that were stopped, and held 6 GB."""
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+
+
 def main() -> None:
+    _stops_its_copies()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("archive", type=Path)
     ap.add_argument("--heard", action="store_true")
@@ -343,7 +351,7 @@ def main() -> None:
     if args.again:
         honest = [n for n, w in names.items() if w == "honest"]
         jobs = [(arm, [n], w) for n, w in names.items() if w != "honest" for arm in args.arms.split(",")] + [(arm, honest[i::4], "honest") for i in range(4) if honest[i::4] for arm in args.arms.split(",")]
-        with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("fork")) as pool:
+        with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("fork"), initializer=_stops_its_copies) as pool:
             asked, rows = {pool.submit(group, j, args.archive, site, learnt, settings, facts): j for j in jobs}, []
             for done in as_completed(asked):
                 try:

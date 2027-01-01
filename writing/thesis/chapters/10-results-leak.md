@@ -97,6 +97,47 @@ By this sample {{f"{HAND['harmless_or_unclear_per_1000_visits']['second']['estim
 
 **How far this goes.** One shop, one language, the year 2019, and no answers in the log. What was typed into a form is not in it either. The 200 visits and the 100 requests were read by the AI model that also wrote the program. That is one reader, and not an independent one. The attackers in the second log are those that a rule had already noticed. Our program had first overlooked 1,427 forms in it, and so the number of the reported run was {{pct(read("real/attacks_first_reading")["... and an injection for the second detector"], read("real/attacks_first_reading")["stopped by a rule against SQL injection"], 0)}}; the one above is from the second reading.
 
+## On the sites and against the attackers of others {#sec:res-others}
+
+One shop is one shop, and whoever writes a detector also knows what its attackers will do. So two more collections were looked for whose makers have never heard of us, and the goals were written before either was opened.
+
+**Two public sites in Indonesia.** The access logs of two organisations, with {{f"{sum(read(f'real/indonesia_{n}')['lines']['lines'] for n in 'xy'):,}"}} requests after the first day of each [@indonesia2026logs]. The first day was used to make the reader work, the rest is the result.
+
+**Table: Two public sites** {tab:others-sites}
+
+{{table:others-sites}}
+
+**On site X the goal was reached and on site Y it was missed by far.** At most 1 visit in 1,000 was to be moved for nothing. On X every visit that was moved has been read: {{read("real/read_by_hand_indonesia")["x"]["read"]["attack"]}} attacks, {{read("real/read_by_hand_indonesia")["x"]["read"]["unclear"]}} unclear, no harmless one. On Y {{100 - read("real/read_by_hand_indonesia")["y"]["read"]["attack"]}} of 100 were harmless. Most of these are search engines. Somebody had broken into the site years ago and filled it with pages that sell pills. The pages are gone, but every search engine still has the links, with a date in each: `/2018/03/06/...`, `/2017/12/10/...`. For the detector that was somebody going through numbers. The repair (`same_address`) counts numbers only where nothing else in the path changes. It was made after reading Y, so Y cannot say whether it is any good. @sec:res-university can.
+
+**Attackers that others recorded.** Researchers let scanners, a person and two AI agents attack Juice Shop and recorded every request, together with {{recorded("bare", "honest", "sessions")}} honest visitors [@ramadhan2026artex]. We made each of these requests again, on the shop alone, behind containment and behind own view.
+
+**Table: What the recorded attackers got** {tab:recorded}
+
+{{table:recorded}}
+
+![False alarms on three real sites, and what recorded attackers got](others)
+**Figure: Sites and attackers of others.** Left: the line is the goal, the thin lines are 95% intervals, and on site X all visits were read. Right: values of other people that came out.
+
+**Containment alone came late.** The two AI agents were recognised at their {{min(r["moved_at"] for r in read("real/recorded_again")["again"] if r["arm"] == "containment" and r["who"] == "AI agents")}}th and {{max(r["moved_at"] for r in read("real/recorded_again")["again"] if r["arm"] == "containment" and r["who"] == "AI agents")}}th request, and by then they had the list of users. Nothing before that looked like an attack. A detector can only be as early as the first thing that looks wrong, and on this shop the worst page looks right.
+
+**Own view gave them nothing that was not theirs.** The goal was 0 values and the count says {{sum(recorded("own view", w, k) for w in ("AI agents", "person", "scanner") for k in ("values_before", "values_since"))}}, so by the letter it was missed. Two are a name in a file that everybody may read, and two are password hashes that the shop sends with a log-in to whoever has the right password, which the agent had. {{pct(recorded("own view", "honest", "same"), recorded("own view", "honest", "asked"), 1)}} of the answers to the honest visitors were the same as from the shop alone (goal: 95%).
+
+**Honest visitors get what nobody should.** The shop has a wall of pictures that everybody sees, and with each picture it sends the address and the password hash of whoever posted it. So the {{recorded("bare", "honest", "sessions")}} honest visitors received {{recorded("bare", "honest", "values_before")}} such values without wanting them, and the 13 of the person in the table are the same. No detector can do anything about that, since nobody has attacked. Behind own view it is {{recorded("own view", "honest", "values_before")}}.
+
+**What the honest visitors of others taught.** {{sum(read("real/recorded_heard")["heard"][s]["moved"]["wider"]["visitors"] > 0 for s in read("real/recorded_heard")["heard"] if s.startswith("0_"))}} of 20 would have been moved by the detector as it was. They wanted a sixth juice and were told that five is the most, and something else was sold out: two numbers refused. None of our own honest visitors had ever asked for too much. A number that the site itself has shown a visitor is no longer counted (`answered_numbers`), and then it is {{sum(read("real/recorded_heard")["heard"][s]["moved"]["patient"]["visitors"] > 0 for s in read("real/recorded_heard")["heard"] if s.startswith("0_"))}}. The repair was made from the first of these sessions, before any other was opened.
+
+**How far this goes.** The recordings were made on another version of the shop, by one person and two runs of one agent. The visits on X and Y were read by the AI model that also wrote the program. Neither collection says anything about sites where people have accounts, which is why the next one was looked for.
+
+## On a system in which people sign in {#sec:res-university}
+
+The shop and the two public sites are read by guests, and nobody has a name there. What this project protects is a system in which people have accounts, records and roles. Charles University in Prague has published the access log of its student information system, May to November 2018 [@manasek2019sis]. Students enrol for exams in it and teachers write marks.
+
+**How it is read.** The log is 200 GB long. The first day, May 23, was used to make the reader work. The result will stand on seven days of June and seven of October, drawn by lot, and the goals were written before the file was downloaded.
+
+**On the first day there was an attacker.** A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other: `do=list'A=0&code=X1`, then `do=list&code=X1'A=0`. All of it was answered as if nothing had been wrong. The text is no SQL and is not meant to be, since the database is to complain. So no parser sees it. What gives it away is that the same odd end stands behind different values of different fields, each time alone. The switch `same_tail` looks for that, and it was written before any of the fourteen days had been opened.
+
+*The fourteen days have not been read yet. Their result belongs here.*
+
 ## Filler that hides an attack {#sec:res-filler}
 
 This result is about our own semester 7 and it is not a good one. Two features of the frozen meter speak in a visitor's favour, long input and failed logins, and nothing limits by how much. So an attacker can buy innocence.
@@ -109,6 +150,27 @@ This result is about our own semester 7 and it is not a good one. Two features o
 **Figure: Innocence by length.** Beside 1,000 letters of filler, or after 150 failed logins, the meter as it was caught none of the injections.
 
 The repair does not touch the frozen files: the meter is told no more of either than it was fitted on. That such things work against learned filters is known [@demetrio2020wafamole]; that ours was one of them, nobody had asked in semester 7. The recall reported then holds for its corpora, in which no attacker did this.
+
+## Other ways to write the same injection {#sec:res-hidden}
+
+Whoever cannot make an attack innocent can still try to make it unreadable. A web application takes the same words in many forms: packed, in another alphabet, called something else, a field given twice. Whatever stands in front of it has to read each form as the application does. Five big firewalls do not, in 1,207 ways [@akhavani2025waffled]. So one injection was written in {{len(read("hidden")["ways"])}} ways, at the log-in page of Juice Shop and at its search. {{read("hidden")["arms"]["second"]["ways_that_work"]}} of them work on the shop alone. The question is in how many of these password hashes of real customers come out through us.
+
+**Table: Ways to write an injection that got past us** {tab:hidden}
+
+{{table:hidden}}
+
+![Ways to write an injection that got past us](hidden)
+**Figure: Ways that got in.** Of the 40 that work on the shop alone. A detector has to recognise what own view does not need to.
+
+**Before, seven ways led past the second detector.** They have two reasons. A field given twice in a form, or as a list, was no field we knew. And all detectors had been given the first 8,192 letters of a body, as in semester 7, so an attack behind 9,000 letters was invisible. The firewall of a large cloud provider reads no more than that either behind some of its services, and says so [@aws2026body]. **Own view let none in, before as after.** This is the clearest sign of what it is for: whatever has to recognise an attack can be passed by writing it in another way.
+
+**The repair is one reading for everybody.** An oddly written body is now written anew at the door, in the usual way, before anybody looks at it. Detector, locks, copy and application then get the same bytes. An ordinary body is not touched, which was a goal of its own (8 of 8 kinds). The first detector is frozen and still sees 8,192 letters, and the {{read("hidden")["arms"]["first"]["ways_that_got_in"]}} ways left are its own.
+
+**One attack had worked only through us.** A body that says it is two things, a picture and JSON, is not read by the shop, which counts the first word. Our proxy had passed on the last. So the shop was open to it only because it was protected. Own view held here too.
+
+**Reading can be made slow.** A value with 15,000 signs `#` kept the proxy busy for {{max(read("hidden_before")["seconds_kept_busy"]["second"].values())|.1f}} seconds, and nobody else was answered meanwhile. The time grew with the square of the length. Now it grows with the length, and no request of ours takes more than {{max(max(v.values()) for v in read("hidden")["seconds_kept_busy"].values())|.2f}} seconds.
+
+**How far this goes.** The ways are those we thought of, on one application, and the detectors were repaired after seeing them. That no way is left has not been shown, only that these are closed. Seeds were new for the reported run, but the list was the same.
 
 ## Can the decoy be told by its speed? {#sec:res-speed}
 

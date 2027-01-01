@@ -313,7 +313,8 @@ class Proxy:
                                self.cfg.get("application.meter", "first") in ("second", "taught"),
                                Taught.load(self.cfg.get("application.taught", "")) if self.cfg.get("application.meter", "first") == "taught" else None,
                                dead_links=bool(self.cfg.get("application.dead_links", False)), every_field=bool(self.cfg.get("application.every_field", False)),
-                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)), sql_anywhere=bool(self.cfg.get("application.sql_anywhere", False)))
+                               answered_numbers=bool(self.cfg.get("application.answered_numbers", False)), sql_anywhere=bool(self.cfg.get("application.sql_anywhere", False)),
+                               same_address=bool(self.cfg.get("application.same_address", False)), same_tail=bool(self.cfg.get("application.same_tail", False)))
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0

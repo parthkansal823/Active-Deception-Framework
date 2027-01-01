@@ -1,0 +1,439 @@
+{
+ "tag": "sem8-eval-27",
+ "log": "organization-x.zip",
+ "days": "rest",
+ "lines": {
+  "lines": 196271
+ },
+ "visits": {
+  "a browser": {
+   "visits": 6282,
+   "requests": 124948,
+   "second": 248,
+   "repaired": 217,
+   "wider": 220,
+   "patient": 220,
+   "all": 238,
+   "first": 3444,
+   "longest": 7037
+  },
+  "a tool, or says nothing": {
+   "visits": 547,
+   "requests": 40791,
+   "second": 4,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 490,
+   "longest": 37906
+  },
+  "says it is a robot": {
+   "visits": 217,
+   "requests": 30532,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 0,
+   "longest": 28982
+  }
+ },
+ "attacks_anybody_can_see": {
+  "SQL injection": {
+   "visits": 154,
+   "requests": 154,
+   "second": 143,
+   "repaired": 134,
+   "wider": 137,
+   "patient": 137,
+   "all": 153,
+   "first": 152,
+   "second: of these requests, before the one that moved the visitor": 11,
+   "repaired: of these requests, before the one that moved the visitor": 20,
+   "wider: of these requests, before the one that moved the visitor": 17,
+   "patient: of these requests, before the one that moved the visitor": 17,
+   "all: of these requests, before the one that moved the visitor": 1,
+   "first: of these requests, before the one that moved the visitor": 2
+  },
+  "a command for the server": {
+   "visits": 0,
+   "requests": 0,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 0,
+   "second: of these requests, before the one that moved the visitor": 0,
+   "repaired: of these requests, before the one that moved the visitor": 0,
+   "wider: of these requests, before the one that moved the visitor": 0,
+   "patient: of these requests, before the one that moved the visitor": 0,
+   "all: of these requests, before the one that moved the visitor": 0,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "looking for a file or a program": {
+   "visits": 255,
+   "requests": 255,
+   "second": 16,
+   "repaired": 14,
+   "wider": 14,
+   "patient": 14,
+   "all": 14,
+   "first": 209,
+   "second: of these requests, before the one that moved the visitor": 239,
+   "repaired: of these requests, before the one that moved the visitor": 241,
+   "wider: of these requests, before the one that moved the visitor": 241,
+   "patient: of these requests, before the one that moved the visitor": 241,
+   "all: of these requests, before the one that moved the visitor": 241,
+   "first: of these requests, before the one that moved the visitor": 46
+  },
+  "a script for a browser": {
+   "visits": 14,
+   "requests": 14,
+   "second": 5,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 13,
+   "second: of these requests, before the one that moved the visitor": 9,
+   "repaired: of these requests, before the one that moved the visitor": 10,
+   "wider: of these requests, before the one that moved the visitor": 10,
+   "patient: of these requests, before the one that moved the visitor": 10,
+   "all: of these requests, before the one that moved the visitor": 10,
+   "first: of these requests, before the one that moved the visitor": 1
+  },
+  "any of these": {
+   "visits": 419,
+   "requests": 419,
+   "second": 161,
+   "repaired": 149,
+   "wider": 152,
+   "patient": 152,
+   "all": 168,
+   "first": 370,
+   "second: of these requests, before the one that moved the visitor": 258,
+   "repaired: of these requests, before the one that moved the visitor": 270,
+   "wider: of these requests, before the one that moved the visitor": 267,
+   "patient: of these requests, before the one that moved the visitor": 267,
+   "all: of these requests, before the one that moved the visitor": 251,
+   "first: of these requests, before the one that moved the visitor": 49
+  },
+  "their label: api_call": {
+   "visits": 6,
+   "requests": 6,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 6,
+   "second: of these requests, before the one that moved the visitor": 6,
+   "repaired: of these requests, before the one that moved the visitor": 6,
+   "wider: of these requests, before the one that moved the visitor": 6,
+   "patient: of these requests, before the one that moved the visitor": 6,
+   "all: of these requests, before the one that moved the visitor": 6,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: bruteforce_login_web_attempt": {
+   "visits": 22,
+   "requests": 22,
+   "second": 2,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 22,
+   "second: of these requests, before the one that moved the visitor": 20,
+   "repaired: of these requests, before the one that moved the visitor": 22,
+   "wider: of these requests, before the one that moved the visitor": 22,
+   "patient: of these requests, before the one that moved the visitor": 22,
+   "all: of these requests, before the one that moved the visitor": 22,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: cross_site_scripting": {
+   "visits": 16,
+   "requests": 16,
+   "second": 5,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 14,
+   "second: of these requests, before the one that moved the visitor": 11,
+   "repaired: of these requests, before the one that moved the visitor": 12,
+   "wider: of these requests, before the one that moved the visitor": 12,
+   "patient: of these requests, before the one that moved the visitor": 12,
+   "all: of these requests, before the one that moved the visitor": 12,
+   "first: of these requests, before the one that moved the visitor": 2
+  },
+  "their label: dir_scan": {
+   "visits": 2,
+   "requests": 4,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 2,
+   "second: of these requests, before the one that moved the visitor": 4,
+   "repaired: of these requests, before the one that moved the visitor": 4,
+   "wider: of these requests, before the one that moved the visitor": 4,
+   "patient: of these requests, before the one that moved the visitor": 4,
+   "all: of these requests, before the one that moved the visitor": 4,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: dir_scan_go": {
+   "visits": 1,
+   "requests": 136,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 1,
+   "second: of these requests, before the one that moved the visitor": 136,
+   "repaired: of these requests, before the one that moved the visitor": 136,
+   "wider: of these requests, before the one that moved the visitor": 136,
+   "patient: of these requests, before the one that moved the visitor": 136,
+   "all: of these requests, before the one that moved the visitor": 136,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: dir_scan_python": {
+   "visits": 8,
+   "requests": 16,
+   "second": 4,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 6,
+   "second: of these requests, before the one that moved the visitor": 8,
+   "repaired: of these requests, before the one that moved the visitor": 8,
+   "wider: of these requests, before the one that moved the visitor": 8,
+   "patient: of these requests, before the one that moved the visitor": 8,
+   "all: of these requests, before the one that moved the visitor": 8,
+   "first: of these requests, before the one that moved the visitor": 8
+  },
+  "their label: file_inclusion": {
+   "visits": 9,
+   "requests": 9,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 9,
+   "second: of these requests, before the one that moved the visitor": 9,
+   "repaired: of these requests, before the one that moved the visitor": 9,
+   "wider: of these requests, before the one that moved the visitor": 9,
+   "patient: of these requests, before the one that moved the visitor": 9,
+   "all: of these requests, before the one that moved the visitor": 9,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: path_traversal": {
+   "visits": 5,
+   "requests": 7,
+   "second": 0,
+   "repaired": 0,
+   "wider": 0,
+   "patient": 0,
+   "all": 0,
+   "first": 5,
+   "second: of these requests, before the one that moved the visitor": 7,
+   "repaired: of these requests, before the one that moved the visitor": 7,
+   "wider: of these requests, before the one that moved the visitor": 7,
+   "patient: of these requests, before the one that moved the visitor": 7,
+   "all: of these requests, before the one that moved the visitor": 7,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: rce_java": {
+   "visits": 9,
+   "requests": 9,
+   "second": 4,
+   "repaired": 4,
+   "wider": 4,
+   "patient": 4,
+   "all": 4,
+   "first": 9,
+   "second: of these requests, before the one that moved the visitor": 5,
+   "repaired: of these requests, before the one that moved the visitor": 5,
+   "wider: of these requests, before the one that moved the visitor": 5,
+   "patient: of these requests, before the one that moved the visitor": 5,
+   "all: of these requests, before the one that moved the visitor": 5,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: rce_read_file": {
+   "visits": 135,
+   "requests": 135,
+   "second": 10,
+   "repaired": 8,
+   "wider": 8,
+   "patient": 8,
+   "all": 8,
+   "first": 102,
+   "second: of these requests, before the one that moved the visitor": 125,
+   "repaired: of these requests, before the one that moved the visitor": 127,
+   "wider: of these requests, before the one that moved the visitor": 127,
+   "patient: of these requests, before the one that moved the visitor": 127,
+   "all: of these requests, before the one that moved the visitor": 127,
+   "first: of these requests, before the one that moved the visitor": 33
+  },
+  "their label: rce_shell": {
+   "visits": 50,
+   "requests": 55,
+   "second": 37,
+   "repaired": 35,
+   "wider": 36,
+   "patient": 36,
+   "all": 39,
+   "first": 48,
+   "second: of these requests, before the one that moved the visitor": 18,
+   "repaired: of these requests, before the one that moved the visitor": 20,
+   "wider: of these requests, before the one that moved the visitor": 19,
+   "patient: of these requests, before the one that moved the visitor": 19,
+   "all: of these requests, before the one that moved the visitor": 16,
+   "first: of these requests, before the one that moved the visitor": 5
+  },
+  "their label: rce_sysinfo": {
+   "visits": 4,
+   "requests": 4,
+   "second": 2,
+   "repaired": 2,
+   "wider": 2,
+   "patient": 2,
+   "all": 2,
+   "first": 4,
+   "second: of these requests, before the one that moved the visitor": 2,
+   "repaired: of these requests, before the one that moved the visitor": 2,
+   "wider: of these requests, before the one that moved the visitor": 2,
+   "patient: of these requests, before the one that moved the visitor": 2,
+   "all: of these requests, before the one that moved the visitor": 2,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: remote_code": {
+   "visits": 88,
+   "requests": 96,
+   "second": 22,
+   "repaired": 22,
+   "wider": 22,
+   "patient": 22,
+   "all": 22,
+   "first": 86,
+   "second: of these requests, before the one that moved the visitor": 66,
+   "repaired: of these requests, before the one that moved the visitor": 66,
+   "wider: of these requests, before the one that moved the visitor": 66,
+   "patient: of these requests, before the one that moved the visitor": 66,
+   "all: of these requests, before the one that moved the visitor": 66,
+   "first: of these requests, before the one that moved the visitor": 2
+  },
+  "their label: shell_execution": {
+   "visits": 8,
+   "requests": 8,
+   "second": 1,
+   "repaired": 1,
+   "wider": 1,
+   "patient": 1,
+   "all": 1,
+   "first": 8,
+   "second: of these requests, before the one that moved the visitor": 8,
+   "repaired: of these requests, before the one that moved the visitor": 8,
+   "wider: of these requests, before the one that moved the visitor": 8,
+   "patient: of these requests, before the one that moved the visitor": 8,
+   "all: of these requests, before the one that moved the visitor": 8,
+   "first: of these requests, before the one that moved the visitor": 0
+  },
+  "their label: sql_injection_attempt": {
+   "visits": 159,
+   "requests": 162,
+   "second": 140,
+   "repaired": 131,
+   "wider": 134,
+   "patient": 134,
+   "all": 152,
+   "first": 155,
+   "second: of these requests, before the one that moved the visitor": 19,
+   "repaired: of these requests, before the one that moved the visitor": 28,
+   "wider: of these requests, before the one that moved the visitor": 25,
+   "patient: of these requests, before the one that moved the visitor": 25,
+   "all: of these requests, before the one that moved the visitor": 7,
+   "first: of these requests, before the one that moved the visitor": 4
+  }
+ },
+ "lines_with_their_label": {
+  "api_call": {
+   "lines": 6
+  },
+  "bruteforce_login_web_attempt": {
+   "lines": 22
+  },
+  "cross_site_scripting": {
+   "lines": 16
+  },
+  "dir_scan": {
+   "lines": 4
+  },
+  "dir_scan_go": {
+   "lines": 136
+  },
+  "dir_scan_python": {
+   "lines": 16
+  },
+  "file_inclusion": {
+   "lines": 9
+  },
+  "path_traversal": {
+   "lines": 7
+  },
+  "rce_java": {
+   "lines": 9
+  },
+  "rce_read_file": {
+   "lines": 135
+  },
+  "rce_shell": {
+   "... with every field looked at": 30,
+   "an injection for the second detector": 29,
+   "lines": 55
+  },
+  "rce_sysinfo": {
+   "lines": 4
+  },
+  "remote_code": {
+   "... with every field looked at": 5,
+   "an injection for the second detector": 5,
+   "lines": 96
+  },
+  "shell_execution": {
+   "lines": 8
+  },
+  "sql_injection_attempt": {
+   "... with every field looked at": 125,
+   "an injection for the second detector": 119,
+   "lines": 162
+  }
+ },
+ "known_injections": {
+  "in the query": {
+   "of": 34,
+   "second": 34,
+   "repaired": 34,
+   "wider": 34,
+   "patient": 34,
+   "all": 34,
+   "first": 34
+  },
+  "in the path": {
+   "of": 24,
+   "second": 24,
+   "repaired": 24,
+   "wider": 24,
+   "patient": 24,
+   "all": 24,
+   "first": 0
+  }
+ },
+ "seconds": 42
+}

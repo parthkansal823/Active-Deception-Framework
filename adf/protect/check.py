@@ -30,7 +30,7 @@ import httpx
 from adf.decoy import let_in
 from adf.decoy.mixed import plain as _plain
 from adf.decoy.twin import Plan, _q, words_of
-from adf.protect.learn import Browser, Learner, Learnt, People, _LATE, make_twin
+from adf.protect.learn import Browser, Learner, Learnt, People, _timeless, make_twin
 from adf.protect.serve import protected
 from adf.protect.site import Copy, Site, free_ports
 
@@ -264,4 +264,4 @@ class Trial(Learner):
         if "json" in r.headers.get("content-type", ""):
             with contextlib.suppress(ValueError):
                 text = json.dumps(json.loads(text), sort_keys=True, ensure_ascii=False)
-        return _LATE.sub("T", text)
+        return _timeless(text)

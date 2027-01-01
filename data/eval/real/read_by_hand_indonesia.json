@@ -1,0 +1,34 @@
+{
+ "what": "Read one by one: on site X all visits that `wider` moved, on site Y 100 drawn by lot. The reader was the AI model that also wrote the program: one reader, and not an independent one. No example is kept here.",
+ "x": {
+  "tag": "sem8-eval-26",
+  "detector": "wider",
+  "moved": 224,
+  "read": {
+   "attack": 222,
+   "unclear": 2,
+   "harmless": 0
+  },
+  "visits": 7046
+ },
+ "y": {
+  "tag": "sem8-eval-27",
+  "detector": "wider",
+  "moved": 2644,
+  "seed": 1970000,
+  "read": {
+   "attack": 64,
+   "a search engine at a link that somebody else had once put there": 29,
+   "a person at a page whose pictures are gone": 5,
+   "a browser at such a dead link": 2
+  },
+  "visits": 73373,
+  "harmless_per_1000_visits": {
+   "estimate": 13.0,
+   "interval_95": [
+    9.7,
+    16.6
+   ]
+  }
+ }
+}

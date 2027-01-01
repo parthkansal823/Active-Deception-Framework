@@ -19,6 +19,7 @@
 | Clock | `adf/proxy/clock.py` | When an answer is due |
 | Dialect, names | `adf/proxy/dialect.py`, `names.py` | Restate a request for the frozen detector |
 | Which page | `adf/addresses.py` | One page is one page, however its address is written; dots and other hosts stay outside |
+| Which body | `adf/bodies.py` | An oddly written body is written anew at the door, so that everybody reads the same |
 | Letters | `adf/proxy/letters.py`, `adf/nested.py` | Bytes that are no letters pass through, and can be written down |
 | Own view | `adf/proxy/ownview.py` | Who somebody is, their pairs, the exchange |
 | Shared things | `adf/proxy/shared.py`, `adf/decoy/let_in.py` | For whom a row is, who was let in |

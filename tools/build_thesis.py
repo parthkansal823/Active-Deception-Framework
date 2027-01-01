@@ -147,7 +147,7 @@ def questions_of(run: str, app: str) -> int:
 def facts() -> dict:
     """The names a chapter may use between {{ and }}."""
     portal, shop = read("containment/summary"), read("twin_juiceshop")
-    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
+    return {"read": read, "of": of, "say": say, "pct": pct, "interval": interval, "honest": honest, "attacks": attacks, "values_out": values_out, "every": every, "lesson": lesson, "practice_minutes": practice_minutes, "guard": guard, "slower": slower, "named_at_homebox": named_at_homebox, "pages_shut": pages_shut, "pages": pages, "real": real, "seen": seen, "recorded": recorded, "HAND": read("real/read_by_hand"), "min": min, "night": night, "worst": worst, "asked": questions_of, "sum": sum, "len": len, "round": round, "max": max, "str": str,
             "P": portal["arms"], "PV": portal["versus_forward_first"], "P2": read("containment_second/summary")["arms"], "S": Dot({k: v["summary"] for k, v in shop["arms"].items()}), "SP": shop["parity"],
             "OV": read("own_view_nobody_moved")["summary"], "HI": read("redaction")["summary"], "TW": read("two_worlds")["answers"], "TWV": read("two_worlds_vampi")["answers"], "TT": read("two_worlds")["times"], "TTV": read("two_worlds_vampi")["times"],
             "BAC": read("bac_bench")["summary"], "BAC9": read("bac_bench_090")["summary"], "AS": read("assistant")["summary"], "MIX": read("mix_clinic")["total"], "FI": read("foreign_inputs"), "PAD": read("padded_portal")["summary"],
@@ -497,12 +497,48 @@ def table_real_why() -> Rows:
     return rows + [[k[0].upper() + k[1:], str(n), str(why["repaired"].get(k, 0))] for k, n in why["second"].items()] + [["**Together**", *(f"**{sum(why[x].values())}**" for x in ("second", "repaired"))]]
 
 
+def table_others_sites() -> Rows:
+    """The two public sites in Indonesia. What was moved there was read by hand for the third column of detectors only."""
+    sites, hand = [read(f"real/indonesia_{n}") for n in "xy"], read("real/read_by_hand_indonesia")
+    total = lambda d, k: sum(v[k] for v in d["visits"].values())
+    rows = [["", "Site X", "Site Y"], ["Requests, after the first day", *(f"{d['lines']['lines']:,}" for d in sites)], ["Visits", *(f"{total(d, 'visits'):,}" for d in sites)]]
+    rows += [[text, *(f"{total(d, k):,}" for d in sites)] for k, text in (("first", "Moved by the first detector (semester 7)"), ("second", "... the second"), ("wider", "... with dead links and every field"), ("patient", "... and numbers the site has shown"))]
+    y = hand["y"]
+    return [*rows, ["Read by hand, of the last but one", f"all {hand['x']['moved']}", f"{sum(y['read'].values())} by lot"], ["... attacks", str(hand["x"]["read"]["attack"]), str(y["read"]["attack"])],
+            ["**... moved, harmless or unclear, of 1,000 visits**", f"**{1000 * (hand['x']['read']['harmless'] + hand['x']['read']['unclear']) / hand['x']['visits']:.1f}**", f"**{y['harmless_per_1000_visits']['estimate']:.1f}** ({y['harmless_per_1000_visits']['interval_95'][0]:.1f} to {y['harmless_per_1000_visits']['interval_95'][1]:.1f})"]]
+
+
+def recorded(arm: str, who: str, key: str) -> int:
+    """The sessions that others had recorded on Juice Shop, made again. `key`: values_before and values_since the decision, asked, same, requests, sessions, or named by the judge."""
+    some = [r for r in read("real/recorded_again")["again"] if r["arm"] == arm and r["who"] == who]
+    return len(some) if key == "sessions" else sum(r["judge"]["hostile"] for r in some) if key == "named" else sum(r[key] for r in some)
+
+
+def table_recorded() -> Rows:
+    rows = [["Recorded by others, made again", "Sessions", "Requests", "Values of others: shop alone", "... containment, before its decision", "... own view"]]
+    for who, name in (("AI agents", "AI agents (ARTEX)"), ("person", "A person who attacked by hand"), ("scanner", "Scanners (nuclei, nikto)"), ("honest", "Honest visitors")):
+        alone = recorded("bare", who, "values_before") + recorded("bare", who, "values_since")
+        ours = recorded("own view", who, "values_before") + recorded("own view", who, "values_since")
+        rows.append([name, str(recorded("bare", who, "sessions")), f"{recorded('bare', who, 'asked'):,}", str(alone), str(recorded("containment", who, "values_before")), f"**{ours}**"])
+    return rows
+
+
 def table_filler() -> Rows:
     s = facts()["PAD"]
     rows = [["Injections on the portal, caught", "First detector as it was", "... told no more than it was fitted on", "Second detector"]]
     for key, text in (("caught_by_filler", "{} letters of filler beside it"), ("caught_by_failed_logins", "after {} failed logins")):
         rows += [[text.format(f"{int(k):,}"), *(say(s[a][key][k]) for a in ("as_fitted", "with_limit", "second"))] for k in s.as_fitted[key]]
     return [*rows, ["Sessions that got real password hashes", *(say(s[a].sessions_that_got_real_hashes) for a in ("as_fitted", "with_limit", "second"))]]
+
+
+def table_hidden() -> Rows:
+    before, now = read("hidden_before")["arms"], read("hidden")["arms"]
+    of_ways, tries = now["second"]["ways_that_work"], now["second"]["attacks_that_work"]
+    rows = [["", f"Ways that got in, of {of_ways}: before", "now", f"Injections that got in, of {tries}: before", "now"]]
+    for arm, name in (("first", "First detector (semester 7)"), ("second", "Second detector"), ("every field", "... and every field looked at"), ("own view", "**Own view, nobody recognised**")):
+        cells = [d[arm][k] for k in ("ways_that_got_in", "got_in") for d in (before, now)]
+        rows.append([name, *(f"**{c}**" if arm == "own view" else str(c) for c in cells)])
+    return rows
 
 
 def table_databases() -> Rows:

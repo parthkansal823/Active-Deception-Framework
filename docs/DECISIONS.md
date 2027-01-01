@@ -2490,3 +2490,21 @@ On Homebox the detector caught 0 of 35 attackers although practice had found the
 - **Half a letter is written down in ASCII** in the memory of own view. The recorded scanner had sent one in a form, and the change was accepted by the site and forgotten by us.
 - *Lesson:* own view let none of the 40 ways in, before the repairs as after them. Whatever has to recognise an attack can be passed by writing it in another way. Whatever gives everybody only their own cannot.
 - *Lesson:* a long run has to write down each part when it is finished. Ours lost 34 minutes to one empty answer.
+
+## 2027-01-01 (morning): dead links, a second time
+
+- **Somebody goes through numbers only if nothing but the number changes in the path** (`application.same_address`, off). On site Y, 36 of 100 visits that would have been moved were harmless. 29 were search engines at links such as `/2018/03/06/one-page` and `/2017/12/10/another`, left over from a break-in years ago. *Rejected:* to leave out whatever says it is a robot. Anybody can say so.
+  *Rejected:* to leave out numbers that look like a year. The next site has something else there. *Rejected:* to look at the names in the query as well: an attacker adds `&x=1` to one request and `&y=1` to the next at no cost. To add a word to the path costs something, since most sites do not answer such an address.
+- **It is tested on a log that nobody here had seen when it was written**, with goals written before the download: the student system of a university. The logs that led to a repair cannot say whether it is any good.
+- **Being quiet is not enough.** The program that reads logs now also puts six numbers, each refused, into visits that were not moved. A detector that moves nobody passes every test of false alarms.
+- *Lesson:* the first repair (`dead_links`) had been made for the case in front of us, one address with two numbers. The case beside it, two addresses with one number each, had the same reason, and we did not ask for it.
+
+## 2027-01-01 (morning): a list of files, and a scanner at a university
+
+- **The judge leaves the moments of today out of a comparison, however they are written.** In the reported run it called one recorded person hostile, for `GET /ftp` of the shop, and alone it did not. That page lists files with the time of each, and each copy of the shop had written its files when it was started. On a busy computer the copies with other people in them were started a second later than those that
+  are alike, so the page "depended on private data". Times in the usual form (`2027-01-01T05:28:12`) were left out already, but not `1/1/2027 5:28:12 AM`. Now every usual form is, if it is today (`_just_now` in `adf/protect/learn.py`), for `learn` and `check` as well. *Kept:* another day stays what it is, since it may be somebody's appointment. Copies also keep the times of the files they are made from (`cp -p`).
+- **The same odd end behind one field after the other is an attack** (`application.same_tail`, off; `adf/features/tails.py`). On the first day of the university's log a scanner put `'A=0` behind the value of each field in turn. Nothing was refused and nothing of it is SQL, so the second detector with all its repairs saw nothing. *Rejected:* to teach the parser that `X1'A=0` is SQL. It is none, and then O'Brien=5 is an attack.
+  *Rejected:* to count odd ends whatever the field. Inches stand in every search for a television. It takes three different fields, each alone in its request, and at least two different values before the end. That the letters and numbers of the end do not matter (`'A=0`, `'B=17`) keeps a scanner from passing by drawing them.
+- **Days by lot instead of whole months.** The log is packed in a way that takes as long to read as it took to write, 0.15 MB a second for each processor. Its blocks can be opened one by one, so only the days that were drawn are.
+- *Lesson:* a judge that compares copies must know everything in which copies differ by themselves. We had looked for it in quiet runs, and the computer of an operator is not quiet.
+- *Lesson:* a program that is stopped has to stop what it has started. 49 copies of the shop had outlived our own runs and held 6 GB. `adf.protect` did that already, our own tool for the recorded sessions did not.

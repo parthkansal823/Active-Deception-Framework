@@ -32,7 +32,7 @@ In @fig:dia-overview, ask of each column whether it still works if the detector 
 | Internal | Visitors, attacks and the defence were written by the same people | **Large.** BAC-BENCH, libinjection and the models reduce it for a part |
 | Internal | The applications are those on which the system was repaired | **Large.** First-contact numbers are given beside the last |
 | External | Scripts repeat a few behaviours, so 1,147 caught sessions are not 1,147 different attackers | Large for shares, small for "never" |
-| External | Real visitors only for the detector, from the log of one shop (@sec:res-real). No real traffic for containment, own view, the judge and the locks, and no person as attacker | **Large**; nothing is claimed about people |
+| External | Real visitors only for the detector, from the logs of four sites (@sec:res-real, @sec:res-others, @sec:res-university). Containment, own view and the judge met one person, two AI agents and three scanners that others had recorded; the locks met none of them | **Large**; nothing is claimed about people |
 | External | Small databases, one computer, one place | Medium: `learn` copies the whole database |
 | Of the conclusion | Many comparisons, and results read before the third run | Goals were written first, and every run is kept |
 
@@ -99,6 +99,14 @@ Most of what is good in the design came from something that failed. The table li
 | `/x/../baskets/7` went past a lock and brought somebody's data: the library with which the proxy asks the application takes the dots out by itself, after the proxy had looked at the address | Thinking as an attacker, after the line above | Dots are taken out at the door, before anybody looks |
 | `GET @10.0.0.5/x` made the proxy ask another server, from inside | Thirty ways to ask for one page, over a plain socket | An address begins with a slash |
 | Whoever wanted more of two things than the shop had was refused twice, and taken for somebody going through numbers | Somebody else's honest visitor, recorded | A refusal about what the site had shown is no try. A switch, off like the others |
+| An injection behind 9,000 letters, or in a field given twice, was seen by no detector. Own view held | Thinking as an attacker: one injection written in 52 ways | One reading of a body for everybody, and the second detector reads all of it |
+| A percent sign written over itself five hundred times stopped the detector, and one value kept the proxy busy for 1.5 seconds | Thinking as an attacker, after the line above | Every text is gone over once, and no value can stop the look at the others |
+| A body with two types, the first a picture, was read by the shop only when it came through our proxy | The table of the 52 ways: it worked nowhere else | Of two headers with one name the first counts, as for the application |
+| Half a letter in a form was accepted by the site and forgotten by own view | Somebody else's scanner, recorded and asked again | It is written down in ASCII and read again as it was typed |
+| A long run lost all it had measured, 34 minutes, to one empty answer | The run itself | Every part is kept as soon as it is finished |
+| A search engine at two dead links with a date in each was somebody going through numbers: 29 of 100 visits that were read | The log of a public site, read one by one | Numbers count together only if nothing else in the path changes. A switch, off like the others |
+| A page that lists files says when each was written, and a copy writes its files when it is started. On a busy computer a person who had opened it was called hostile | Somebody else's recorded person: named in the reported run, and not when asked again alone | The moments of today are left out of a comparison, in whatever form they are written |
+| A scanner that put the same odd end behind one field after the other was seen by no detector, once a dead link had stopped being a number | The log of a university, its first day | That is a sign of its own. A switch, off like the others |
 
 ![How the faults of the register were noticed](faults)
 **Figure: How faults were noticed.** Counted from the table. Tests that run at every change are not in it, since what they find never becomes a fault of this kind.

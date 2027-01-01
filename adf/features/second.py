@@ -21,6 +21,8 @@ nor the password (the dialect hands them over). And it knows four more ways of w
 With `answered_numbers` a number that this visitor has been answered with before is no try at one. An honest visitor of Juice Shop, recorded by others (tools/recorded_eval.py), wanted more of two things
 in the basket and was told "only up to 5" and "out of stock": two numbers refused. But the shop itself had shown both, a moment before.
 
+With `same_tail` the same odd end behind the values of three fields, one after the other, counts as an injection (adf/features/tails.py).
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
@@ -32,11 +34,10 @@ from collections import defaultdict
 
 from adf.decoy.xml_body import fields, is_xml
 from adf.features.extractor import _AUTH_PATHS, SessionFeatureExtractor
+from adf.features.tails import BETWEEN, Ends
 from adf.meter.sql_shape import breaks, injects
 from adf.schema import Record
 
-#: Between the values of a JSON body, which the dialect hands over as one text.
-BETWEEN = "\x1f"
 #: Where a refusal is a wrong guess at somebody's code.
 _CODES = _AUTH_PATHS - {"/login"}
 #: The application was not there to refuse anything. 500 is not among them: many answer so for a number they do not have.
@@ -63,14 +64,17 @@ def typed_values(record: Record, names: bool = False) -> list[str]:
 
 
 class SecondExtractor(SessionFeatureExtractor):
-    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False) -> None:
+    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False, same_address: bool = False,
+                 same_tail: bool = False) -> None:
         super().__init__()
         self._every_field = every_field or sql_anywhere     # an injection where a name stands is often in the name of a field
         self._anywhere = sql_anywhere
         self._injected = False
+        self._ends = Ends() if same_tail else None
         self._probed = 0
         self._refused: set[str] = set()
-        self._dead_links = dead_links
+        self._dead_links = dead_links or same_address
+        self._same_address = same_address
         self._answered: set[tuple[str, tuple[str, ...]]] | None = set() if answered_numbers else None
         self._tries: dict[str, set[tuple[str, ...]]] = defaultdict(set)     # kind of address -> the numbers it was refused with
 
@@ -82,13 +86,14 @@ class SecondExtractor(SessionFeatureExtractor):
         out = super().observe(record)
         typed = typed_values(record)
         now = any(injects(v, self._every_field, self._anywhere) for v in itertools.islice(dict.fromkeys(typed_values(record, names=True) if self._every_field else typed), _MOST))
+        now = now or self._ends is not None and self._ends.add(record)
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
         self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))
         if refused or self._answered is not None:
             parts = record.request.path.split("/")
             numbers = tuple(v for v in (*parts, *(v for given in record.request.query_params.values() for v in given)) if v.isdecimal())
-            kind = "/".join(itertools.takewhile(lambda part: not part.isdecimal(), parts))
+            kind = "/".join("0" if part.isdecimal() else part for part in parts) if self._same_address else "/".join(itertools.takewhile(lambda part: not part.isdecimal(), parts))
             if not refused:
                 if numbers and 200 <= record.response.status < 400:
                     self._answered.add((kind, numbers))

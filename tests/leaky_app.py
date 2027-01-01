@@ -178,6 +178,8 @@ class Handler(BaseHTTPRequestHandler):
             if at.path == "/money":             # sorted by name, and two have the same: which of them comes first is chance
                 two = random.sample(["XCG", "ANG"], 2)
                 return self.answer(200, [{"code": c, "name": n} for c, n in (("INR", "Indian rupee"), *((c, "Guilder") for c in two), ("USD", "US dollar"))])
+            if at.path == "/files":             # a list of files, with the time at which each was written
+                return self.answer(200, {"page": f"log.txt {(Path(sys.argv[2]).parent / 'written').read_text()} 12 kB"})
             if at.path == "/once" and q.get("of") not in USED:          # a link that works once, as those for a new password do
                 USED.add(q.get("of"))
                 return self.answer(200, [list(r) for r in db.execute("SELECT username, phone FROM users WHERE id = ?", (q.get("of"),))])

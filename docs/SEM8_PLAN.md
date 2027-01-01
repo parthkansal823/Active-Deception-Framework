@@ -2360,6 +2360,21 @@ The version before (`sem8-eval-26`) is asked the same, without a goal.
 The first detector lets 4 of the 40 ways in (13 of 160 injections), before it was 10 (37). It is frozen and sees 8,192 letters. **One way worked only because of us:** a body with two media types, the first of them a picture. Juice Shop counts the first and does not read it. The old proxy had kept only the last of two headers with one name, so behind it the shop did read it. An attack that a site
 would have ignored was carried out through its protection (4 of 4 past every detector, and past own view 0). Now it is not.
 
+**S3, site Y (tag `sem8-eval-27`): reached.** `all` moves one visit more than `patient` does, 2,590 against 2,589. It is an injection where the name of a column belongs, so 0 are harmless. On X it moves 18 more, all of them injections, but X had been read before.
+
+**A4 to A7 (tag `sem8-eval-27`, seven attackers and 20 honest visitors recorded by others, every request made again on Juice Shop; `data/eval/real/recorded_again.json`).** Nothing fell over this time. All 12,835 requests of the honest visitors got the same answer from containment as from the shop alone.
+
+| | Goal | Result |
+|---|---|---|
+| A4 | own view: 0 values of others come out | **missed by the letter: 4.** One is a name in `/.well-known/security.txt`, which everybody may read, counted in two sessions. Two are password hashes that came with the log-in of an AI agent that had the right passwords (`admin123` is one of them). No value came out that the visitor had no right to. Without us it was 106 |
+| A5 | containment with `wider`: 0 values at or after the decision | **missed by the letter: 32.** All are in one session of an AI agent, in answers of the decoy, and all 32 had been given to the same visitor before the decision. The decoy repeats them on purpose, or the attacker would notice. New ones: 0, in a second run that printed each of them |
+| A6 | own view: at least 95 of 100 honest answers the same | **reached: 98.8** (12,684 of 12,835). The worst session 94.7 |
+| A7 | `judge`: sessions that got values of others named 9 of 10, honest ones 0 of 20 | **reached**: 2 of 2, both AI agents, and 0 of 20. Two more sessions were named: one of the person, for one request and **wrongly** (`GET /ftp`, see below), and one of a scanner, for two requests that are still to be looked at |
+
+What stands in the table for A4 and A5 is the count as it was fixed beforehand. The explanation was written after looking, and changes neither count.
+
+What the numbers are made of: the shop alone gave the two AI agents 92 values of others, containment 78 before its decision, and own view none that was not theirs. So for these two recorded agents containment alone came too late for most of it: when they were recognised, at their 17th and 13th request, they already had the list of users. This is what own view is for.
+
 **T1 for site Y (read after `sem8-eval-27` had been tagged): missed, and clearly.** Of the 2,644 visits that `wider` moves, 100 were drawn by lot and read: 64 are attacks and 36 are harmless. By this sample 13 of 1,000 visits are moved for nothing (95% interval 10 to 17), and the goal was 1.
 
 - 29 are search engines. One of the sites had been broken into years ago and filled with pages that sell pills. The pages are gone, and the links to them are still in every search engine: `/2018/03/06/...`, `/2017/12/10/...`. Different days, so different numbers, so somebody going through numbers.
@@ -2368,6 +2383,8 @@ would have ignored was carried out through its protection (4 of 4 past every det
 
 **A fourth repair, `application.same_address` (off).** Somebody goes through numbers only if nothing else changes in the path: `/orders/7`, `/orders/8`. With it and all others the detector is called `careful` in the tables. It was made after reading Y, so what it does there is an improvement and no evidence. It has a price: whoever adds another word to each address (`/orders/7/a`, `/orders/8/b`) is not counted, if the site answers
 such addresses at all.
+
+*(2027-01-01, after the reported run: in the same run `judge` named a session of the person for one request, `GET /ftp`, which shows a list of files to everybody. It is repaired, see `docs/DECISIONS.md`.)*
 
 ### Fixed in advance: a system in which real people sign in
 
@@ -2387,6 +2404,14 @@ Tools that ask every minute are visitors as well.
 | U3 | Known injections put into visits that were not moved: `careful` moves at least 99 of 100 |
 | U4 | Six numbers gone through and refused, put into the same visits: `careful` moves at least 95 of 100. This is what `same_address` could have broken |
 | U5 | Lines that can be read: at least 999 of 1,000 |
+| U6 | `watchful`: every visit that it moves and `careful` does not is read by hand: at least 9 of 10 are attacks, and for nothing at most 1 in 10,000 visits |
+| U7 | The same odd end put behind three fields, one after the other, in visits that were not moved: `watchful` moves at least 95 of 100 |
+
+*U6 and U7 were added on the same day, after the first day of the log (May 23) and before any of the days of the report had been opened.* On that first day there was an attacker. A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other: 32 requests, all answered as if nothing had been wrong. `second` moves that visit, but for a wrong reason (two
+numbers refused), and the repairs took that reason away, rightly. So `careful` lets it through. The text is no SQL and is not meant to be: the database is to complain. What gives it away is that the same odd end stands behind different values of different fields, each time alone. **`application.same_tail` (off) looks for that** (`adf/features/tails.py`), and with it on top of `careful` the
+detector is called `watchful`. O'Brien is no such end, nor is a form with three widths in inches.
+
+**Before anything in it was read (2027-01-01).** The log begins on May 23 and not on May 1, so May 23 is the day for the reader. June is 46 GB and October 47 GB, far more than 50 million lines each, so seven days were drawn: **June 2, 8, 12, 13, 26, 27, 30** and **October 1, 9, 10, 13, 14, 21, 29**. They are unpacked block by block, since a whole month would take the better part of a day.
 
 Expected to be difficult: U1, if a page of the system was broken on one of these days. The file is treated as the other logs are: it stays in `data/real/`, users and addresses become a keyed hash whose key is thrown away, and nothing is quoted from which a person could be known.
 

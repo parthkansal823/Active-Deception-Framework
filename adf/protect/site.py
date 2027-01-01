@@ -229,8 +229,8 @@ class Copy:
         for entry in folder.iterdir():
             if entry.name == ".git" or not self.site.server and entry.resolve() == Path(self.site.database).resolve():
                 continue
-            if not (entry.name in _READ_ONLY and subprocess.run(["cp", "-rl", str(entry), str(self.data)], capture_output=True).returncode == 0):
-                subprocess.run(["cp", "-r", str(entry), str(self.data)], check=True)
+            if not (entry.name in _READ_ONLY and subprocess.run(["cp", "-rlp", str(entry), str(self.data)], capture_output=True).returncode == 0):
+                subprocess.run(["cp", "-rp", str(entry), str(self.data)], check=True)      # with their times: a page that lists files shows them
         for left in ("", "-wal", "-shm", "-journal") if self.site.inside else ():           # never the real data in a copy
             (self.data / (self.site.inside + left)).unlink(missing_ok=True)
 

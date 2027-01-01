@@ -52,7 +52,7 @@ Deception as a teacher of detectors is *crook-sourcing* [@araujo2021crook]: whoe
 
 ## Time, detectors, and assistants
 
-Hiding a secret that shows in how long an answer takes is *predictive mitigation* [@askarov2010predictive; @zhang2011predictive]. We use it to hide who answered. That a list of words is a poor detector of SQL injection was shown long ago; the statement has to be parsed [@su2006essence], and token patterns are a fast approximation [@libinjection]. That a learned filter can be talked round by rewriting an injection is known as well [@demetrio2020wafamole], and @sec:res-filler shows that our own could.
+Hiding a secret that shows in how long an answer takes is *predictive mitigation* [@askarov2010predictive; @zhang2011predictive]. We use it to hide who answered. That a list of words is a poor detector of SQL injection was shown long ago; the statement has to be parsed [@su2006essence], and token patterns are a fast approximation [@libinjection]. That a learned filter can be talked round by rewriting an injection is known as well [@demetrio2020wafamole], and @sec:res-filler shows that our own could. Another way past a filter is a body that the filter and the application read differently: 1,207 such differences were found in five firewalls that are sold or widely used [@akhavani2025waffled]. @sec:res-hidden asks the same of us.
 
 Language models can be told the wrong thing by whoever writes to them. That a model cannot tell what it was never given is the argument of a preprint of August 2026, which applies secure multi-execution to agents [@adams2026multiexecution]. There the tool with secrets is taken away. We leave it and let it answer with invented people.
 

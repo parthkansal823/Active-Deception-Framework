@@ -126,6 +126,22 @@ def test_who_is_refused_more_of_what_the_shop_has_shown_him_goes_through_nothing
             assert seen == ([0, 0, 0, 0, 0, 0, 1, 2] if answered_numbers else [0, 0, 0, 0, 1, 2, 3, 4]), (dead_links, answered_numbers)
 
 
+@pytest.mark.parametrize("asked, before, now", [
+    (["/2018/03/06/cheap-pills/", "/2018/04/09/billigt-online", "/2017/12/10/best-offer/a/b"], 2, 0), (["/uploads/2019/10/one.jpg", "/uploads/2020/06/two.jpg", "/uploads/2023/08/three.jpg"], 2, 0),
+    (["/orders/7", "/orders/8", "/orders/9"], 2, 2), (["/orders/7/lines", "/orders/8/lines"], 1, 1), (["/?author=1", "/?author=2", "/?author=3"], 2, 2), (["/2019/wp-login.php", "/2020/wp-login.php"], 1, 1),
+    (["/orders/7", "/orders/8/lines", "/orders/9/print"], 2, 0), (["/a/7?x=a", "/a/8?x=b", "/a/9?y=c"], 2, 2)])
+def test_dead_links_with_dates_in_them_are_no_numbers_gone_through(asked, before, now):
+    """29 of 100 visits that would have been moved on a public site were search engines at links to pages that somebody else had once put there, and 5 were people at a page whose pictures are gone."""
+    for same_address, wanted in ((False, before), (True, now)):
+        measure = Dialect(second=True, dead_links=True, same_address=same_address).extractor()
+        for one in asked:
+            path, _, query = one.partition("?")
+            record = _record(path, query_params={k: [v] for k, _, v in [query.partition("=")] if k})
+            record.response.status = 404
+            tried = measure.observe(record)["mal_param_mutation"]
+        assert tried == wanted, (same_address, asked)
+
+
 def test_an_answer_about_one_thing_says_nothing_about_another_with_the_same_number():
     measure = Dialect(second=True, dead_links=True, answered_numbers=True).extractor()
     for path, status in (("/products/5", 200), ("/products/6", 200), ("/users/5", 403), ("/users/6", 500)):
@@ -244,3 +260,51 @@ def test_sql_anywhere_is_a_switch_and_looks_at_every_field():
     assert SecondExtractor(every_field=True).observe(named)["mal_db_keyword_any"] == 0.0
     assert SecondExtractor(sql_anywhere=True).observe(named)["mal_db_keyword_any"] == 1.0
     assert Dialect(second=True, sql_anywhere=True).extractor().observe(named)["mal_db_keyword_any"] == 1.0
+
+
+def _asked_in_turn(dialect: Dialect, asked: list[dict], path="/list", status=200) -> list[float]:
+    measure, out = dialect.extractor(), []
+    for given in asked:
+        record = _record(path, query_params={k: [v] for k, v in given.items()})
+        record.response.status = status
+        out.append(measure.observe(dialect.for_meter(record))["mal_db_keyword_any"])
+    return out
+
+
+PLAIN = {"do": "list", "code": "X1", "year": "2018"}
+
+
+@pytest.mark.parametrize("end", ["'", '"', "'A=0", "\\", "'\"(", "1'1", "<x>", "' ,", "`"])
+def test_the_same_odd_end_behind_one_field_after_the_other_is_a_search_for_a_hole(end):
+    """A scanner did this to the student information system of a university. All was answered with 200, and nothing of it is SQL."""
+    asked = [PLAIN, *(PLAIN | {k: PLAIN[k] + end} for k in PLAIN)]
+    assert _asked_in_turn(Dialect(names=True, second=True), asked) == [0, 0, 0, 0]
+    assert _asked_in_turn(Dialect(names=True, second=True, same_tail=True), asked) == [0, 0, 0, 1]
+
+
+@pytest.mark.parametrize("asked", [
+    [PLAIN | {k: PLAIN[k] + "'A=0" for k in PLAIN}] * 3,                                                            # all at once is no search: a form with three widths in inches
+    [{"width": '5"', "height": '7"', "depth": '10"'}] * 4,
+    [{"q": f'{n}"'} for n in (32, 43, 50, 55, 65)],                                                                 # one field
+    [{"q": "levi's 501"}, {"text": "levi's 501"}, {"search": "levi's 501"}, {"again": "levi's 501"}],                # one thing in many places
+    [{"first": "Nora O'Brien"}, {"second": "Sean O'Brien"}, {"child": "Ada O'Brien"}, {"doctor": "Lee O'Brien"}],    # a family
+    [{"a": "rock 'n' roll"}, {"b": "drum 'n bass"}, {"c": "the boys' room"}, {"d": "5' 11\""}]])
+def test_what_people_write_in_several_fields_is_no_search_for_a_hole(asked):
+    assert not any(_asked_in_turn(Dialect(second=True, same_tail=True), asked))
+
+
+def test_the_same_end_is_seen_in_forms_and_paths_and_with_other_letters_in_it():
+    dialect = Dialect(names=True, second=True, same_tail=True)
+    measure, seen = dialect.extractor(), []
+    for path, kind, body in (("/a'A=0", "", ""), ("/b", "application/json", json.dumps({"x": "1", "y": "two'B=7"})), ("/c", "application/x-www-form-urlencoded", "k=z'C=12&l=1")):
+        seen.append(measure.observe(dialect.for_meter(_record(path, method="POST" if body else "GET", content_type=kind, body=body)))["mal_db_keyword_any"])
+    assert seen == [0, 0, 1]
+
+
+def test_nobody_can_fill_the_memory_or_the_time_with_ends():
+    dialect = Dialect(names=True, second=True, same_tail=True)
+    measure = dialect.extractor()
+    began = time.perf_counter()
+    for i in range(8):
+        measure.observe(dialect.for_meter(_record("/x", query_params={f"n{j}": ["v'" + "'" * (i * 40 + j % 30) + "(" * (j % 7)] for j in range(400)})))
+    assert time.perf_counter() - began < 15 and len(measure._ends._seen) <= 60

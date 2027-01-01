@@ -46,7 +46,7 @@ from adf.decoy import let_in, stored_password, twin
 from adf.decoy.credential import honey_password
 from adf.decoy.twin import _q
 from adf.logstore import lines_of
-from adf.protect.learn import _JWT, _LATE, Browser, Learnt, People, make_twin
+from adf.protect.learn import _JWT, Browser, Learnt, People, _timeless, make_twin
 from adf.protect.site import Copy, Site, free_ports
 
 Cell = tuple[str, str, int]                 # table, column, rowid
@@ -152,7 +152,7 @@ def _opened(text: str) -> str:
             part = m[0].split(".")[1]
             return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)).decode("utf-8", "replace")
         return m[0]
-    return _LATE.sub("T", _JWT.sub(read, text))
+    return _timeless(_JWT.sub(read, text))
 
 
 def _pieces(r: httpx.Response) -> tuple[int, dict[str, list[str]]]:

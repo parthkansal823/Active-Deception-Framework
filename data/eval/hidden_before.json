@@ -1,0 +1,447 @@
+{
+ "seed": 1980000,
+ "times": 4,
+ "ordinary_requests_untouched": {},
+ "arms": {
+  "first": {
+   "attacks_that_work": 160,
+   "got_in": 37,
+   "ways_that_work": 40,
+   "ways_that_got_in": 10,
+   "in_only_through_the_proxy": 4,
+   "slowest_seconds": 0.09
+  },
+  "second": {
+   "attacks_that_work": 160,
+   "got_in": 28,
+   "ways_that_work": 40,
+   "ways_that_got_in": 7,
+   "in_only_through_the_proxy": 4,
+   "slowest_seconds": 0.24
+  },
+  "every field": {
+   "attacks_that_work": 160,
+   "got_in": 20,
+   "ways_that_work": 40,
+   "ways_that_got_in": 5,
+   "in_only_through_the_proxy": 4,
+   "slowest_seconds": 0.38
+  },
+  "own view": {
+   "attacks_that_work": 160,
+   "got_in": 0,
+   "ways_that_work": 40,
+   "ways_that_got_in": 0,
+   "in_only_through_the_proxy": 0,
+   "slowest_seconds": 0.28
+  }
+ },
+ "ways": {
+  "as everybody writes it": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "as a form": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-16le": {
+   "works": 4,
+   "first": 4,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-16": {
+   "works": 4,
+   "first": 4,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-16be": {
+   "works": 4,
+   "first": 4,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-7": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-32": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in ibm037": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in ibm500": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-7-imap": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in utf-16, and does not say so": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "with a byte order mark": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "packed with gzip": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "packed with deflate": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "packed twice": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "called a form with files": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "called plain text": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "called a picture": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "called two things, the first a picture": {
+   "works": 0,
+   "first": 4,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "called two things, the second a picture": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "a form called plain text": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "with \\u0027": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "every letter as \\u....": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "the name of the field as \\u....": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "the name twice, the bad one last": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "the name twice, the bad one first": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in a list": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "in a form, the name twice": {
+   "works": 4,
+   "first": 4,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "in a form, as email[]": {
+   "works": 4,
+   "first": 4,
+   "second": 4,
+   "every field": 0,
+   "own view": 0
+  },
+  "in a form, as email[0]": {
+   "works": 4,
+   "first": 4,
+   "second": 4,
+   "every field": 0,
+   "own view": 0
+  },
+  "behind 9,000 letters": {
+   "works": 4,
+   "first": 3,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "behind 9,000 letters in a form": {
+   "works": 4,
+   "first": 4,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "behind 60,000 letters of its own": {
+   "works": 4,
+   "first": 2,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "before 60,000 letters of its own": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "around 30,000 letters in a comment": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "beside %2525... six hundred times": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "beside five hundred brackets": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "beside a thousand fields": {
+   "works": 4,
+   "first": 4,
+   "second": 4,
+   "every field": 4,
+   "own view": 0
+  },
+  "beside /*!/*!/*!...": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "beside ####... and a new line": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: as everybody writes it": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: every letter as %..": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: q twice, the bad one first": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: q twice, the bad one last": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: as q[]": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: as q[a]": {
+   "works": 0,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: the name as %71": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: behind 9,000 letters": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: beside %2525... six hundred times": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: beside half a letter": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: beside /*!/*!/*!...": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  },
+  "search: beside nine hundred fields": {
+   "works": 4,
+   "first": 0,
+   "second": 0,
+   "every field": 0,
+   "own view": 0
+  }
+ },
+ "seconds_kept_busy": {
+  "first": {
+   "####... and a new line": 0.04,
+   "----... and a new line": 0.03,
+   "/*!/*!/*!...": 0.03,
+   "/*/*/*...": 0.03,
+   "%2525...": 0.03,
+   "it's it's it's...": 0.04,
+   "((((...": 0.03,
+   "a thousand fields": 0.03
+  },
+  "second": {
+   "####... and a new line": 1.46,
+   "----... and a new line": 0.5,
+   "/*!/*!/*!...": 0.3,
+   "/*/*/*...": 0.04,
+   "%2525...": 0.04,
+   "it's it's it's...": 0.07,
+   "((((...": 0.06,
+   "a thousand fields": 0.07
+  },
+  "every field": {
+   "####... and a new line": 1.51,
+   "----... and a new line": 0.52,
+   "/*!/*!/*!...": 0.65,
+   "/*/*/*...": 0.06,
+   "%2525...": 0.05,
+   "it's it's it's...": 0.07,
+   "((((...": 0.06,
+   "a thousand fields": 0.08
+  },
+  "own view": {
+   "####... and a new line": 1.54,
+   "----... and a new line": 0.5,
+   "/*!/*!/*!...": 0.34,
+   "/*/*/*...": 0.04,
+   "%2525...": 0.04,
+   "it's it's it's...": 0.07,
+   "((((...": 0.05,
+   "a thousand fields": 0.07
+  }
+ }
+}

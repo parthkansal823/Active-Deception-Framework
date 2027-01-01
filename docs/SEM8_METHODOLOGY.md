@@ -202,7 +202,7 @@ The proxy writes down which private values a session has been shown, and puts ba
 
 ### 4.6 A decoy that does not answer
 
-What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.8). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
+What should happen if the decoy is down? In semester 7 the real application answered then, so that an outage would not give the decoy away. It sounds reasonable and is wrong, because *the caught visitor decides how long a request takes*. One injection that counts a few hundred million rows made the decoy miss its limit of ten seconds, and an ordinary dump right after it came from the original (Section 10.11). Now whoever belongs in the decoy gets an error and no value. With own view that is everybody. Closed, not open: this follows from the order of the goals in Table 6.
 
 ### 4.7 One clock for everybody
 
@@ -279,7 +279,7 @@ The copy replaces what one row holds alone, and leaves what several rows hold, b
 ![Three rows: what is stored, what a stranger reads, what the owner reads](../writing/thesis/figures/dia-mixing.png)
 **Figure 15: Handing words round.** Everybody has a table of their own that turns each word into another of the same words. What a stranger reads is drawn without looking at what stands there. The owner's table is read backwards for them.
 
-Exchanging values between rows is old in statistics [38]. New here is that it happens in a running application and is undone for one reader. It stays off unless asked for, and `learn --mix` tries each column first and leaves out those where honest visitors would see something wrong.
+Exchanging values between rows is old in statistics [39]. New here is that it happens in a running application and is undone for one reader. It stays off unless asked for, and `learn --mix` tries each column first and leaves out those where honest visitors would see something wrong.
 
 ### 5.7 Settings that nobody writes
 
@@ -425,8 +425,8 @@ The judge does not need an attacker, though. It needs requests, and says of each
 | One thing of a list | The list one level above it, and the pages `learn` has found and nobody opened |
 | Whatever has worked | The same in the other ways of Section 6.6, and one thing of others after the next |
 
-The question asked of each answer is the old one of Proposition 3: does it depend on private data of others? So nobody has to say for any page what a wrong answer looks like. That is what makes a machine enough here. With an attack that has a payload a filter can be trained on payloads, as GenWebSec does with two language models and a check written for each page [45]. Whoever opens the next person's record sends no payload.
-Fuzzers for access control ask for other people's things too [46], and their list is read by a person. Here it is read by the detector.
+The question asked of each answer is the old one of Proposition 3: does it depend on private data of others? So nobody has to say for any page what a wrong answer looks like. That is what makes a machine enough here. With an attack that has a payload a filter can be trained on payloads, as GenWebSec does with two language models and a check written for each page [46]. Whoever opens the next person's record sends no payload.
+Fuzzers for access control ask for other people's things too [47], and their list is read by a person. Here it is read by the detector.
 
 The sessions that got something stand beside the honest ones of the day, and the lesson is that of Section 6.4 with the same limits: nobody cleared would have been moved, and nothing the second detector catches is lost.
 
@@ -451,7 +451,7 @@ The sessions that got something stand beside the honest ones of the day, and the
 
 **It does not get worse.** The new detector is compared with the old one on the day, the practice and everything remembered. First of all it must move no more honest visitors, then it must catch no fewer attackers, then it must not be later. Otherwise the old one stays. The one before is kept beside it.
 
-Learning at run time who may open what has been tried from traffic alone [47]. There a third of the honest requests were reported, because traffic does not say what is right. The judge can ask.
+Learning at run time who may open what has been tried from traffic alone [48]. There a third of the honest requests were reported, because traffic does not say what is right. The judge can ask.
 
 ### 6.9 Locks: what practice finds is closed
 
@@ -486,7 +486,7 @@ Some holes have nothing to do with an owner. They get simpler locks, and only if
 
 **What a lock cannot do.** It knows one hole each. What practice has not found stays open, and practice only varies what honest visitors do. A page that honest visitors open and that shows everybody everything stays open. Whoever has stolen a real session or password is that person, for the application and for the lock. And it is no repair: Section 6.6 is for whoever writes one.
 
-The question itself is not new. BACGUARD, published while this was being written, asks it in a proxy at every address that a description or the traffic calls sensitive, with a key given by hand, and refuses with 403 [48]. We did not know it, and it is not ours to claim. What we add is where the places come from, namely from an attack that worked, that each lock is tried before it is used, and that nothing has to be told.
+The question itself is not new. BACGUARD, published while this was being written, asks it in a proxy at every address that a description or the traffic calls sensitive, with a key given by hand, and refuses with 403 [49]. We did not know it, and it is not ours to claim. What we add is where the places come from, namely from an attack that worked, that each lock is tried before it is used, and that nothing has to be told.
 
 Locks need no copy of the site while it serves, unlike own view, which needs two and with changes tried first three. They protect less: own view shows nothing of others *whatever* is asked. Section 13.5 compares them.
 
@@ -505,7 +505,7 @@ Locks need no copy of the site while it serves, unlike own view, which needs two
 
 ### 7.1 What own view leaves open
 
-Of 46 published access-control holes in BAC-BENCH [49], 32 do not read anything: by our reading of their descriptions they delete or alter what belongs to others. Own view sends every change on to the real application, and so it leaves these open. When we first measured it, others' data was changed in 13 of 20 published attacks, own view or not. This was new to us.
+Of 46 published access-control holes in BAC-BENCH [50], 32 do not read anything: by our reading of their descriptions they delete or alter what belongs to others. Own view sends every change on to the real application, and so it leaves these open. When we first measured it, others' data was changed in 13 of 20 published attacks, own view or not. This was new to us.
 
 ### 7.2 Try it on a copy first
 
@@ -557,11 +557,12 @@ The chat program says in a header for whom it asks, with that customer's own ses
 **Table 15: The parts of semester 8**
 
 | Part | File | What it does |
-|----------------|------------------------------|--------------------------------------------|
+|----------------|-----------------------------|--------------------------------------------|
 | Containment | `adf/proxy/containment.py` | Rule 1, Rule 2 and the two sets of switches |
 | Clock | `adf/proxy/clock.py` | When an answer is due |
 | Dialect, names | `adf/proxy/dialect.py`, `names.py` | Restate a request for the frozen detector |
 | Which page | `adf/addresses.py` | One page is one page, however its address is written; dots and other hosts stay outside |
+| Which body | `adf/bodies.py` | An oddly written body is written anew at the door, so that everybody reads the same |
 | Letters | `adf/proxy/letters.py`, `adf/nested.py` | Bytes that are no letters pass through, and can be written down |
 | Own view | `adf/proxy/ownview.py` | Who somebody is, their pairs, the exchange |
 | Shared things | `adf/proxy/shared.py`, `adf/decoy/let_in.py` | For whom a row is, who was let in |
@@ -654,7 +655,7 @@ Three kinds of number appear in this thesis, and the text says which:
 
 **Table 17: Applications**
 
-|  | Portal | Juice Shop [50] | VAmPI [51] | memos [52] | Vikunja [53] |
+|  | Portal | Juice Shop [51] | VAmPI [52] | memos [53] | Vikunja [54] |
 |----------|--------------------------|--------------------------|--------------------------|--------------------------|--------------------------|
 | What it is | staff portal, ours | shop, vulnerable on purpose | API for books, vulnerable on purpose | notes, in real use | to-do lists for teams, in real use |
 | Written in | Python | Node, Angular | Python | Go, React | Go, Vue |
@@ -668,7 +669,7 @@ Three kinds of number appear in this thesis, and the text says which:
 
 **Attackers** inject (openly, blind, in hexadecimal, in a header, at the login), walk through other people's records, forge tokens, read by writing, use public pages that show too much, work with two accounts, hide an injection behind filler, make the decoy slow, and try to mislead the teaching. Twenty attacks were written by others (BAC-BENCH), and so were 1,670 injections and 213 harmless texts from the collection of libinjection [35], half of which was set aside unseen. Three open language models attack without a script.
 
-**Real visitors stand in two logs that others published**, one of a shop and one of what a rule set had stopped (Section 10.5). They judge the detectors and nothing else, because a log does not say what an answer held.
+**Real visitors stand in logs that others published**: of a shop, of what a rule set had stopped (Section 10.5), of two public sites (Section 10.6) and of a university (Section 10.7). They judge the detectors and nothing else, because a log does not say what an answer held. **Attackers of others** stand in a collection with every answer, so their requests could be made again in front of each defence (Section 10.6).
 
 **What they are not:** people who knew of the experiment. No person has judged the decoy, and we make no claim about what people believe.
 
@@ -692,10 +693,10 @@ The test must also be able to fail. So it was run without a defence, with values
 
 ### 9.6 Statistics
 
-- Shares are given with 95% intervals after Wilson [54]. Where sessions repeat a few behaviours they are not independent, and no interval is given.
-- *No difference* is never concluded from a large *p*. Whether the decoy can be told by its speed is a test of **equivalence**, two one-sided tests of 5% each [55], with the usual limits of 0.80 to 1.25 for a ratio. Beside it stands how often *one request* is guessed rightly, because a test of equivalence can be passed by something that is easily told apart.
+- Shares are given with 95% intervals after Wilson [55]. Where sessions repeat a few behaviours they are not independent, and no interval is given.
+- *No difference* is never concluded from a large *p*. Whether the decoy can be told by its speed is a test of **equivalence**, two one-sided tests of 5% each [56], with the usual limits of 0.80 to 1.25 for a ratio. Beside it stands how often *one request* is guessed rightly, because a test of equivalence can be passed by something that is easily told apart.
 - Containment is compared in pairs: the same visitor with the same seed, in every arm.
-- Three models are three comparisons, and *p* is adjusted after Holm [56].
+- Three models are three comparisons, and *p* is adjusted after Holm [57].
 
 ### 9.7 What a reader should distrust
 
@@ -813,7 +814,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 
 ## Appendix B. Commands and Settings
 
-**Table 59: The commands of `python -m adf.protect`**
+**Table 62: The commands of `python -m adf.protect`**
 
 | Command | Needs | Gives | Touches the real site? |
 |----------|--------------------------|----------------------------------------|--------------------------|
@@ -831,7 +832,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `holes` | log, backup | tests made of the attacks, with invented people only. `--practise`: also of holes nobody has used yet | no |
 | `retest` | those tests, start command of the repaired version | which holes are closed, and what else has changed | no |
 
-**Table 60: Options of `serve`**
+**Table 63: Options of `serve`**
 
 | Option | Effect | Default |
 |--------------------------|------------------------------------------|----------|
@@ -843,7 +844,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--staff-words` | roles that run the site, beside admin, staff, moderator | none |
 | `--for-whom HEADER --assistant ACCOUNT` | a program asks for one person | off |
 
-**Table 61: Options of `grow`**
+**Table 64: Options of `grow`**
 
 | Option | Effect | Default |
 |----------------------------|----------------------------------------|---------------|
@@ -853,7 +854,7 @@ input   log L of the day, detector D that was in use, memory M (shapes of visits
 | `--new-staff-is-right` | whoever has got such a role since the first night is allowed to | is not believed |
 | `--not-hostile SESSION` | this visitor was allowed to see what they saw | none |
 
-**Table 62: Settings of the proxy that are new in semester 8**
+**Table 65: Settings of the proxy that are new in semester 8**
 
 | Setting (`config/system.yaml`) | Effect | Hardened set |
 |-----------------------------|---------------------------------|----------------------|

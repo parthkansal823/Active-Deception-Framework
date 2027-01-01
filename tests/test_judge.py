@@ -10,16 +10,18 @@ import sqlite3
 import sys
 import urllib.parse
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import httpx
 import pytest
 
 from adf.decoy.credential import honey_password
+from adf.protect import learn
 from adf.protect.breach import Sent, _written, codes
 from adf.protect.judge import MANY, Declared, Judge, Verdict, _as_answered, _same_but_for_the_clock
 from adf.protect.learn import Learnt
-from adf.protect.site import Site, Store
+from adf.protect.site import Copy, Site, Store
 from tests import leaky_app
 
 LOGIN = {"path": "/login", "name": "username", "password": "password", "as": "json", "gives": "jwt", "called": "", "column": "username"}
@@ -218,3 +220,23 @@ def test_what_needs_no_second_look():
     assert not sure({"people": [{"name": "quillon", "size": 52}, {"name": "bilal", "size": 7}], "order": ["ANG", "XCG"], "total": 2}), "the order may still be chance"
     assert not sure({"people": [{"name": "quillon", "size": 41}, {"name": "bilal", "size": 8}], "order": ["XCG", "ANG"], "total": 2}), "the size of another entry"
     assert not sure({}, 404)
+
+
+@pytest.mark.parametrize("form, hostile", [("%m/%d/%Y, %I:%M:%S %p", False), ("%d-%b-%Y %H:%M:%S", False), ("%d.%m.%Y %H:%M:%S", False), ("%Y/%m/%d %H:%M:%S", False), ("3/4/2019 %H:%M:%S", True)])
+def test_a_list_of_files_says_when_a_copy_was_started_and_nothing_about_anybody(site, monkeypatch, form, hostile):
+    """A person recorded by others looked into /ftp of the shop. On a busy computer the copies with other data had been started a second after those that are alike, and in two of three tries the judge called that person hostile."""
+    ready, people = Copy._ready, lambda at: sqlite3.connect(at).execute("SELECT * FROM users JOIN visits ON user_id = users.id").fetchall()
+
+    def started(self, *how):
+        ready(self, *how)
+        (Path(self.database).parent / "written").write_text(datetime.now().strftime(form.replace("%S", "30" if people(self.database) == people(site.database) else "32")))
+    monkeypatch.setattr(Copy, "_ready", started)
+    assert _judged(site, Sent("s", "GET", "/files", status=200))["s"].hostile is hostile, "a day long ago may be somebody's"
+
+
+@pytest.mark.parametrize("text, left", [
+    ("legal.md 1/1/2027 5:28:12 AM 3 kB", "legal.md T 3 kB"), ("a 01/01/2027, 17:28:12 b", "a T b"), ("a 01-Jan-2027 05:28 b", "a T b"), ("2027-01-01 05:28", "T"), ("2.1.2027 05:28", "T"),
+    ("born 1/1/1987 5:28:12 AM", "born 1/1/1987 5:28:12 AM"), ("12/12/2026 10:00", "12/12/2026 10:00"), ("99/99/2027 10:00", "99/99/2027 10:00"), ("10.0.20.2027 10:00", "10.0.20.2027 10:00"), ("1/1/2027 and 5 more", "1/1/2027 and 5 more")])
+def test_only_the_moments_of_today_are_left_out(monkeypatch, text, left):
+    monkeypatch.setattr(learn.time, "time", lambda: datetime(2027, 1, 1, 9, 30).timestamp())
+    assert learn._just_now(text) == left

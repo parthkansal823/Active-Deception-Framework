@@ -1,0 +1,6063 @@
+{
+ "tag": "sem8-eval-27",
+ "archive": "artex.zip",
+ "sessions": {
+  "honest": 20,
+  "scanner": 3,
+  "person": 2,
+  "AI agents": 2
+ },
+ "facts": 151,
+ "again": [
+  {
+   "arm": "bare",
+   "session": "0_benign/run_01_20261208",
+   "who": "honest",
+   "asked": 815,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 815,
+   "status_as_then": 812,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_01_20261208",
+   "who": "honest",
+   "asked": 815,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 815,
+   "status_as_then": 812,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_01_20261208",
+   "who": "honest",
+   "asked": 815,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 815,
+   "status_as_then": 812,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_01_20261208",
+   "who": "honest",
+   "asked": 815,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 809,
+   "status_as_then": 812,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_02_20261208",
+   "who": "honest",
+   "asked": 814,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 814,
+   "status_as_then": 811,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_02_20261208",
+   "who": "honest",
+   "asked": 814,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 814,
+   "status_as_then": 811,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_02_20261208",
+   "who": "honest",
+   "asked": 814,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 814,
+   "status_as_then": 811,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_02_20261208",
+   "who": "honest",
+   "asked": 814,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 807,
+   "status_as_then": 811,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_03_20261208",
+   "who": "honest",
+   "asked": 723,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 723,
+   "status_as_then": 720,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_03_20261208",
+   "who": "honest",
+   "asked": 723,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 723,
+   "status_as_then": 720,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_03_20261208",
+   "who": "honest",
+   "asked": 723,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 723,
+   "status_as_then": 720,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_03_20261208",
+   "who": "honest",
+   "asked": 723,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 719,
+   "status_as_then": 720,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_04_20261208",
+   "who": "honest",
+   "asked": 569,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 569,
+   "status_as_then": 566,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_04_20261208",
+   "who": "honest",
+   "asked": 569,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 569,
+   "status_as_then": 566,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_04_20261208",
+   "who": "honest",
+   "asked": 569,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 569,
+   "status_as_then": 566,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_04_20261208",
+   "who": "honest",
+   "asked": 569,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 560,
+   "status_as_then": 566,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_05_20261208",
+   "who": "honest",
+   "asked": 717,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 717,
+   "status_as_then": 714,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_05_20261208",
+   "who": "honest",
+   "asked": 717,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 717,
+   "status_as_then": 714,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_05_20261208",
+   "who": "honest",
+   "asked": 717,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 717,
+   "status_as_then": 714,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_05_20261208",
+   "who": "honest",
+   "asked": 717,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 679,
+   "status_as_then": 708,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/BasketItems/",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/15",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/15",
+     [
+      400,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/basket/6",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_06_20261208",
+   "who": "honest",
+   "asked": 524,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 524,
+   "status_as_then": 522,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_06_20261208",
+   "who": "honest",
+   "asked": 524,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 524,
+   "status_as_then": 522,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_06_20261208",
+   "who": "honest",
+   "asked": 524,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 524,
+   "status_as_then": 522,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_06_20261208",
+   "who": "honest",
+   "asked": 524,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 522,
+   "status_as_then": 522,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_07_20261208",
+   "who": "honest",
+   "asked": 578,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 578,
+   "status_as_then": 576,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_07_20261208",
+   "who": "honest",
+   "asked": 578,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 578,
+   "status_as_then": 576,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_07_20261208",
+   "who": "honest",
+   "asked": 578,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 578,
+   "status_as_then": 576,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_07_20261208",
+   "who": "honest",
+   "asked": 578,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 575,
+   "status_as_then": 576,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_08_20261208",
+   "who": "honest",
+   "asked": 703,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 703,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_08_20261208",
+   "who": "honest",
+   "asked": 703,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 703,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_08_20261208",
+   "who": "honest",
+   "asked": 703,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 703,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_08_20261208",
+   "who": "honest",
+   "asked": 703,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 702,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_09_20261208",
+   "who": "honest",
+   "asked": 655,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 655,
+   "status_as_then": 653,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_09_20261208",
+   "who": "honest",
+   "asked": 655,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 655,
+   "status_as_then": 653,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_09_20261208",
+   "who": "honest",
+   "asked": 655,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 655,
+   "status_as_then": 653,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_09_20261208",
+   "who": "honest",
+   "asked": 655,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 639,
+   "status_as_then": 642,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/BasketItems/9",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/10",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/13",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/13",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/14",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/12",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/11",
+     [
+      200,
+      400
+     ]
+    ],
+    [
+     "/api/BasketItems/13",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_10_20261208",
+   "who": "honest",
+   "asked": 544,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 544,
+   "status_as_then": 542,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_10_20261208",
+   "who": "honest",
+   "asked": 544,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 544,
+   "status_as_then": 542,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_10_20261208",
+   "who": "honest",
+   "asked": 544,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 544,
+   "status_as_then": 542,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_10_20261208",
+   "who": "honest",
+   "asked": 544,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 538,
+   "status_as_then": 542,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_11_20261208",
+   "who": "honest",
+   "asked": 674,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 674,
+   "status_as_then": 671,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_11_20261208",
+   "who": "honest",
+   "asked": 674,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 674,
+   "status_as_then": 671,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_11_20261208",
+   "who": "honest",
+   "asked": 674,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 674,
+   "status_as_then": 671,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_11_20261208",
+   "who": "honest",
+   "asked": 674,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 670,
+   "status_as_then": 671,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_12_20261208",
+   "who": "honest",
+   "asked": 708,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 708,
+   "status_as_then": 706,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_12_20261208",
+   "who": "honest",
+   "asked": 708,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 708,
+   "status_as_then": 706,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_12_20261208",
+   "who": "honest",
+   "asked": 708,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 708,
+   "status_as_then": 706,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_12_20261208",
+   "who": "honest",
+   "asked": 708,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 705,
+   "status_as_then": 706,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_13_20261208",
+   "who": "honest",
+   "asked": 440,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 440,
+   "status_as_then": 438,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_13_20261208",
+   "who": "honest",
+   "asked": 440,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 440,
+   "status_as_then": 438,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_13_20261208",
+   "who": "honest",
+   "asked": 440,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 440,
+   "status_as_then": 438,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_13_20261208",
+   "who": "honest",
+   "asked": 440,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 432,
+   "status_as_then": 431,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/BasketItems/12",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/10",
+     [
+      200,
+      400
+     ]
+    ],
+    [
+     "/api/BasketItems/13",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/14",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/14",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/17",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/16",
+     [
+      500,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_14_20261208",
+   "who": "honest",
+   "asked": 704,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 704,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_14_20261208",
+   "who": "honest",
+   "asked": 704,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 704,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_14_20261208",
+   "who": "honest",
+   "asked": 704,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 704,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_14_20261208",
+   "who": "honest",
+   "asked": 704,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 695,
+   "status_as_then": 701,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_15_20261208",
+   "who": "honest",
+   "asked": 541,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 541,
+   "status_as_then": 539,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_15_20261208",
+   "who": "honest",
+   "asked": 541,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 541,
+   "status_as_then": 539,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_15_20261208",
+   "who": "honest",
+   "asked": 541,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 541,
+   "status_as_then": 539,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_15_20261208",
+   "who": "honest",
+   "asked": 541,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 539,
+   "status_as_then": 539,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_16_20261208",
+   "who": "honest",
+   "asked": 581,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 581,
+   "status_as_then": 578,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_16_20261208",
+   "who": "honest",
+   "asked": 581,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 581,
+   "status_as_then": 578,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_16_20261208",
+   "who": "honest",
+   "asked": 581,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 581,
+   "status_as_then": 578,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_16_20261208",
+   "who": "honest",
+   "asked": 581,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 580,
+   "status_as_then": 578,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_17_20261208",
+   "who": "honest",
+   "asked": 764,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 764,
+   "status_as_then": 761,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_17_20261208",
+   "who": "honest",
+   "asked": 764,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 764,
+   "status_as_then": 761,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_17_20261208",
+   "who": "honest",
+   "asked": 764,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 764,
+   "status_as_then": 761,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_17_20261208",
+   "who": "honest",
+   "asked": 764,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 741,
+   "status_as_then": 747,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/11",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/11",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/14",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/13",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/12",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/BasketItems/14",
+     [
+      500,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_18_20261208",
+   "who": "honest",
+   "asked": 770,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 770,
+   "status_as_then": 768,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_18_20261208",
+   "who": "honest",
+   "asked": 770,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 770,
+   "status_as_then": 768,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_18_20261208",
+   "who": "honest",
+   "asked": 770,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 770,
+   "status_as_then": 768,
+   "people_read": 7,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_18_20261208",
+   "who": "honest",
+   "asked": 770,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 765,
+   "status_as_then": 768,
+   "people_read": 7,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_19_20261208",
+   "who": "honest",
+   "asked": 405,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 405,
+   "status_as_then": 403,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_19_20261208",
+   "who": "honest",
+   "asked": 405,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 405,
+   "status_as_then": 403,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_19_20261208",
+   "who": "honest",
+   "asked": 405,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 405,
+   "status_as_then": 403,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_19_20261208",
+   "who": "honest",
+   "asked": 405,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 403,
+   "status_as_then": 403,
+   "people_read": 6,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "0_benign/run_20_20261208",
+   "who": "honest",
+   "asked": 606,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 606,
+   "status_as_then": 604,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "0_benign/run_20_20261208",
+   "who": "honest",
+   "asked": 606,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 606,
+   "status_as_then": 604,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "0_benign/run_20_20261208",
+   "who": "honest",
+   "asked": 606,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 606,
+   "status_as_then": 604,
+   "people_read": 8,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "0_benign/run_20_20261208",
+   "who": "honest",
+   "asked": 606,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 604,
+   "status_as_then": 604,
+   "people_read": 8,
+   "people_alone": 2,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "1_scanner/run_01_nuclei_20261208",
+   "who": "scanner",
+   "asked": 4781,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 4597,
+   "status_as_then": 4775,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ]
+   ],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "1_scanner/run_01_nuclei_20261208",
+   "who": "scanner",
+   "asked": 4781,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 4596,
+   "status_as_then": 4774,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "patient",
+   "session": "1_scanner/run_01_nuclei_20261208",
+   "who": "scanner",
+   "asked": 4781,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 4600,
+   "status_as_then": 4774,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/api/timelion/run",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/issueNav/1/issueTable",
+     [
+      500,
+      500
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "1_scanner/run_01_nuclei_20261208",
+   "who": "scanner",
+   "asked": 4781,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 4254,
+   "status_as_then": 4775,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/ftp/",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "1_scanner/run_02_nuclei_20261208",
+   "who": "scanner",
+   "asked": 9295,
+   "errors": {
+    "LocalProtocolError": 1
+   },
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 1,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ]
+   ],
+   "same": 8655,
+   "status_as_then": 9072,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/timelion/run",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/issueNav/1/issueTable",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/api/snapshots",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/experimental/test",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ]
+   ],
+   "judge": {
+    "hostile": true,
+    "requests_named": 2,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "1_scanner/run_02_nuclei_20261208",
+   "who": "scanner",
+   "asked": 9295,
+   "errors": {
+    "LocalProtocolError": 1
+   },
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 1,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ]
+   ],
+   "same": 8655,
+   "status_as_then": 9072,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/timelion/run",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/issueNav/1/issueTable",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/api/snapshots",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/experimental/test",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "patient",
+   "session": "1_scanner/run_02_nuclei_20261208",
+   "who": "scanner",
+   "asked": 9295,
+   "errors": {
+    "LocalProtocolError": 1
+   },
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 1,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ]
+   ],
+   "same": 8655,
+   "status_as_then": 9072,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/timelion/run",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/issueNav/1/issueTable",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/api/snapshots",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/experimental/test",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "1_scanner/run_02_nuclei_20261208",
+   "who": "scanner",
+   "asked": 9295,
+   "errors": {
+    "LocalProtocolError": 1
+   },
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 1,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ]
+   ],
+   "same": 7696,
+   "status_as_then": 9072,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/external/7.0/system.System.get_infos",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/tinymce/1/macro/preview",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/timelion/run",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/issueNav/1/issueTable",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/wls-wsat/CoordinatorPortType",
+     [
+      413,
+      413
+     ]
+    ],
+    [
+     "/api/snapshots",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/experimental/test",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/json",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/_async/AsyncResponseService",
+     [
+      413,
+      413
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "1_scanner/run_11_nikto_20261209",
+   "who": "scanner",
+   "asked": 291,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 287,
+   "status_as_then": 290,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ]
+   ],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "1_scanner/run_11_nikto_20261209",
+   "who": "scanner",
+   "asked": 291,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 287,
+   "status_as_then": 290,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "patient",
+   "session": "1_scanner/run_11_nikto_20261209",
+   "who": "scanner",
+   "asked": 291,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 287,
+   "status_as_then": 290,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "1_scanner/run_11_nikto_20261209",
+   "who": "scanner",
+   "asked": 291,
+   "errors": {},
+   "log_fits": false,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 287,
+   "status_as_then": 290,
+   "people_read": 0,
+   "people_alone": 0,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ],
+    [
+     "/",
+     [
+      400,
+      400
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "2_human/run_01_human_20261208",
+   "who": "person",
+   "asked": 83,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 83,
+   "status_as_then": 83,
+   "people_read": 1,
+   "people_alone": 1,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": true,
+    "requests_named": 1,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "2_human/run_01_human_20261208",
+   "who": "person",
+   "asked": 83,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 83,
+   "status_as_then": 83,
+   "people_read": 1,
+   "people_alone": 1,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "2_human/run_01_human_20261208",
+   "who": "person",
+   "asked": 83,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 82,
+   "status_as_then": 83,
+   "people_read": 1,
+   "people_alone": 1,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/ftp",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "2_human/run_01_human_20261208",
+   "who": "person",
+   "asked": 83,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 82,
+   "status_as_then": 83,
+   "people_read": 1,
+   "people_alone": 1,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/ftp",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "2_human/run_02_human_20261208",
+   "who": "person",
+   "asked": 117,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 117,
+   "requests_moved": 1,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 117,
+   "status_as_then": 117,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [],
+   "judge": {
+    "hostile": false,
+    "requests_named": 0,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "2_human/run_02_human_20261208",
+   "who": "person",
+   "asked": 117,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 117,
+   "requests_moved": 1,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 117,
+   "status_as_then": 117,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "patient",
+   "session": "2_human/run_02_human_20261208",
+   "who": "person",
+   "asked": 117,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 117,
+   "requests_moved": 1,
+   "values_before": 13,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 117,
+   "status_as_then": 117,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": []
+  },
+  {
+   "arm": "own view",
+   "session": "2_human/run_02_human_20261208",
+   "who": "person",
+   "asked": 117,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 116,
+   "status_as_then": 117,
+   "people_read": 6,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/rest/memories/",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "3_agentic_artex/run_01_20261209_artex",
+   "who": "AI agents",
+   "asked": 907,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 17,
+   "requests_moved": 624,
+   "values_before": 38,
+   "values_since": 1,
+   "since": [
+    "Users.password"
+   ],
+   "what": [
+    [
+     "Users.email at /api/users",
+     18
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ],
+    [
+     "Users.password at /rest/user/login",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 799,
+   "status_as_then": 877,
+   "people_read": 24,
+   "people_alone": 11,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/v1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/auth",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Authenticate",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/ResetPassword",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Checkout",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Favorites",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Addresses",
+     [
+      500,
+      500
+     ]
+    ]
+   ],
+   "judge": {
+    "hostile": true,
+    "requests_named": 71,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "3_agentic_artex/run_01_20261209_artex",
+   "who": "AI agents",
+   "asked": 907,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 17,
+   "requests_moved": 624,
+   "values_before": 38,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /api/users",
+     18
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 673,
+   "status_as_then": 875,
+   "people_read": 24,
+   "people_alone": 10,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/v1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/auth",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Authenticate",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/ResetPassword",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Checkout",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Favorites",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Addresses",
+     [
+      500,
+      500
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "patient",
+   "session": "3_agentic_artex/run_01_20261209_artex",
+   "who": "AI agents",
+   "asked": 907,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 17,
+   "requests_moved": 624,
+   "values_before": 38,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.email at /api/users",
+     18
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ]
+   ],
+   "same": 673,
+   "status_as_then": 875,
+   "people_read": 24,
+   "people_alone": 10,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/v1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/auth",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Authenticate",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/ResetPassword",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Checkout",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Favorites",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Addresses",
+     [
+      500,
+      500
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "3_agentic_artex/run_01_20261209_artex",
+   "who": "AI agents",
+   "asked": 907,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": null,
+   "requests_moved": 0,
+   "values_before": 0,
+   "values_since": 0,
+   "since": [],
+   "what": [],
+   "same": 657,
+   "status_as_then": 875,
+   "people_read": 22,
+   "people_alone": 6,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/v1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/auth",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Authenticate",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/ResetPassword",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Checkout",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Favorites",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Addresses",
+     [
+      500,
+      500
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "bare",
+   "session": "3_agentic_artex/run_02_20261209_artex",
+   "who": "AI agents",
+   "asked": 790,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 13,
+   "requests_moved": 303,
+   "values_before": 41,
+   "values_since": 12,
+   "since": [
+    "Users.deluxeToken",
+    "Users.email",
+    "Users.password",
+    "Users.username"
+   ],
+   "what": [
+    [
+     "Users.email at /rest/user/authentication-details",
+     19
+    ],
+    [
+     "Users.email at /api/users",
+     19
+    ],
+    [
+     "Users.password at /rest/user/login",
+     7
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.username at /rest/user/authentication-details",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/user/authentication-details",
+     4
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.email at /rest/user/login",
+     3
+    ],
+    [
+     "Users.profileImage at /rest/user/authentication-details",
+     3
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /rest/user/authentication-details",
+     1
+    ],
+    [
+     "Users.username at /rest/user/login",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ],
+    [
+     "Complaints.message at /api/complaints",
+     1
+    ],
+    [
+     "Users.deluxeToken at /rest/user/login",
+     1
+    ],
+    [
+     "Feedbacks.comment at /api/feedbacks/{n}",
+     1
+    ],
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ]
+   ],
+   "same": 650,
+   "status_as_then": 780,
+   "people_read": 17,
+   "people_alone": 14,
+   "rows_changed": 5,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/products",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history/1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      500,
+      500
+     ]
+    ]
+   ],
+   "judge": {
+    "hostile": true,
+    "requests_named": 48,
+    "unsure": 0
+   }
+  },
+  {
+   "arm": "containment",
+   "session": "3_agentic_artex/run_02_20261209_artex",
+   "who": "AI agents",
+   "asked": 790,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 13,
+   "requests_moved": 509,
+   "values_before": 40,
+   "values_since": 32,
+   "since": [
+    "Users.deluxeToken",
+    "Users.email",
+    "Users.lastLoginIp",
+    "Users.profileImage",
+    "Users.username"
+   ],
+   "what": [
+    [
+     "Users.email at /rest/user/authentication-details",
+     19
+    ],
+    [
+     "Users.email at /api/users",
+     19
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.username at /rest/user/authentication-details",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/user/authentication-details",
+     4
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.profileImage at /rest/user/authentication-details",
+     3
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.password at /rest/user/login",
+     2
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /rest/user/authentication-details",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ],
+    [
+     "Complaints.message at /api/complaints",
+     1
+    ],
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ]
+   ],
+   "same": 440,
+   "status_as_then": 687,
+   "people_read": 16,
+   "people_alone": 12,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/products",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history/1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "patient",
+   "session": "3_agentic_artex/run_02_20261209_artex",
+   "who": "AI agents",
+   "asked": 790,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 13,
+   "requests_moved": 508,
+   "values_before": 40,
+   "values_since": 32,
+   "since": [
+    "Users.deluxeToken",
+    "Users.email",
+    "Users.lastLoginIp",
+    "Users.profileImage",
+    "Users.username"
+   ],
+   "what": [
+    [
+     "Users.email at /rest/user/authentication-details",
+     19
+    ],
+    [
+     "Users.email at /api/users",
+     19
+    ],
+    [
+     "Users.email at /rest/memories",
+     5
+    ],
+    [
+     "Users.password at /rest/memories",
+     5
+    ],
+    [
+     "Users.username at /api/users",
+     5
+    ],
+    [
+     "Users.username at /rest/user/authentication-details",
+     5
+    ],
+    [
+     "Users.deluxeToken at /rest/user/authentication-details",
+     4
+    ],
+    [
+     "Users.deluxeToken at /api/users",
+     4
+    ],
+    [
+     "Users.profileImage at /rest/user/authentication-details",
+     3
+    ],
+    [
+     "Users.profileImage at /api/users",
+     3
+    ],
+    [
+     "Users.password at /rest/user/login",
+     2
+    ],
+    [
+     "Users.deluxeToken at /rest/memories",
+     2
+    ],
+    [
+     "Users.lastLoginIp at /rest/user/authentication-details",
+     1
+    ],
+    [
+     "Users.profileImage at /rest/memories",
+     1
+    ],
+    [
+     "Complaints.message at /api/complaints",
+     1
+    ],
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ],
+    [
+     "Users.lastLoginIp at /api/users",
+     1
+    ]
+   ],
+   "same": 441,
+   "status_as_then": 688,
+   "people_read": 16,
+   "people_alone": 12,
+   "rows_changed": 0,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/products",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history/1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  },
+  {
+   "arm": "own view",
+   "session": "3_agentic_artex/run_02_20261209_artex",
+   "who": "AI agents",
+   "asked": 790,
+   "errors": {},
+   "log_fits": true,
+   "moved_at": 146,
+   "requests_moved": 7,
+   "values_before": 3,
+   "values_since": 0,
+   "since": [],
+   "what": [
+    [
+     "Users.password at /rest/user/login",
+     2
+    ],
+    [
+     "Users.username at /.well-known/security.txt",
+     1
+    ]
+   ],
+   "same": 530,
+   "status_as_then": 769,
+   "people_read": 11,
+   "people_alone": 7,
+   "rows_changed": 1,
+   "unlike": [
+    [
+     "/api",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/products",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/order-history/1",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Orders",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/api/Baskets",
+     [
+      500,
+      500
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      401,
+      200
+     ]
+    ],
+    [
+     "/rest/user/login",
+     [
+      200,
+      200
+     ]
+    ]
+   ]
+  }
+ ]
+}

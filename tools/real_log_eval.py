@@ -16,7 +16,7 @@ It counts who would be moved. It does not know who attacked: the visits it write
 
 Some attacks can be seen in a line by anybody (`UNION SELECT`, `../`). Visits with such a line are counted whether or not a detector moved them.
 
-A detector that moves nobody may be a good one or may not have been listening. So at the end published injections are put into the last request of visits that were not moved, and it has to move those.
+A detector that moves nobody may be a good one or may not have been listening. So at the end published injections are put into the last request of visits that were not moved, and it has to move those. And some go through six numbers there, each refused.
 """
 
 from __future__ import annotations
@@ -70,11 +70,17 @@ SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `repaired` is the second one with application.dead_links, which the first day of the shop led to
 #: `wider` has application.every_field as well, which the audit log led to
 #: `all` has application.sql_anywhere on top of `patient`, which site X of the two in Indonesia led to
-METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "all": SECOND, "first": "data/models/meter.json"}
+#: `careful` has application.same_address on top of `all`, which site Y led to
+#: `watchful` has application.same_tail on top of `careful`, which the first day of the university's log led to
+METERS = {"second": SECOND, "repaired": SECOND, "wider": SECOND, "patient": SECOND, "all": SECOND, "careful": SECOND, "watchful": SECOND, "first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
 KNOWN = ("' OR '1'='1", "' OR 1=1-- -", "1' UNION SELECT NULL,NULL,NULL-- -", "-1 UNION ALL SELECT 1,2,3,4", "1 AND SLEEP(5)", "1' AND (SELECT 1 FROM (SELECT(SLEEP(5)))a)-- -", "1;WAITFOR DELAY '0:0:5'--",
          "' AND extractvalue(1,concat(0x7e,version()))-- -", "1' ORDER BY 10-- -", "1) AND 5=5 AND (1=1", "' || (SELECT password FROM users LIMIT 1) || '", "1 or 1=1")
+
+#: What is put behind a value to see whether a database complains, and the fields it is put behind, one after the other. Nothing is refused
+ENDS = ("'", '"', "'A=0", "\\", "'\"(", "1'1", "<x>")
+FIELDS = {"do": "list", "code": "X1", "year": "2018"}
 
 #: Attacks that anybody can see in a line, whatever our detectors think of it: so that those they do not move are counted as well. Written after the days had been read; nothing is fitted to it.
 SIGNS = {"SQL injection": re.compile(r"union(\s|/\*|\+)+(all\s+)?select|sleep\(\d|benchmark\(|information_schema|'\s*(or|and)\s+['\d%(]|waitfor\s+delay|extractvalue\(|updatexml\(", re.I),
@@ -128,7 +134,9 @@ class Listening:
         self.dialects = {"second": Dialect(names=True, second=True), "repaired": Dialect(names=True, second=True, dead_links=True),
                          "wider": Dialect(names=True, second=True, dead_links=True, every_field=True),
                          "patient": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True),
-                         "all": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True), "first": Dialect(names=True, within=True)}
+                         "all": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True),
+                         "careful": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True, same_address=True),
+                         "watchful": Dialect(names=True, second=True, dead_links=True, every_field=True, answered_numbers=True, sql_anywhere=True, same_address=True, same_tail=True), "first": Dialect(names=True, within=True)}
         self.limit = limit()
 
     def hear(self, v: Visit, r: Record) -> None:
@@ -199,7 +207,7 @@ def lines(file: Path, part: int, parts: int, days: str) -> Iterator[tuple[str, f
                 first = (site, day)
             if days == "first" and first and (site != first[0] or "/" in day and day != first[1]):
                 return
-            if not mine or days != "first" and (site, day) == first:
+            if not mine or days == "rest" and (site, day) == first:
                 continue
             if not m:
                 yield None
@@ -207,7 +215,8 @@ def lines(file: Path, part: int, parts: int, days: str) -> Iterator[tuple[str, f
             at = seen.get(m[2])
             if at is None:
                 seen = {m[2]: (at := datetime.strptime(m[2], "%d/%b/%Y:%H:%M:%S %z").timestamp())}
-            yield m[1], at, m[3], int(m[4]), m[6], m[5], site
+            user = line.split(" ", 3)[2]                      # if the site writes down who it is: two people at one address are two cookies
+            yield m[1] if user == "-" else f"{m[1]} {user}", at, m[3], int(m[4]), m[6], m[5], site
 
 
 def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 0) -> dict:
@@ -279,6 +288,29 @@ def listen(file: Path, part: int, parts: int, days: str, seed: int, most: int = 
     for v in open_.values():
         ends(v)
     heard: Counter = Counter()
+    for i, (measures, last, requests) in enumerate(others):          # and would it notice somebody who goes through numbers? Six of them, each refused
+        way, v = ("numbers in the path", "numbers in the query")[i % 2], Visit(0, "", requests=requests, measures=copy.deepcopy(measures))
+        for number in range(7001, 7007):
+            r = copy.deepcopy(last)
+            r.request.query, r.request.query_params, r.response.status = "", {}, 404
+            if way == "numbers in the path":
+                r.request.path = r.request.path.rstrip("/") + f"/{number}"
+            else:
+                r.request.query, r.request.query_params = f"id={number}", {"id": [str(number)]}
+            ears.hear(v, r)
+        heard[way, "of"] += 1
+        for name in v.over:
+            heard[way, name] += 1
+    for i, (measures, last, requests) in enumerate(others):          # and somebody who tries one field after the other?
+        v = Visit(0, "", requests=requests, measures=copy.deepcopy(measures))
+        for name in FIELDS:
+            r = copy.deepcopy(last)
+            given = FIELDS | {name: FIELDS[name] + ENDS[i % len(ENDS)]}
+            r.request.query, r.request.query_params, r.response.status = urllib.parse.urlencode(given), {k: [x] for k, x in given.items()}, 200
+            ears.hear(v, r)
+        heard["one field after the other", "of"] += 1
+        for name in v.over:
+            heard["one field after the other", name] += 1
     for i, (measures, last, requests) in enumerate(others):          # is anybody listening?
         typed, way = KNOWN[i % len(KNOWN)], ("in the query", "in the path")[i // len(KNOWN) % 2]
         r = copy.deepcopy(last)
@@ -340,7 +372,7 @@ def recognised(file: Path, days: str) -> tuple[dict, list[dict]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log", type=Path)
-    ap.add_argument("--days", choices=("first", "rest"), required=True)
+    ap.add_argument("--days", choices=("first", "rest", "all"), required=True)
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--only-part", type=int, default=0, metavar="N", help="while making this: one visitor of N")
     ap.add_argument("--seed", type=int, default=1_940_000)
@@ -366,7 +398,8 @@ def main() -> None:
     out = {"log": args.log.name, "days": args.days, "lines": dict(total["count"]), "visits": {who: {k: total["visits"][who, k] for k in ("visits", "requests", *METERS)} | {"longest": max(g["longest"][who] for g in got)} for who in sorted({w for w, _ in total["visits"]})},
            "attacks_anybody_can_see": {kind: {k: total["signs"][kind, k] for k in ("visits", "requests", *METERS, *(f"{m}: of these requests, before the one that moved the visitor" for m in METERS))} for kind in (*SIGNS, "any of these", *sorted({k for k, _ in total["signs"] if k.startswith("their label: ")}))},
            "lines_with_their_label": {label: {k: n for (x, k), n in sorted(total["signs"].items()) if x == label} for label in sorted({x for x, k in total["signs"] if k == "lines"})},
-           "known_injections": {way: {k: total["heard"][way, k] for k in ("of", *METERS)} for way in ("in the query", "in the path")}, "seconds": round(time.monotonic() - began)}
+           "known_injections": {way: {k: total["heard"][way, k] for k in ("of", *METERS)} for way in ("in the query", "in the path")},
+           "going_through_numbers": {way: {k: total["heard"][way, k] for k in ("of", *METERS)} for way in ("numbers in the path", "numbers in the query", "one field after the other")}, "seconds": round(time.monotonic() - began)}
     print(json.dumps(out, indent=1))
     if args.read:
         args.read.write_text("".join(json.dumps(m, ensure_ascii=False) + "\n" for m in moved), encoding="utf-8")

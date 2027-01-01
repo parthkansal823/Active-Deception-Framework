@@ -50,10 +50,12 @@ class Dialect:
     dead_links: bool = False                # the second detector takes a refusal for one try, whatever numbers the address has (adf/features/second.py)
     answered_numbers: bool = False          # and none for a try if this visitor has been answered with that number before
     sql_anywhere: bool = False              # it knows SQL where a name stands and no value, and looks at every field
+    same_address: bool = False              # numbers are gone through only if nothing but the number changes in the path
+    same_tail: bool = False                 # the same odd end behind three fields, one after the other, is an attack (adf/features/tails.py)
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers, self.sql_anywhere) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
+        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers, self.sql_anywhere, self.same_address, self.same_tail) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def is_login(self, path: str) -> bool:
         return same_page(path, self.login_path)
