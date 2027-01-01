@@ -94,7 +94,7 @@ application:
   # true: it is told no more of them than it was fitted on (adf/proxy/dialect.py). false: everything, as in semester 7.
   within_fitted: false
   # first: the meter of semester 7, frozen. second: asks a parser whether an input is SQL, instead of counting words and letters (adf/meter/sql_shape.py)
-  # watchful: the second with the six switches below, dead_links to same_tail. They come from the logs of five real servers (docs/SEM8_PLAN.md). repaired, wider, patient, all, careful: with the first 1 to 5 of them
+  # calm: the second with the seven switches below, dead_links to dead_apostrophes. They come from the logs of five real servers (docs/SEM8_PLAN.md). repaired, wider, patient, all, careful, watchful: with the first 1 to 6 of them
   # taught: the second, and what the judge found dangerous on this site (`python -m adf.protect teach`). `taught` is the file it wrote
   meter: "first"
   # true: for the second detector one refused request is one try at a number, and only tries at the same kind of address count together (adf/features/second.py). A real shop has many dead links
@@ -111,6 +111,9 @@ application:
   # true: for the second detector the same odd end behind the values of three fields, one after the other, is an attack: ?do=list'A=0&code=X1, then ?do=list&code=X1'A=0 (adf/features/tails.py).
   # A scanner did that to the student information system of a university, and nothing was refused and nothing was SQL
   same_tail: false
+  # true: for the second detector a page that is not there (404) is no error that the apostrophe of a word has caused: /what-did-jessie's-dad-do is a dead link. Any other quote counts as before (/item/7').
+  # Search engines follow links like that, and on a public site in Indonesia they were moved at their first request
+  dead_apostrophes: false
   taught: ""
   # look so often (seconds) whether that file is a new one, and go on with it. 0: read it once, at the start. `python -m adf.protect serve --taught` looks, because `grow` writes one every night
   taught_again_seconds: 0

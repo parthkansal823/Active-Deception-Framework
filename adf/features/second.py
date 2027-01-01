@@ -23,12 +23,16 @@ in the basket and was told "only up to 5" and "out of stock": two numbers refuse
 
 With `same_tail` the same odd end behind the values of three fields, one after the other, counts as an injection (adf/features/tails.py).
 
+With `dead_apostrophes` a page that is not there (404, 410) is no error that the apostrophe of a word has caused. /what-did-jessie's-dad-do is a dead link, and a robot that followed it was moved at its
+first request. Any other quote counts as before, at the first one: on a public site 73 of 242 attackers sent a single request, with a quote in it, for a page that was not there.
+
 The path is looked at as well, since some applications take names from it. A password is not: it is supposed to look odd, and the log does not have it.
 """
 
 from __future__ import annotations
 
 import itertools
+import re
 import urllib.parse
 from collections import defaultdict
 
@@ -44,6 +48,10 @@ _CODES = _AUTH_PATHS - {"/login"}
 _DOWN = {502, 503, 504}
 #: So many values of one request are looked at, each once. No form has more than a thousand, and a list of twenty thousand names takes half a second.
 _MOST = 20_000
+#: There is no such page. Whatever stumbles over a quote says something else, 500 as a rule.
+_NOT_THERE = {404, 410}
+#: garvin's-funeral, Don't-Do: an apostrophe between two letters.
+_IN_A_WORD = re.compile(r"(?<=[^\W\d_])['\u2019](?=[^\W\d_])")
 
 
 def typed_values(record: Record, names: bool = False) -> list[str]:
@@ -65,13 +73,14 @@ def typed_values(record: Record, names: bool = False) -> list[str]:
 
 class SecondExtractor(SessionFeatureExtractor):
     def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False, same_address: bool = False,
-                 same_tail: bool = False) -> None:
+                 same_tail: bool = False, dead_apostrophes: bool = False) -> None:
         super().__init__()
         self._every_field = every_field or sql_anywhere     # an injection where a name stands is often in the name of a field
         self._anywhere = sql_anywhere
         self._injected = False
         self._ends = Ends() if same_tail else None
         self._probed = 0
+        self._dead_apostrophes = dead_apostrophes
         self._refused: set[str] = set()
         self._dead_links = dead_links or same_address
         self._same_address = same_address
@@ -82,6 +91,10 @@ class SecondExtractor(SessionFeatureExtractor):
         """How many different ones were refused, less one: a dead link happens to anybody."""
         return max(max(map(len, self._tries.values()), default=0) if self._dead_links else len(self._refused), 1) - 1
 
+    def _a_dead_link(self, status: int, typed: list[str]) -> bool:
+        """Is every quote in it the apostrophe of a word, in the address of a page that is gone?"""
+        return self._dead_apostrophes and status in _NOT_THERE and not any(breaks(_IN_A_WORD.sub("", urllib.parse.unquote(v))) for v in typed)
+
     def observe(self, record: Record) -> dict[str, float]:
         out = super().observe(record)
         typed = typed_values(record)
@@ -89,7 +102,7 @@ class SecondExtractor(SessionFeatureExtractor):
         now = now or self._ends is not None and self._ends.add(record)
         self._injected = self._injected or now
         refused = record.response.status >= 400 and not (record.response.status == 401 and record.request.path == "/login")
-        self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)))
+        self._probed += refused and (record.request.path in _CODES or any(map(breaks, typed)) and not self._a_dead_link(record.response.status, typed))
         if refused or self._answered is not None:
             parts = record.request.path.split("/")
             numbers = tuple(v for v in (*parts, *(v for given in record.request.query_params.values() for v in given)) if v.isdecimal())

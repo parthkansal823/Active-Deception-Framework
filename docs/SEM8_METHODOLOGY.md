@@ -221,20 +221,21 @@ The first detector is that of semester 7 and stays the default. Two rules restat
 
 The second detector asks a parser instead of a list of words. It pastes the input into a few typical places (`= '...'`, `LIKE '%...%'`, inside brackets, as a number) and lets a real SQL parser read the statement without running it. An input is dangerous if it leaves the quotes it is pasted into *and what comes out is still SQL*. `O'Brien` leaves the quotes and is no SQL. `x' OR '1'='1` is. Letters of filler change nothing about it. And no sign of an attack may ever speak for the visitor: every weight is at least 0.
 
-**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed six things that none of them had ever done (Section 10.5 to Section 10.7). Each became a switch of its own, and a switch is never judged by the log that led to it.
+**What real servers taught it.** The visitors on whom the second detector was made were ours. Logs of real servers showed seven things that none of them had ever done (Section 10.5 to Section 10.7). Each became a switch of its own, and a switch is never judged by the log that led to it.
 
-**Table 9: Six switches, and where each comes from**
+**Table 9: Seven switches, and where each comes from**
 
 | Switch | What it changes | What led to it |
-|----------------|--------------------------------------------|-------------------------------------------|
+|----------------|--------------------------------------------|--------------------------------------------|
 | `dead_links` | One refused request is one try at a number, however many numbers its address has | A shop: a product that was gone, with two numbers in its address |
 | `every_field` | The names of fields are looked at, and the log-in form but for the password | What a rule set had stopped on a real server |
 | `answered_numbers` | A number that this visitor has been answered with before is no try at one | An honest visitor recorded by others, who wanted a sixth juice |
 | `sql_anywhere` | SQL is known where a name belongs (`?sort=name AND (SELECT ...)`), not only a value | A public site |
 | `same_address` | Numbers count together only if nothing else in the path changes | Another public site, full of dead links with dates in them |
 | `same_tail` | The same odd end behind one field after the other is an attack, though it is no SQL and nothing was refused | A scanner at a university |
+| `dead_apostrophes` | A page that is not there is no error that the apostrophe of a word has caused | The same public site: dead links with an apostrophe, `/what-did-jessie's-dad-do` |
 
-Nobody has to know six switches: `application.meter: watchful` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five and *watchful* with all.
+Nobody has to know seven switches: `application.meter: calm` is the second detector with all of them. In the tables *patient* is the second detector with the first three, *careful* with the first five, *watchful* with the first six and *calm* with all.
 
 **What this chapter has shown.** Two rules close the gap of the deciding request. The harder work is around them: a visitor who is signed in, a token that was won, a decoy that is made slow, and the time of an answer.
 
@@ -642,7 +643,7 @@ Python 3.11, FastAPI and httpx for the proxy, SQLite for all reasoning about dat
 | Mutations | A wrong setting must make the program's own trial fail | A trial that never fails says nothing |
 | Documents | Numbers in the documents against the result files | Text goes stale faster than code |
 
-The whole suite has 1,829 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
+The whole suite has 1,844 tests and passes. It runs in several parts at the same time in six to ten minutes. A repair is accepted only with a test that fails without it.
 
 **What this chapter has shown.** The operator gives a command and a database; the rest is found, tried and written down. Everything new is a switch that is off.
 

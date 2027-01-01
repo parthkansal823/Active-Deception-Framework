@@ -16,7 +16,7 @@ from adf.features.second import SecondExtractor, typed_values
 from adf.meter import DualMeter
 from adf.config import costs
 from adf.meter.sql_shape import breaks, injects
-from adf.proxy.dialect import SWITCHES, Dialect
+from adf.proxy.dialect import ALL_SWITCHES, SWITCHES, Dialect
 from adf.proxy.proxy import METERS, create_app
 from adf.schema import Record
 from tools import train_second
@@ -313,9 +313,9 @@ def test_nobody_can_fill_the_memory_or_the_time_with_ends():
 
 
 def test_one_name_turns_on_the_detector_with_all_its_switches(tmp_path, monkeypatch):
-    """Nobody should have to know six switches. Each can still be turned on alone, beside any of the names."""
+    """Nobody should have to know seven switches. Each can still be turned on alone, beside any of the names."""
     def dialect(meter="first", **more):
-        for k in SWITCHES["watchful"]:
+        for k in ALL_SWITCHES:
             monkeypatch.setenv(f"ADF_APPLICATION__{k.upper()}", more.get(k, "false"))
         for k, v in {"ADF_APPLICATION__METER": meter, "ADF_LOGGING__LOG_DIR": str(tmp_path), "ADF_MODE": "b4_full"}.items():
             monkeypatch.setenv(k, v)
@@ -323,11 +323,60 @@ def test_one_name_turns_on_the_detector_with_all_its_switches(tmp_path, monkeypa
         with TestClient(app := create_app()):
             assert app.state.proxy.meter is not None
             return app.state.proxy.dialect
-    on = lambda d: {s for s in SWITCHES["watchful"] if getattr(d, s)}
-    assert [len(x) for x in SWITCHES.values()] == list(range(7))
+    on = lambda d: {s for s in ALL_SWITCHES if getattr(d, s)}
+    assert [len(x) for x in SWITCHES.values()] == list(range(8))
     assert not dialect().second and on(dialect()) == set()
     for name, switches in SWITCHES.items():
         assert dialect(name).second and on(dialect(name)) == set(switches)
     assert on(dialect("second", same_tail="true")) == {"same_tail"} and on(dialect("repaired", same_tail="true")) == {"dead_links", "same_tail"}
     with pytest.raises(ValueError, match="watchful"):
         dialect("watchfull")
+
+
+def _errors(asked: list[tuple[str, int]], **more) -> list[bool]:
+    """For each of these addresses in turn: has anything counted so far as an error that was caused by what somebody typed?"""
+    dialect = Dialect(names=True, second=True, same_address=True, **more)
+    measure, out = dialect.extractor(), []
+    for path, status in asked:
+        path, _, query = path.partition("?")
+        record = _record(path, query_params={k: [v] for k, _, v in (q.partition("=") for q in query.split("&") if q)})
+        record.response.status = status
+        out.append(measure.observe(dialect.for_meter(record))["mal_error_ratio"] > 0)
+    return out
+
+
+@pytest.mark.parametrize("asked", [
+    ["/p7/what-did-jessie's-dad-do-to-her-in-gerald's-game"], ["/p7/the-wizard\u2019s-challenge", "/p7/garvin's-funeral-announcements", "/p7/mother%27s-day"],
+    ["/forum/10.php?id=0af8cf-Don't-Do-Sadness-/-Blue-Wind"] * 2])
+def test_a_dead_link_with_an_apostrophe_is_a_dead_link(asked):
+    """Search engines on a public site followed links that somebody had put there years ago, and were moved at the first one that had an apostrophe."""
+    assert any(_errors([(a, 404) for a in asked])) and not any(_errors([(a, 404) for a in asked], dead_apostrophes=True))
+    assert not any(_errors([(a, 410) for a in asked], dead_apostrophes=True))
+
+
+@pytest.mark.parametrize("path", ["/item/7'", "/item/'a", "/list?code=X1'", "/cgi-bin/user?name=';id;'", "/a/jessie's-dad?x=1'", '/x"y', "/jessie's\\", "/helprequest?url=')\" onerror=\"confirm('x')\"", "/5'10"])
+def test_any_other_quote_counts_at_the_first_request(path):
+    """On another public site 73 of 242 attackers sent one request and no second one, each with a quote in it and for a page that was not there. To let the first one go would be to let them all go."""
+    assert _errors([(path, 404)]) == _errors([(path, 404)], dead_apostrophes=True) == [True]
+
+
+def test_an_apostrophe_counts_if_the_application_stumbled():
+    for status in (400, 403, 500):
+        assert _errors([("/search?q=jessie's+dad's", status)], dead_apostrophes=True) == [True]
+
+
+def test_an_injection_is_one_whether_or_not_the_page_is_there():
+    for typed in ("7' OR '1'='1", "7' UNION SELECT 1,2-- -", "jessie' OR 'a'='a"):
+        record = _record("/item/" + typed)
+        record.response.status = 404
+        assert Dialect(second=True, dead_apostrophes=True).extractor().observe(record)["mal_db_keyword_any"] == 1.0
+
+
+def test_what_reads_a_day_back_looks_as_the_proxy_did():
+    """`teach` measures each visit again. With a switch forgotten there it would learn from another detector than the one that stood in front."""
+    import inspect
+
+    from adf.features.taught import TaughtExtractor
+    assert set(inspect.signature(SecondExtractor.__init__).parameters) - {"self"} == set(ALL_SWITCHES)
+    for extractor in (SecondExtractor, TaughtExtractor):
+        assert extractor(**dict.fromkeys(ALL_SWITCHES, True))._dead_apostrophes and not extractor()._dead_apostrophes

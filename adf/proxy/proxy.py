@@ -64,7 +64,7 @@ from adf.proxy import bystander, etag, letters, multipart
 from adf.proxy.alerts import Alerter, message
 from adf.proxy.clock import Clock
 from adf.proxy.containment import divert_is_certain
-from adf.proxy.dialect import SWITCHES, Dialect
+from adf.proxy.dialect import ALL_SWITCHES, SWITCHES, Dialect
 from adf.proxy.ownview import OwnView
 from adf.proxy.remember import CaughtStore
 from adf.proxy.session import SessionRegistry
@@ -313,7 +313,7 @@ class Proxy:
                                bool(self.cfg.get("application.within_fitted", False)),
                                which in SWITCHES or which == "taught",
                                Taught.load(self.cfg.get("application.taught", "")) if which == "taught" else None,
-                               **{switch: switch in SWITCHES.get(which, ()) or bool(self.cfg.get(f"application.{switch}", False)) for switch in SWITCHES["watchful"]})
+                               **{switch: switch in SWITCHES.get(which, ()) or bool(self.cfg.get(f"application.{switch}", False)) for switch in ALL_SWITCHES})
         #: `grow` writes a new file every night (adf/protect/grow.py). Off by default.
         self.taught_again = float(self.cfg.get("application.taught_again_seconds", 0)) if self.dialect.taught and meter is not None else 0.0
         self._looked, self._taught_at = time.monotonic(), Path(str(self.cfg.get("application.taught", ""))).stat().st_mtime_ns if self.taught_again else 0

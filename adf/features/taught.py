@@ -147,9 +147,8 @@ class Memory:
 class TaughtExtractor(SecondExtractor):
     """The second detector's features and these two. The dialect has looked at the request before it restated it for the meter (`Dialect.for_meter`)."""
 
-    def __init__(self, dead_links: bool = False, every_field: bool = False, answered_numbers: bool = False, sql_anywhere: bool = False, same_address: bool = False,
-                 same_tail: bool = False) -> None:
-        super().__init__(dead_links, every_field, answered_numbers, sql_anywhere, same_address, same_tail)
+    def __init__(self, **switches: bool) -> None:
+        super().__init__(**switches)
         self._memory = Memory()
 
     def observe(self, record: Record) -> dict[str, float]:

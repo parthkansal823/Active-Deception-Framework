@@ -2384,6 +2384,13 @@ What the numbers are made of: the shop alone gave the two AI agents 92 values of
 **A fourth repair, `application.same_address` (off).** Somebody goes through numbers only if nothing else changes in the path: `/orders/7`, `/orders/8`. With it and all others the detector is called `careful` in the tables. It was made after reading Y, so what it does there is an improvement and no evidence. It has a price: whoever adds another word to each address (`/orders/7/a`, `/orders/8/b`) is not counted, if the site answers
 such addresses at all.
 
+*Site Y with it (tag `sem8-eval-28`, an improvement and no evidence).* `careful` moves 1,889 visits where `all` moves 2,590. Of the same 100 visits that had been read, 6 of the 36 harmless ones are still moved and 55 of the 64 attacks. The 9 others looked for files that are not there, and had been moved because there were numbers in the names of the folders. By this sample 2.2 of 1,000 visits would
+still be moved for nothing (1.0 to 4.5), against 13 before and a goal of 1. `watchful` moves exactly the same visits as `careful`.
+
+**What the 6 have in common, and a fifth repair, `application.dead_apostrophes` (off).** Each is a dead link with a quote in it, and in 4 of them it is the apostrophe of a word: `/what-did-jessie's-dad-do-...`. The detector does not take that for SQL. But it counts an error when a quote has been typed and the request refused, and a page that is not there was such an error, so a robot was moved at
+its first request. Whatever stumbles over a quote says something else, 500 as a rule. So with this switch a 404 or 410 is no such error if every quote is an apostrophe inside a word. With it on top of `watchful` the detector is called `calm`. *A wider rule was tried first and thrown away:* to let the first address with any quote go would have freed the other 2 as well, and on site X 73 of 242 attackers,
+who send one request each.
+
 **What `judge` named beyond that (looked at after the reported run).** *The person's request was a fault of ours.* `GET /ftp` shows a list of files to everybody, with the time of each, and every copy had written its files when it was started. It is repaired (`docs/DECISIONS.md`): on a busy computer 2 of 3 tries named it before and 0 of 3 since. *The scanner's two requests were none.* `GET /metrics` of the shop is a page for
 machines, open to everybody, and on it stands the sum of all customers' money (`wallet_balance_total`). That is private data of others, added up. Our own count of values had missed it, since no single value stands there, and so had we when we read the shop.
 
@@ -2407,6 +2414,9 @@ Tools that ask every minute are visitors as well.
 | U5 | Lines that can be read: at least 999 of 1,000 |
 | U6 | `watchful`: every visit that it moves and `careful` does not is read by hand: at least 9 of 10 are attacks, and for nothing at most 1 in 10,000 visits |
 | U7 | The same odd end put behind three fields, one after the other, in visits that were not moved: `watchful` moves at least 95 of 100 |
+| U8 | `calm`: harmless or unclear at most 1 in 1,000; known injections at least 99 of 100; six numbers, and the odd end behind three fields, at least 95 of 100 each. And every visit that `watchful` moves and `calm` does not is read: in none of them had the site answered a request with such a quote (a status below 400) |
+
+*U8 was added on 2027-01-01 as well, after site Y had been looked at again and when two of the fourteen days had been unpacked. Nobody and no detector had read a line of them.* Since the code changed, the report is made from tag `sem8-eval-29` and not from 28. U1 to U7 stay as they were and are still about `careful` and `watchful`.
 
 *U6 and U7 were added on the same day, after the first day of the log (May 23) and before any of the days of the report had been opened.* On that first day there was an attacker. A scanner had taken addresses that work and put `'A=0` behind the value of one field after the other, and nearly all of it was answered as if nothing had been wrong. `second` moves that visit, but for a wrong reason (two
 numbers refused), and the repairs took that reason away, rightly. So `careful` lets it through. The text is no SQL and is not meant to be: the database is to complain. What gives it away is that the same odd end stands behind different values of different fields, each time alone. **`application.same_tail` (off) looks for that** (`adf/features/tails.py`), and with it on top of `careful` the

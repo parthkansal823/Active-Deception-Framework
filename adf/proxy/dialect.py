@@ -36,8 +36,9 @@ _SECRET = re.compile(r"pass|pwd", re.I)
 
 #: The second detector with its switches turned on one after the other, in the order in which real logs led to them. `application.meter` takes each of these names as well as `second`.
 SWITCHES: dict[str, tuple[str, ...]] = {"second": ()}
-for _name, _switch in (("repaired", "dead_links"), ("wider", "every_field"), ("patient", "answered_numbers"), ("all", "sql_anywhere"), ("careful", "same_address"), ("watchful", "same_tail")):
+for _name, _switch in (("repaired", "dead_links"), ("wider", "every_field"), ("patient", "answered_numbers"), ("all", "sql_anywhere"), ("careful", "same_address"), ("watchful", "same_tail"), ("calm", "dead_apostrophes")):
     SWITCHES[_name] = (*list(SWITCHES.values())[-1], _switch)
+ALL_SWITCHES = SWITCHES["calm"]
 
 
 @dataclass(frozen=True)
@@ -58,10 +59,15 @@ class Dialect:
     sql_anywhere: bool = False              # it knows SQL where a name stands and no value, and looks at every field
     same_address: bool = False              # numbers are gone through only if nothing but the number changes in the path
     same_tail: bool = False                 # the same odd end behind three fields, one after the other, is an attack (adf/features/tails.py)
+    dead_apostrophes: bool = False          # a page that is not there is no error that the apostrophe of a word has caused
+
+    @property
+    def switches(self) -> dict[str, bool]:
+        return {k: getattr(self, k) for k in ALL_SWITCHES}
 
     def extractor(self) -> SessionFeatureExtractor:
         """What measures a new session for the meter."""
-        return (TaughtExtractor if self.taught else SecondExtractor)(self.dead_links, self.every_field, self.answered_numbers, self.sql_anywhere, self.same_address, self.same_tail) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
+        return (TaughtExtractor if self.taught else SecondExtractor)(**self.switches) if self.taught or self.second else _Within() if self.within else SessionFeatureExtractor()
 
     def is_login(self, path: str) -> bool:
         return same_page(path, self.login_path)

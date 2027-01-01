@@ -72,6 +72,7 @@ SEEN = ("27-Jul-2025", "01-Aug-2025")
 #: `all` has application.sql_anywhere on top of `patient`, which site X of the two in Indonesia led to
 #: `careful` has application.same_address on top of `all`, which site Y led to
 #: `watchful` has application.same_tail on top of `careful`, which the first day of the university's log led to
+#: `calm` has application.dead_apostrophes on top of `watchful`, which what was left of site Y led to
 METERS = dict.fromkeys(SWITCHES, SECOND) | {"first": "data/models/meter.json"}
 
 #: The usual forms, one of each family, for the test whether anybody is listening. Written down before any visit had been measured.
